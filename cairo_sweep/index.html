@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CairoSweep</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&display=swap">
+<style>
+:root{--bg:#c4c4c4;--fg:#111;--ink:#111;--hid:#6f6f6f;--rev:#ecebe6;--line:#1a1a1a;--edge:#f1efe8;--acc:#ffa4a4;--bomb:var(--acc);--flag:var(--acc);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1c1c;--fg:#e6e6e6;--line:#0c0c0c}}
+:root[data-theme="dark"]{--bg:#1c1c1c;--fg:#e6e6e6;--line:#0c0c0c}
+body{margin:0;padding:12px;background:var(--bg);color:var(--fg);font-family:'Barlow Semi Condensed','Arial Narrow','Roboto Condensed',system-ui,sans-serif;font-weight:500;font-size:17px;text-align:center}
+button{font:inherit;padding:6px 12px;margin:4px;border-radius:6px;border:1px solid var(--line);background:var(--rev);color:var(--ink)}
+button.on{background:var(--flag);color:var(--ink)}
+#board{width:100%;touch-action:manipulation;user-select:none}
+polygon{stroke:var(--line);stroke-width:1.5;stroke-linejoin:round;cursor:pointer}
+.h{fill:var(--hid)}.r{fill:var(--rev)}.b{fill:var(--bomb)}
+text{fill:var(--ink);font:600 13px 'Barlow Semi Condensed','Arial Narrow',system-ui,sans-serif;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#legend{--k:min(64px,calc((100dvh - 112px)/13));display:grid;grid-template-columns:repeat(2,var(--k));gap:4px;margin:6px 0}
+#wrap{display:flex;gap:12px;align-items:flex-start}#side{flex:none;position:sticky;top:0;max-height:100vh;overflow:auto;text-align:left}#side button{margin:0}#side.c #legend{display:none}#side.c{position:fixed;left:6px;top:calc(6px + env(safe-area-inset-top,0px));z-index:5}#main{flex:1;min-width:0}
+#msg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none}#msg span{background:rgba(0,0,0,.78);color:#fff;padding:16px 36px;border-radius:12px;font:bold 36px system-ui,sans-serif}
+#legend div{width:var(--k);height:var(--k)}#legend svg{width:100%;height:100%;display:block}
+.c{display:inline-block;margin:4px 8px;white-space:nowrap}.c input[type=number]{width:3.4em;font:inherit;text-align:center}.st{padding:2px 8px;margin:0}
+p{margin:6px auto;max-width:560px;font-size:14px}
+</style></head><body>
+<div id="wrap"><aside id="side"><button id="kt">Key ◀</button><div id="legend"></div></aside><main id="main">
+<h2 style="margin:4px">CairoSweep</h2>
+<div><label>Accent <input type="color" id="acc" value="#ffa4a4"></label> <button id="sd">Simple display: off</button>
+<button id="nw">New game</button><button id="fm">Flag mode: off</button>
+<span class="c">Size <button class="st" data-k="sz" data-d="-1">◀</button><input type="number" id="szn" min="3" max="99" value="10"><button class="st" data-k="sz" data-d="1">▶</button> <input type="range" id="sz" min="3" max="99" value="10"></span>
+<span class="c">Bombs <button class="st" data-k="bs" data-d="-1">◀</button><input type="number" id="bsn" min="1" max="99" value="35"><button class="st" data-k="bs" data-d="1">▶</button> <input type="range" id="bs" min="1" max="99" value="35"></span>
+<span class="c">Cluster <button class="st" data-k="cl" data-d="-1">◀</button><input type="number" id="cln" min="0" max="99" value="50"><button class="st" data-k="cl" data-d="1">▶</button> <input type="range" id="cl" min="0" max="99" value="50"></span>
+<div id="warn" style="min-height:1.3em"></div></div>
+<svg id="board"></svg>
+<p>Each tile’s letter tells which of its 5 sides touch a bomb (max 3). Tiles have a fixed “base” side (the flat side opposite the point), so the letter depends on the tile’s rotation. Check the legend: red sides = bombs; the dot marks each shape’s apex (the point opposite the flat base). A blank tile touches no bombs, and Z marks a bomb. Right-click or use flag mode to flag.</p>
+</main></div><div id="msg"></div>
+<script>
+const S=30,t=1/Math.sqrt(3),x1=1-t;
+const base=[[-x1,-1],[x1,-1],[1,0],[0,t],[-1,0]]; // side0 = flat base, CCW
+let tiles,BOMBS,bomb,rev,flag,shade,gshade,placed,over,flagMode=false,simple=false;
+const pop=m=>m.toString(2).replace(/0/g,'').length;
+const masks=[...Array(32).keys()].filter(m=>pop(m)<=3).sort((a,b)=>pop(a)-pop(b)||a-b);
+const letter={};masks.forEach((m,i)=>letter[m]=i==0?'':String.fromCharCode(64+i));
+const board=document.getElementById('board');
+const pts=T=>T.v.map(p=>[p[0]*S,-p[1]*S]);
+const tri=(x,y,dx,dy,s,fill)=>{const L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,vx=-uy,vy=ux;
+ const h=s*.85,w=h*1.732,P=[[x+ux*h*2/3,y+uy*h*2/3],[x-ux*h/3+vx*w,y-uy*h/3+vy*w],[x-ux*h/3-vx*w,y-uy*h/3-vy*w]];
+ return `<polygon points="${P.map(a=>a.join(',')).join(' ')}" style="fill:${fill};stroke:none;pointer-events:none"/>`;};
+function build(n,init){
+ tiles=[];
+ const mk=(cx,cy,deg)=>{const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  tiles.push({v:base.map(([x,y])=>[cx+x*c-y*s,cy+x*s+y*c]),nb:[null,null,null,null,null]});};
+ for(let j=0;j<=n;j++)for(let i=0;i<n;i++)mk(2*i+1,2*j,(i+j)%2?180:0);
+ for(let i=0;i<=n;i++)for(let j=0;j<n;j++)mk(2*i,2*j+1,((i+j)%2?180:0)+90);
+ const f=p=>Math.round(p[0]*100)+','+Math.round(p[1]*100),em={};
+ tiles.forEach((T,k)=>{for(let s=0;s<5;s++){const key=[f(T.v[s]),f(T.v[(s+1)%5])].sort().join('|');(em[key]=em[key]||[]).push([k,s]);}});
+ Object.values(em).forEach(e=>{if(e.length==2){tiles[e[0][0]].nb[e[0][1]]=e[1][0];tiles[e[1][0]].nb[e[1][1]]=e[0][0];}});
+ const xs=tiles.flatMap(T=>pts(T).map(p=>p[0])),ys=tiles.flatMap(T=>pts(T).map(p=>p[1]));
+ const x0=Math.min(...xs)-4,y0=Math.min(...ys)-4;
+ board.setAttribute('viewBox',`${x0} ${y0} ${Math.max(...xs)-x0+4} ${Math.max(...ys)-y0+4}`);
+ board.style.maxWidth=(40+n*87)+'px';
+ tiles.forEach(T=>T.c=[T.v.reduce((a,q)=>a+q[0],0)/5,T.v.reduce((a,q)=>a+q[1],0)/5]);
+ if(!init){const b=Math.max(1,Math.round(tiles.length*.17));bs.value=b;N.bs.value=b;}
+ bs.max=Math.min(99,tiles.length);
+ if(+N.bs.value>tiles.length){N.bs.value=tiles.length;bs.value=tiles.length;}
+ document.getElementById('warn').textContent=n>10?`⚠ Size ${n} has ${tiles.length} tiles — grids larger than 10 may be slow.`:'';
+ start();
+}
+function maskOf(n){let m=0;tiles[n].nb.forEach((q,k)=>{if(q!==null&&bomb[q])m|=1<<k;});return m;}
+function start(){BOMBS=Math.min(+N.bs.value,tiles.length);bomb=tiles.map(()=>false);rev=tiles.map(()=>false);flag=tiles.map(()=>false);
+ shade=tiles.map(()=>{const b=222+Math.random()*24;return [b+4,b+1,b-6].map(Math.round);});
+ gshade=tiles.map(()=>`hsl(${30+Math.random()*40} 6% ${38+Math.random()*14}%)`);
+ placed=false;over=false;render();}
+function place(first){
+ const safe=new Set([first,...tiles[first].nb.filter(q=>q!==null)]),cnt=tiles.map(()=>0);
+ const ok=n=>!bomb[n]&&!safe.has(n)&&!tiles[n].nb.some(q=>q!==null&&!bomb[q]&&cnt[q]>=3);
+ const bl=[];let b=0;
+ while(b<BOMBS){
+  const pool=tiles.map((_,i)=>i).filter(ok);
+  if(!pool.length)break;
+  const c=+cl.value,sp=c<50,K=1+Math.round(Math.abs(c-50)/50*15);
+  let best=null,bd=0;
+  for(let k=0;k<K;k++){const n=pool[Math.random()*pool.length|0];
+   const d=bl.length?Math.min(...bl.map(m=>Math.hypot(tiles[n].c[0]-tiles[m].c[0],tiles[n].c[1]-tiles[m].c[1]))):0;
+   if(best===null||(sp?d>bd:d<bd)){bd=d;best=n;}}
+  bomb[best]=true;bl.push(best);b++;
+  tiles[best].nb.forEach(q=>{if(q!==null&&!bomb[q])cnt[q]++;});}
+ BOMBS=b;placed=true;}
+function reveal(n){
+ const st=[n];
+ while(st.length){const q=st.pop();if(rev[q]||flag[q])continue;rev[q]=true;
+  if(bomb[q]){over='lose';return;}
+  if(maskOf(q)==0)tiles[q].nb.forEach(r=>{if(r!==null)st.push(r);});}
+ if(rev.filter(Boolean).length==tiles.length-bomb.filter(Boolean).length)over='win';}
+function act(n,doFlag){
+ if(over||rev[n])return;
+ if(doFlag){flag[n]=!flag[n];}
+ else{if(flag[n])return;if(!placed)place(n);reveal(n);}
+ render();}
+function render(){
+ let h='',ln='',eg='';
+ tiles.forEach((T,n)=>{const p=pts(T),cx=p.reduce((a,q)=>a+q[0],0)/5,cy=p.reduce((a,q)=>a+q[1],0)/5;
+  const show=rev[n]||(over&&bomb[n]);
+  const cls=show?(bomb[n]?'b':'r'):'h';
+  const blank=cls=='r'&&!maskOf(n);
+  const fill=cls=='r'?(blank?'#2a2a2a':`rgb(${shade[n]})`):cls=='h'?gshade[n]:'';
+  h+=`<polygon data-n="${n}" class="${cls}"${fill?` style="fill:${fill}"`:''} points="${p.map(q=>q.join(',')).join(' ')}"/>`;
+  const q=p[3];
+  h+=tri(q[0]*.7+cx*.3,q[1]*.7+cy*.3,q[0]-cx,q[1]-cy,2.6,blank?'#3d3d3d':'var(--ink)');
+  p.forEach((a,k)=>{if(tiles[n].nb[k]===null){const b=p[(k+1)%5];eg+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:var(--edge);stroke-width:3;stroke-linecap:round" pointer-events="none"/>`;}});
+  let txt='',sty='';
+  if(rev[n]&&!bomb[n]){if(simple){const mm=maskOf(n);for(let k=0;k<5;k++)if(mm>>k&1){const a=p[k],b=p[(k+1)%5];ln+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:var(--acc);stroke-width:3.5;stroke-linecap:round" pointer-events="none"/>`;}}txt=letter[maskOf(n)];sty=` style="fill:rgb(${shade[n].map(c=>255-c)})"`;}
+  else if(over&&bomb[n])txt='Z';
+  else if(flag[n]){txt='⚑';sty=' style="fill:var(--acc)"';}
+  if(txt)h+=`<text x="${cx}" y="${cy}"${sty}>${txt}</text>`;});
+ board.innerHTML=h+eg+ln;
+ const m=document.getElementById('msg');m.style.display=over?'flex':'none';m.innerHTML=over?`<span>${over=='win'?'You win!':'You lose'}</span>`:'';}
+board.addEventListener('click',e=>{const n=e.target.dataset.n;if(n!==undefined)act(+n,flagMode);});
+board.addEventListener('contextmenu',e=>{e.preventDefault();const n=e.target.dataset.n;if(n!==undefined)act(+n,true);});
+document.getElementById('nw').onclick=start;
+const fm=document.getElementById('fm');
+fm.onclick=()=>{flagMode=!flagMode;fm.classList.toggle('on',flagMode);fm.textContent='Flag mode: '+(flagMode?'on':'off');};
+const sz=document.getElementById('sz'),bs=document.getElementById('bs'),cl=document.getElementById('cl');
+const N={sz:document.getElementById('szn'),bs:document.getElementById('bsn'),cl:document.getElementById('cln')};
+const apply={sz:()=>build(Math.max(3,+N.sz.value||3)),bs:()=>start(),cl:()=>start()};
+['sz','bs','cl'].forEach(k=>{const r=document.getElementById(k),nm=N[k];nm.removeAttribute('max');
+ const set=v=>{v=Math.max(+r.min,Math.round(+v)||+r.min);if(k=='bs')v=Math.min(v,tiles.length);nm.value=v;r.value=v;};
+ r.oninput=()=>{nm.value=r.value;};
+ r.onchange=()=>apply[k]();
+ nm.onchange=()=>{set(nm.value);apply[k]();};
+ document.querySelectorAll('button[data-k='+k+']').forEach(b=>b.onclick=()=>{set(+nm.value+ +b.dataset.d);apply[k]();});});
+// legend
+const lg=document.getElementById('legend');
+const lp=base.map(([x,y])=>[x*18+22,-y*18+22]),lpts=lp.map(q=>q.join(',')).join(' ');
+masks.filter(m=>m).forEach(m=>{let s=`<svg width="44" height="44" viewBox="0 0 44 44"><polygon fill="var(--rev)" stroke="var(--line)" points="${lpts}"/>`;
+ for(let k=0;k<5;k++)if(m>>k&1){const a=lp[k],b=lp[(k+1)%5];s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" style="stroke:var(--acc);stroke-width:4;stroke-linecap:round"/>`;}
+ lg.insertAdjacentHTML('beforeend',`<div>${s}${tri(lp[3][0],lp[3][1]+5,0,-1,2.8,'var(--ink)')}<text x="22" y="29" style="font-size:10px">${letter[m]}</text></svg></div>`);});
+lg.insertAdjacentHTML('beforeend',`<div><svg width="44" height="44" viewBox="0 0 44 44"><polygon fill="var(--bomb)" stroke="var(--line)" points="${lpts}"/>${tri(22,16.6,0,-1,2.8,'var(--ink)')}<text x="22" y="29" style="font-size:10px">Z</text></svg></div>`);
+build(10,true);
+const sd=document.getElementById('sd');sd.onclick=()=>{simple=!simple;sd.classList.toggle('on',simple);sd.textContent='Simple display: '+(simple?'on':'off');render();};
+const kt=document.getElementById('kt'),side=document.getElementById('side');
+kt.onclick=()=>{side.classList.toggle('c');kt.textContent=side.classList.contains('c')?'Key ▶':'Key ◀';};
+document.getElementById('acc').oninput=e=>document.documentElement.style.setProperty('--acc',e.target.value);
+</script></body></html>
