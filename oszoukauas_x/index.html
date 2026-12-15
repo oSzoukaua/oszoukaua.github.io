@@ -6,16 +6,18 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='25'/%3E%3Cg%3E%3Cpath d='M54.5 32H44'/%3E%3Cpath d='M54 37 43.7 34.2'/%3E%3Cpath d='M52.5 41.8 42.5 36.4'/%3E%3Cpath d='M50.2 46.2 40.8 38.5'/%3E%3Cpath d='M47 50.2 38.5 40.8'/%3E%3Cpath d='M43.1 53.4 36.4 42.5'/%3E%3Cpath d='M38.6 55.7 34.2 43.7'/%3E%3Cpath d='M33.8 56.9 32 44'/%3E%3Cpath d='M28.8 56.9 29.8 44'/%3E%3Cpath d='M23.9 55.7 27.6 43.7'/%3E%3Cpath d='M19.4 53.4 25.4 42.5'/%3E%3Cpath d='M15.5 50.2 23.5 40.8'/%3E%3Cpath d='M12.3 46.2 21.2 38.5'/%3E%3Cpath d='M10 41.8 19.5 36.4'/%3E%3Cpath d='M8.5 37 18.3 34.2'/%3E%3Cpath d='M8 32H18'/%3E%3Cpath d='M8.5 27 18.3 29.8'/%3E%3Cpath d='M10 22.2 19.5 27.6'/%3E%3Cpath d='M12.3 17.8 21.2 25.5'/%3E%3Cpath d='M15.5 13.8 23.5 23.2'/%3E%3Cpath d='M19.4 10.6 25.4 21.5'/%3E%3Cpath d='M23.9 8.3 27.6 20.3'/%3E%3Cpath d='M28.8 7.1 29.8 20'/%3E%3Cpath d='M33.8 7.1 32 20'/%3E%3Cpath d='M38.6 8.3 34.2 20.3'/%3E%3Cpath d='M43.1 10.6 36.4 21.5'/%3E%3Cpath d='M47 13.8 38.5 23.2'/%3E%3Cpath d='M50.2 17.8 40.8 25.5'/%3E%3Cpath d='M52.5 22.2 42.5 27.6'/%3E%3Cpath d='M54 27 43.7 29.8'/%3E%3C/g%3E%3C/svg%3E">
 <title>oSzoukaua's: Home page</title>
 <style>
-  :root { color-scheme:dark; --a:#c6ff00; --a2:#ff2e4d; --cur:#ff00ff; --bg:#050505; --mix:#00ff66; }
-  body { margin:0; background:var(--bg); color:var(--cd6d6d6, #d6d6d6); overflow-x:hidden; }
-  pre { margin:0; width:max-content; font-family:"Courier New",Courier,monospace; line-height:1; touch-action:pan-y; }
+  :root { color-scheme:dark; --a:#c6ff00; --a2:#ff2e4d; --cur:#ff00ff; --bg:#050505; --mix:#00ff66;
+    --sel:#ff2e4d; --selbr:#c3aef5; --selbt:#ffc857; --seld:#074b55; --sell:#c6ff00; }
+  body { margin:0; background:var(--bg); color:var(--cd6d6d6, #d6d6d6); }
+  html, body { height:100%; overflow:hidden; overscroll-behavior:none; touch-action:none; }
+  pre { margin:0; width:max-content; font-family:"Courier New",Courier,monospace; line-height:1; touch-action:none; overflow:hidden; }
   .bg { color:var(--c3c3c3c, #3c3c3c); } .k { color:var(--c4a4a4a, #4a4a4a); }
   .m { color:var(--cur); font-weight:bold; } .g { color:var(--c6a6a6a, #6A6A6A); } .r { color:var(--a2); } .l { color:var(--a); } .w { color:var(--cf2f2f2, #f2f2f2); font-weight:bold; } .d { color:var(--c6a6a6a, #6a6a6a); }
   .hv { background:rgba(255,255,255,.14); color:var(--a2); font-weight:bold; }
   .hw { background:rgba(255,255,255,.14); color:#fff; font-weight:bold; }
   pre div { height:1em; }
   /* highlights are exactly one row tall: an inline background would follow the font's taller box */
-  pre .sel, pre .hv, pre .hw, pre .sbh { display:inline-block; height:1em; vertical-align:top; }
+  pre .sel, pre .hv, pre .hw, pre .sbh, pre .px { display:inline-block; height:1em; vertical-align:top; }
   html { scrollbar-width:none; }
   html::-webkit-scrollbar { display:none; }
   .sbh { background:var(--a); color:var(--bg); }
@@ -46,73 +48,50 @@
     body { user-select:none; -webkit-user-select:none; }
   /* highlight colours by type: text red, borders and lines purple, logos and icons the main colour,
      buttons amber, background dots teal */
-  pre .sel { background:var(--a2); color:var(--bg); }
-  pre .br.sel { background:#c3aef5; }
-  pre .ic.sel { background:var(--a); }
-  pre .bt.sel { background:#ffc857; }
-  pre .o.sel { background:#074b55; color:rgba(255,255,255,.45); }
+  pre .sel { background:var(--sel); color:var(--bg); }
+  pre .br.sel { background:var(--selbr); }
+  pre .ic.sel { background:var(--sell); }
+  pre .bt.sel { background:var(--selbt); }
+  pre .o.sel { background:var(--seld); color:rgba(255,255,255,.45); }
+  pre .m.sbh { color:var(--cur); } /* the cursor keeps its colour over the lit scrollbar */
   pre .m.sel { color:var(--cur); font-weight:bold; } /* the cursor keeps its colour, over the highlight */
   pre .m.hv, pre .m.hw { color:var(--cur); }
   .bl { opacity:.75; } /* blurred behind a popup: a quarter dimmer */
   .num { color:#fff; font-weight:bold; }
   /* underscores hang below their row, where a highlight hides them, so they sit a little higher */
   .u { position:relative; top:-.14em; }
+  #kb { position:fixed; left:-100px; top:0; width:1px; height:1px; opacity:0; }
 </style>
 </head>
 <body>
 <pre id="screen"></pre>
 <script>
-// name, link ('' until the page exists), 5-line logo
-const D = [
-  ['CowCut','https://example.com',[' ____','|____|','  ||']],
-  ['Animation','https://example.com',[' ____','| |> |',' ----']],
-  ['Sound','https://example.com',['  ___',' |  |','()  ()']],
-  ['SlugYard','https://example.com',[' ______','| + oo |',' \\/  \\/']],
-  ['Yummers','https://example.com',['_/\\/\\_','\\    /',' |__|']],
-  ['Store','https://example.com',['  __',' |__|','[____]']],
-  ['SheathLine','https://example.com',[' _n__','| () |','\'----\'']],
-  ['x','https://example.com',['  /\\',' /  \\','/____\\']]
-];
+// ===== ENGINE: the same on every page of the system. a page is this block plus its own PAGE block =====
 const el = document.getElementById('screen'), TAU = Math.PI * 2, CW = 0.6;
-let BAR = false, BX = 0, pad = 0, COLS, ROWS, G = [], K = [], cards, logoAt, fs, spin = 0, down = false, hover = -1, logoLit = false, mouse = null, lines = [], grab = null, dragged = false, w = [0, 0, 0];
-
+// shared state. a page supplies: pageLayout, pageDraw, pageReadouts, pagePoint, pageHit, pageLit, pageReset, pageResize,
+// pageOwns, pageDown, pageMove, pageTap, pageFrame, pageColours, pageState, pageRead, NAV, and may set SELKEY / PAGE_KEYS
+let vtop = 0, VIEW = 0, BAR = false, BX = 0, pad = 0, COLS, ROWS, G = [], K = [], fs, down = false, mouse = null, lines = [], grab = null, dragged = false, last = null;
+let SELKEY = 'selection', PAGE_KEYS = [];
+const typing = e => e.target && e.target.tagName === 'INPUT'; // keys typed into a field belong to the field
+// the page sets fs, COLS, ROWS (and pad); the rest is the same on every page: rows beyond the window are never drawn
 function layout(bar = 0) {
-  // the text fills the whole window: every blank area is real spaces
-  const vw = (document.documentElement.clientWidth || innerWidth) - bar, ring = vw >= 620;
-  fs = ring ? Math.max(8, Math.min(14, vw / (84 * CW), innerHeight / 68)) : Math.min(14, vw / (44 * CW));
-  fs = Math.floor(fs * 10) / 10; // round down so rounding never adds a scrollbar
+  const vw = (document.documentElement.clientWidth || innerWidth) - bar;
+  pageLayout(vw);
   el.style.fontSize = fs + 'px';
-  COLS = Math.max(ring ? 84 : 44, Math.ceil(vw / (fs * CW)));
-  COLS += COLS % 2;
-  const tall = Math.floor(innerHeight / fs + 0.01), mx = COLS / 2;
-  if (ring) {
-    // boxes sit on a true circle: a character is CW as wide as it is tall, so columns need 1/CW the radius
-    let ry = Math.max(20, Math.min(26, Math.floor((tall - 23) / 2)));
-    const rx = Math.min(Math.round(ry / CW), mx - 9);
-    ry = Math.min(ry, rx * CW);
-    // a whole row: the logo is placed from this, and can't be drawn between rows
-    const cy = Math.ceil(Math.max(ry + 8, Math.floor(tall / 2) - 4));
-    pad = 0; ROWS = Math.ceil(Math.max(tall, cy + ry + 15)); // ry can be fractional
-    logoAt = { x: mx - 22, y: cy - 13 };
-    cards = D.map((_, i) => {
-      const a = i / D.length * TAU - Math.PI / 2;
-      return { x: Math.round(mx + rx * Math.cos(a)) - 6, y: Math.round(cy + ry * Math.sin(a) - 3.5) };
-    });
-  } else {
-    // too narrow for a ring of boxes: stack them under the logo
-    ROWS = Math.max(77, tall); pad = Math.floor((ROWS - 77) / 2);
-    logoAt = { x: mx - 22, y: 9 };
-    const at = (dx, y) => ({ x: mx + dx - 6, y });
-    cards = [at(-14,37), at(0,37), at(14,37), at(-7,45), at(7,45), at(-14,53), at(0,53), at(14,53)];
-  }
+  VIEW = Math.floor(innerHeight / fs + 0.01);
   // too tall for the window: lay out again, leaving room for our scrollbar
-  if (!bar && ROWS * fs > innerHeight + 1) layout(4 * fs * CW);
+  if (!bar && ROWS > VIEW) layout(4 * fs * CW);
   else {
     BAR = !!bar;
+    vtop = Math.max(0, Math.min(vtop, ROWS - VIEW));
+    el.style.height = Math.min(VIEW, ROWS) * fs + 'px'; // only what fits is ever in the page
     // the last three columns that are fully on screen
     BX = Math.min(COLS, Math.floor((document.documentElement.clientWidth || innerWidth) / (fs * CW))) - 3;
   }
 }
+const put = (x, y, t, c) => { const g = G[y + pad], k = K[y + pad]; if (g) for (let i = 0; i < t.length; i++) if (x + i >= 0 && x + i < COLS) { g[x + i] = t[i]; k[x + i] = c; } };
+const mid = (y, t, c) => put(Math.floor((COLS - t.length) / 2), y, t, c);
+
 // tiny chip sounds, made on the spot: square and triangle waves, no audio files
 let audio = null, muted = false, turned = 0, speed = 0, heat = 0, hot = false, fade = 0, ticked = 0, tickAt = 0;
 try { muted = localStorage.getItem('muted') === '1'; } catch {}
@@ -205,11 +184,12 @@ const SFX = {
   step: () => note(330, 0.04, { vol: 0.025 })
 };
 function toggleSound() {
-  muted = !muted; dirty = true;
+  muted = !muted; dirty = true; syncURL();
   try { localStorage.setItem('muted', muted ? '1' : '0'); } catch {}
   if (!muted) { wake(); audio?.resume().then(SFX.scheme); }
 }
 const soundLabel = () => `[ sound: ${muted ? 'flse' : 'true'} ]`;
+const onNav = (x, y) => y === 4 && x >= Math.floor((COLS - NAV[0].length) / 2) && x < Math.floor((COLS + NAV[0].length) / 2);
 const onSound = (x, y) => y === 3 && x >= Math.floor((COLS - soundLabel().length) / 2) && x < Math.floor((COLS + soundLabel().length) / 2);
 
 let writing = false; // our own fallback copy must not be caught by the copy listener
@@ -229,6 +209,663 @@ async function toClipboard(text) {
 async function copyString(text) {
   if (await toClipboard(text)) SFX.soft();
 }
+
+
+// VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
+const VERSION = 'V39';
+const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
+let session;
+try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
+catch { session = code(); }
+const CODE = `${VERSION}-${session}-${code()}`;
+// live, real readouts in dark grey behind everything else
+const BYTES = (document.documentElement.outerHTML || '').length;
+let ready = '--';
+function backdrop() {
+  // version-session-random, one character per row down the left edge
+  const top = Math.floor((ROWS - CODE.length) / 2) - pad;
+  [...CODE].forEach((ch, i) => put(COLS >= 84 ? 1 : 0, top + i, ch, 'bg'));
+  if (ready === '--') {
+    const end = self.performance?.getEntriesByType?.('navigation')[0]?.domContentLoadedEventEnd;
+    if (end) ready = Math.round(end) + ' ms';
+  }
+  const left = [
+    `viewport ${innerWidth}x${innerHeight}`,
+    `pixel ratio ${+(self.devicePixelRatio || 1).toFixed(2)}`,
+    `grid ${COLS}x${ROWS}`,
+    `chars ${COLS * ROWS}`,
+    `type ${fs.toFixed(1)}px mono`
+  ];
+  const right = [
+    `page ${(BYTES / 1024).toFixed(1)} kb`,
+    `ready ${ready}`,
+    `time ${new Date().toTimeString().slice(0, 8)}`,
+    ...pageReadouts()
+  ];
+  left.forEach((t, i) => put(1, 4 - pad + i, t, 'bg'));
+  right.forEach((t, i) => put(COLS - 1 - (BAR ? 3 : 0) - t.length, 4 - pad + i, t, 'bg'));
+}
+// footer marks: abstract emblems, and every claim is true of this file
+const MARKS = [
+  ['HTML5',       [' \\=====/ ', '  \\ 5 /  ', '   \\_/   ']],
+  ['UTF-8',       ['  [01]   ', ' [10][11]', '  [01]   ']],
+  ['NO COOKIES',  ['  .-/-.  ', ' ( /   ) ', "  /-'-'  "]],
+  ['NO TRACKERS', ['  _\\__   ', ' <_(\\)_> ', '      \\  ']],
+  ['NO ID',   ['  +--/+  ', '  | / |  ', '  +/--+  ']]
+];
+function footer() {
+  const rows = COLS >= 84 ? [MARKS] : [MARKS.slice(0, 3), MARKS.slice(3)];
+  let y = ROWS - pad - 4 - rows.length * 5;
+  for (const set of rows) {
+    let x = Math.floor((COLS - (set.length * 14 - 3)) / 2);
+    for (const [label, art] of set) {
+      art.forEach((a, k) => put(x + 1, y + k, a, 'k ic'));
+      put(x + Math.floor((11 - label.length) / 2), y + 3, label, 'k');
+      x += 14;
+    }
+    y += 5;
+  }
+  mid(y, 'no third-party files are loaded.', 'k');
+  mid(y + 1, "(c) 2026 oSzoukaua", 'k');
+}
+
+
+// shades are fixed to screen positions: random per visit, so nothing flickers
+const GRAIN = Array.from({ length: 4093 }, () => Math.floor(Math.random() * 6));
+// THE WHOLE SCREEN AS ONE STRING
+//   <:name>  change colour (a CSS class above); <:> goes back to none
+//   <X/n>    the character X, n times in a row (only used when shorter than writing it out)
+//   <<       a literal "<"
+//   newline  next row (colour starts again at none)
+// The per-character grain is not stored: it depends only on position, so render() adds it.
+let UI = '';
+const pack = (ch, n) => {
+  if (ch === '<') return '<<'.repeat(n);
+  const code = `<${ch}/${n}>`;
+  return code.length < n ? code : ch.repeat(n);
+};
+function encode() {
+  return G.map((row, y) => {
+    let out = '', colour = '', ch = '', n = 0;
+    for (let x = 0; x < COLS; x++) {
+      let c = K[y][x];
+      // a blank only shows its colour when highlighted, so otherwise it joins what came before
+      if (row[x] === ' ' && !/\b(hv|hw|sel)\b/.test(c) && !/\b(hv|hw|sel)\b/.test(colour)) c = colour;
+      if (c !== colour || row[x] !== ch) {
+        if (n) out += pack(ch, n);
+        if (c !== colour) out += `<:${colour = c}>`;
+        ch = row[x]; n = 0;
+      }
+      n++;
+    }
+    return out + pack(ch, n);
+  }).join('\n');
+}
+const TOKEN = /<(?:(<)|([^<])\/(\d+)>|:([^>]*)>)|([^<])/g;
+const ESC = { '<': '&lt;', '>': '&gt;', '&': '&amp;' };
+// returns the row's html in blocks of BLOCK columns, so an unchanged block is left alone on screen
+const BLOCK = 16;
+function decode(row, y) {
+  const blocks = [];
+  let html = '', colour = '', run = '', same = '', shade = 0, x = 0;
+  // characters in a row with the same shade and kind share one wrapper
+  let low = false;
+  const group = () => {
+    if (!same) return;
+    const shaded = shade ? `<span class="v${shade}">${same}</span>` : same;
+    run += low ? `<span class="u">${shaded}</span>` : shaded;
+    same = '';
+  };
+  const flush = () => {
+    group();
+    if (colour && run) {
+      // a class px:BG:FG paints a cell any colour (the theme editor's squares and sliders); a selection tints it
+      const p = /\bpx:([0-9a-f]{6}):([0-9a-f]{6})\b/.exec(colour);
+      if (!p) html += `<span class="${colour}">${run}</span>`;
+      else {
+        const tint = /\bsel\b/.test(colour) ? `color-mix(in srgb, #${p[1]} 50%, var(--sel))` : '#' + p[1];
+        const fg = /\bm\b/.test(colour) ? '' : `;color:${p[1] === p[2] ? tint : '#' + p[2]}`;
+        html += `<span class="${colour.replace(p[0], 'px')}" style="background:${tint}${fg}">${run}</span>`;
+      }
+    } else html += run;
+    run = '';
+  };
+  for (const [, lt, rep, n, cls, plain] of row.matchAll(TOKEN)) {
+    if (cls !== undefined) { flush(); colour = cls; continue; }
+    const ch = lt || rep || plain, safe = ESC[ch] || ch, flat = ch === ' ' || /\b(o|num|px)\b/.test(colour), under = ch === '_';
+    for (let i = +n || 1; i > 0; i--, x++) {
+      if (x && x % BLOCK === 0) { flush(); blocks.push(html); html = ''; }
+      const v = flat ? 0 : GRAIN[(y * 263 + x) % GRAIN.length];
+      if (v !== shade || under !== low) { group(); shade = v; low = under; }
+      same += safe;
+    }
+  }
+  flush();
+  blocks.push(html);
+  return blocks;
+}
+// draws the string; only the blocks that changed are touched
+let shown = [];
+function render(text) {
+  const rows = text.split('\n').slice(vtop, vtop + VIEW);
+  while (el.children.length > rows.length) el.lastChild.remove();
+  while (el.children.length < rows.length) el.appendChild(document.createElement('div'));
+  lines.length = shown.length = rows.length;
+  rows.forEach((row, y) => {
+    if (row === lines[y]) return;
+    const line = el.children[y], blocks = decode(row, y + vtop);
+    // lines[y] is cleared on resize: start that row again
+    if (lines[y] === undefined || line.children.length !== blocks.length) {
+      line.innerHTML = blocks.map(b => `<span>${b}</span>`).join('');
+    } else blocks.forEach((b, i) => { if (b !== shown[y][i]) line.children[i].innerHTML = b; });
+    lines[y] = row; shown[y] = blocks;
+  });
+}
+// the selection's size in cells, just outside each edge: width above and below, height down each side
+function sizes() {
+  if (!picked) return;
+  const { x0, x1, y0, y1 } = picked;
+  const across = String(x1 - x0), down = String(y1 - y0);
+  const ax = x0 + Math.floor((x1 - x0 - across.length) / 2), dy = y0 + Math.floor((y1 - y0 - down.length) / 2);
+  // dimension lines run the length of each edge, capped where there's room
+  const line = (n, start, body, end) => Array.from({ length: n }, (_, i) => n > 2 && i === 0 ? start : n > 2 && i === n - 1 ? end : body);
+  const flat = line(x1 - x0, '|', '-', '|').join(''), tall = line(y1 - y0, '-', '|', '-');
+  for (const y of [y0 - 1, y1]) put(x0, y - pad, flat, 'num');
+  for (const x of [x0 - 1, x1]) tall.forEach((ch, k) => put(x, y0 + k - pad, ch, 'num'));
+  // the numbers sit on top of the lines
+  for (const y of [y0 - 1, y1]) put(ax, y - pad, across, 'num');
+  for (const x of [x0 - 1, x1]) [...down].forEach((digit, k) => put(x, dy + k - pad, digit, 'num'));
+}
+
+// the string renderer's blank-cell rules, the paint order, and what every page gets for free
+function paint() {
+  if (G.length !== ROWS || G[0].length !== COLS) {
+    G = Array.from({ length: ROWS }, () => Array(COLS));
+    K = Array.from({ length: ROWS }, () => Array(COLS));
+  }
+  for (let y = 0; y < ROWS; y++) { G[y].fill(' '); K[y].fill(''); }
+  backdrop(); footer();
+  mid(3, soundLabel(), soundLit ? 'hv bt' : 'd bt');
+  mid(4, NAV[0], navLit ? 'hv bt' : 'd bt');
+  // on hover the words turn white, and the brackets and colon stay red
+  if (soundLit) G[3 + pad].forEach((ch, x) => { if (K[3 + pad][x] === 'hv bt' && /[a-z]/.test(ch)) K[3 + pad][x] = 'hw bt'; });
+  pageDraw();
+  blur();
+  popup();
+  if (picked) for (const row of K.slice(picked.y0, picked.y1))
+    for (let x = picked.x0; x < Math.min(picked.x1, COLS); x++) row[x] += ' sel';
+  sizes(); drawCopy();
+  scrollbar();
+  cursor_();
+  // every blank cell gets a faint dot, written into the string like anything else
+  G.forEach((row, y) => row.forEach((ch, x) => {
+    if (ch !== ' ') return;
+    const c = K[y][x];
+    if (!c) { row[x] = '·'; K[y][x] = 'o'; }
+    else if (!/\b(hv|hw|sbh|pp)\b/.test(c)) { row[x] = '·'; K[y][x] = /\bsel\b/.test(c) ? c + ' o' : 'o'; }
+  }));
+  render(UI = encode());
+}
+
+// the cursor is just another character in the string
+let barY = null, barHeld = false; // mouse height over the scrollbar, and whether it's pressed
+function cursor() { el.style.cursor = barY !== null || mouse ? 'none' : 'auto'; dirty = true; }
+let under = null; // what the cursor is covering
+function cursor_() {
+  under = null;
+  const onBar = barY !== null;
+  if (!onBar && !mouse) return;
+  // * normally, O over anything clickable, X while holding on
+  const glyph = grab || barHeld ? 'X' : ask ? (onBar || askAt >= 0 ? 'O' : '*') : onBar || overCode || (frozen ? mouse && pageHit(...mouse) : pageLit()) ? 'O' : '*';
+  const x = onBar ? BX + 1 : mouse[0];
+  const y = onBar ? vtop + Math.floor(barY / fs) : mouse[1] + pad;
+  if (G[y] && x >= 0 && x < COLS) { // only a blank that would have been a dot counts as one: spaces in a lit button don't
+    const dot = G[y][x] === ' ' && !/\b(hv|hw|sbh|pp)\b/.test(K[y][x]);
+    under = { x, y, ch: dot ? '·' : G[y][x] }; G[y][x] = glyph; K[y][x] = /\b(sel|hv|hw|sbh)\b|px:/.test(K[y][x]) ? K[y][x] + (dot ? ' o m' : ' m') : 'm'; }
+}
+
+
+function cell(e) {
+  const b = el.getBoundingClientRect();
+  return [Math.floor((e.clientX - b.left) / (b.width / COLS)), Math.floor((e.clientY - b.top) / fs) + vtop - pad];
+}
+let overCode = false, soundLit = false, navLit = false;
+// hit-test only; the next animation frame does any redrawing
+let dirty = true;
+const clearLit = () => { soundLit = navLit = false; pageReset(); };
+function point(x, y) {
+  // with a popup open, only its buttons light up
+  if (ask) {
+    const i = popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
+    if (i !== askAt) { askAt = i; dirty = true; if (i >= 0) SFX.hover(); }
+    return;
+  }
+  overCode = onCode(x, y) || onSound(x, y) || onNav(x, y);
+  if (frozen) return; // highlights hold still; the cursor carries on
+  const snd = !grab && onSound(x, y), nav = !grab && onNav(x, y);
+  if (snd && !soundLit) SFX.hover();
+  if (snd !== soundLit) { soundLit = snd; dirty = true; }
+  if (nav && !navLit) SFX.hover();
+  if (nav !== navLit) { navLit = nav; dirty = true; }
+  pagePoint(x, y);
+}
+
+// the scrollbar from BUNPIT, written into the string at whatever rows are on screen
+let sbGrab = null;
+const thumb = () => {
+  const n = Math.max(4, VIEW), track = n - 2;
+  const size = Math.min(track, Math.max(2, Math.round(track * VIEW / ROWS))), max = Math.max(1, ROWS - VIEW);
+  return { n, size, room: track - size, max, pos: (track - size) * Math.max(0, Math.min(1, vtop / max)) };
+};
+function scrollbar() {
+  if (!BAR) return;
+  const { n, size, pos } = thumb(), top = 1 + Math.round(pos), first = vtop;
+  for (let r = 0; r < n; r++) {
+    const y = first + r;
+    if (!G[y]) continue;
+    const [text, c] = r === 0 ? ['/^\\', 'w'] : r === n - 1 ? ['\\v/', 'w'] : r >= top && r < top + size ? ['[#]', 'l'] : ['|.|', 'd'];
+    const lit = !frozen && barY !== null && Math.floor(barY / fs) === r;
+    for (let i = 0; i < 3; i++) { G[y][BX + i] = text[i]; K[y][BX + i] = lit ? 'sbh' : c; }
+  }
+}
+const onBar = e => BAR && e.clientX - el.getBoundingClientRect().left >= BX * fs * CW;
+const sbMove = y => { const { room, max } = thumb(); setTop((y / fs - 1 - sbGrab) / Math.max(1, room) * max); };
+// the page never scrolls: this moves the window of rows that is drawn
+function setTop(v) {
+  const n = Math.max(0, Math.min(Math.round(v), ROWS - VIEW));
+  if (n === vtop) return;
+  vtop = n; lines = []; dirty = true;
+  if (mouse && last) { mouse = cell(last); if (!ask) point(...mouse); cursor(); }
+}
+const scrollRows = d => setTop(vtop + d);
+let wheelAcc = 0;
+addEventListener('wheel', e => {
+  e.preventDefault();
+  if (ROWS <= VIEW) return;
+  wheelAcc += e.deltaY * (e.deltaMode === 1 ? fs : e.deltaMode === 2 ? innerHeight : 1);
+  const rows = Math.trunc(wheelAcc / fs);
+  if (rows) { wheelAcc -= rows * fs; scrollRows(rows); }
+}, { passive: false });
+addEventListener('keydown', e => {
+  if (ask || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const page = Math.max(1, VIEW - 2);
+  const d = { ArrowDown: 3, ArrowUp: -3, PageDown: page, PageUp: -page }[e.key];
+  if (d) { e.preventDefault(); scrollRows(d); }
+  else if (e.key === 'Home') { e.preventDefault(); setTop(0); }
+  else if (e.key === 'End') { e.preventDefault(); setTop(ROWS); }
+});
+// these run first (capture), so a press on the scrollbar never reaches the page underneath
+addEventListener('pointerdown', e => {
+  if (e.button || grab || !onBar(e)) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.pointerType === 'mouse') { barHeld = true; barY = e.clientY; mouse = null; el.setPointerCapture(e.pointerId); cursor(); }
+  const { n, size, pos } = thumb(), row = Math.floor(e.clientY / fs);
+  SFX.step();
+  if (row < 1 || row >= n - 1) return scrollRows(row < 1 ? -3 : 3);
+  const inside = e.clientY / fs - 1 - pos;
+  sbGrab = inside >= 0 && inside < size ? inside : size / 2;
+  el.setPointerCapture(e.pointerId); sbMove(e.clientY);
+}, true);
+addEventListener('pointermove', e => {
+  if (grab || (sbGrab === null && !barHeld && (e.buttons || !onBar(e)))) { if (barY !== null) { barY = null; cursor(); } return; }
+  e.stopPropagation(); mouse = null; barY = e.pointerType === 'mouse' ? e.clientY : null; cursor();
+  if (sbGrab !== null) sbMove(e.clientY);
+}, true);
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => {
+  if (sbGrab === null && !barHeld) return;
+  sbGrab = null; barHeld = false; cursor();
+}, true);
+
+
+// pointer: the page's own gestures (pageMove / pageDown) run inside this
+addEventListener('pointermove', e => {
+  barY = null; last = e;
+  if (grab && e.pointerId !== grab.id) return;
+  pageMove(e);
+  mouse = e.pointerType === 'mouse' || !(tp && tp.mode === 'scroll') ? cell(e) : null;
+  if (mouse && (!down || (e.pointerType !== 'mouse' && !grab))) point(...mouse);
+  cursor();
+});
+addEventListener('pointerdown', e => {
+  if (e.button || grab) return;
+  down = true; dragged = false;
+  const [x, y] = cell(e);
+  if (pageDown(e, x, y)) return;
+  if (e.pointerType !== 'mouse') { mouse = [x, y]; point(x, y); cursor(); }
+});
+
+// ten colour schemes on keys 1-9 then 0. every element has its own hex (no #), in this order;
+// an empty text keeps the plain greys. highlight is the default selection colour
+const KEYS = ['main', 'hover', 'cursor', 'bg', 'mix', 'text', 'highlight', 'border_highlight', 'button_highlight', 'dots_highlight', 'logo_highlight'];
+const VARS = ['--a', '--a2', '--cur', '--bg', '--mix', null, '--sel', '--selbr', '--selbt', '--seld', '--sell'];
+const ALIAS = { boarder_highlight: 'border_highlight' };
+const SCHEMES = [
+  ['c6ff00', 'ff2e4d', 'ff00ff', '050505', '00ff66', '',       'ff2e4d', 'c3aef5', 'ffc857', '074b55', 'c6ff00'], // 1 default greenyellow
+  ['33ff66', 'b6ffc8', 'eaffef', '010501', '00a83a', 'c8ffd5', '00ff00', 'aaffcc', 'eaffef', '04330f', '33ff66'], // 2 green terminal
+  ['ffb000', 'ffd978', 'fff0c8', '080503', 'c46a00', 'ffe2a0', 'ffd978', 'fff0c8', 'ff8800', '3a2200', 'ffb000'], // 3 amber terminal
+  ['1D2D27', '1D2D27', '1D2D27', '575b15', '1D2D27', '1D2D27', '1D2D27', '30493c', '0f1a15', '6b7020', '1D2D27'], // 4 game boy
+  ['ff8a2a', 'ffd2a0', '8fb4ff', '120705', 'e0440e', 'ffd9b0', 'ffd2a0', '8fb4ff', 'e0440e', '3a1405', 'ff8a2a'], // 5 nixie tube
+  ['a49aff', 'eef17c', 'ffffff', '35287a', '70a4b2', 'e4e1ff', 'eef17c', 'ffffff', '70a4b2', '4b3fa0', 'a49aff'], // 6 commodore 64
+  ['ff1f1f', 'ff8a8a', 'ffd0d0', '0d0000', '8a0000', 'ffb0b0', 'ff8a8a', 'ffd0d0', 'ff4040', '3a0000', 'ff1f1f'], // 7 virtual boy
+  ['e8e8e8', '9a9a9a', 'ffffff', '000000', '777777', '',       '9a9a9a', 'ffffff', 'cccccc', '333333', 'e8e8e8'], // 8 black and white
+  ['d8ecff', 'ffd75e', 'ffffff', '0b3a75', '5fa8e8', 'ffffff', 'ffd75e', 'ffffff', '5fa8e8', '1b5aa5', 'd8ecff'], // 9 blueprint
+  ['55ffff', 'ff55ff', 'ffffff', '000000', '00aaaa', 'ffffff', 'ff55ff', 'ffffff', 'ffff55', '005555', '55ffff']  // 0 IBM CGA
+];
+const schemeObj = n => Object.fromEntries(KEYS.map((k, i) => [k, SCHEMES[n][i]]));
+// each original grey, and how strongly the text colour shows through in its place
+const TINTS = { '3c3c3c': 27, '4a4a4a': 34, '6a6a6a': 50, '484848': 33, '333': 22, '232323': 14, '6e6e6e': 52, '505050': 37, '383838': 25, '444': 31, 'd6d6d6': 88 };
+let scheme = 0, COL = {};
+function setColours(c, quiet) {
+  COL = { ...c }; dirty = true;
+  const root = document.documentElement.style, ink = c.text ? '#' + c.text : '';
+  KEYS.forEach((k, i) => VARS[i] && root.setProperty(VARS[i], '#' + c[k]));
+  for (const [grey, share] of Object.entries(TINTS))
+    ink ? root.setProperty('--c' + grey, `color-mix(in srgb, ${ink} ${share}%, var(--bg))`) : root.removeProperty('--c' + grey);
+  ink ? root.setProperty('--cf2f2f2', ink) : root.removeProperty('--cf2f2f2');
+  pageColours();
+  if (!quiet) syncURL();
+}
+function setScheme(n) { scheme = n; SFX.scheme(); setColours(schemeObj(n)); }
+const nextScheme = () => setScheme((scheme + 1 + Math.floor(Math.random() * (SCHEMES.length - 1))) % SCHEMES.length);
+
+// every toggle lives in the address, as  #main:c6ff00,hover:ff2e4d,...,sound:true,selection:x0.y0.x1.y1
+// so a link or reload brings the page back exactly as it was. #theme:2 (or the old #theme=2) loads a whole scheme.
+// keys a page does not know are carried along untouched, so the pages can hand each other their state
+let lastHash = '', wroteHash = '', urlT = 0, passthru = [];
+function syncURL() {
+  const parts = KEYS.map(k => `${k}:${COL[k] || 'none'}`);
+  parts.push('sound:' + (muted ? 'false' : 'true'), ...pageState());
+  if (picked) parts.push(`${SELKEY}:${picked.x0}.${picked.y0}.${picked.x1}.${picked.y1}`);
+  parts.push(...passthru);
+  const h = '#' + parts.join(',');
+  if (h === lastHash) return;
+  lastHash = h; clearTimeout(urlT); urlT = setTimeout(flushURL, 120); // history.replaceState is rate limited
+}
+function flushURL() {
+  clearTimeout(urlT);
+  if (wroteHash === lastHash) return;
+  wroteHash = lastHash;
+  try { history.replaceState(history.state, '', lastHash); } catch {}
+}
+const HEXRE = /^(?:[0-9a-f]{3}|[0-9a-f]{6})$/;
+function readURL() {
+  if (location.hash === wroteHash) return;
+  let raw = ''; try { raw = decodeURIComponent(location.hash.slice(1)); } catch {}
+  const own = new Set([...KEYS, 'theme', 'sound', SELKEY, ...PAGE_KEYS]), kv = {};
+  passthru = [];
+  for (const part of raw.split(/[,&]/)) {
+    const m = /^\s*([a-z_]+)\s*[:=]\s*(.*?)\s*$/i.exec(part);
+    if (!m) continue;
+    const k = m[1].toLowerCase(), key = ALIAS[k] || k;
+    if (own.has(key)) kv[key] = m[2].toLowerCase().replace(/^#/, ''); else passthru.push(`${k}:${m[2]}`);
+  }
+  let base = null;
+  if (/^\d$/.test(kv.theme || '')) { scheme = (+kv.theme + 9) % 10; base = SCHEMES[scheme]; }
+  const c = {};
+  KEYS.forEach((k, i) => {
+    const v = kv[k] || '';
+    c[k] = v === 'none' ? '' : HEXRE.test(v) ? (v.length === 3 ? [...v].map(d => d + d).join('') : v) : base ? base[i] : COL[k];
+  });
+  setColours(c, true);
+  if (kv.sound !== undefined) muted = /^(false|flse|0|off|no)$/.test(kv.sound);
+  pageRead(kv);
+  const s = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(kv[SELKEY] || '');
+  picked = null; touchSel = false;
+  if (s && ROWS) {
+    const [x0, y0, x1, y1] = s.slice(1).map(Number);
+    if (x0 < COLS && y0 < ROWS && x1 > x0 && y1 > y0) picked = { x0, y0, x1: Math.min(x1, COLS), y1: Math.min(y1, ROWS) };
+  }
+  dirty = true; lines = [];
+}
+addEventListener('hashchange', readURL);
+
+// hold Space to freeze the page; number keys pick a scheme
+let frozen = false;
+addEventListener('keydown', e => {
+  if (typing(e)) return;
+  if (e.key === 'C' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !ask) { e.preventDefault(); NAV[1](); return; }
+  if (e.code === 'Space') { e.preventDefault(); setFrozen(true); } // no page jump
+  const digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
+  if (digit && !e.ctrlKey && !e.metaKey && !e.altKey) setScheme((+digit[1] + 9) % 10);
+});
+addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); setFrozen(false); } });
+addEventListener('blur', () => setFrozen(false));
+function setFrozen(on) {
+  if (on === frozen) return;
+  frozen = on;
+  document.documentElement.classList.toggle('frozen', on);
+  // on release, catch the highlights up with wherever the cursor is now
+  if (!on && mouse) point(...mouse);
+  cursor();
+}
+const onCode = (x, y) => {
+  const top = Math.floor((ROWS - CODE.length) / 2) - pad;
+  return Math.abs(x - (COLS >= 84 ? 1 : 0)) <= 1 && y >= top && y < top + CODE.length;
+};
+el.addEventListener('dblclick', e => {
+  if (!onCode(...cell(e))) return;
+  nextScheme();
+});
+
+// block highlight: dragging selects a rectangle of characters (mouse only); Ctrl+C copies it
+let marquee = null, picked = null, touchSel = false;
+const gridAt = e => {
+  const [x, y] = cell(e);
+  return [Math.max(0, Math.min(COLS - 1, x)), Math.max(0, Math.min(ROWS - 1, y + pad))];
+};
+addEventListener('pointerdown', e => {
+  if (e.button || e.pointerType !== 'mouse') return;
+  picked = null; touchSel = false; dirty = true; syncURL();
+  const [x, y] = cell(e);
+  if (ask || !pageOwns(x, y)) marquee = { at: gridAt(e), px: e.pageX, py: e.pageY };
+});
+addEventListener('pointermove', e => {
+  if (!marquee || (!picked && Math.hypot(e.pageX - marquee.px, e.pageY - marquee.py) < 4)) return;
+  const [ax, ay] = marquee.at, [bx, by] = gridAt(e);
+  picked = { x0: Math.min(ax, bx), x1: Math.max(ax, bx) + 1, y0: Math.min(ay, by), y1: Math.max(ay, by) + 1 };
+  dragged = dirty = true;
+});
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { marquee = null; syncURL(); });
+addEventListener('resize', () => { picked = null; touchSel = false; syncURL(); });
+// exactly what is on screen inside the highlight, blur included, with the cursor lifted off
+function pickedText() {
+  const page = G.map(row => row.slice());
+  if (under && page[under.y]) page[under.y][under.x] = under.ch;
+  return page.slice(picked.y0, picked.y1).map(row => row.slice(picked.x0, picked.x1).join('')).join('\n');
+}
+// already copied; answering yes copies it again without the dots. this takes the place of any popup already open
+const afterCopy = text => openPopup('replace background with blank space?', [['yes', () => copyString(text.replace(/·/g, ' '))], ['no']]);
+addEventListener('copy', e => {
+  if (writing) return;
+  e.preventDefault();
+  if (!picked) {
+    // nothing highlighted and no popup: the whole page's string, codes and all
+    if (!ask) { e.clipboardData.setData('text/plain', UI); SFX.soft(); }
+    return;
+  }
+  const text = pickedText();
+  e.clipboardData.setData('text/plain', text);
+  afterCopy(text);
+});
+// touch has no Ctrl+C: a touch selection gets  [ copy ] [ all ]  written into the grid beside it
+const copyBtns = () => {
+  if (!picked || !touchSel) return [];
+  const labels = ['[ copy ]', '[ all ]'], width = labels.join(' ').length, bottom = vtop + VIEW - 1;
+  const y = [picked.y1 + 1, picked.y0 - 2, picked.y0].find(v => v >= vtop && v <= bottom && v >= 0 && v < ROWS);
+  if (y === undefined) return [];
+  let x = Math.max(0, Math.min(picked.x0, COLS - (BAR ? 3 : 0) - width));
+  return labels.map(label => { const b = { x, y, label }; x += label.length + 1; return b; });
+};
+const copyHit = (x, y) => copyBtns().findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
+const drawCopy = () => copyBtns().forEach(b => put(b.x, b.y - pad, b.label, 'hv bt pp'));
+
+
+// behind a popup, each character is swapped for a soft one of about the same weight; colours stay
+const BLUR = true; // false turns it off
+const inkOf = ch => ch === ' ' ? 0 : ".'`,-_·".includes(ch) ? 0.2 : ':;^"~|!/\\()<>[]{}+=*irlv'.includes(ch) ? 0.45 : '#@%&$MWBNHQRDE08'.includes(ch) ? 1 : 0.7;
+function blur() {
+  if (!ask || !BLUR) return;
+  const ink = G.map(row => row.map(inkOf));
+  G.forEach((row, y) => row.forEach((ch, x) => {
+    if (ch === ' ') return;
+    let near = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (i || j) near += ink[y + j]?.[x + i] || 0;
+    // mostly its own weight, softened by what surrounds it
+    const v = ink[y][x] * 0.65 + near / 8 * 0.35;
+    row[x] = v < 0.45 ? '░' : v < 0.68 ? '▒' : '▓';
+    K[y][x] += ' bl';
+  }));
+}
+
+// popups are written into the grid like everything else, so the page stays one string
+let ask = null, askAt = -1; // the open popup, and which of its buttons the cursor is on
+function openPopup(question, buttons) {
+  ask = { question, buttons }; askAt = -1;
+  picked = null; touchSel = false; syncURL(); // the text is already taken, so the highlight goes
+  marquee = null; clearLit(); overCode = false; dirty = true;
+  SFX.soft();
+}
+function closePopup(i) {
+  const action = ask.buttons[i]?.[1];
+  ask = null; askAt = -1; dirty = true;
+  if (action) action();
+}
+// centred on what is on screen; x and y are grid cells
+function popupShape() {
+  const seen = Math.min(COLS, Math.floor((document.documentElement.clientWidth || innerWidth) / (fs * CW))) - (BAR ? 3 : 0);
+  const w = ask.question.length + 6, h = 7;
+  const x = Math.max(0, Math.floor((seen - w) / 2)), y = Math.max(0, vtop + Math.floor((Math.min(VIEW, ROWS) - h) / 2));
+  const labels = ask.buttons.map(([name]) => `[ ${name} ]`);
+  let at = x + Math.floor((w - labels.join('    ').length) / 2);
+  return { x, y, w, h, buttons: labels.map(label => { const b = { x: at, y: y + 4, label }; at += label.length + 4; return b; }) };
+}
+const popupButton = e => {
+  const [x, y] = cell(e);
+  return popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
+};
+function popup() {
+  if (!ask) return;
+  const { x, y, w, h, buttons } = popupShape();
+  const write = (px, py, t, c) => put(px, py - pad, t, c + ' pp');
+  for (let r = 0; r < h; r++) {
+    const end = r === 0 || r === h - 1, edge = r === 0 ? '.' : "'";
+    write(x, y + r, end ? edge + '-'.repeat(w - 2) + edge : '|' + ' '.repeat(w - 2) + '|', 'r br');
+  }
+  write(x + 3, y + 2, ask.question, 'w');
+  buttons.forEach((b, i) => [...b.label].forEach((ch, k) => write(b.x + k, b.y, ch, (i !== askAt ? 'd' : /[a-z]/.test(ch) ? 'hw' : 'hv') + ' bt')));
+}
+// while a popup is open, clicks and its keys belong to it; dragging still highlights (runs first: capture)
+// (taps are handled on pointerup, below: a click is lost when the page redraws under the press)
+addEventListener('keydown', e => {
+  if (!ask || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (key === 'escape') closePopup(-1);
+  else if (key === 'y' || key === 'enter') { e.preventDefault(); closePopup(0); }
+  else if (key === 'n') closePopup(1);
+});
+
+
+// a tap or click is judged on pointerup. the browser's own click is never sent if the text under the
+// press was redrawn before release, which is why a popup sometimes ignored the first click
+let press = null, tp = null, lastCodeTap = 0, fadeT = 0;
+// touch shows the same hover and cursor effects as the mouse, for a moment after the finger lifts
+function fadeTouch() {
+  clearTimeout(fadeT);
+  fadeT = setTimeout(() => {
+    if (down || grab || tp) return;
+    mouse = null; clearLit(); askAt = -1; dirty = true; cursor();
+  }, 260);
+}
+addEventListener('pointerdown', e => {
+  press = e.button || onBar(e) ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, far: false };
+  if (e.pointerType === 'mouse') return;
+  clearTimeout(fadeT);
+  if (e.button || onBar(e) || ask || tp) return;
+  const [x, y] = cell(e);
+  if (copyHit(x, y) >= 0) return;
+  picked = null; touchSel = false; dirty = true; syncURL();
+  if (grab || pageOwns(x, y)) return; // a press on the logo, or a slider, is the page's
+  // tap and drag scrolls; press and hold, then drag, highlights a block
+  tp = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, mode: null, acc: 0 };
+  tp.timer = setTimeout(() => {
+    if (!tp || tp.mode) return;
+    tp.mode = 'select'; touchSel = true;
+    const at = gridAt({ clientX: tp.x, clientY: tp.y });
+    marquee = { at, px: tp.x0, py: tp.y0 };
+    picked = { x0: at[0], x1: at[0] + 1, y0: at[1], y1: at[1] + 1 };
+    dragged = dirty = true; navigator.vibrate?.(12); SFX.soft();
+  }, 380);
+}, true);
+addEventListener('pointermove', e => {
+  if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) >= 8) press.far = true;
+  if (!tp || e.pointerId !== tp.id) return;
+  if (!tp.mode && Math.hypot(e.clientX - tp.x0, e.clientY - tp.y0) >= 8) {
+    clearTimeout(tp.timer); tp.mode = 'scroll';
+    mouse = null; clearLit(); dirty = true; cursor();
+  }
+  if (tp.mode === 'scroll') {
+    tp.acc -= e.clientY - tp.y;
+    const rows = Math.trunc(tp.acc / fs);
+    if (rows) { tp.acc -= rows * fs; scrollRows(rows); }
+  }
+  tp.x = e.clientX; tp.y = e.clientY;
+});
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => {
+  down = false;
+  const p = press, mode = tp && e.pointerId === tp.id ? tp.mode : null;
+  if (tp && e.pointerId === tp.id) { clearTimeout(tp.timer); tp = null; }
+  press = null;
+  if (e.pointerType !== 'mouse') fadeTouch();
+  if (e.type !== 'pointerup' || !p || e.pointerId !== p.id || p.far || mode) return;
+  tapAt(e);
+}, true);
+function tapAt(e) {
+  const [x, y] = cell(e);
+  if (ask) {
+    // a press on a button answers, and one outside the box cancels
+    const i = popupButton(e), box = popupShape();
+    if (i >= 0 || x < box.x || x >= box.x + box.w || y + pad < box.y || y + pad >= box.y + box.h) {
+      if (i < 0) { picked = null; syncURL(); }
+      closePopup(i);
+    }
+    return;
+  }
+  if (dragged) return; // that was a highlight or a spin
+  const c = copyHit(x, y);
+  if (c === 0) { const text = pickedText(); toClipboard(text).then(ok => ok && afterCopy(text)); return; }
+  if (c === 1) { toClipboard(UI).then(ok => ok && SFX.soft()); return; }
+  if (e.pointerType !== 'mouse' && onCode(x, y)) { // a double tap on the code changes colour, as a double click does
+    if (e.timeStamp - lastCodeTap < 350) { lastCodeTap = 0; nextScheme(); } else lastCodeTap = e.timeStamp;
+    return;
+  }
+  if (onNav(x, y)) NAV[1]();
+  else if (onSound(x, y)) toggleSound();
+  else pageTap(e, x, y);
+}
+
+// on touch screens, a drag that starts on something the page owns (the logo, a slider) does not scroll
+el.addEventListener('touchstart', e => {
+  const [x, y] = cell(e.touches[0]);
+  if (onBar(e.touches[0]) || pageOwns(x, y)) e.preventDefault();
+}, { passive: false });
+document.documentElement.addEventListener('pointerleave', e => {
+  if (grab || e.pointerType !== 'mouse') return;
+  mouse = null; if (!barHeld) barY = null; if (!frozen) clearLit(); dirty = true; cursor();
+});
+
+// ===== PAGE =====
+let cards, logoAt, spin = 0, hover = -1, logoLit = false, w = [0, 0, 0];
+// name, link ('' until the page exists), 5-line logo
+const D = [
+  ['CowCut','https://example.com',[' ____','|____|','  ||']],
+  ['Animation','https://example.com',[' ____','| |> |',' ----']],
+  ['Sound','https://example.com',['  ___',' |  |','()  ()']],
+  ['SlugYard','https://example.com',[' ______','| + oo |',' \\/  \\/']],
+  ['Yummers','https://example.com',['_/\\/\\_','\\    /',' |__|']],
+  ['Store','https://example.com',['  __',' |__|','[____]']],
+  ['SheathLine','https://example.com',[' _n__','| () |','\'----\'']],
+  ['x','https://example.com',['  /\\',' /  \\','/____\\']]
+];
 
 // orientation is a quaternion [w, x, y, z]; turns are rotation vectors (axis * angle) in screen space
 const qmul = ([a, b, c, d], [e, f, g, h]) => [a*e - b*f - c*g - d*h, a*f + b*e + c*h - d*g, a*g - b*h + c*e + d*f, a*h + b*g - c*f + d*e];
@@ -250,8 +887,6 @@ const matrix = ([a, b, c, d]) => [
   [2*(b*c + a*d), 1 - 2*(b*b + d*d), 2*(c*d - a*b)],
   [2*(b*d - a*c), 2*(c*d + a*b), 1 - 2*(b*b + c*c)]];
 let q = [1, 0, 0, 0];
-const put = (x, y, t, c) => { const g = G[y + pad], k = K[y + pad]; if (g) for (let i = 0; i < t.length; i++) if (x + i >= 0 && x + i < COLS) { g[x + i] = t[i]; k[x + i] = c; } };
-const mid = (y, t, c) => put(Math.floor((COLS - t.length) / 2), y, t, c);
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 // is a point inside the outline? (even-odd rule)
@@ -275,6 +910,7 @@ for (let i = 0; i < 28; i++) {
 const coin = pts => pts.map(([x, y]) => [(x - 927) * 12.5 / 418, (y - 521) * 12.5 / 418]);
 const EMBLEM = coin([[560, 690], [860, 270], [885, 248], [975, 248], [1000, 270], [1292, 682], [1135, 682], [935, 392], [902, 418], [1095, 685], [932, 685], [830, 535], [718, 690]]);
 let emblem = false;
+function setEmblem(v) { emblem = v; dirty = true; syncURL(); }
 function logo() {
   const tick = Math.floor(performance.now() / 45); // one clock reading per frame
   const W = 44, H = 26, R = 12.5, z = [], M = matrix(q), f = 1, front = M[2][2] >= 0;
@@ -357,235 +993,12 @@ function card(i) {
   const aw = Math.max(...art.map(a => a.length));
   art.forEach((a, k) => put(x + Math.floor((12 - aw) / 2), y + 2 + k, a.padEnd(aw), (lit ? 'hw' : 'l') + ' an ic'));
 }
-// VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V36';
-const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
-let session;
-try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
-catch { session = code(); }
-const CODE = `${VERSION}-${session}-${code()}`;
-// live, real readouts in dark grey behind everything else
-const BYTES = (document.documentElement.outerHTML || '').length;
-let ready = '--';
-function backdrop() {
-  // version-session-random, one character per row down the left edge
-  const top = Math.floor((ROWS - CODE.length) / 2) - pad;
-  [...CODE].forEach((ch, i) => put(COLS >= 84 ? 1 : 0, top + i, ch, 'bg'));
-  if (ready === '--') {
-    const end = self.performance?.getEntriesByType?.('navigation')[0]?.domContentLoadedEventEnd;
-    if (end) ready = Math.round(end) + ' ms';
-  }
-  const left = [
-    `viewport ${innerWidth}x${innerHeight}`,
-    `pixel ratio ${+(self.devicePixelRatio || 1).toFixed(2)}`,
-    `grid ${COLS}x${ROWS}`,
-    `chars ${COLS * ROWS}`,
-    `type ${fs.toFixed(1)}px mono`
-  ];
-  const right = [
-    `speed ${speed.toFixed(1)} rad/s`,
-    `page ${(BYTES / 1024).toFixed(1)} kb`,
-    `ready ${ready}`,
-    `time ${new Date().toTimeString().slice(0, 8)}`,
-    `quat ${q[0].toFixed(2)} ${q[1].toFixed(2)}`,
-    `     ${q[2].toFixed(2)} ${q[3].toFixed(2)}`
-  ];
-  left.forEach((t, i) => put(1, 4 - pad + i, t, 'bg'));
-  right.forEach((t, i) => put(COLS - 1 - (BAR ? 3 : 0) - t.length, 4 - pad + i, t, 'bg'));
-}
-// footer marks: abstract emblems, and every claim is true of this file
-const MARKS = [
-  ['HTML5',       [' \\=====/ ', '  \\ 5 /  ', '   \\_/   ']],
-  ['UTF-8',       ['  [01]   ', ' [10][11]', '  [01]   ']],
-  ['NO COOKIES',  ['  .-/-.  ', ' ( /   ) ', "  /-'-'  "]],
-  ['NO TRACKERS', ['  _\\__   ', ' <_(\\)_> ', '      \\  ']],
-  ['NO ID',   ['  +--/+  ', '  | / |  ', '  +/--+  ']]
-];
-function footer() {
-  const rows = COLS >= 84 ? [MARKS] : [MARKS.slice(0, 3), MARKS.slice(3)];
-  let y = ROWS - pad - 4 - rows.length * 5;
-  for (const set of rows) {
-    let x = Math.floor((COLS - (set.length * 14 - 3)) / 2);
-    for (const [label, art] of set) {
-      art.forEach((a, k) => put(x + 1, y + k, a, 'k ic'));
-      put(x + Math.floor((11 - label.length) / 2), y + 3, label, 'k');
-      x += 14;
-    }
-    y += 5;
-  }
-  mid(y, 'no third-party files are loaded.', 'k');
-  mid(y + 1, "(c) 2026 oSzoukaua", 'k');
-}
 
-// shades are fixed to screen positions: random per visit, so nothing flickers
-const GRAIN = Array.from({ length: 4093 }, () => Math.floor(Math.random() * 6));
-// THE WHOLE SCREEN AS ONE STRING
-//   <:name>  change colour (a CSS class above); <:> goes back to none
-//   <X/n>    the character X, n times in a row (only used when shorter than writing it out)
-//   <<       a literal "<"
-//   newline  next row (colour starts again at none)
-// The per-character grain is not stored: it depends only on position, so render() adds it.
-let UI = '';
-const pack = (ch, n) => {
-  if (ch === '<') return '<<'.repeat(n);
-  const code = `<${ch}/${n}>`;
-  return code.length < n ? code : ch.repeat(n);
-};
-function encode() {
-  return G.map((row, y) => {
-    let out = '', colour = '', ch = '', n = 0;
-    for (let x = 0; x < COLS; x++) {
-      let c = K[y][x];
-      // a blank only shows its colour when highlighted, so otherwise it joins what came before
-      if (row[x] === ' ' && !/\b(hv|hw|sel)\b/.test(c) && !/\b(hv|hw|sel)\b/.test(colour)) c = colour;
-      if (c !== colour || row[x] !== ch) {
-        if (n) out += pack(ch, n);
-        if (c !== colour) out += `<:${colour = c}>`;
-        ch = row[x]; n = 0;
-      }
-      n++;
-    }
-    return out + pack(ch, n);
-  }).join('\n');
-}
-const TOKEN = /<(?:(<)|([^<])\/(\d+)>|:([^>]*)>)|([^<])/g;
-const ESC = { '<': '&lt;', '>': '&gt;', '&': '&amp;' };
-// returns the row's html in blocks of BLOCK columns, so an unchanged block is left alone on screen
-const BLOCK = 16;
-function decode(row, y) {
-  const blocks = [];
-  let html = '', colour = '', run = '', same = '', shade = 0, x = 0;
-  // characters in a row with the same shade and kind share one wrapper
-  let low = false;
-  const group = () => {
-    if (!same) return;
-    const shaded = shade ? `<span class="v${shade}">${same}</span>` : same;
-    run += low ? `<span class="u">${shaded}</span>` : shaded;
-    same = '';
-  };
-  const flush = () => { group(); html += colour && run ? `<span class="${colour}">${run}</span>` : run; run = ''; };
-  for (const [, lt, rep, n, cls, plain] of row.matchAll(TOKEN)) {
-    if (cls !== undefined) { flush(); colour = cls; continue; }
-    const ch = lt || rep || plain, safe = ESC[ch] || ch, flat = ch === ' ' || /\b(o|num)\b/.test(colour), under = ch === '_';
-    for (let i = +n || 1; i > 0; i--, x++) {
-      if (x && x % BLOCK === 0) { flush(); blocks.push(html); html = ''; }
-      const v = flat ? 0 : GRAIN[(y * 263 + x) % GRAIN.length];
-      if (v !== shade || under !== low) { group(); shade = v; low = under; }
-      same += safe;
-    }
-  }
-  flush();
-  blocks.push(html);
-  return blocks;
-}
-// draws the string; only the blocks that changed are touched
-let shown = [];
-function render(text) {
-  const rows = text.split('\n');
-  while (el.children.length > rows.length) el.lastChild.remove();
-  while (el.children.length < rows.length) el.appendChild(document.createElement('div'));
-  lines.length = shown.length = rows.length;
-  rows.forEach((row, y) => {
-    if (row === lines[y]) return;
-    const line = el.children[y], blocks = decode(row, y);
-    // lines[y] is cleared on resize: start that row again
-    if (lines[y] === undefined || line.children.length !== blocks.length) {
-      line.innerHTML = blocks.map(b => `<span>${b}</span>`).join('');
-    } else blocks.forEach((b, i) => { if (b !== shown[y][i]) line.children[i].innerHTML = b; });
-    lines[y] = row; shown[y] = blocks;
-  });
-}
-// the selection's size in cells, just outside each edge: width above and below, height down each side
-function sizes() {
-  if (!picked) return;
-  const { x0, x1, y0, y1 } = picked;
-  const across = String(x1 - x0), down = String(y1 - y0);
-  const ax = x0 + Math.floor((x1 - x0 - across.length) / 2), dy = y0 + Math.floor((y1 - y0 - down.length) / 2);
-  // dimension lines run the length of each edge, capped where there's room
-  const line = (n, start, body, end) => Array.from({ length: n }, (_, i) => n > 2 && i === 0 ? start : n > 2 && i === n - 1 ? end : body);
-  const flat = line(x1 - x0, '|', '-', '|').join(''), tall = line(y1 - y0, '-', '|', '-');
-  for (const y of [y0 - 1, y1]) put(x0, y - pad, flat, 'num');
-  for (const x of [x0 - 1, x1]) tall.forEach((ch, k) => put(x, y0 + k - pad, ch, 'num'));
-  // the numbers sit on top of the lines
-  for (const y of [y0 - 1, y1]) put(ax, y - pad, across, 'num');
-  for (const x of [x0 - 1, x1]) [...down].forEach((digit, k) => put(x, dy + k - pad, digit, 'num'));
-}
-function paint() {
-  if (G.length !== ROWS || G[0].length !== COLS) {
-    G = Array.from({ length: ROWS }, () => Array(COLS));
-    K = Array.from({ length: ROWS }, () => Array(COLS));
-  }
-  for (let y = 0; y < ROWS; y++) { G[y].fill(' '); K[y].fill(''); }
-  backdrop(); footer(); links();
-  mid(1, "oSzoukaua's:", 'w');
-  mid(2, '{ pick a division }', 'r');
-  mid(3, soundLabel(), soundLit ? 'hv bt' : 'd bt');
-  // on hover the words turn white, and the brackets and colon stay red
-  if (soundLit) G[3 + pad].forEach((ch, x) => { if (K[3 + pad][x] === 'hv bt' && /[a-z]/.test(ch)) K[3 + pad][x] = 'hw bt'; });
-  logo();
-  cards.forEach((_, i) => card(i));
-  blur();
-  popup();
-  if (picked) for (const row of K.slice(picked.y0, picked.y1))
-    for (let x = picked.x0; x < Math.min(picked.x1, COLS); x++) row[x] += ' sel';
-  sizes();
-  scrollbar();
-  cursor_();
-  // every blank cell gets a faint dot, written into the string like anything else
-  G.forEach((row, y) => row.forEach((ch, x) => {
-    if (ch !== ' ') return;
-    const c = K[y][x];
-    if (!c) { row[x] = '·'; K[y][x] = 'o'; }
-    else if (!/\b(hv|hw|sbh|pp)\b/.test(c)) { row[x] = '·'; K[y][x] = /\bsel\b/.test(c) ? c + ' o' : 'o'; }
-  }));
-  render(UI = encode());
-}
-// the cursor is just another character in the string
-let barY = null, barHeld = false; // mouse height over the scrollbar, and whether it's pressed
-function cursor() { el.style.cursor = barY !== null || mouse ? 'none' : 'auto'; dirty = true; }
-let under = null; // what the cursor is covering
-function cursor_() {
-  under = null;
-  const onBar = barY !== null;
-  if (!onBar && !mouse) return;
-  // * normally, O over anything clickable, X while holding on
-  const glyph = grab || barHeld ? 'X' : ask ? (onBar || askAt >= 0 ? 'O' : '*') : onBar || overCode || (frozen ? mouse && (boxAt(...mouse) >= 0 || onLogo(...mouse)) : hover >= 0 || logoLit) ? 'O' : '*';
-  const x = onBar ? BX + 1 : mouse[0];
-  const y = onBar ? Math.floor((scrollY + barY) / fs) : mouse[1] + pad;
-  if (G[y] && x >= 0 && x < COLS) { // only a blank that would have been a dot counts as one: spaces in a lit button don't
-    const dot = G[y][x] === ' ' && !/\b(hv|hw|sbh|pp)\b/.test(K[y][x]);
-    under = { x, y, ch: dot ? '·' : G[y][x] }; G[y][x] = glyph; K[y][x] = /\b(sel|hv|hw)\b/.test(K[y][x]) ? K[y][x] + (dot ? ' o m' : ' m') : 'm'; }
-}
-
-function cell(e) {
-  const b = el.getBoundingClientRect();
-  return [Math.floor((e.clientX - b.left) / (b.width / COLS)), Math.floor((e.clientY - b.top) / (b.height / ROWS)) - pad];
-}
-const boxAt = (x, y) => cards.findIndex(c => x >= c.x && x < c.x + 12 && y >= c.y && y < c.y + 7);
-const onLogo = (x, y) => Math.hypot((x + 0.5 - logoAt.x - 22) * CW, y + 0.5 - logoAt.y - 13) <= 13.5;
-let overCode = false, soundLit = false;
-// hit-test only; the next animation frame does any redrawing
-let dirty = true;
-function point(x, y) {
-  // with a popup open, only its buttons light up
-  if (ask) {
-    const i = popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
-    if (i !== askAt) { askAt = i; dirty = true; if (i >= 0) SFX.hover(); }
-    return;
-  }
-  overCode = onCode(x, y) || onSound(x, y);
-  if (frozen) return; // highlights hold still; the cursor carries on
-  const lit = !!grab || onLogo(x, y), h = grab ? -1 : boxAt(x, y);
-  const snd = !grab && onSound(x, y);
-  if ((h >= 0 && h !== hover) || (snd && !soundLit)) SFX.hover();
-  if (snd !== soundLit) { soundLit = snd; dirty = true; }
-  if (lit !== logoLit || h !== hover) { logoLit = lit; hover = h; dirty = true; }
-}
 // turn the ring to face a point on screen
 let aimYaw = 0, aimPitch = 0;
 function aim(e) {
   const b = el.getBoundingClientRect(), cw = b.width / COLS, ch = b.height / ROWS;
-  const dx = e.clientX - b.left - (logoAt.x + 22) * cw, dy = e.clientY - b.top - (logoAt.y + pad + 13) * ch;
+  const dx = e.clientX - b.left - (logoAt.x + 22) * cw, dy = e.clientY - b.top - (logoAt.y + pad + 13 - vtop) * ch;
   aimYaw = 1.3 * Math.atan(dx / 550); aimPitch = 1.3 * Math.atan(dy / 550);
 }
 // a random spot to face is always stored, so the moment the cursor is gone there is somewhere to turn
@@ -616,260 +1029,12 @@ function wander(dt) {
   const k = 1 - Math.exp(-dt / 0.16);
   aimYaw += (idle[0] + twitch[0] - aimYaw) * k; aimPitch += (idle[1] + twitch[1] - aimPitch) * k;
 }
-// the scrollbar from BUNPIT, written into the string at whatever rows are on screen
-let sbGrab = null;
-const thumb = () => {
-  const n = Math.max(4, Math.floor(innerHeight / fs)), track = n - 2, all = ROWS * fs;
-  const size = Math.min(track, Math.max(2, Math.round(track * innerHeight / all))), max = Math.max(1, all - innerHeight);
-  return { n, size, room: track - size, max, pos: (track - size) * Math.max(0, Math.min(1, scrollY / max)) };
-};
-function scrollbar() {
-  if (!BAR) return;
-  const { n, size, pos } = thumb(), top = 1 + Math.round(pos), first = Math.round(scrollY / fs);
-  for (let r = 0; r < n; r++) {
-    const y = first + r;
-    if (!G[y]) continue;
-    const [text, c] = r === 0 ? ['/^\\', 'w'] : r === n - 1 ? ['\\v/', 'w'] : r >= top && r < top + size ? ['[#]', 'l'] : ['|.|', 'd'];
-    const lit = !frozen && barY !== null && Math.floor(barY / fs) === r;
-    for (let i = 0; i < 3; i++) { G[y][BX + i] = text[i]; K[y][BX + i] = lit ? 'sbh' : c; }
-  }
-}
-const onBar = e => BAR && e.clientX - el.getBoundingClientRect().left >= BX * fs * CW;
-const sbMove = y => { const { room, max } = thumb(); scrollTo(0, (y / fs - 1 - sbGrab) / Math.max(1, room) * max); };
-// these run first (capture), so a press on the scrollbar never reaches the page underneath
-addEventListener('pointerdown', e => {
-  if (e.button || grab || !onBar(e)) return;
-  e.preventDefault(); e.stopPropagation();
-  if (e.pointerType === 'mouse') { barHeld = true; barY = e.clientY; mouse = null; el.setPointerCapture(e.pointerId); cursor(); }
-  const { n, size, pos } = thumb(), row = Math.floor(e.clientY / fs);
-  SFX.step();
-  if (row < 1 || row >= n - 1) return scrollBy(0, (row < 1 ? -3 : 3) * fs);
-  const inside = e.clientY / fs - 1 - pos;
-  sbGrab = inside >= 0 && inside < size ? inside : size / 2;
-  el.setPointerCapture(e.pointerId); sbMove(e.clientY);
-}, true);
-addEventListener('pointermove', e => {
-  if (grab || (sbGrab === null && !barHeld && (e.buttons || !onBar(e)))) { if (barY !== null) { barY = null; cursor(); } return; }
-  e.stopPropagation(); mouse = null; barY = e.pointerType === 'mouse' ? e.clientY : null; cursor();
-  if (sbGrab !== null) sbMove(e.clientY);
-}, true);
-for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => {
-  if (sbGrab === null && !barHeld) return;
-  sbGrab = null; barHeld = false; cursor();
-}, true);
-addEventListener('scroll', () => {
-  dirty = true;
-  if (mouse && last) { mouse = cell(last); if (!ask) point(...mouse); cursor(); }
-}, { passive: true });
 
-// grab the logo and fling it: each fling in the same direction adds to the last
+// each fling in the same direction adds to the last
 const TURN = 0.012, MAX = 200, PULL = 14, ASSIST = 0.4, DRAG = 0.6;
 // PULL: strength of the tug. ASSIST: share of it that helps when heading toward the cursor. DRAG: friction.
 let free = false, flung = [0, 0, 0]; // the last fling's direction
 const RAINBOW_ON = 130, RAINBOW_OFF = 85, FADE_FROM = 40, FADE_TO = 115;
-let last = null; // latest pointer event, to re-find the cell after a scroll
-addEventListener('pointermove', e => {
-  barY = null; last = e;
-  if (grab) {
-    if (e.pointerId !== grab.id) return;
-    const dx = (e.clientX - grab.x) * TURN, dy = (e.clientY - grab.y) * TURN, t = e.timeStamp;
-    turn([-dy, dx, 0]); grab.x = e.clientX; grab.y = e.clientY;
-    grab.trail.push([t, dx, dy]);
-    if (Math.hypot(e.clientX - grab.x0, e.clientY - grab.y0) >= 8) grab.far = true;
-    while (t - grab.trail[0][0] > 100) grab.trail.shift();
-    if (Math.abs(dx) + Math.abs(dy) > 0) dirty = dragged = true;
-  }
-  aim(e);
-  mouse = e.pointerType === 'mouse' ? cell(e) : null;
-  if (mouse && !down) point(...mouse);
-  cursor();
-});
-addEventListener('pointerdown', e => {
-  if (e.button || grab) return;
-  down = true; dragged = false;
-  const [x, y] = cell(e);
-  if (!frozen && !ask && onLogo(x, y) && boxAt(x, y) < 0) {
-    e.preventDefault();
-    // catching it stops it, but remembers its speed for the next fling
-    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, w: w, trail: [] };
-    SFX.grab();
-    grab.chain = e.timeStamp - lastTap < (taps > 2 ? RUN_GAP : TAP_GAP);
-    if (grab.chain && pending) { clearTimeout(pending); pending = 0; grab.held = true; }
-    w = [0, 0, 0]; logoLit = true; hover = -1; dirty = true;
-    mouse = e.pointerType === 'mouse' ? [x, y] : null; cursor();
-  } else aim(e);
-});
-// ten colour schemes, on keys 1-9 then 0: [main, hover, cursor, background, mixed into one spoke shade, text]
-// a sixth value also tints the greys to match; the two without it keep the plain greys
-const SCHEMES = [
-  ['#c6ff00', '#ff2e4d', '#ff00ff', '#050505', '#00ff66'],            // 1 default greenyellow
-  ['#33ff66', '#b6ffc8', '#eaffef', '#010501', '#00a83a', '#c8ffd5'], // 2 green terminal
-  ['#ffb000', '#ffd978', '#fff0c8', '#080503', '#c46a00', '#ffe2a0'], // 3 amber terminal
-  ['#1D2D27', '#1D2D27', '#1D2D27', '#575b15', '#1D2D27', '#1D2D27'], // 4 game boy
-  ['#ff8a2a', '#ffd2a0', '#8fb4ff', '#120705', '#e0440e', '#ffd9b0'], // 5 nixie tube, with its blue glow
-  ['#a49aff', '#eef17c', '#ffffff', '#35287a', '#70a4b2', '#e4e1ff'], // 6 commodore 64
-  ['#ff1f1f', '#ff8a8a', '#ffd0d0', '#0d0000', '#8a0000', '#ffb0b0'], // 7 virtual boy
-  ['#e8e8e8', '#9a9a9a', '#ffffff', '#000000', '#777777'],            // 8 black and white
-  ['#d8ecff', '#ffd75e', '#ffffff', '#0b3a75', '#5fa8e8', '#ffffff'], // 9 blueprint
-  ['#55ffff', '#ff55ff', '#ffffff', '#000000', '#00aaaa', '#ffffff']  // 0 IBM CGA
-];
-// each original grey, and how strongly the text colour shows through in its place
-const TINTS = { '3c3c3c': 27, '4a4a4a': 34, '6a6a6a': 50, '484848': 33, '333': 22, '232323': 14, '6e6e6e': 52, '505050': 37, '383838': 25, '444': 31, 'd6d6d6': 88 };
-let scheme = 0;
-function setScheme(n) {
-  scheme = n; dirty = true; SFX.scheme();
-  try { history.replaceState(history.state, '', '#theme=' + (n + 1) % 10); } catch {}
-  ['--a', '--a2', '--cur', '--bg', '--mix'].forEach((v, i) => document.documentElement.style.setProperty(v, SCHEMES[scheme][i]));
-  const root = document.documentElement.style, ink = SCHEMES[scheme][5];
-  for (const [grey, share] of Object.entries(TINTS))
-    ink ? root.setProperty('--c' + grey, `color-mix(in srgb, ${ink} ${share}%, var(--bg))`) : root.removeProperty('--c' + grey);
-  ink ? root.setProperty('--cf2f2f2', ink) : root.removeProperty('--cf2f2f2');
-}
-const nextScheme = () => setScheme((scheme + 1 + Math.floor(Math.random() * (SCHEMES.length - 1))) % SCHEMES.length);
-// the scheme lives in the address as #theme=1 to #theme=0 (matching the number keys), so links and reloads keep it
-function readScheme() {
-  const m = /^#theme=(\d)$/.exec(location.hash);
-  if (m && (+m[1] + 9) % 10 !== scheme) setScheme((+m[1] + 9) % 10);
-}
-addEventListener('hashchange', readScheme);
-readScheme();
-// hold Space to freeze the page; number keys pick a scheme
-let frozen = false;
-addEventListener('keydown', e => {
-  if (e.code === 'Space') { e.preventDefault(); setFrozen(true); } // no page jump
-  const digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
-  if (digit && !e.ctrlKey && !e.metaKey && !e.altKey) setScheme((+digit[1] + 9) % 10);
-});
-addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); setFrozen(false); } });
-addEventListener('blur', () => setFrozen(false));
-function setFrozen(on) {
-  if (on === frozen) return;
-  frozen = on;
-  document.documentElement.classList.toggle('frozen', on);
-  // on release, catch the highlights up with wherever the cursor is now
-  if (!on && mouse) point(...mouse);
-  cursor();
-}
-const onCode = (x, y) => {
-  const top = Math.floor((ROWS - CODE.length) / 2) - pad;
-  return Math.abs(x - (COLS >= 84 ? 1 : 0)) <= 1 && y >= top && y < top + CODE.length;
-};
-el.addEventListener('dblclick', e => {
-  if (!onCode(...cell(e))) return;
-  nextScheme();
-});
-// block highlight: dragging selects a rectangle of characters (mouse only); Ctrl+C copies it
-let marquee = null, picked = null;
-const gridAt = e => {
-  const [x, y] = cell(e);
-  return [Math.max(0, Math.min(COLS - 1, x)), Math.max(0, Math.min(ROWS - 1, y + pad))];
-};
-addEventListener('pointerdown', e => {
-  if (e.button || e.pointerType !== 'mouse') return;
-  picked = null; dirty = true;
-  const [x, y] = cell(e);
-  if (ask || !(onLogo(x, y) && boxAt(x, y) < 0)) marquee = { at: gridAt(e), px: e.pageX, py: e.pageY };
-});
-addEventListener('pointermove', e => {
-  if (!marquee || (!picked && Math.hypot(e.pageX - marquee.px, e.pageY - marquee.py) < 4)) return;
-  const [ax, ay] = marquee.at, [bx, by] = gridAt(e);
-  picked = { x0: Math.min(ax, bx), x1: Math.max(ax, bx) + 1, y0: Math.min(ay, by), y1: Math.max(ay, by) + 1 };
-  dragged = dirty = true;
-});
-for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => marquee = null);
-addEventListener('resize', () => picked = null);
-addEventListener('copy', e => {
-  if (writing) return;
-  e.preventDefault();
-  if (!picked) {
-    // nothing highlighted and no popup: the whole page's string, codes and all
-    if (!ask) { e.clipboardData.setData('text/plain', UI); SFX.soft(); }
-    return;
-  }
-  // a snapshot of the page as it is at this press, with the cursor lifted off
-  const page = G.map(row => row.slice());
-  if (under && page[under.y]) page[under.y][under.x] = under.ch;
-  // exactly what is on screen inside the highlight, blur included
-  const text = page.slice(picked.y0, picked.y1).map(row => row.slice(picked.x0, picked.x1).join('')).join('\n');
-  // copied straight away; answering yes copies it again without the dots
-  e.clipboardData.setData('text/plain', text);
-  // this takes the place of any popup already open
-  openPopup('replace background with blank space?', [
-    ['yes', () => copyString(text.replace(/·/g, ' '))],
-    ['no']
-  ]);
-});
-
-// behind a popup, each character is swapped for a soft one of about the same weight; colours stay
-const BLUR = true; // false turns it off
-const inkOf = ch => ch === ' ' ? 0 : ".'`,-_·".includes(ch) ? 0.2 : ':;^"~|!/\\()<>[]{}+=*irlv'.includes(ch) ? 0.45 : '#@%&$MWBNHQRDE08'.includes(ch) ? 1 : 0.7;
-function blur() {
-  if (!ask || !BLUR) return;
-  const ink = G.map(row => row.map(inkOf));
-  G.forEach((row, y) => row.forEach((ch, x) => {
-    if (ch === ' ') return;
-    let near = 0;
-    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (i || j) near += ink[y + j]?.[x + i] || 0;
-    // mostly its own weight, softened by what surrounds it
-    const v = ink[y][x] * 0.65 + near / 8 * 0.35;
-    row[x] = v < 0.45 ? '░' : v < 0.68 ? '▒' : '▓';
-    K[y][x] += ' bl';
-  }));
-}
-
-// popups are written into the grid like everything else, so the page stays one string
-let ask = null, askAt = -1; // the open popup, and which of its buttons the cursor is on
-function openPopup(question, buttons) {
-  ask = { question, buttons }; askAt = -1;
-  picked = null; // the text is already taken, so the highlight goes
-  marquee = null; hover = -1; logoLit = soundLit = overCode = false; dirty = true;
-  SFX.soft();
-}
-function closePopup(i) {
-  const action = ask.buttons[i]?.[1];
-  ask = null; askAt = -1; dirty = true;
-  if (action) action();
-}
-// centred on what is on screen; x and y are grid cells
-function popupShape() {
-  const seen = Math.min(COLS, Math.floor((document.documentElement.clientWidth || innerWidth) / (fs * CW))) - (BAR ? 3 : 0);
-  const w = ask.question.length + 6, h = 7;
-  const x = Math.max(0, Math.floor((seen - w) / 2)), y = Math.max(0, Math.round(scrollY / fs) + Math.floor((innerHeight / fs - h) / 2));
-  const labels = ask.buttons.map(([name]) => `[ ${name} ]`);
-  let at = x + Math.floor((w - labels.join('    ').length) / 2);
-  return { x, y, w, h, buttons: labels.map(label => { const b = { x: at, y: y + 4, label }; at += label.length + 4; return b; }) };
-}
-const popupButton = e => {
-  const [x, y] = cell(e);
-  return popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
-};
-function popup() {
-  if (!ask) return;
-  const { x, y, w, h, buttons } = popupShape();
-  const write = (px, py, t, c) => put(px, py - pad, t, c + ' pp');
-  for (let r = 0; r < h; r++) {
-    const end = r === 0 || r === h - 1, edge = r === 0 ? '.' : "'";
-    write(x, y + r, end ? edge + '-'.repeat(w - 2) + edge : '|' + ' '.repeat(w - 2) + '|', 'r br');
-  }
-  write(x + 3, y + 2, ask.question, 'w');
-  buttons.forEach((b, i) => [...b.label].forEach((ch, k) => write(b.x + k, b.y, ch, (i !== askAt ? 'd' : /[a-z]/.test(ch) ? 'hw' : 'hv') + ' bt')));
-}
-// while a popup is open, clicks and its keys belong to it; dragging still highlights (runs first: capture)
-addEventListener('click', e => {
-  if (!ask || onBar(e)) return;
-  e.stopPropagation();
-  if (dragged) return; // that was a highlight, not an answer
-  // a click on a button answers, and a click outside the box cancels
-  const i = popupButton(e), [x, y] = cell(e), box = popupShape();
-  if (i >= 0 || x < box.x || x >= box.x + box.w || y + pad < box.y || y + pad >= box.y + box.h) closePopup(i);
-}, true);
-addEventListener('keydown', e => {
-  if (!ask || e.ctrlKey || e.metaKey || e.altKey) return;
-  const key = e.key.toLowerCase();
-  if (key === 'escape') closePopup(-1);
-  else if (key === 'y' || key === 'enter') { e.preventDefault(); closePopup(0); }
-  else if (key === 'n') closePopup(1);
-});
 
 // without dragging: a double click or tap on the logo moves to the next colour scheme, 28 in a row bring up the coin, and a double brings the spokes back
 let taps = 0, lastTap = 0, pending = 0;
@@ -883,12 +1048,12 @@ function release(e) {
     const still = Math.hypot(e.clientX - grab.x0, e.clientY - grab.y0) < 8 && !grab.far;
     taps = !still ? 0 : grab.chain ? taps + 1 : 1;
     // with the coin showing, a double click puts the spokes back without changing colour
-    if (emblem && taps === 2) { emblem = false; taps = 0; SFX.select(); }
+    if (emblem && taps === 2) { setEmblem(false); taps = 0; SFX.select(); }
     lastTap = e.timeStamp;
     // this press held back a double that didn't become a triple, so apply it now
     if (grab.held && !still) nextColour();
     if (taps === 2) pending = setTimeout(nextColour, TAP_GAP);
-    if (taps === 28) { taps = 0; emblem = !emblem; SFX.select(); }
+    if (taps === 28) { taps = 0; setEmblem(!emblem); SFX.select(); }
   }
   const recent = grab.trail.filter(p => e.timeStamp - p[0] < 100);
   if (recent.length) {
@@ -905,35 +1070,106 @@ function release(e) {
   }
   if (e.type === 'pointercancel' && grab.held) nextColour();
   grab = null; dirty = true;
-  if (e.pointerType !== 'mouse') logoLit = false;
-  else point(...cell(e));
+  if (e.pointerType !== 'mouse') fadeTouch(); else point(...cell(e));
   cursor();
 }
 addEventListener('pointerup', release);
 addEventListener('pointercancel', release);
-// on touch screens, a drag that starts on the logo spins it instead of scrolling
-el.addEventListener('touchstart', e => {
-  const [x, y] = cell(e.touches[0]);
-  if (onBar(e.touches[0]) || (onLogo(x, y) && boxAt(x, y) < 0)) e.preventDefault();
-}, { passive: false });
-document.documentElement.addEventListener('pointerleave', () => {
-  if (grab) return;
-  mouse = null; if (!barHeld) barY = null; if (!frozen) { hover = -1; logoLit = soundLit = false; } dirty = true; cursor();
-});
-el.addEventListener('click', e => {
-  if (dragged || onBar(e)) return;
-  const at = cell(e), i = boxAt(...at);
-  if (onSound(...at)) toggleSound();
-  else if (i >= 0 && D[i][1]) { SFX.select(); setTimeout(() => location.href = D[i][1], muted ? 0 : 140); }
-});
-addEventListener('resize', () => { layout(); hover = -1; soundLit = false; lines = []; paint(); });
 
-layout(); paint();
-let prev = performance.now(), drawn = prev;
-function frame(now) {
-  requestAnimationFrame(frame);
-  const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now;
-  if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
+// ===== the home page's side of the engine =====
+const boxAt = (x, y) => cards.findIndex(c => x >= c.x && x < c.x + 12 && y >= c.y && y < c.y + 7);
+const onLogo = (x, y) => Math.hypot((x + 0.5 - logoAt.x - 22) * CW, y + 0.5 - logoAt.y - 13) <= 13.5;
+const NAV = ['[ theme ]', () => openEditor()];
+PAGE_KEYS = ['logo'];
+const pageState = () => ['logo:' + (emblem ? 'emblem' : 'spokes')];
+const pageRead = kv => { if (kv.logo) emblem = kv.logo === 'emblem'; };
+const pageColours = () => {};
+const pageResize = () => {};
+const pageReset = () => { hover = -1; logoLit = false; };
+const pageReadouts = () => [`speed ${speed.toFixed(1)} rad/s`, `quat ${q[0].toFixed(2)} ${q[1].toFixed(2)}`, `     ${q[2].toFixed(2)} ${q[3].toFixed(2)}`];
+const pageOwns = (x, y) => onLogo(x, y) && boxAt(x, y) < 0;
+const pageHit = (x, y) => boxAt(x, y) >= 0 || onLogo(x, y);
+const pageLit = () => hover >= 0 || logoLit;
+// shift+c, or the [ theme ] button: open theme/index.html, which remembers this address, state and all, to come back to
+function openEditor() {
+  syncURL(); flushURL();
+  try { sessionStorage.setItem('themeReturn', location.href); } catch {}
+  location.href = 'theme/index.html' + location.hash;
+}
+function pageLayout(vw) {
+  // the text fills the whole window: every blank area is real spaces
+  const ring = vw >= 620;
+  fs = ring ? Math.max(8, Math.min(14, vw / (84 * CW), innerHeight / 68)) : Math.min(14, vw / (44 * CW));
+  fs = Math.floor(fs * 10) / 10; // round down so rounding never adds a scrollbar
+  COLS = Math.max(ring ? 84 : 44, Math.ceil(vw / (fs * CW)));
+  COLS += COLS % 2;
+  const tall = Math.floor(innerHeight / fs + 0.01), mx = COLS / 2;
+  if (ring) {
+    // boxes sit on a true circle: a character is CW as wide as it is tall, so columns need 1/CW the radius
+    let ry = Math.max(20, Math.min(26, Math.floor((tall - 23) / 2)));
+    const rx = Math.min(Math.round(ry / CW), mx - 9);
+    ry = Math.min(ry, rx * CW);
+    // a whole row: the logo is placed from this, and can't be drawn between rows
+    const cy = Math.ceil(Math.max(ry + 8, Math.floor(tall / 2) - 4));
+    pad = 0; ROWS = Math.ceil(Math.max(tall, cy + ry + 15)); // ry can be fractional
+    logoAt = { x: mx - 22, y: cy - 13 };
+    cards = D.map((_, i) => {
+      const a = i / D.length * TAU - Math.PI / 2;
+      return { x: Math.round(mx + rx * Math.cos(a)) - 6, y: Math.round(cy + ry * Math.sin(a) - 3.5) };
+    });
+  } else {
+    // too narrow for a ring of boxes: stack them under the logo
+    ROWS = Math.max(77, tall); pad = Math.floor((ROWS - 77) / 2);
+    logoAt = { x: mx - 22, y: 9 };
+    const at = (dx, y) => ({ x: mx + dx - 6, y });
+    cards = [at(-14,37), at(0,37), at(14,37), at(-7,45), at(7,45), at(-14,53), at(0,53), at(14,53)];
+  }
+}
+function pageDraw() {
+  links();
+  mid(1, "oSzoukaua's:", 'w');
+  mid(2, '{ pick a division }', 'r');
+  logo();
+  cards.forEach((_, i) => card(i));
+}
+function pagePoint(x, y) {
+  const lit = !!grab || onLogo(x, y), h = grab ? -1 : boxAt(x, y);
+  if (h >= 0 && h !== hover) SFX.hover();
+  if (lit !== logoLit || h !== hover) { logoLit = lit; hover = h; dirty = true; }
+}
+function pageTap(e, x, y) {
+  const i = boxAt(x, y);
+  if (i >= 0 && D[i][1]) { SFX.select(); setTimeout(() => location.href = D[i][1], muted ? 0 : 140); }
+}
+// grab the logo and fling it
+function pageDown(e, x, y) {
+  if (!frozen && !ask && onLogo(x, y) && boxAt(x, y) < 0) {
+    e.preventDefault();
+    // catching it stops it, but remembers its speed for the next fling
+    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, w: w, trail: [] };
+    SFX.grab();
+    grab.chain = e.timeStamp - lastTap < (taps > 2 ? RUN_GAP : TAP_GAP);
+    if (grab.chain && pending) { clearTimeout(pending); pending = 0; grab.held = true; }
+    w = [0, 0, 0]; logoLit = true; hover = -1; dirty = true;
+    mouse = [x, y]; cursor();
+    return true;
+  }
+  aim(e);
+  return false;
+}
+function pageMove(e) {
+  if (grab) {
+    const dx = (e.clientX - grab.x) * TURN, dy = (e.clientY - grab.y) * TURN, t = e.timeStamp;
+    turn([-dy, dx, 0]); grab.x = e.clientX; grab.y = e.clientY;
+    grab.trail.push([t, dx, dy]);
+    if (Math.hypot(e.clientX - grab.x0, e.clientY - grab.y0) >= 8) grab.far = true;
+    while (t - grab.trail[0][0] > 100) grab.trail.shift();
+    if (Math.abs(dx) + Math.abs(dy) > 0) dirty = dragged = true;
+  }
+  aim(e);
+}
+// per frame: spin, wander, the rainbow. true while it is moving
+function pageFrame(dt, now) {
   spin += 0.4 * dt;
   wander(dt);
   const spinning = !grab && free;
@@ -942,7 +1178,9 @@ function frame(now) {
     const err = errorTo(facing(aimYaw, aimPitch));
     const share = err.reduce((a, c, i) => a + c * w[i], 0) < 0 ? 1 : ASSIST;
     const drag = DRAG + 2 * Math.max(0, 1 - Math.hypot(...w) / 8); // extra friction once slow, so it can't circle the target
-    w = w.map((v, i) => v + (PULL * err[i] * share - drag * v) * dt);
+    // the tug fades as the spin gets quick, so a fling keeps its momentum wherever the cursor is
+    const pull = PULL * (1 - 0.92 * Math.min(1, Math.hypot(...w) / 10));
+    w = w.map((v, i) => v + (pull * err[i] * share - drag * v) * dt);
     turn(w.map(v => v * dt));
     // settled on the cursor: hand back to the ordinary following
     if (emblem && !mouse && !down ? Math.hypot(...w) < 1.5 : Math.hypot(...w) < 0.5 && Math.hypot(...err) < 0.1) { free = false; w = [0, 0, 0]; }
@@ -971,8 +1209,21 @@ function frame(now) {
   const goal = Math.max(0, Math.min(1, (speed - FADE_FROM) / (FADE_TO - FADE_FROM)));
   fade = heat > 0 ? 1 : fade + (goal - fade) * Math.min(1, dt * 2.5);
   shimmer(heat);
+  return spinning;
+}
+
+// ===== START =====
+addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
+
+layout(); setColours(schemeObj(0), true); readURL(); syncURL(); paint();
+let prev = performance.now(), drawn = prev;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now;
+  if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
+  const busy = pageFrame(dt, now); // true while the page is animating
   // full frame rate while something is happening, 20 fps at rest
-  if (dirty || spinning || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
+  if (dirty || busy || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
 }
 requestAnimationFrame(frame);
 </script>

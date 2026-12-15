@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='25'/%3E%3Cg%3E%3Cpath d='M54.5 32H44'/%3E%3Cpath d='M54 37 43.7 34.2'/%3E%3Cpath d='M52.5 41.8 42.5 36.4'/%3E%3Cpath d='M50.2 46.2 40.8 38.5'/%3E%3Cpath d='M47 50.2 38.5 40.8'/%3E%3Cpath d='M43.1 53.4 36.4 42.5'/%3E%3Cpath d='M38.6 55.7 34.2 43.7'/%3E%3Cpath d='M33.8 56.9 32 44'/%3E%3Cpath d='M28.8 56.9 29.8 44'/%3E%3Cpath d='M23.9 55.7 27.6 43.7'/%3E%3Cpath d='M19.4 53.4 25.4 42.5'/%3E%3Cpath d='M15.5 50.2 23.5 40.8'/%3E%3Cpath d='M12.3 46.2 21.2 38.5'/%3E%3Cpath d='M10 41.8 19.5 36.4'/%3E%3Cpath d='M8.5 37 18.3 34.2'/%3E%3Cpath d='M8 32H18'/%3E%3Cpath d='M8.5 27 18.3 29.8'/%3E%3Cpath d='M10 22.2 19.5 27.6'/%3E%3Cpath d='M12.3 17.8 21.2 25.5'/%3E%3Cpath d='M15.5 13.8 23.5 23.2'/%3E%3Cpath d='M19.4 10.6 25.4 21.5'/%3E%3Cpath d='M23.9 8.3 27.6 20.3'/%3E%3Cpath d='M28.8 7.1 29.8 20'/%3E%3Cpath d='M33.8 7.1 32 20'/%3E%3Cpath d='M38.6 8.3 34.2 20.3'/%3E%3Cpath d='M43.1 10.6 36.4 21.5'/%3E%3Cpath d='M47 13.8 38.5 23.2'/%3E%3Cpath d='M50.2 17.8 40.8 25.5'/%3E%3Cpath d='M52.5 22.2 42.5 27.6'/%3E%3Cpath d='M54 27 43.7 29.8'/%3E%3C/g%3E%3C/svg%3E">
+<title>oSzoukaua's: Theme editor</title>
+<style>
+  :root { color-scheme:dark; --a:#c6ff00; --a2:#ff2e4d; --cur:#ff00ff; --bg:#050505; --mix:#00ff66;
+    --sel:#ff2e4d; --selbr:#c3aef5; --selbt:#ffc857; --seld:#074b55; --sell:#c6ff00; }
+  body { margin:0; background:var(--bg); color:var(--cd6d6d6, #d6d6d6); }
+  html, body { height:100%; overflow:hidden; overscroll-behavior:none; touch-action:none; }
+  pre { margin:0; width:max-content; font-family:"Courier New",Courier,monospace; line-height:1; touch-action:none; overflow:hidden; }
+  .bg { color:var(--c3c3c3c, #3c3c3c); } .k { color:var(--c4a4a4a, #4a4a4a); }
+  .m { color:var(--cur); font-weight:bold; } .g { color:var(--c6a6a6a, #6A6A6A); } .r { color:var(--a2); } .l { color:var(--a); } .w { color:var(--cf2f2f2, #f2f2f2); font-weight:bold; } .d { color:var(--c6a6a6a, #6a6a6a); }
+  .hv { background:rgba(255,255,255,.14); color:var(--a2); font-weight:bold; }
+  .hw { background:rgba(255,255,255,.14); color:#fff; font-weight:bold; }
+  pre div { height:1em; }
+  /* highlights are exactly one row tall: an inline background would follow the font's taller box */
+  pre .sel, pre .hv, pre .hw, pre .sbh, pre .px { display:inline-block; height:1em; vertical-align:top; }
+  html { scrollbar-width:none; }
+  html::-webkit-scrollbar { display:none; }
+  .sbh { background:var(--a); color:var(--bg); }
+  /* rainbow shimmer */
+  .z0 { color:hsl(0 100% 62%); font-weight:bold; }
+  .z1 { color:hsl(30 100% 62%); font-weight:bold; }
+  .z2 { color:hsl(60 100% 62%); font-weight:bold; }
+  .z3 { color:hsl(90 100% 62%); font-weight:bold; }
+  .z4 { color:hsl(120 100% 62%); font-weight:bold; }
+  .z5 { color:hsl(150 100% 62%); font-weight:bold; }
+  .z6 { color:hsl(180 100% 62%); font-weight:bold; }
+  .z7 { color:hsl(210 100% 62%); font-weight:bold; }
+  .z8 { color:hsl(240 100% 62%); font-weight:bold; }
+  .z9 { color:hsl(270 100% 62%); font-weight:bold; }
+  .z10 { color:hsl(300 100% 62%); font-weight:bold; }
+  .z11 { color:hsl(330 100% 62%); font-weight:bold; }
+  .f1 { color:var(--c484848, #484848); } .f2 { color:var(--c333, #333); } .f3 { color:var(--c232323, #232323); }
+  .h1 { color:var(--c6e6e6e, #6e6e6e); } .h2 { color:var(--c505050, #505050); } .h3 { color:var(--c383838, #383838); }
+  .au { color:#e0b52e; font-weight:bold; } .au1 { color:#ffe680; font-weight:bold; } .au2 { color:#b88a14; } .au3 { color:#6e520c; }
+  .lit { color:#FEF800; font-weight:bold; }
+  .ln { color:var(--c444, #444); } .y0 { color:var(--a); } .y1 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 25%); } .y2 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 50%); }
+  .y3 { color:color-mix(in srgb, var(--a), var(--mix) 35%); } .y4 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 72%); } .y5 { color:color-mix(in srgb, var(--a), #000 23%); }
+  /* per-character shade: each is a small step from whatever colour the character already has */
+  .v1 { color:color-mix(in srgb, currentColor, #fff 10%); } .v2 { color:color-mix(in srgb, currentColor, #fff 20%); }
+  .v3 { color:color-mix(in srgb, currentColor, #000 9%); } .v4 { color:color-mix(in srgb, currentColor, #000 17%); }
+  .v5 { color:color-mix(in srgb, currentColor, var(--mix) 12%); }
+  .o { color:rgba(255,255,255,.045); } /* the background dots */
+    body { user-select:none; -webkit-user-select:none; }
+  /* highlight colours by type: text red, borders and lines purple, logos and icons the main colour,
+     buttons amber, background dots teal */
+  pre .sel { background:var(--sel); color:var(--bg); }
+  pre .br.sel { background:var(--selbr); }
+  pre .ic.sel { background:var(--sell); }
+  pre .bt.sel { background:var(--selbt); }
+  pre .o.sel { background:var(--seld); color:rgba(255,255,255,.45); }
+  pre .m.sbh { color:var(--cur); } /* the cursor keeps its colour over the lit scrollbar */
+  pre .m.sel { color:var(--cur); font-weight:bold; } /* the cursor keeps its colour, over the highlight */
+  pre .m.hv, pre .m.hw { color:var(--cur); }
+  .bl { opacity:.75; } /* blurred behind a popup: a quarter dimmer */
+  .num { color:#fff; font-weight:bold; }
+  /* underscores hang below their row, where a highlight hides them, so they sit a little higher */
+  .u { position:relative; top:-.14em; }
+  #kb { position:fixed; left:-100px; top:0; width:1px; height:1px; opacity:0; }
+</style>
+</head>
+<body>
+<pre id="screen"></pre>
+<input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="hex colour">
+<script>
+// ===== ENGINE: the same on every page of the system. a page is this block plus its own PAGE block =====
+const el = document.getElementById('screen'), TAU = Math.PI * 2, CW = 0.6;
+// shared state. a page supplies: pageLayout, pageDraw, pageReadouts, pagePoint, pageHit, pageLit, pageReset, pageResize,
+// pageOwns, pageDown, pageMove, pageTap, pageFrame, pageColours, pageState, pageRead, NAV, and may set SELKEY / PAGE_KEYS
+let vtop = 0, VIEW = 0, BAR = false, BX = 0, pad = 0, COLS, ROWS, G = [], K = [], fs, down = false, mouse = null, lines = [], grab = null, dragged = false, last = null;
+let SELKEY = 'selection', PAGE_KEYS = [];
+const typing = e => e.target && e.target.tagName === 'INPUT'; // keys typed into a field belong to the field
+// the page sets fs, COLS, ROWS (and pad); the rest is the same on every page: rows beyond the window are never drawn
+function layout(bar = 0) {
+  const vw = (document.documentElement.clientWidth || innerWidth) - bar;
+  pageLayout(vw);
+  el.style.fontSize = fs + 'px';
+  VIEW = Math.floor(innerHeight / fs + 0.01);
+  // too tall for the window: lay out again, leaving room for our scrollbar
+  if (!bar && ROWS > VIEW) layout(4 * fs * CW);
+  else {
+    BAR = !!bar;
+    vtop = Math.max(0, Math.min(vtop, ROWS - VIEW));
+    el.style.height = Math.min(VIEW, ROWS) * fs + 'px'; // only what fits is ever in the page
+    // the last three columns that are fully on screen
+    BX = Math.min(COLS, Math.floor((document.documentElement.clientWidth || innerWidth) / (fs * CW))) - 3;
+  }
+}
+const put = (x, y, t, c) => { const g = G[y + pad], k = K[y + pad]; if (g) for (let i = 0; i < t.length; i++) if (x + i >= 0 && x + i < COLS) { g[x + i] = t[i]; k[x + i] = c; } };
+const mid = (y, t, c) => put(Math.floor((COLS - t.length) / 2), y, t, c);
+
+// tiny chip sounds, made on the spot: square and triangle waves, no audio files
+let audio = null, muted = false, turned = 0, speed = 0, heat = 0, hot = false, fade = 0, ticked = 0, tickAt = 0;
+try { muted = localStorage.getItem('muted') === '1'; } catch {}
+function wake() {
+  away = false;
+  const AC = self.AudioContext || self.webkitAudioContext;
+  if (!AC || muted) return;
+  // iPhones treat web audio like a ringtone and mute it in silent mode unless told it is playback
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  audio ||= new AC();
+  if (audio.state === 'running') return;
+  audio.resume().catch(() => {});
+  // some mobile browsers only unlock once something has been played from inside a tap
+  const blip = audio.createBufferSource();
+  blip.buffer = audio.createBuffer(1, 1, 22050); blip.connect(audio.destination); blip.start();
+}
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(type, wake, true);
+function note(freq, len = 0.06, { to = freq, type = 'square', vol = 0.04, at = 0, out } = {}) {
+  if (away || muted || !audio || audio.state !== 'running') return;
+  const t = audio.currentTime + at, osc = audio.createOscillator(), gain = audio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t); osc.frequency.exponentialRampToValueAtTime(to, t + len);
+  gain.gain.setValueAtTime(vol, t); gain.gain.exponentialRampToValueAtTime(0.001, t + len);
+  osc.connect(gain).connect(out || audio.destination);
+  osc.start(t); osc.stop(t + len);
+}
+// the shimmer: the spin's chip ticks grown huge: a racing arpeggio over a deep chord, all echoing
+let drone = null;
+const RUN = [523, 659, 784, 1047, 1319, 1568, 2093, 1568, 1319, 1047, 784, 659];
+function shimmer(level) {
+  if (away || muted || !audio || audio.state !== 'running') level = 0;
+  if (!level) {
+    if (drone) {
+      // let the chord and echoes ring out, then unplug
+      const t = audio.currentTime, { oscs, gain, nodes } = drone;
+      gain.gain.setTargetAtTime(0, t, 0.3); oscs.forEach(o => o.stop(t + 1.8)); drone = null;
+      setTimeout(() => nodes.forEach(n => n.disconnect()), 3000);
+    }
+    return;
+  }
+  if (!drone) {
+    const gain = audio.createGain(), echo = audio.createDelay(), back = audio.createGain(), soft = audio.createBiquadFilter(), pad = audio.createGain();
+    gain.gain.value = 0; echo.delayTime.value = 0.165; back.gain.value = 0.5; soft.frequency.value = 2600; pad.gain.value = 0.3;
+    gain.connect(audio.destination); gain.connect(echo); echo.connect(back).connect(echo); echo.connect(audio.destination);
+    pad.connect(soft).connect(gain);
+    // a wide C chord from the bass up, each voice doubled slightly out of tune
+    const oscs = [65.4, 130.8, 196, 261.6, 329.6].flatMap((freq, i) => [-4, 4].map(cents => {
+      const osc = audio.createOscillator();
+      osc.type = i < 2 ? 'triangle' : 'square'; osc.frequency.value = freq; osc.detune.value = cents;
+      const voice = audio.createGain(); voice.gain.value = i < 2 ? 0.5 : 0.12;
+      osc.connect(voice).connect(pad); osc.start();
+      return osc;
+    }));
+    drone = { oscs, gain, nodes: [gain, echo, back, soft, pad], next: 0, step: 0 };
+  }
+  const t = audio.currentTime;
+  drone.gain.gain.setTargetAtTime(level * 0.09, t, 0.12);
+  // queue blips a little ahead, so a slow frame doesn't break the rhythm
+  drone.next = Math.max(drone.next, t);
+  while (drone.next < t + 0.12) {
+    const f = RUN[drone.step++ % RUN.length], at = drone.next - t;
+    note(f, 0.045, { vol: 0.22, at, out: drone.gain });
+    note(f / 2, 0.06, { vol: 0.35, type: 'triangle', at, out: drone.gain });
+    drone.next += 0.055; // the same pace as the ticks
+  }
+}
+// leaving the page cuts every sound at once; nothing plays again until you're back
+let away = false;
+function leave() {
+  away = true;
+  if (drone) { drone.oscs.forEach(o => o.stop()); drone.nodes.forEach(n => n.disconnect()); drone = null; }
+  audio?.suspend().catch(() => {});
+}
+function back() { away = false; if (!muted) audio?.resume().catch(() => {}); }
+addEventListener('pagehide', leave);
+addEventListener('blur', leave);
+addEventListener('focus', back);
+addEventListener('pageshow', back);
+document.addEventListener('visibilitychange', () => document.hidden ? leave() : back());
+const tune = (notes, step, len, opts) => notes.forEach((f, i) => note(f, len, { ...opts, at: i * step }));
+const SFX = {
+  hover: () => note(880, 0.03, { vol: 0.02 }),
+  select: () => tune([523, 784, 1047], 0.04, 0.06),
+  grab: () => note(220, 0.07, { to: 110, type: 'triangle', vol: 0.12 }),
+  fling: s => note(180, 0.18, { to: 180 + s * 18, type: 'triangle', vol: 0.1 }),
+  tick: s => note(160 + s * 22, 0.025, { vol: 0.018 }),
+  rainbow: () => tune([523, 659, 784, 1047, 1319, 1568], 0.055, 0.18, { type: 'sine', vol: 0.035 }),
+  scheme: () => tune([659, 988], 0.06, 0.08),
+  soft: () => note(440, 0.09, { type: 'sine', vol: 0.02 }),
+  step: () => note(330, 0.04, { vol: 0.025 })
+};
+function toggleSound() {
+  muted = !muted; dirty = true; syncURL();
+  try { localStorage.setItem('muted', muted ? '1' : '0'); } catch {}
+  if (!muted) { wake(); audio?.resume().then(SFX.scheme); }
+}
+const soundLabel = () => `[ sound: ${muted ? 'flse' : 'true'} ]`;
+const onNav = (x, y) => y === 4 && x >= Math.floor((COLS - NAV[0].length) / 2) && x < Math.floor((COLS + NAV[0].length) / 2);
+const onSound = (x, y) => y === 3 && x >= Math.floor((COLS - soundLabel().length) / 2) && x < Math.floor((COLS + soundLabel().length) / 2);
+
+let writing = false; // our own fallback copy must not be caught by the copy listener
+async function toClipboard(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    // older browsers, and pages opened without https
+    const box = document.createElement('textarea');
+    box.value = text; box.readOnly = true; box.style.cssText = 'position:fixed;opacity:0;user-select:text;-webkit-user-select:text';
+    document.body.appendChild(box); box.select(); box.setSelectionRange(0, text.length);
+    writing = true;
+    const ok = document.execCommand('copy');
+    writing = false; box.remove();
+    return ok;
+  }
+}
+async function copyString(text) {
+  if (await toClipboard(text)) SFX.soft();
+}
+
+
+// VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
+const VERSION = 'V1';
+const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
+let session;
+try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
+catch { session = code(); }
+const CODE = `${VERSION}-${session}-${code()}`;
+// live, real readouts in dark grey behind everything else
+const BYTES = (document.documentElement.outerHTML || '').length;
+let ready = '--';
+function backdrop() {
+  // version-session-random, one character per row down the left edge
+  const top = Math.floor((ROWS - CODE.length) / 2) - pad;
+  [...CODE].forEach((ch, i) => put(COLS >= 84 ? 1 : 0, top + i, ch, 'bg'));
+  if (ready === '--') {
+    const end = self.performance?.getEntriesByType?.('navigation')[0]?.domContentLoadedEventEnd;
+    if (end) ready = Math.round(end) + ' ms';
+  }
+  const left = [
+    `viewport ${innerWidth}x${innerHeight}`,
+    `pixel ratio ${+(self.devicePixelRatio || 1).toFixed(2)}`,
+    `grid ${COLS}x${ROWS}`,
+    `chars ${COLS * ROWS}`,
+    `type ${fs.toFixed(1)}px mono`
+  ];
+  const right = [
+    `page ${(BYTES / 1024).toFixed(1)} kb`,
+    `ready ${ready}`,
+    `time ${new Date().toTimeString().slice(0, 8)}`,
+    ...pageReadouts()
+  ];
+  left.forEach((t, i) => put(1, 4 - pad + i, t, 'bg'));
+  right.forEach((t, i) => put(COLS - 1 - (BAR ? 3 : 0) - t.length, 4 - pad + i, t, 'bg'));
+}
+// footer marks: abstract emblems, and every claim is true of this file
+const MARKS = [
+  ['HTML5',       [' \\=====/ ', '  \\ 5 /  ', '   \\_/   ']],
+  ['UTF-8',       ['  [01]   ', ' [10][11]', '  [01]   ']],
+  ['NO COOKIES',  ['  .-/-.  ', ' ( /   ) ', "  /-'-'  "]],
+  ['NO TRACKERS', ['  _\\__   ', ' <_(\\)_> ', '      \\  ']],
+  ['NO ID',   ['  +--/+  ', '  | / |  ', '  +/--+  ']]
+];
+function footer() {
+  const rows = COLS >= 84 ? [MARKS] : [MARKS.slice(0, 3), MARKS.slice(3)];
+  let y = ROWS - pad - 4 - rows.length * 5;
+  for (const set of rows) {
+    let x = Math.floor((COLS - (set.length * 14 - 3)) / 2);
+    for (const [label, art] of set) {
+      art.forEach((a, k) => put(x + 1, y + k, a, 'k ic'));
+      put(x + Math.floor((11 - label.length) / 2), y + 3, label, 'k');
+      x += 14;
+    }
+    y += 5;
+  }
+  mid(y, 'no third-party files are loaded.', 'k');
+  mid(y + 1, "(c) 2026 oSzoukaua", 'k');
+}
+
+
+// shades are fixed to screen positions: random per visit, so nothing flickers
+const GRAIN = Array.from({ length: 4093 }, () => Math.floor(Math.random() * 6));
+// THE WHOLE SCREEN AS ONE STRING
+//   <:name>  change colour (a CSS class above); <:> goes back to none
+//   <X/n>    the character X, n times in a row (only used when shorter than writing it out)
+//   <<       a literal "<"
+//   newline  next row (colour starts again at none)
+// The per-character grain is not stored: it depends only on position, so render() adds it.
+let UI = '';
+const pack = (ch, n) => {
+  if (ch === '<') return '<<'.repeat(n);
+  const code = `<${ch}/${n}>`;
+  return code.length < n ? code : ch.repeat(n);
+};
+function encode() {
+  return G.map((row, y) => {
+    let out = '', colour = '', ch = '', n = 0;
+    for (let x = 0; x < COLS; x++) {
+      let c = K[y][x];
+      // a blank only shows its colour when highlighted, so otherwise it joins what came before
+      if (row[x] === ' ' && !/\b(hv|hw|sel)\b/.test(c) && !/\b(hv|hw|sel)\b/.test(colour)) c = colour;
+      if (c !== colour || row[x] !== ch) {
+        if (n) out += pack(ch, n);
+        if (c !== colour) out += `<:${colour = c}>`;
+        ch = row[x]; n = 0;
+      }
+      n++;
+    }
+    return out + pack(ch, n);
+  }).join('\n');
+}
+const TOKEN = /<(?:(<)|([^<])\/(\d+)>|:([^>]*)>)|([^<])/g;
+const ESC = { '<': '&lt;', '>': '&gt;', '&': '&amp;' };
+// returns the row's html in blocks of BLOCK columns, so an unchanged block is left alone on screen
+const BLOCK = 16;
+function decode(row, y) {
+  const blocks = [];
+  let html = '', colour = '', run = '', same = '', shade = 0, x = 0;
+  // characters in a row with the same shade and kind share one wrapper
+  let low = false;
+  const group = () => {
+    if (!same) return;
+    const shaded = shade ? `<span class="v${shade}">${same}</span>` : same;
+    run += low ? `<span class="u">${shaded}</span>` : shaded;
+    same = '';
+  };
+  const flush = () => {
+    group();
+    if (colour && run) {
+      // a class px:BG:FG paints a cell any colour (the theme editor's squares and sliders); a selection tints it
+      const p = /\bpx:([0-9a-f]{6}):([0-9a-f]{6})\b/.exec(colour);
+      if (!p) html += `<span class="${colour}">${run}</span>`;
+      else {
+        const tint = /\bsel\b/.test(colour) ? `color-mix(in srgb, #${p[1]} 50%, var(--sel))` : '#' + p[1];
+        const fg = /\bm\b/.test(colour) ? '' : `;color:${p[1] === p[2] ? tint : '#' + p[2]}`;
+        html += `<span class="${colour.replace(p[0], 'px')}" style="background:${tint}${fg}">${run}</span>`;
+      }
+    } else html += run;
+    run = '';
+  };
+  for (const [, lt, rep, n, cls, plain] of row.matchAll(TOKEN)) {
+    if (cls !== undefined) { flush(); colour = cls; continue; }
+    const ch = lt || rep || plain, safe = ESC[ch] || ch, flat = ch === ' ' || /\b(o|num|px)\b/.test(colour), under = ch === '_';
+    for (let i = +n || 1; i > 0; i--, x++) {
+      if (x && x % BLOCK === 0) { flush(); blocks.push(html); html = ''; }
+      const v = flat ? 0 : GRAIN[(y * 263 + x) % GRAIN.length];
+      if (v !== shade || under !== low) { group(); shade = v; low = under; }
+      same += safe;
+    }
+  }
+  flush();
+  blocks.push(html);
+  return blocks;
+}
+// draws the string; only the blocks that changed are touched
+let shown = [];
+function render(text) {
+  const rows = text.split('\n').slice(vtop, vtop + VIEW);
+  while (el.children.length > rows.length) el.lastChild.remove();
+  while (el.children.length < rows.length) el.appendChild(document.createElement('div'));
+  lines.length = shown.length = rows.length;
+  rows.forEach((row, y) => {
+    if (row === lines[y]) return;
+    const line = el.children[y], blocks = decode(row, y + vtop);
+    // lines[y] is cleared on resize: start that row again
+    if (lines[y] === undefined || line.children.length !== blocks.length) {
+      line.innerHTML = blocks.map(b => `<span>${b}</span>`).join('');
+    } else blocks.forEach((b, i) => { if (b !== shown[y][i]) line.children[i].innerHTML = b; });
+    lines[y] = row; shown[y] = blocks;
+  });
+}
+// the selection's size in cells, just outside each edge: width above and below, height down each side
+function sizes() {
+  if (!picked) return;
+  const { x0, x1, y0, y1 } = picked;
+  const across = String(x1 - x0), down = String(y1 - y0);
+  const ax = x0 + Math.floor((x1 - x0 - across.length) / 2), dy = y0 + Math.floor((y1 - y0 - down.length) / 2);
+  // dimension lines run the length of each edge, capped where there's room
+  const line = (n, start, body, end) => Array.from({ length: n }, (_, i) => n > 2 && i === 0 ? start : n > 2 && i === n - 1 ? end : body);
+  const flat = line(x1 - x0, '|', '-', '|').join(''), tall = line(y1 - y0, '-', '|', '-');
+  for (const y of [y0 - 1, y1]) put(x0, y - pad, flat, 'num');
+  for (const x of [x0 - 1, x1]) tall.forEach((ch, k) => put(x, y0 + k - pad, ch, 'num'));
+  // the numbers sit on top of the lines
+  for (const y of [y0 - 1, y1]) put(ax, y - pad, across, 'num');
+  for (const x of [x0 - 1, x1]) [...down].forEach((digit, k) => put(x, dy + k - pad, digit, 'num'));
+}
+
+// the string renderer's blank-cell rules, the paint order, and what every page gets for free
+function paint() {
+  if (G.length !== ROWS || G[0].length !== COLS) {
+    G = Array.from({ length: ROWS }, () => Array(COLS));
+    K = Array.from({ length: ROWS }, () => Array(COLS));
+  }
+  for (let y = 0; y < ROWS; y++) { G[y].fill(' '); K[y].fill(''); }
+  backdrop(); footer();
+  mid(3, soundLabel(), soundLit ? 'hv bt' : 'd bt');
+  mid(4, NAV[0], navLit ? 'hv bt' : 'd bt');
+  // on hover the words turn white, and the brackets and colon stay red
+  if (soundLit) G[3 + pad].forEach((ch, x) => { if (K[3 + pad][x] === 'hv bt' && /[a-z]/.test(ch)) K[3 + pad][x] = 'hw bt'; });
+  pageDraw();
+  blur();
+  popup();
+  if (picked) for (const row of K.slice(picked.y0, picked.y1))
+    for (let x = picked.x0; x < Math.min(picked.x1, COLS); x++) row[x] += ' sel';
+  sizes(); drawCopy();
+  scrollbar();
+  cursor_();
+  // every blank cell gets a faint dot, written into the string like anything else
+  G.forEach((row, y) => row.forEach((ch, x) => {
+    if (ch !== ' ') return;
+    const c = K[y][x];
+    if (!c) { row[x] = '·'; K[y][x] = 'o'; }
+    else if (!/\b(hv|hw|sbh|pp)\b/.test(c)) { row[x] = '·'; K[y][x] = /\bsel\b/.test(c) ? c + ' o' : 'o'; }
+  }));
+  render(UI = encode());
+}
+
+// the cursor is just another character in the string
+let barY = null, barHeld = false; // mouse height over the scrollbar, and whether it's pressed
+function cursor() { el.style.cursor = barY !== null || mouse ? 'none' : 'auto'; dirty = true; }
+let under = null; // what the cursor is covering
+function cursor_() {
+  under = null;
+  const onBar = barY !== null;
+  if (!onBar && !mouse) return;
+  // * normally, O over anything clickable, X while holding on
+  const glyph = grab || barHeld ? 'X' : ask ? (onBar || askAt >= 0 ? 'O' : '*') : onBar || overCode || (frozen ? mouse && pageHit(...mouse) : pageLit()) ? 'O' : '*';
+  const x = onBar ? BX + 1 : mouse[0];
+  const y = onBar ? vtop + Math.floor(barY / fs) : mouse[1] + pad;
+  if (G[y] && x >= 0 && x < COLS) { // only a blank that would have been a dot counts as one: spaces in a lit button don't
+    const dot = G[y][x] === ' ' && !/\b(hv|hw|sbh|pp)\b/.test(K[y][x]);
+    under = { x, y, ch: dot ? '·' : G[y][x] }; G[y][x] = glyph; K[y][x] = /\b(sel|hv|hw|sbh)\b|px:/.test(K[y][x]) ? K[y][x] + (dot ? ' o m' : ' m') : 'm'; }
+}
+
+
+function cell(e) {
+  const b = el.getBoundingClientRect();
+  return [Math.floor((e.clientX - b.left) / (b.width / COLS)), Math.floor((e.clientY - b.top) / fs) + vtop - pad];
+}
+let overCode = false, soundLit = false, navLit = false;
+// hit-test only; the next animation frame does any redrawing
+let dirty = true;
+const clearLit = () => { soundLit = navLit = false; pageReset(); };
+function point(x, y) {
+  // with a popup open, only its buttons light up
+  if (ask) {
+    const i = popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
+    if (i !== askAt) { askAt = i; dirty = true; if (i >= 0) SFX.hover(); }
+    return;
+  }
+  overCode = onCode(x, y) || onSound(x, y) || onNav(x, y);
+  if (frozen) return; // highlights hold still; the cursor carries on
+  const snd = !grab && onSound(x, y), nav = !grab && onNav(x, y);
+  if (snd && !soundLit) SFX.hover();
+  if (snd !== soundLit) { soundLit = snd; dirty = true; }
+  if (nav && !navLit) SFX.hover();
+  if (nav !== navLit) { navLit = nav; dirty = true; }
+  pagePoint(x, y);
+}
+
+// the scrollbar from BUNPIT, written into the string at whatever rows are on screen
+let sbGrab = null;
+const thumb = () => {
+  const n = Math.max(4, VIEW), track = n - 2;
+  const size = Math.min(track, Math.max(2, Math.round(track * VIEW / ROWS))), max = Math.max(1, ROWS - VIEW);
+  return { n, size, room: track - size, max, pos: (track - size) * Math.max(0, Math.min(1, vtop / max)) };
+};
+function scrollbar() {
+  if (!BAR) return;
+  const { n, size, pos } = thumb(), top = 1 + Math.round(pos), first = vtop;
+  for (let r = 0; r < n; r++) {
+    const y = first + r;
+    if (!G[y]) continue;
+    const [text, c] = r === 0 ? ['/^\\', 'w'] : r === n - 1 ? ['\\v/', 'w'] : r >= top && r < top + size ? ['[#]', 'l'] : ['|.|', 'd'];
+    const lit = !frozen && barY !== null && Math.floor(barY / fs) === r;
+    for (let i = 0; i < 3; i++) { G[y][BX + i] = text[i]; K[y][BX + i] = lit ? 'sbh' : c; }
+  }
+}
+const onBar = e => BAR && e.clientX - el.getBoundingClientRect().left >= BX * fs * CW;
+const sbMove = y => { const { room, max } = thumb(); setTop((y / fs - 1 - sbGrab) / Math.max(1, room) * max); };
+// the page never scrolls: this moves the window of rows that is drawn
+function setTop(v) {
+  const n = Math.max(0, Math.min(Math.round(v), ROWS - VIEW));
+  if (n === vtop) return;
+  vtop = n; lines = []; dirty = true;
+  if (mouse && last) { mouse = cell(last); if (!ask) point(...mouse); cursor(); }
+}
+const scrollRows = d => setTop(vtop + d);
+let wheelAcc = 0;
+addEventListener('wheel', e => {
+  e.preventDefault();
+  if (ROWS <= VIEW) return;
+  wheelAcc += e.deltaY * (e.deltaMode === 1 ? fs : e.deltaMode === 2 ? innerHeight : 1);
+  const rows = Math.trunc(wheelAcc / fs);
+  if (rows) { wheelAcc -= rows * fs; scrollRows(rows); }
+}, { passive: false });
+addEventListener('keydown', e => {
+  if (ask || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const page = Math.max(1, VIEW - 2);
+  const d = { ArrowDown: 3, ArrowUp: -3, PageDown: page, PageUp: -page }[e.key];
+  if (d) { e.preventDefault(); scrollRows(d); }
+  else if (e.key === 'Home') { e.preventDefault(); setTop(0); }
+  else if (e.key === 'End') { e.preventDefault(); setTop(ROWS); }
+});
+// these run first (capture), so a press on the scrollbar never reaches the page underneath
+addEventListener('pointerdown', e => {
+  if (e.button || grab || !onBar(e)) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.pointerType === 'mouse') { barHeld = true; barY = e.clientY; mouse = null; el.setPointerCapture(e.pointerId); cursor(); }
+  const { n, size, pos } = thumb(), row = Math.floor(e.clientY / fs);
+  SFX.step();
+  if (row < 1 || row >= n - 1) return scrollRows(row < 1 ? -3 : 3);
+  const inside = e.clientY / fs - 1 - pos;
+  sbGrab = inside >= 0 && inside < size ? inside : size / 2;
+  el.setPointerCapture(e.pointerId); sbMove(e.clientY);
+}, true);
+addEventListener('pointermove', e => {
+  if (grab || (sbGrab === null && !barHeld && (e.buttons || !onBar(e)))) { if (barY !== null) { barY = null; cursor(); } return; }
+  e.stopPropagation(); mouse = null; barY = e.pointerType === 'mouse' ? e.clientY : null; cursor();
+  if (sbGrab !== null) sbMove(e.clientY);
+}, true);
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => {
+  if (sbGrab === null && !barHeld) return;
+  sbGrab = null; barHeld = false; cursor();
+}, true);
+
+
+// pointer: the page's own gestures (pageMove / pageDown) run inside this
+addEventListener('pointermove', e => {
+  barY = null; last = e;
+  if (grab && e.pointerId !== grab.id) return;
+  pageMove(e);
+  mouse = e.pointerType === 'mouse' || !(tp && tp.mode === 'scroll') ? cell(e) : null;
+  if (mouse && (!down || (e.pointerType !== 'mouse' && !grab))) point(...mouse);
+  cursor();
+});
+addEventListener('pointerdown', e => {
+  if (e.button || grab) return;
+  down = true; dragged = false;
+  const [x, y] = cell(e);
+  if (pageDown(e, x, y)) return;
+  if (e.pointerType !== 'mouse') { mouse = [x, y]; point(x, y); cursor(); }
+});
+
+// ten colour schemes on keys 1-9 then 0. every element has its own hex (no #), in this order;
+// an empty text keeps the plain greys. highlight is the default selection colour
+const KEYS = ['main', 'hover', 'cursor', 'bg', 'mix', 'text', 'highlight', 'border_highlight', 'button_highlight', 'dots_highlight', 'logo_highlight'];
+const VARS = ['--a', '--a2', '--cur', '--bg', '--mix', null, '--sel', '--selbr', '--selbt', '--seld', '--sell'];
+const ALIAS = { boarder_highlight: 'border_highlight' };
+const SCHEMES = [
+  ['c6ff00', 'ff2e4d', 'ff00ff', '050505', '00ff66', '',       'ff2e4d', 'c3aef5', 'ffc857', '074b55', 'c6ff00'], // 1 default greenyellow
+  ['33ff66', 'b6ffc8', 'eaffef', '010501', '00a83a', 'c8ffd5', '00ff00', 'aaffcc', 'eaffef', '04330f', '33ff66'], // 2 green terminal
+  ['ffb000', 'ffd978', 'fff0c8', '080503', 'c46a00', 'ffe2a0', 'ffd978', 'fff0c8', 'ff8800', '3a2200', 'ffb000'], // 3 amber terminal
+  ['1D2D27', '1D2D27', '1D2D27', '575b15', '1D2D27', '1D2D27', '1D2D27', '30493c', '0f1a15', '6b7020', '1D2D27'], // 4 game boy
+  ['ff8a2a', 'ffd2a0', '8fb4ff', '120705', 'e0440e', 'ffd9b0', 'ffd2a0', '8fb4ff', 'e0440e', '3a1405', 'ff8a2a'], // 5 nixie tube
+  ['a49aff', 'eef17c', 'ffffff', '35287a', '70a4b2', 'e4e1ff', 'eef17c', 'ffffff', '70a4b2', '4b3fa0', 'a49aff'], // 6 commodore 64
+  ['ff1f1f', 'ff8a8a', 'ffd0d0', '0d0000', '8a0000', 'ffb0b0', 'ff8a8a', 'ffd0d0', 'ff4040', '3a0000', 'ff1f1f'], // 7 virtual boy
+  ['e8e8e8', '9a9a9a', 'ffffff', '000000', '777777', '',       '9a9a9a', 'ffffff', 'cccccc', '333333', 'e8e8e8'], // 8 black and white
+  ['d8ecff', 'ffd75e', 'ffffff', '0b3a75', '5fa8e8', 'ffffff', 'ffd75e', 'ffffff', '5fa8e8', '1b5aa5', 'd8ecff'], // 9 blueprint
+  ['55ffff', 'ff55ff', 'ffffff', '000000', '00aaaa', 'ffffff', 'ff55ff', 'ffffff', 'ffff55', '005555', '55ffff']  // 0 IBM CGA
+];
+const schemeObj = n => Object.fromEntries(KEYS.map((k, i) => [k, SCHEMES[n][i]]));
+// each original grey, and how strongly the text colour shows through in its place
+const TINTS = { '3c3c3c': 27, '4a4a4a': 34, '6a6a6a': 50, '484848': 33, '333': 22, '232323': 14, '6e6e6e': 52, '505050': 37, '383838': 25, '444': 31, 'd6d6d6': 88 };
+let scheme = 0, COL = {};
+function setColours(c, quiet) {
+  COL = { ...c }; dirty = true;
+  const root = document.documentElement.style, ink = c.text ? '#' + c.text : '';
+  KEYS.forEach((k, i) => VARS[i] && root.setProperty(VARS[i], '#' + c[k]));
+  for (const [grey, share] of Object.entries(TINTS))
+    ink ? root.setProperty('--c' + grey, `color-mix(in srgb, ${ink} ${share}%, var(--bg))`) : root.removeProperty('--c' + grey);
+  ink ? root.setProperty('--cf2f2f2', ink) : root.removeProperty('--cf2f2f2');
+  pageColours();
+  if (!quiet) syncURL();
+}
+function setScheme(n) { scheme = n; SFX.scheme(); setColours(schemeObj(n)); }
+const nextScheme = () => setScheme((scheme + 1 + Math.floor(Math.random() * (SCHEMES.length - 1))) % SCHEMES.length);
+
+// every toggle lives in the address, as  #main:c6ff00,hover:ff2e4d,...,sound:true,selection:x0.y0.x1.y1
+// so a link or reload brings the page back exactly as it was. #theme:2 (or the old #theme=2) loads a whole scheme.
+// keys a page does not know are carried along untouched, so the pages can hand each other their state
+let lastHash = '', wroteHash = '', urlT = 0, passthru = [];
+function syncURL() {
+  const parts = KEYS.map(k => `${k}:${COL[k] || 'none'}`);
+  parts.push('sound:' + (muted ? 'false' : 'true'), ...pageState());
+  if (picked) parts.push(`${SELKEY}:${picked.x0}.${picked.y0}.${picked.x1}.${picked.y1}`);
+  parts.push(...passthru);
+  const h = '#' + parts.join(',');
+  if (h === lastHash) return;
+  lastHash = h; clearTimeout(urlT); urlT = setTimeout(flushURL, 120); // history.replaceState is rate limited
+}
+function flushURL() {
+  clearTimeout(urlT);
+  if (wroteHash === lastHash) return;
+  wroteHash = lastHash;
+  try { history.replaceState(history.state, '', lastHash); } catch {}
+}
+const HEXRE = /^(?:[0-9a-f]{3}|[0-9a-f]{6})$/;
+function readURL() {
+  if (location.hash === wroteHash) return;
+  let raw = ''; try { raw = decodeURIComponent(location.hash.slice(1)); } catch {}
+  const own = new Set([...KEYS, 'theme', 'sound', SELKEY, ...PAGE_KEYS]), kv = {};
+  passthru = [];
+  for (const part of raw.split(/[,&]/)) {
+    const m = /^\s*([a-z_]+)\s*[:=]\s*(.*?)\s*$/i.exec(part);
+    if (!m) continue;
+    const k = m[1].toLowerCase(), key = ALIAS[k] || k;
+    if (own.has(key)) kv[key] = m[2].toLowerCase().replace(/^#/, ''); else passthru.push(`${k}:${m[2]}`);
+  }
+  let base = null;
+  if (/^\d$/.test(kv.theme || '')) { scheme = (+kv.theme + 9) % 10; base = SCHEMES[scheme]; }
+  const c = {};
+  KEYS.forEach((k, i) => {
+    const v = kv[k] || '';
+    c[k] = v === 'none' ? '' : HEXRE.test(v) ? (v.length === 3 ? [...v].map(d => d + d).join('') : v) : base ? base[i] : COL[k];
+  });
+  setColours(c, true);
+  if (kv.sound !== undefined) muted = /^(false|flse|0|off|no)$/.test(kv.sound);
+  pageRead(kv);
+  const s = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(kv[SELKEY] || '');
+  picked = null; touchSel = false;
+  if (s && ROWS) {
+    const [x0, y0, x1, y1] = s.slice(1).map(Number);
+    if (x0 < COLS && y0 < ROWS && x1 > x0 && y1 > y0) picked = { x0, y0, x1: Math.min(x1, COLS), y1: Math.min(y1, ROWS) };
+  }
+  dirty = true; lines = [];
+}
+addEventListener('hashchange', readURL);
+
+// hold Space to freeze the page; number keys pick a scheme
+let frozen = false;
+addEventListener('keydown', e => {
+  if (typing(e)) return;
+  if (e.key === 'C' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !ask) { e.preventDefault(); NAV[1](); return; }
+  if (e.code === 'Space') { e.preventDefault(); setFrozen(true); } // no page jump
+  const digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
+  if (digit && !e.ctrlKey && !e.metaKey && !e.altKey) setScheme((+digit[1] + 9) % 10);
+});
+addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); setFrozen(false); } });
+addEventListener('blur', () => setFrozen(false));
+function setFrozen(on) {
+  if (on === frozen) return;
+  frozen = on;
+  document.documentElement.classList.toggle('frozen', on);
+  // on release, catch the highlights up with wherever the cursor is now
+  if (!on && mouse) point(...mouse);
+  cursor();
+}
+const onCode = (x, y) => {
+  const top = Math.floor((ROWS - CODE.length) / 2) - pad;
+  return Math.abs(x - (COLS >= 84 ? 1 : 0)) <= 1 && y >= top && y < top + CODE.length;
+};
+el.addEventListener('dblclick', e => {
+  if (!onCode(...cell(e))) return;
+  nextScheme();
+});
+
+// block highlight: dragging selects a rectangle of characters (mouse only); Ctrl+C copies it
+let marquee = null, picked = null, touchSel = false;
+const gridAt = e => {
+  const [x, y] = cell(e);
+  return [Math.max(0, Math.min(COLS - 1, x)), Math.max(0, Math.min(ROWS - 1, y + pad))];
+};
+addEventListener('pointerdown', e => {
+  if (e.button || e.pointerType !== 'mouse') return;
+  picked = null; touchSel = false; dirty = true; syncURL();
+  const [x, y] = cell(e);
+  if (ask || !pageOwns(x, y)) marquee = { at: gridAt(e), px: e.pageX, py: e.pageY };
+});
+addEventListener('pointermove', e => {
+  if (!marquee || (!picked && Math.hypot(e.pageX - marquee.px, e.pageY - marquee.py) < 4)) return;
+  const [ax, ay] = marquee.at, [bx, by] = gridAt(e);
+  picked = { x0: Math.min(ax, bx), x1: Math.max(ax, bx) + 1, y0: Math.min(ay, by), y1: Math.max(ay, by) + 1 };
+  dragged = dirty = true;
+});
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { marquee = null; syncURL(); });
+addEventListener('resize', () => { picked = null; touchSel = false; syncURL(); });
+// exactly what is on screen inside the highlight, blur included, with the cursor lifted off
+function pickedText() {
+  const page = G.map(row => row.slice());
+  if (under && page[under.y]) page[under.y][under.x] = under.ch;
+  return page.slice(picked.y0, picked.y1).map(row => row.slice(picked.x0, picked.x1).join('')).join('\n');
+}
+// already copied; answering yes copies it again without the dots. this takes the place of any popup already open
+const afterCopy = text => openPopup('replace background with blank space?', [['yes', () => copyString(text.replace(/·/g, ' '))], ['no']]);
+addEventListener('copy', e => {
+  if (writing) return;
+  e.preventDefault();
+  if (!picked) {
+    // nothing highlighted and no popup: the whole page's string, codes and all
+    if (!ask) { e.clipboardData.setData('text/plain', UI); SFX.soft(); }
+    return;
+  }
+  const text = pickedText();
+  e.clipboardData.setData('text/plain', text);
+  afterCopy(text);
+});
+// touch has no Ctrl+C: a touch selection gets  [ copy ] [ all ]  written into the grid beside it
+const copyBtns = () => {
+  if (!picked || !touchSel) return [];
+  const labels = ['[ copy ]', '[ all ]'], width = labels.join(' ').length, bottom = vtop + VIEW - 1;
+  const y = [picked.y1 + 1, picked.y0 - 2, picked.y0].find(v => v >= vtop && v <= bottom && v >= 0 && v < ROWS);
+  if (y === undefined) return [];
+  let x = Math.max(0, Math.min(picked.x0, COLS - (BAR ? 3 : 0) - width));
+  return labels.map(label => { const b = { x, y, label }; x += label.length + 1; return b; });
+};
+const copyHit = (x, y) => copyBtns().findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
+const drawCopy = () => copyBtns().forEach(b => put(b.x, b.y - pad, b.label, 'hv bt pp'));
+
+
+// behind a popup, each character is swapped for a soft one of about the same weight; colours stay
+const BLUR = true; // false turns it off
+const inkOf = ch => ch === ' ' ? 0 : ".'`,-_·".includes(ch) ? 0.2 : ':;^"~|!/\\()<>[]{}+=*irlv'.includes(ch) ? 0.45 : '#@%&$MWBNHQRDE08'.includes(ch) ? 1 : 0.7;
+function blur() {
+  if (!ask || !BLUR) return;
+  const ink = G.map(row => row.map(inkOf));
+  G.forEach((row, y) => row.forEach((ch, x) => {
+    if (ch === ' ') return;
+    let near = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (i || j) near += ink[y + j]?.[x + i] || 0;
+    // mostly its own weight, softened by what surrounds it
+    const v = ink[y][x] * 0.65 + near / 8 * 0.35;
+    row[x] = v < 0.45 ? '░' : v < 0.68 ? '▒' : '▓';
+    K[y][x] += ' bl';
+  }));
+}
+
+// popups are written into the grid like everything else, so the page stays one string
+let ask = null, askAt = -1; // the open popup, and which of its buttons the cursor is on
+function openPopup(question, buttons) {
+  ask = { question, buttons }; askAt = -1;
+  picked = null; touchSel = false; syncURL(); // the text is already taken, so the highlight goes
+  marquee = null; clearLit(); overCode = false; dirty = true;
+  SFX.soft();
+}
+function closePopup(i) {
+  const action = ask.buttons[i]?.[1];
+  ask = null; askAt = -1; dirty = true;
+  if (action) action();
+}
+// centred on what is on screen; x and y are grid cells
+function popupShape() {
+  const seen = Math.min(COLS, Math.floor((document.documentElement.clientWidth || innerWidth) / (fs * CW))) - (BAR ? 3 : 0);
+  const w = ask.question.length + 6, h = 7;
+  const x = Math.max(0, Math.floor((seen - w) / 2)), y = Math.max(0, vtop + Math.floor((Math.min(VIEW, ROWS) - h) / 2));
+  const labels = ask.buttons.map(([name]) => `[ ${name} ]`);
+  let at = x + Math.floor((w - labels.join('    ').length) / 2);
+  return { x, y, w, h, buttons: labels.map(label => { const b = { x: at, y: y + 4, label }; at += label.length + 4; return b; }) };
+}
+const popupButton = e => {
+  const [x, y] = cell(e);
+  return popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
+};
+function popup() {
+  if (!ask) return;
+  const { x, y, w, h, buttons } = popupShape();
+  const write = (px, py, t, c) => put(px, py - pad, t, c + ' pp');
+  for (let r = 0; r < h; r++) {
+    const end = r === 0 || r === h - 1, edge = r === 0 ? '.' : "'";
+    write(x, y + r, end ? edge + '-'.repeat(w - 2) + edge : '|' + ' '.repeat(w - 2) + '|', 'r br');
+  }
+  write(x + 3, y + 2, ask.question, 'w');
+  buttons.forEach((b, i) => [...b.label].forEach((ch, k) => write(b.x + k, b.y, ch, (i !== askAt ? 'd' : /[a-z]/.test(ch) ? 'hw' : 'hv') + ' bt')));
+}
+// while a popup is open, clicks and its keys belong to it; dragging still highlights (runs first: capture)
+// (taps are handled on pointerup, below: a click is lost when the page redraws under the press)
+addEventListener('keydown', e => {
+  if (!ask || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (key === 'escape') closePopup(-1);
+  else if (key === 'y' || key === 'enter') { e.preventDefault(); closePopup(0); }
+  else if (key === 'n') closePopup(1);
+});
+
+
+// a tap or click is judged on pointerup. the browser's own click is never sent if the text under the
+// press was redrawn before release, which is why a popup sometimes ignored the first click
+let press = null, tp = null, lastCodeTap = 0, fadeT = 0;
+// touch shows the same hover and cursor effects as the mouse, for a moment after the finger lifts
+function fadeTouch() {
+  clearTimeout(fadeT);
+  fadeT = setTimeout(() => {
+    if (down || grab || tp) return;
+    mouse = null; clearLit(); askAt = -1; dirty = true; cursor();
+  }, 260);
+}
+addEventListener('pointerdown', e => {
+  press = e.button || onBar(e) ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, far: false };
+  if (e.pointerType === 'mouse') return;
+  clearTimeout(fadeT);
+  if (e.button || onBar(e) || ask || tp) return;
+  const [x, y] = cell(e);
+  if (copyHit(x, y) >= 0) return;
+  picked = null; touchSel = false; dirty = true; syncURL();
+  if (grab || pageOwns(x, y)) return; // a press on the logo, or a slider, is the page's
+  // tap and drag scrolls; press and hold, then drag, highlights a block
+  tp = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, mode: null, acc: 0 };
+  tp.timer = setTimeout(() => {
+    if (!tp || tp.mode) return;
+    tp.mode = 'select'; touchSel = true;
+    const at = gridAt({ clientX: tp.x, clientY: tp.y });
+    marquee = { at, px: tp.x0, py: tp.y0 };
+    picked = { x0: at[0], x1: at[0] + 1, y0: at[1], y1: at[1] + 1 };
+    dragged = dirty = true; navigator.vibrate?.(12); SFX.soft();
+  }, 380);
+}, true);
+addEventListener('pointermove', e => {
+  if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) >= 8) press.far = true;
+  if (!tp || e.pointerId !== tp.id) return;
+  if (!tp.mode && Math.hypot(e.clientX - tp.x0, e.clientY - tp.y0) >= 8) {
+    clearTimeout(tp.timer); tp.mode = 'scroll';
+    mouse = null; clearLit(); dirty = true; cursor();
+  }
+  if (tp.mode === 'scroll') {
+    tp.acc -= e.clientY - tp.y;
+    const rows = Math.trunc(tp.acc / fs);
+    if (rows) { tp.acc -= rows * fs; scrollRows(rows); }
+  }
+  tp.x = e.clientX; tp.y = e.clientY;
+});
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => {
+  down = false;
+  const p = press, mode = tp && e.pointerId === tp.id ? tp.mode : null;
+  if (tp && e.pointerId === tp.id) { clearTimeout(tp.timer); tp = null; }
+  press = null;
+  if (e.pointerType !== 'mouse') fadeTouch();
+  if (e.type !== 'pointerup' || !p || e.pointerId !== p.id || p.far || mode) return;
+  tapAt(e);
+}, true);
+function tapAt(e) {
+  const [x, y] = cell(e);
+  if (ask) {
+    // a press on a button answers, and one outside the box cancels
+    const i = popupButton(e), box = popupShape();
+    if (i >= 0 || x < box.x || x >= box.x + box.w || y + pad < box.y || y + pad >= box.y + box.h) {
+      if (i < 0) { picked = null; syncURL(); }
+      closePopup(i);
+    }
+    return;
+  }
+  if (dragged) return; // that was a highlight or a spin
+  const c = copyHit(x, y);
+  if (c === 0) { const text = pickedText(); toClipboard(text).then(ok => ok && afterCopy(text)); return; }
+  if (c === 1) { toClipboard(UI).then(ok => ok && SFX.soft()); return; }
+  if (e.pointerType !== 'mouse' && onCode(x, y)) { // a double tap on the code changes colour, as a double click does
+    if (e.timeStamp - lastCodeTap < 350) { lastCodeTap = 0; nextScheme(); } else lastCodeTap = e.timeStamp;
+    return;
+  }
+  if (onNav(x, y)) NAV[1]();
+  else if (onSound(x, y)) toggleSound();
+  else pageTap(e, x, y);
+}
+
+// on touch screens, a drag that starts on something the page owns (the logo, a slider) does not scroll
+el.addEventListener('touchstart', e => {
+  const [x, y] = cell(e.touches[0]);
+  if (onBar(e.touches[0]) || pageOwns(x, y)) e.preventDefault();
+}, { passive: false });
+document.documentElement.addEventListener('pointerleave', e => {
+  if (grab || e.pointerType !== 'mouse') return;
+  mouse = null; if (!barHeld) barY = null; if (!frozen) clearLit(); dirty = true; cursor();
+});
+
+// ===== PAGE =====
+// ===== the theme editor's side of the engine =====
+// every element of the page has its own colour: pick one, then set it with the colour square, the hue strip,
+// RGB / HSV sliders or a typed hex. shift+c (or [ done ]) keeps the theme and goes back; esc / [ cancel ] goes back unchanged
+SELKEY = 'theme_selection'; // the home page's own selection is carried along untouched
+const NAV = ['[ done ]', () => leave(true)];
+const pageState = () => [];
+const pageRead = () => {};
+const pageResize = () => {};
+const kb = document.getElementById('kb');
+const origHash = location.hash;
+let returnTo = '';
+try { returnTo = sessionStorage.getItem('themeReturn') || ''; } catch {}
+if (!returnTo) returnTo = document.referrer || 'index.html';
+function leave(keep) {
+  syncURL(); flushURL();
+  const base = returnTo.split('#')[0];
+  location.href = keep ? base + location.hash : returnTo.includes('#') ? returnTo : base + origHash;
+}
+
+// ---------- colour maths ----------
+const hex = (r, g, b) => [r, g, b].map(n => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0')).join('');
+const hexRGB = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+function hsv2rgb(h, s, v) {
+  const f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+  return [f(5), f(3), f(1)].map(x => Math.round(x * 255));
+}
+function rgb2hsv(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  const h = d === 0 ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, max === 0 ? 0 : d / max, max];
+}
+const hsvHex = (h, s, v) => hex(...hsv2rgb(h, s, v));
+const ink = h => { const [r, g, b] = hexRGB(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.55 ? '000000' : 'ffffff'; };
+const px = c => `px:${c}:${c}`; // a cell painted any colour
+
+// ---------- the picker's model ----------
+let sel = 0, H = 0, S = 0, V = 0, hexEdit = null, hov = null, drag = null, selfSet = false;
+function loadPicker() {
+  const k = KEYS[sel];
+  [H, S, V] = rgb2hsv(...hexRGB(COL[k] || (k === 'text' ? 'd6d6d6' : '000000')));
+  dirty = true;
+}
+const pageColours = () => { if (!selfSet) loadPicker(); }; // number keys, presets and the address all land here
+const choose = i => { sel = i; endEdit(); loadPicker(); };
+function commit() { selfSet = true; setColours({ ...COL, [KEYS[sel]]: hsvHex(H, S, V) }); selfSet = false; }
+function setRGB(r, g, b) {
+  const [h, s, v] = rgb2hsv(r, g, b);
+  if (s > 0 && v > 0) H = h;
+  if (v > 0) S = s;
+  V = v; commit();
+}
+function endEdit() { if (hexEdit !== null) { hexEdit = null; kb.blur(); dirty = true; } }
+kb.addEventListener('input', () => {
+  if (hexEdit === null) return;
+  hexEdit = kb.value = kb.value.replace(/[^0-9a-f]/gi, '').slice(0, 6).toLowerCase();
+  if (hexEdit.length === 3 || hexEdit.length === 6) setRGB(...hexRGB(hexEdit.length === 3 ? [...hexEdit].map(d => d + d).join('') : hexEdit));
+  dirty = true;
+});
+kb.addEventListener('blur', () => { if (hexEdit !== null) { hexEdit = null; dirty = true; } });
+
+// ---------- layout ----------
+let L = {};
+function pageLayout(vw) {
+  const wide = vw >= 620;
+  fs = wide ? Math.max(8, Math.min(14, vw / (84 * CW), innerHeight / 50)) : Math.min(14, vw / (44 * CW));
+  fs = Math.floor(fs * 10) / 10;
+  COLS = Math.max(wide ? 84 : 44, Math.ceil(vw / (fs * CW))); COLS += COLS % 2;
+  const tall = Math.floor(innerHeight / fs + 0.01);
+  pad = 0;
+  if (wide) { // the list on the left, the picker on the right
+    const x0 = Math.floor((COLS - 76) / 2);
+    L = { ty: 10, lx: x0, ly: 12, px: x0 + 40, py: 12, vx: x0, vy: 25, bx: x0, by: 32 }; ROWS = Math.max(tall, 50);
+  } else { // stacked
+    const x0 = Math.floor((COLS - 36) / 2);
+    L = { ty: 10, lx: x0, ly: 12, px: x0, py: 25, vx: x0, vy: 53, bx: x0, by: 59 }; ROWS = Math.max(tall, 76);
+  }
+}
+const PRESET_X = () => Math.floor((COLS - 39) / 2);
+function hit(x, y) {
+  if (y === L.ty && x >= PRESET_X() && x < PRESET_X() + 39 && (x - PRESET_X()) % 4 < 3) return { t: 'preset', i: Math.floor((x - PRESET_X()) / 4) };
+  if (y > L.ly && y <= L.ly + KEYS.length && x >= L.lx && x < L.lx + 36) return { t: 'list', i: y - L.ly - 1 };
+  if (x >= L.px && x < L.px + 36) {
+    const r = y - L.py;
+    if (r >= 1 && r <= 14) return { t: 'sv' };
+    if (r === 16 || r === 17) return { t: 'hue' };
+    if (r >= 18 && r <= 23 && x < L.px + 31) return { t: 'sl', k: 'RGBHSV'[r - 18] };
+    if (r === 25 && x < L.px + 20) return { t: 'hex' };
+    if (r === 26 && KEYS[sel] === 'text' && x < L.px + 24) return { t: 'none' };
+  }
+  if (y === L.by && x >= L.bx && x < L.bx + 10) return { t: 'cancel' };
+  return null;
+}
+const isHov = (t, v) => hov && hov.t === t && (v === undefined || hov.i === v);
+const dragging = h => h && (h.t === 'sv' || h.t === 'hue' || h.t === 'sl');
+
+function pageDraw() {
+  mid(1, "oSzoukaua's:", 'w'); mid(2, '{ theme editor }', 'r');
+  for (let i = 0; i < 10; i++) put(PRESET_X() + i * 4, L.ty, `[${(i + 1) % 10}]`, isHov('preset', i) ? 'hv bt' : 'd bt');
+  put(L.lx, L.ly, 'elements', 'g');
+  KEYS.forEach((k, i) => {
+    const y = L.ly + 1 + i, on = i === sel, c = COL[k];
+    put(L.lx, y, on ? '> ' : '  ', 'r');
+    if (c) put(L.lx + 2, y, '██', px(c)); else put(L.lx + 2, y, '░░', 'd');
+    put(L.lx + 5, y, k.padEnd(17), isHov('list', i) ? 'hv' : on ? 'w' : 'd');
+    put(L.lx + 23, y, c ? '#' + c : 'none', 'g');
+  });
+  const P = L.px, Y = L.py, cur = hsvHex(H, S, V), [r, g, b] = hsv2rgb(H, S, V);
+  put(P, Y, 'editing: ' + KEYS[sel], 'w');
+  for (let j = 0; j < 14; j++) for (let i = 0; i < 36; i++) put(P + i, Y + 1 + j, '█', px(hsvHex(H, i / 35, 1 - j / 13)));
+  put(P + Math.round(S * 35), Y + 1 + Math.round((1 - V) * 13), '+', `px:${cur}:${ink(cur)}`);
+  for (let i = 0; i < 36; i++) put(P + i, Y + 16, '█', px(hsvHex(i / 35 * 359.99, 1, 1)));
+  put(P + Math.round(H / 360 * 35), Y + 17, '^', 'w');
+  const val = { R: r, G: g, B: b, H: Math.round(H), S: Math.round(S * 100), V: Math.round(V * 100) };
+  const frac = { R: r / 255, G: g / 255, B: b / 255, H: H / 360, S, V };
+  'RGBHSV'.split('').forEach((k, n) => {
+    const y = Y + 18 + n, at = Math.round(Math.min(1, frac[k]) * 23);
+    put(P, y, k, (drag && drag.type === k) || (isHov('sl') && hov.k === k) ? 'w' : 'd'); put(P + 2, y, '[', 'g');
+    for (let c = 0; c < 24; c++) {
+      const t = c / 23;
+      const col = { R: () => hex(t * 255, g, b), G: () => hex(r, t * 255, b), B: () => hex(r, g, t * 255), H: () => hsvHex(t * 359.99, 1, 1), S: () => hsvHex(H, t, V), V: () => hsvHex(H, S, t) }[k]();
+      put(P + 3 + c, y, c === at ? '|' : '█', c === at ? `px:${col}:${ink(col)}` : px(col));
+    }
+    put(P + 27, y, ']', 'g'); put(P + 29, y, String(val[k]).padStart(3), 'w');
+  });
+  put(P, Y + 25, 'hex', 'd');
+  put(P + 4, Y + 25, hexEdit !== null ? `[ #${hexEdit.padEnd(6, '_')} ]` : `[ #${cur} ]`, hexEdit !== null || isHov('hex') ? 'hv bt' : 'd bt');
+  if (KEYS[sel] === 'text') put(P, Y + 26, '[ none: plain greys ]', isHov('none') ? 'hv bt' : 'd bt');
+  // a preview of every element, in its own colour
+  const X = L.vx, T = L.vy;
+  put(X, T, 'preview', 'g');
+  put(X, T + 1, 'main', 'l'); put(X + 6, T + 1, 'hover', 'r'); put(X + 13, T + 1, 'text', 'w'); put(X + 19, T + 1, 'cursor', 'm');
+  put(X, T + 2, ' highlight ', 'sel'); put(X + 12, T + 2, ' border ', 'br sel'); put(X + 21, T + 2, ' button ', 'bt sel');
+  put(X, T + 3, ' logo ', 'ic sel'); put(X + 7, T + 3, '·······', 'o sel'); put(X + 15, T + 3, 'grey', 'd'); put(X + 20, T + 3, 'grey', 'k'); put(X + 25, T + 3, 'grey', 'bg');
+  put(L.bx, L.by, '[ cancel ]', isHov('cancel') ? 'hv bt' : 'd bt');
+}
+function pageReadouts() {
+  const [r, g, b] = hsv2rgb(H, S, V);
+  return [`element ${KEYS[sel]}`, `hex #${hsvHex(H, S, V)}`, `rgb ${r} ${g} ${b}`, `hsv ${Math.round(H)} ${Math.round(S * 100)} ${Math.round(V * 100)}`];
+}
+
+// ---------- interaction (selection, copy, popups and scrolling are the engine's) ----------
+const pageOwns = (x, y) => dragging(hit(x, y));
+const pageHit = (x, y) => !!hit(x, y);
+const pageLit = () => !!hov;
+const pageReset = () => { hov = null; };
+const sameHit = (a, b) => (!a && !b) || (a && b && a.t === b.t && a.i === b.i && a.k === b.k);
+function pagePoint(x, y) {
+  const h = hit(x, y);
+  if (sameHit(h, hov)) return;
+  if (h && !dragging(h)) SFX.hover();
+  hov = h; dirty = true;
+}
+function dragTo(e) {
+  const b = el.getBoundingClientRect(), fx = (e.clientX - b.left) / (fs * CW), fy = (e.clientY - b.top) / fs + vtop;
+  const t = (f, a, n) => Math.max(0, Math.min(1, (f - a - 0.5) / (n - 1)));
+  const k = drag.type;
+  dragged = dirty = true;
+  if (k === 'sv') { S = t(fx, L.px, 36); V = 1 - t(fy, L.py + 1, 14); }
+  else if (k === 'hue') H = Math.min(359.99, t(fx, L.px, 36) * 360);
+  else {
+    const f = t(fx, L.px + 3, 24), [r, g, bl] = hsv2rgb(H, S, V);
+    if (k === 'R') return setRGB(Math.round(f * 255), g, bl);
+    if (k === 'G') return setRGB(r, Math.round(f * 255), bl);
+    if (k === 'B') return setRGB(r, g, Math.round(f * 255));
+    if (k === 'H') H = Math.min(359.99, f * 360); else if (k === 'S') S = f; else V = f;
+  }
+  commit();
+}
+function pageDown(e, x, y) {
+  const h = hit(x, y);
+  if (hexEdit !== null && !(h && h.t === 'hex')) endEdit();
+  if (ask || !dragging(h)) return false;
+  e.preventDefault();
+  grab = { id: e.pointerId }; // the engine treats a held picker like a held logo
+  drag = { type: h.t === 'sl' ? h.k : h.t };
+  try { el.setPointerCapture(e.pointerId); } catch {}
+  mouse = [x, y]; hov = h; dragTo(e); cursor();
+  return true;
+}
+const pageMove = e => { if (drag) dragTo(e); };
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => {
+  if (!grab || e.pointerId !== grab.id) return;
+  grab = null; drag = null; dirty = true;
+  if (e.pointerType !== 'mouse') fadeTouch(); else point(...cell(e));
+  cursor();
+});
+function pageTap(e, x, y) {
+  const h = hit(x, y);
+  if (!h) return;
+  if (h.t === 'list') choose(h.i);
+  else if (h.t === 'preset') setScheme(h.i);
+  else if (h.t === 'hex') { hexEdit = ''; kb.value = ''; kb.focus(); dirty = true; }
+  else if (h.t === 'none') setColours({ ...COL, text: '' });
+  else if (h.t === 'cancel') leave(false);
+}
+const pageFrame = () => false;
+// esc goes back as it was (a capture listener, so an open popup's own esc does not also leave); tab moves between elements
+addEventListener('keydown', e => {
+  if (hexEdit !== null) { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endEdit(); } return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || ask) return;
+  if (e.key === 'Escape') leave(false);
+  else if (e.key === 'Tab') { e.preventDefault(); choose((sel + (e.shiftKey ? KEYS.length - 1 : 1)) % KEYS.length); }
+}, true);
+
+// ===== START =====
+addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
+
+layout(); setColours(schemeObj(0), true); readURL(); syncURL(); paint();
+let prev = performance.now(), drawn = prev;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now;
+  if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
+  const busy = pageFrame(dt, now); // true while the page is animating
+  // full frame rate while something is happening, 20 fps at rest
+  if (dirty || busy || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
