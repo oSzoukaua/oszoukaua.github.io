@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>oSzoukaua's: Home page</title>
 <style>
-  :root { color-scheme:dark; --a:#c6ff00; --a2:#ff2e4d; --cur:#ff00ff; --bg:#0a0a0a; --mix:#00ff66; }
+  :root { color-scheme:dark; --a:#c6ff00; --a2:#ff2e4d; --cur:#ff00ff; --bg:#050505; --mix:#00ff66; }
   body { margin:0; background:var(--bg); color:var(--cd6d6d6, #d6d6d6); overflow-x:hidden; }
   pre { margin:0; width:max-content; font-family:"Courier New",Courier,monospace; line-height:1; touch-action:pan-y; }
   .bg { color:var(--c3c3c3c, #3c3c3c); } .k { color:var(--c4a4a4a, #4a4a4a); }
@@ -701,14 +701,14 @@ addEventListener('pointerdown', e => {
 // ten colour schemes, on keys 1-9 then 0: [main, hover, cursor, background, mixed into one spoke shade, text]
 // a sixth value also tints the greys to match; the two without it keep the plain greys
 const SCHEMES = [
-  ['#c6ff00', '#ff2e4d', '#ff00ff', '#0a0a0a', '#00ff66'],            // 1 default greenyellow
-  ['#33ff66', '#b6ffc8', '#eaffef', '#021004', '#00a83a', '#c8ffd5'], // 2 green terminal
-  ['#ffb000', '#ffd978', '#fff0c8', '#120a00', '#c46a00', '#ffe2a0'], // 3 amber terminal
-  ['#9bbc0f', '#e0f8a0', '#e0f8a0', '#0f380f', '#306230', '#d4ee8c'], // 4 game boy
+  ['#c6ff00', '#ff2e4d', '#ff00ff', '#050505', '#00ff66'],            // 1 default greenyellow
+  ['#33ff66', '#b6ffc8', '#eaffef', '#010501', '#00a83a', '#c8ffd5'], // 2 green terminal
+  ['#ffb000', '#ffd978', '#fff0c8', '#080503', '#c46a00', '#ffe2a0'], // 3 amber terminal
+  ['#1D2D27', '#1D2D27', '#1D2D27', '#575b15', '#1D2D27', '#1D2D27'], // 4 game boy
   ['#ff8a2a', '#ffd2a0', '#8fb4ff', '#120705', '#e0440e', '#ffd9b0'], // 5 nixie tube, with its blue glow
   ['#a49aff', '#eef17c', '#ffffff', '#35287a', '#70a4b2', '#e4e1ff'], // 6 commodore 64
   ['#ff1f1f', '#ff8a8a', '#ffd0d0', '#0d0000', '#8a0000', '#ffb0b0'], // 7 virtual boy
-  ['#e8e8e8', '#9a9a9a', '#ffffff', '#0a0a0a', '#777777'],            // 8 black and white
+  ['#e8e8e8', '#9a9a9a', '#ffffff', '#000000', '#777777'],            // 8 black and white
   ['#d8ecff', '#ffd75e', '#ffffff', '#0b3a75', '#5fa8e8', '#ffffff'], // 9 blueprint
   ['#55ffff', '#ff55ff', '#ffffff', '#000000', '#00aaaa', '#ffffff']  // 0 IBM CGA
 ];
