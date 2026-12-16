@@ -223,7 +223,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V41';
+const VERSION = 'V42';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -647,13 +647,13 @@ function readURL() {
 }
 addEventListener('hashchange', readURL);
 
-// hold Space to freeze the page. ctrl+s toggles sound; ctrl+t is the page's own button (the home page opens the theme editor)
+// hold Space to freeze the page. shift+s toggles sound; shift+t is the page's own button (the home page opens the theme editor)
 let frozen = false;
 addEventListener('keydown', e => {
   if (typing(e)) return;
-  const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey, key = (e.key || '').toLowerCase();
-  if (mod && key === 't' && !ask) { e.preventDefault(); NAV[1](); return; }
-  if (mod && key === 's') { e.preventDefault(); toggleSound(); return; }
+  const key = (e.key || '').toLowerCase();
+  if (key === 't' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !ask) { e.preventDefault(); NAV[1](); return; }
+  if (key === 's' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleSound(); return; }
   if (e.code === 'Space') { e.preventDefault(); setFrozen(true); } // no page jump
 });
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); setFrozen(false); } });
@@ -1095,7 +1095,7 @@ addEventListener('pointercancel', release);
 const boxAt = (x, y) => cards.findIndex(c => x >= c.x && x < c.x + 12 && y >= c.y && y < c.y + 7);
 const onLogo = (x, y) => Math.hypot((x + 0.5 - logoAt.x - 22) * CW, y + 0.5 - logoAt.y - 13) <= 13.5;
 const OVERSTEER_K = 25, OVERSTEER_ZETA = 0.38; // spring stiffness, and damping (1 = no overshoot, lower swings further)
-const NAV = ['', () => openEditor()]; // ctrl+t opens the editor; there is no button for it
+const NAV = ['', () => openEditor()]; // shift+t opens the editor; there is no button for it
 PAGE_KEYS = ['logo'];
 const pageState = () => ['logo:' + (emblem ? 'emblem' : 'spokes')];
 const pageRead = kv => { if (kv.logo) emblem = kv.logo === 'emblem'; };
@@ -1106,7 +1106,7 @@ const pageReadouts = () => [`speed ${speed.toFixed(1)} rad/s`, `quat ${q[0].toFi
 const pageOwns = (x, y) => onLogo(x, y) && boxAt(x, y) < 0;
 const pageHit = (x, y) => boxAt(x, y) >= 0 || onLogo(x, y);
 const pageLit = () => hover >= 0 || logoLit;
-// ctrl+t: open theme.html, which remembers this address, state and all, to come back to
+// shift+t: open theme.html, which remembers this address, state and all, to come back to
 function openEditor() {
   syncURL(); flushURL();
   try { sessionStorage.setItem('themeReturn', location.href); } catch {}

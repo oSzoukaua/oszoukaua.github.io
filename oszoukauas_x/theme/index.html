@@ -224,7 +224,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V4';
+const VERSION = 'V5';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -648,13 +648,13 @@ function readURL() {
 }
 addEventListener('hashchange', readURL);
 
-// hold Space to freeze the page. ctrl+s toggles sound; ctrl+t is the page's own button (the home page opens the theme editor)
+// hold Space to freeze the page. shift+s toggles sound; shift+t is the page's own button (the home page opens the theme editor)
 let frozen = false;
 addEventListener('keydown', e => {
   if (typing(e)) return;
-  const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey, key = (e.key || '').toLowerCase();
-  if (mod && key === 't' && !ask) { e.preventDefault(); NAV[1](); return; }
-  if (mod && key === 's') { e.preventDefault(); toggleSound(); return; }
+  const key = (e.key || '').toLowerCase();
+  if (key === 't' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !ask) { e.preventDefault(); NAV[1](); return; }
+  if (key === 's' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleSound(); return; }
   if (e.code === 'Space') { e.preventDefault(); setFrozen(true); } // no page jump
 });
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); setFrozen(false); } });
@@ -878,7 +878,7 @@ document.documentElement.addEventListener('pointerleave', e => {
 // ===== the theme editor's side of the engine =====
 // every element of the page has its own colour (and opacity): pick one, then set it with the colour square, the hue strip,
 // the RGB / HSV / A sliders (one character is one step; the [-] [+] buttons move one number at a time) or a typed hex.
-// ctrl+t, esc or [ Back to previous page ] keep the theme and go back; [ cancel ] goes back unchanged; keys 1-9 and 0 pick a preset
+// shift+t, esc or [ Back to previous page ] keep the theme and go back; [ cancel ] goes back unchanged; keys 1-9 and 0 pick a preset
 SELKEY = 'theme_selection'; // the home page's own selection is carried along untouched
 const NAV = ['[ Back to previous page ]', () => leave(true)];
 const pageState = () => [];
