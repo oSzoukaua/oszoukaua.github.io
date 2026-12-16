@@ -7,7 +7,8 @@
 <title>oSzoukaua's: Home page</title>
 <style>
   :root { color-scheme:dark; --a:#c6ff00; --a2:#ff2e4d; --cur:#ff00ff; --bg:#050505; --mix:#00ff66;
-    --sel:#ff2e4d; --selbr:#c3aef5; --selbt:#ffc857; --seld:#074b55; --sell:#c6ff00; }
+    --sel:#ff2e4d; --selbr:#c3aef5; --selbt:#6fd3ff; --seld:#074b55; --sell:#c6ff00;
+    --vg:1; --vy:1; --tr:255; --tg:255; --tb:255; --mr:0; --mg:255; --mb:102; }
   body { margin:0; background:var(--bg); color:var(--cd6d6d6, #d6d6d6); }
   html, body { height:100%; overflow:hidden; overscroll-behavior:none; touch-action:none; }
   pre { margin:0; width:max-content; font-family:"Courier New",Courier,monospace; line-height:1; touch-action:none; overflow:hidden; }
@@ -38,13 +39,15 @@
   .h1 { color:var(--c6e6e6e, #6e6e6e); } .h2 { color:var(--c505050, #505050); } .h3 { color:var(--c383838, #383838); }
   .au { color:#e0b52e; font-weight:bold; } .au1 { color:#ffe680; font-weight:bold; } .au2 { color:#b88a14; } .au3 { color:#6e520c; }
   .lit { color:#FEF800; font-weight:bold; }
-  .ln { color:var(--c444, #444); } .y0 { color:var(--a); } .y1 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 25%); } .y2 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 50%); }
-  .y3 { color:color-mix(in srgb, var(--a), var(--mix) 35%); } .y4 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 72%); } .y5 { color:color-mix(in srgb, var(--a), #000 23%); }
+  .ln { color:var(--c444, #444); } .y0 { color:var(--a); } .y1 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 25%); color:rgb(from var(--a) calc(r + (var(--tr) - r) * 0.25 * var(--vy)) calc(g + (var(--tg) - g) * 0.25 * var(--vy)) calc(b + (var(--tb) - b) * 0.25 * var(--vy)) / alpha); } .y2 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 50%); color:rgb(from var(--a) calc(r + (var(--tr) - r) * 0.5 * var(--vy)) calc(g + (var(--tg) - g) * 0.5 * var(--vy)) calc(b + (var(--tb) - b) * 0.5 * var(--vy)) / alpha); }
+  .y3 { color:color-mix(in srgb, var(--a), var(--mix) 35%); color:rgb(from var(--a) calc(r + (var(--mr) - r) * 0.35 * var(--vy)) calc(g + (var(--mg) - g) * 0.35 * var(--vy)) calc(b + (var(--mb) - b) * 0.35 * var(--vy)) / alpha); } .y4 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 72%); color:rgb(from var(--a) calc(r + (var(--tr) - r) * 0.72 * var(--vy)) calc(g + (var(--tg) - g) * 0.72 * var(--vy)) calc(b + (var(--tb) - b) * 0.72 * var(--vy)) / alpha); } .y5 { color:color-mix(in srgb, var(--a), #000 23%); color:rgb(from var(--a) calc(r + (0 - r) * 0.23 * var(--vy)) calc(g + (0 - g) * 0.23 * var(--vy)) calc(b + (0 - b) * 0.23 * var(--vy)) / alpha); }
   /* per-character shade: each is a small step from whatever colour the character already has */
-  .v1 { color:color-mix(in srgb, currentColor, #fff 10%); } .v2 { color:color-mix(in srgb, currentColor, #fff 20%); }
-  .v3 { color:color-mix(in srgb, currentColor, #000 9%); } .v4 { color:color-mix(in srgb, currentColor, #000 17%); }
-  .v5 { color:color-mix(in srgb, currentColor, var(--mix) 12%); }
-  .o { color:rgba(255,255,255,.045); } /* the background dots */
+  .v1 { color:color-mix(in srgb, currentColor, #fff 10%); color:rgb(from currentColor calc(r + (255 - r) * 0.1 * var(--vg)) calc(g + (255 - g) * 0.1 * var(--vg)) calc(b + (255 - b) * 0.1 * var(--vg)) / alpha); } .v2 { color:color-mix(in srgb, currentColor, #fff 20%); color:rgb(from currentColor calc(r + (255 - r) * 0.2 * var(--vg)) calc(g + (255 - g) * 0.2 * var(--vg)) calc(b + (255 - b) * 0.2 * var(--vg)) / alpha); }
+  .v3 { color:color-mix(in srgb, currentColor, #000 9%); color:rgb(from currentColor calc(r + (0 - r) * 0.09 * var(--vg)) calc(g + (0 - g) * 0.09 * var(--vg)) calc(b + (0 - b) * 0.09 * var(--vg)) / alpha); } .v4 { color:color-mix(in srgb, currentColor, #000 17%); color:rgb(from currentColor calc(r + (0 - r) * 0.17 * var(--vg)) calc(g + (0 - g) * 0.17 * var(--vg)) calc(b + (0 - b) * 0.17 * var(--vg)) / alpha); }
+  .v5 { color:color-mix(in srgb, currentColor, var(--mix) 12%); color:rgb(from currentColor calc(r + (var(--mr) - r) * 0.12 * var(--vg)) calc(g + (var(--mg) - g) * 0.12 * var(--vg)) calc(b + (var(--mb) - b) * 0.12 * var(--vg)) / alpha); }
+  .o { color:var(--dots, rgba(255,255,255,.045)); } /* the background dots */
+  .br:not(.sel):not(.hv):not(.hw) { color:var(--bd, #6a6a6a); } /* the border colour, for card, popup and preview borders */
+  .ln.br:not(.sel) { color:color-mix(in srgb, var(--bd, #6a6a6a) 70%, var(--bg)); } /* the lines joining the cards, a little dimmer */
     body { user-select:none; -webkit-user-select:none; }
   /* highlight colours by type: text red, borders and lines purple, logos and icons the main colour,
      buttons amber, background dots teal */
@@ -60,6 +63,8 @@
   .num { color:#fff; font-weight:bold; }
   /* underscores hang below their row, where a highlight hides them, so they sit a little higher */
   .u { position:relative; top:-.14em; }
+  /* every non-ascii character gets a cell exactly one column wide, so a fallback font can't shift the row */
+  .cw { display:inline-block; width:.6em; height:1em; vertical-align:top; white-space:pre; }
   #kb { position:fixed; left:-100px; top:0; width:1px; height:1px; opacity:0; }
 </style>
 </head>
@@ -72,6 +77,12 @@ const el = document.getElementById('screen'), TAU = Math.PI * 2, CW = 0.6;
 // pageOwns, pageDown, pageMove, pageTap, pageFrame, pageColours, pageState, pageRead, NAV, and may set SELKEY / PAGE_KEYS
 let vtop = 0, VIEW = 0, BAR = false, BX = 0, pad = 0, COLS, ROWS, G = [], K = [], fs, down = false, mouse = null, lines = [], grab = null, dragged = false, last = null;
 let SELKEY = 'selection', PAGE_KEYS = [];
+let FILL = '·'; // the character every blank cell is filled with (saved in the address as its hex code)
+function setFill(c) { FILL = c; dirty = true; syncURL(); }
+// colour variety: 0 off, 1 low, 2 normal, 3 high, 4 max. VT is the per-character grain, VL the logo's spoke shades
+let VT = 26, VL = 84; // 0 to 100: how far each shade strays
+function applyVary() { const r = document.documentElement.style; r.setProperty('--vg', VT / 100 * 3); r.setProperty('--vy', VL / 100 * 1.38); lines = []; dirty = true; }
+function setVary(t, l) { VT = t; VL = l; applyVary(); syncURL(); }
 const typing = e => e.target && e.target.tagName === 'INPUT'; // keys typed into a field belong to the field
 // the page sets fs, COLS, ROWS (and pad); the rest is the same on every page: rows beyond the window are never drawn
 function layout(bar = 0) {
@@ -189,7 +200,7 @@ function toggleSound() {
   if (!muted) { wake(); audio?.resume().then(SFX.scheme); }
 }
 const soundLabel = () => `[ sound: ${muted ? 'flse' : 'true'} ]`;
-const onNav = (x, y) => y === 4 && x >= Math.floor((COLS - NAV[0].length) / 2) && x < Math.floor((COLS + NAV[0].length) / 2);
+const onNav = (x, y) => !!NAV[0] && y === 4 && x >= Math.floor((COLS - NAV[0].length) / 2) && x < Math.floor((COLS + NAV[0].length) / 2);
 const onSound = (x, y) => y === 3 && x >= Math.floor((COLS - soundLabel().length) / 2) && x < Math.floor((COLS + soundLabel().length) / 2);
 
 let writing = false; // our own fallback copy must not be caught by the copy listener
@@ -212,7 +223,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V39';
+const VERSION = 'V41';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -312,7 +323,8 @@ function decode(row, y) {
   let low = false;
   const group = () => {
     if (!same) return;
-    const shaded = shade ? `<span class="v${shade}">${same}</span>` : same;
+    const cells = same.replace(/[^\x00-\x7f]/gu, c => c === '·' ? c : `<span class="cw">${c}</span>`);
+    const shaded = shade ? `<span class="v${shade}">${cells}</span>` : cells;
     run += low ? `<span class="u">${shaded}</span>` : shaded;
     same = '';
   };
@@ -320,11 +332,13 @@ function decode(row, y) {
     group();
     if (colour && run) {
       // a class px:BG:FG paints a cell any colour (the theme editor's squares and sliders); a selection tints it
-      const p = /\bpx:([0-9a-f]{6}):([0-9a-f]{6})\b/.exec(colour);
+      const p = /\bpx:([0-9a-f]{6,8}):([0-9a-f]{6,8})\b/.exec(colour);
       if (!p) html += `<span class="${colour}">${run}</span>`;
       else {
-        const tint = /\bsel\b/.test(colour) ? `color-mix(in srgb, #${p[1]} 50%, var(--sel))` : '#' + p[1];
-        const fg = /\bm\b/.test(colour) ? '' : `;color:${p[1] === p[2] ? tint : '#' + p[2]}`;
+        const selVar = /\bbr\b/.test(colour) ? '--selbr' : /\bbt\b/.test(colour) ? '--selbt' : /\bic\b/.test(colour) ? '--sell' : '--sel'; // each kind of thing highlights in its own colour
+        const on = /\bsel\b/.test(colour), flatSel = on && p[1] !== p[2]; // text and lines highlight exactly like the other pages; swatches are tinted so their colour still shows
+        const tint = flatSel ? `var(${selVar})` : on ? `color-mix(in srgb, #${p[1]} 50%, var(${selVar}))` : '#' + p[1];
+        const fg = /\bm\b/.test(colour) ? '' : `;color:${flatSel ? 'var(--bg)' : p[1] === p[2] ? tint : '#' + p[2]}`;
         html += `<span class="${colour.replace(p[0], 'px')}" style="background:${tint}${fg}">${run}</span>`;
       }
     } else html += run;
@@ -335,7 +349,7 @@ function decode(row, y) {
     const ch = lt || rep || plain, safe = ESC[ch] || ch, flat = ch === ' ' || /\b(o|num|px)\b/.test(colour), under = ch === '_';
     for (let i = +n || 1; i > 0; i--, x++) {
       if (x && x % BLOCK === 0) { flush(); blocks.push(html); html = ''; }
-      const v = flat ? 0 : GRAIN[(y * 263 + x) % GRAIN.length];
+      const v = flat || !VT ? 0 : GRAIN[(y * 263 + x) % GRAIN.length];
       if (v !== shade || under !== low) { group(); shade = v; low = under; }
       same += safe;
     }
@@ -386,7 +400,7 @@ function paint() {
   for (let y = 0; y < ROWS; y++) { G[y].fill(' '); K[y].fill(''); }
   backdrop(); footer();
   mid(3, soundLabel(), soundLit ? 'hv bt' : 'd bt');
-  mid(4, NAV[0], navLit ? 'hv bt' : 'd bt');
+  if (NAV[0]) mid(4, NAV[0], navLit ? 'hv bt' : 'd bt');
   // on hover the words turn white, and the brackets and colon stay red
   if (soundLit) G[3 + pad].forEach((ch, x) => { if (K[3 + pad][x] === 'hv bt' && /[a-z]/.test(ch)) K[3 + pad][x] = 'hw bt'; });
   pageDraw();
@@ -401,8 +415,8 @@ function paint() {
   G.forEach((row, y) => row.forEach((ch, x) => {
     if (ch !== ' ') return;
     const c = K[y][x];
-    if (!c) { row[x] = '·'; K[y][x] = 'o'; }
-    else if (!/\b(hv|hw|sbh|pp)\b/.test(c)) { row[x] = '·'; K[y][x] = /\bsel\b/.test(c) ? c + ' o' : 'o'; }
+    if (!c) { row[x] = FILL; K[y][x] = 'o'; }
+    else if (!/\b(hv|hw|sbh|pp)\b/.test(c)) { row[x] = FILL; K[y][x] = /\bsel\b/.test(c) ? c + ' o' : 'o'; }
   }));
   render(UI = encode());
 }
@@ -421,7 +435,7 @@ function cursor_() {
   const y = onBar ? vtop + Math.floor(barY / fs) : mouse[1] + pad;
   if (G[y] && x >= 0 && x < COLS) { // only a blank that would have been a dot counts as one: spaces in a lit button don't
     const dot = G[y][x] === ' ' && !/\b(hv|hw|sbh|pp)\b/.test(K[y][x]);
-    under = { x, y, ch: dot ? '·' : G[y][x] }; G[y][x] = glyph; K[y][x] = /\b(sel|hv|hw|sbh)\b|px:/.test(K[y][x]) ? K[y][x] + (dot ? ' o m' : ' m') : 'm'; }
+    under = { x, y, ch: dot ? FILL : G[y][x] }; G[y][x] = glyph; K[y][x] = /\b(sel|hv|hw|sbh)\b|px:/.test(K[y][x]) ? K[y][x] + (dot ? ' o m' : ' m') : 'm'; }
 }
 
 
@@ -440,7 +454,7 @@ function point(x, y) {
     if (i !== askAt) { askAt = i; dirty = true; if (i >= 0) SFX.hover(); }
     return;
   }
-  overCode = onCode(x, y) || onSound(x, y) || onNav(x, y);
+  overCode = onSound(x, y) || onNav(x, y);
   if (frozen) return; // highlights hold still; the cursor carries on
   const snd = !grab && onSound(x, y), nav = !grab && onNav(x, y);
   if (snd && !soundLit) SFX.hover();
@@ -536,20 +550,20 @@ addEventListener('pointerdown', e => {
 
 // ten colour schemes on keys 1-9 then 0. every element has its own hex (no #), in this order;
 // an empty text keeps the plain greys. highlight is the default selection colour
-const KEYS = ['main', 'hover', 'cursor', 'bg', 'mix', 'text', 'highlight', 'border_highlight', 'button_highlight', 'dots_highlight', 'logo_highlight'];
-const VARS = ['--a', '--a2', '--cur', '--bg', '--mix', null, '--sel', '--selbr', '--selbt', '--seld', '--sell'];
+const KEYS = ['main', 'hover', 'cursor', 'bg', 'mix', 'text', 'border', 'dots', 'highlight', 'border_highlight', 'button_highlight', 'dots_highlight', 'logo_highlight'];
+const VARS = ['--a', '--a2', '--cur', '--bg', '--mix', null, '--bd', '--dots', '--sel', '--selbr', '--selbt', '--seld', '--sell'];
 const ALIAS = { boarder_highlight: 'border_highlight' };
 const SCHEMES = [
-  ['c6ff00', 'ff2e4d', 'ff00ff', '050505', '00ff66', '',       'ff2e4d', 'c3aef5', 'ffc857', '074b55', 'c6ff00'], // 1 default greenyellow
-  ['33ff66', 'b6ffc8', 'eaffef', '010501', '00a83a', 'c8ffd5', '00ff00', 'aaffcc', 'eaffef', '04330f', '33ff66'], // 2 green terminal
-  ['ffb000', 'ffd978', 'fff0c8', '080503', 'c46a00', 'ffe2a0', 'ffd978', 'fff0c8', 'ff8800', '3a2200', 'ffb000'], // 3 amber terminal
-  ['1D2D27', '1D2D27', '1D2D27', '575b15', '1D2D27', '1D2D27', '1D2D27', '30493c', '0f1a15', '6b7020', '1D2D27'], // 4 game boy
-  ['ff8a2a', 'ffd2a0', '8fb4ff', '120705', 'e0440e', 'ffd9b0', 'ffd2a0', '8fb4ff', 'e0440e', '3a1405', 'ff8a2a'], // 5 nixie tube
-  ['a49aff', 'eef17c', 'ffffff', '35287a', '70a4b2', 'e4e1ff', 'eef17c', 'ffffff', '70a4b2', '4b3fa0', 'a49aff'], // 6 commodore 64
-  ['ff1f1f', 'ff8a8a', 'ffd0d0', '0d0000', '8a0000', 'ffb0b0', 'ff8a8a', 'ffd0d0', 'ff4040', '3a0000', 'ff1f1f'], // 7 virtual boy
-  ['e8e8e8', '9a9a9a', 'ffffff', '000000', '777777', '',       '9a9a9a', 'ffffff', 'cccccc', '333333', 'e8e8e8'], // 8 black and white
-  ['d8ecff', 'ffd75e', 'ffffff', '0b3a75', '5fa8e8', 'ffffff', 'ffd75e', 'ffffff', '5fa8e8', '1b5aa5', 'd8ecff'], // 9 blueprint
-  ['55ffff', 'ff55ff', 'ffffff', '000000', '00aaaa', 'ffffff', 'ff55ff', 'ffffff', 'ffff55', '005555', '55ffff']  // 0 IBM CGA
+  ['c6ff00', 'ff2e4d', 'ff00ff', '050505', '00ff66', '', '7e7e7e', '', 'eb2a47', 'b4a0e2', '66c2eb', '06454f', 'b6eb00'], // 1 default greenyellow
+  ['33ff66', 'b6ffc8', 'eaffef', '010501', '00a83a', 'c8ffd5', '74967c', '', '00eb00', '9debbc', 'd8ebdc', '042f0e', '2feb5e'], // 2 green terminal
+  ['ffb000', 'ffd978', 'fff0c8', '080503', 'c46a00', 'ffe2a0', '97855e', '', 'ebc86f', 'ebddb9', 'eb7d00', '362000', 'eba200'], // 3 amber terminal
+  ['1D2D27', '1D2D27', '1D2D27', '575b15', '1D2D27', '1D2D27', '1d2d27', '', '1f312a', '314a3d', '121f19', '696e20', '1f312a'], // 4 game boy
+  ['ff8a2a', 'ffd2a0', '8fb4ff', '120705', 'e0440e', 'ffd9b0', '9b8168', '', 'ecc294', '84a7ec', 'd03f0d', '371305', 'ec8027'], // 5 nixie tube
+  ['a49aff', 'eef17c', 'ffffff', '35287a', '70a4b2', 'e4e1ff', '9b93c7', '', 'e5e777', 'f4f4f4', '6da0ae', '4a3e9d', '9d94f4'], // 6 commodore 64
+  ['ff1f1f', 'ff8a8a', 'ffd0d0', '0d0000', '8a0000', 'ffb0b0', '996666', '', 'ec8080', 'ecc0c0', 'ec3b3b', '360000', 'ec1d1d'], // 7 virtual boy
+  ['e8e8e8', '9a9a9a', 'ffffff', '000000', '777777', '', '7c7c7c', '', '8e8e8e', 'ebebeb', 'bcbcbc', '2f2f2f', 'd5d5d5'], // 8 black and white
+  ['d8ecff', 'ffd75e', 'ffffff', '0b3a75', '5fa8e8', 'ffffff', '99acc5', '', 'f4ce5a', 'f4f4f4', '5ba1df', '1a58a1', 'cfe2f4'], // 9 blueprint
+  ['55ffff', 'ff55ff', 'ffffff', '000000', '00aaaa', 'ffffff', '949494', '', 'eb4eeb', 'ebebeb', 'ebeb4e', '004e4e', '4eebeb']  // 0 IBM CGA
 ];
 const schemeObj = n => Object.fromEntries(KEYS.map((k, i) => [k, SCHEMES[n][i]]));
 // each original grey, and how strongly the text colour shows through in its place
@@ -558,23 +572,30 @@ let scheme = 0, COL = {};
 function setColours(c, quiet) {
   COL = { ...c }; dirty = true;
   const root = document.documentElement.style, ink = c.text ? '#' + c.text : '';
-  KEYS.forEach((k, i) => VARS[i] && root.setProperty(VARS[i], '#' + c[k]));
+  KEYS.forEach((k, i) => VARS[i] && (c[k] ? root.setProperty(VARS[i], '#' + c[k]) : root.removeProperty(VARS[i]))); // an empty dots colour keeps the faint default
   for (const [grey, share] of Object.entries(TINTS))
-    ink ? root.setProperty('--c' + grey, `color-mix(in srgb, ${ink} ${share}%, var(--bg))`) : root.removeProperty('--c' + grey);
+    // scale the text colour's own opacity (same look over the background when opaque, and fully clear at opacity 0)
+    ink ? root.setProperty('--c' + grey, CSS.supports('color', 'rgb(from red r g b / alpha)') ? `rgb(from ${ink} r g b / calc(alpha * ${share / 100}))` : `color-mix(in srgb, ${ink} ${share}%, var(--bg))`) : root.removeProperty('--c' + grey);
   ink ? root.setProperty('--cf2f2f2', ink) : root.removeProperty('--cf2f2f2');
+  // channel numbers, so shaded colours can be worked out per channel and keep the main colour's opacity
+  const chan = h => [0, 2, 4].map(i => parseInt((h || '').slice(i, i + 2), 16) || 0);
+  const [tr, tg, tb] = c.text ? chan(c.text) : [255, 255, 255], [mr, mg, mb] = chan(c.mix);
+  root.setProperty('--tr', tr); root.setProperty('--tg', tg); root.setProperty('--tb', tb);
+  root.setProperty('--mr', mr); root.setProperty('--mg', mg); root.setProperty('--mb', mb);
   pageColours();
   if (!quiet) syncURL();
 }
-function setScheme(n) { scheme = n; SFX.scheme(); setColours(schemeObj(n)); }
-const nextScheme = () => setScheme((scheme + 1 + Math.floor(Math.random() * (SCHEMES.length - 1))) % SCHEMES.length);
+// each preset also sets the background fill and the two colour varieties: [fill, text variety, graphics variety]
+const EXTRA = [['·', 26, 84], ['·', 35, 60], ['·', 35, 60], ['░', 10, 20], ['.', 30, 70], ['·', 26, 84], [':', 40, 80], ['·', 15, 30], ['+', 20, 40], ['·', 26, 84]];
+function setScheme(n) { scheme = n; SFX.scheme(); const [f, t, l] = EXTRA[n]; FILL = f; VT = t; VL = l; applyVary(); setColours(schemeObj(n)); }
 
 // every toggle lives in the address, as  #main:c6ff00,hover:ff2e4d,...,sound:true,selection:x0.y0.x1.y1
-// so a link or reload brings the page back exactly as it was. #theme:2 (or the old #theme=2) loads a whole scheme.
+// so a link or reload brings the page back exactly as it was. a colour is 3, 4, 6 or 8 hex digits (the last two are opacity)
 // keys a page does not know are carried along untouched, so the pages can hand each other their state
 let lastHash = '', wroteHash = '', urlT = 0, passthru = [];
 function syncURL() {
   const parts = KEYS.map(k => `${k}:${COL[k] || 'none'}`);
-  parts.push('sound:' + (muted ? 'false' : 'true'), ...pageState());
+  parts.push('sound:' + (muted ? 'false' : 'true'), 'fill:' + FILL.codePointAt(0).toString(16), 'grain:' + VT, 'shades:' + VL, 'blur:' + BLUR, 'borderstyle:' + (BORD ? 'box' : 'text'), ...pageState());
   if (picked) parts.push(`${SELKEY}:${picked.x0}.${picked.y0}.${picked.x1}.${picked.y1}`);
   parts.push(...passthru);
   const h = '#' + parts.join(',');
@@ -587,11 +608,11 @@ function flushURL() {
   wroteHash = lastHash;
   try { history.replaceState(history.state, '', lastHash); } catch {}
 }
-const HEXRE = /^(?:[0-9a-f]{3}|[0-9a-f]{6})$/;
+const HEXRE = /^(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/;
 function readURL() {
   if (location.hash === wroteHash) return;
   let raw = ''; try { raw = decodeURIComponent(location.hash.slice(1)); } catch {}
-  const own = new Set([...KEYS, 'theme', 'sound', SELKEY, ...PAGE_KEYS]), kv = {};
+  const own = new Set([...KEYS, 'sound', 'fill', 'grain', 'shades', 'blur', 'borderstyle', SELKEY, ...PAGE_KEYS]), kv = {};
   passthru = [];
   for (const part of raw.split(/[,&]/)) {
     const m = /^\s*([a-z_]+)\s*[:=]\s*(.*?)\s*$/i.exec(part);
@@ -599,15 +620,22 @@ function readURL() {
     const k = m[1].toLowerCase(), key = ALIAS[k] || k;
     if (own.has(key)) kv[key] = m[2].toLowerCase().replace(/^#/, ''); else passthru.push(`${k}:${m[2]}`);
   }
-  let base = null;
-  if (/^\d$/.test(kv.theme || '')) { scheme = (+kv.theme + 9) % 10; base = SCHEMES[scheme]; }
   const c = {};
   KEYS.forEach((k, i) => {
     const v = kv[k] || '';
-    c[k] = v === 'none' ? '' : HEXRE.test(v) ? (v.length === 3 ? [...v].map(d => d + d).join('') : v) : base ? base[i] : COL[k];
+    c[k] = v === 'none' ? '' : HEXRE.test(v) ? (v.length < 5 ? [...v].map(d => d + d).join('') : v) : COL[k];
   });
   setColours(c, true);
   if (kv.sound !== undefined) muted = /^(false|flse|0|off|no)$/.test(kv.sound);
+  if (kv.blur !== undefined) BLUR = !/^(false|0|off|no)$/.test(kv.blur);
+  if (kv.borderstyle !== undefined) BORD = kv.borderstyle !== 'text';
+  if (/^[0-9a-f]{2,6}$/.test(kv.fill || '')) { const cp = parseInt(kv.fill, 16); if (cp >= 32 && cp <= 0x10ffff) FILL = String.fromCodePoint(cp); }
+  const lvl = v => /^(?:100|[1-9]?\d)$/.test(v || '');
+  if (lvl(kv.grain) || lvl(kv.shades)) {
+    if (lvl(kv.grain)) VT = +kv.grain;
+    if (lvl(kv.shades)) VL = +kv.shades;
+    applyVary();
+  }
   pageRead(kv);
   const s = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(kv[SELKEY] || '');
   picked = null; touchSel = false;
@@ -619,14 +647,14 @@ function readURL() {
 }
 addEventListener('hashchange', readURL);
 
-// hold Space to freeze the page; number keys pick a scheme
+// hold Space to freeze the page. ctrl+s toggles sound; ctrl+t is the page's own button (the home page opens the theme editor)
 let frozen = false;
 addEventListener('keydown', e => {
   if (typing(e)) return;
-  if (e.key === 'C' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !ask) { e.preventDefault(); NAV[1](); return; }
+  const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey, key = (e.key || '').toLowerCase();
+  if (mod && key === 't' && !ask) { e.preventDefault(); NAV[1](); return; }
+  if (mod && key === 's') { e.preventDefault(); toggleSound(); return; }
   if (e.code === 'Space') { e.preventDefault(); setFrozen(true); } // no page jump
-  const digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
-  if (digit && !e.ctrlKey && !e.metaKey && !e.altKey) setScheme((+digit[1] + 9) % 10);
 });
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); setFrozen(false); } });
 addEventListener('blur', () => setFrozen(false));
@@ -638,14 +666,6 @@ function setFrozen(on) {
   if (!on && mouse) point(...mouse);
   cursor();
 }
-const onCode = (x, y) => {
-  const top = Math.floor((ROWS - CODE.length) / 2) - pad;
-  return Math.abs(x - (COLS >= 84 ? 1 : 0)) <= 1 && y >= top && y < top + CODE.length;
-};
-el.addEventListener('dblclick', e => {
-  if (!onCode(...cell(e))) return;
-  nextScheme();
-});
 
 // block highlight: dragging selects a rectangle of characters (mouse only); Ctrl+C copies it
 let marquee = null, picked = null, touchSel = false;
@@ -674,7 +694,7 @@ function pickedText() {
   return page.slice(picked.y0, picked.y1).map(row => row.slice(picked.x0, picked.x1).join('')).join('\n');
 }
 // already copied; answering yes copies it again without the dots. this takes the place of any popup already open
-const afterCopy = text => openPopup('replace background with blank space?', [['yes', () => copyString(text.replace(/·/g, ' '))], ['no']]);
+const afterCopy = text => openPopup('replace background with blank space?', [['yes', () => copyString(FILL === ' ' ? text : text.split(FILL).join(' '))], ['no']]);
 addEventListener('copy', e => {
   if (writing) return;
   e.preventDefault();
@@ -701,8 +721,12 @@ const drawCopy = () => copyBtns().forEach(b => put(b.x, b.y - pad, b.label, 'hv 
 
 
 // behind a popup, each character is swapped for a soft one of about the same weight; colours stay
-const BLUR = true; // false turns it off
-const inkOf = ch => ch === ' ' ? 0 : ".'`,-_·".includes(ch) ? 0.2 : ':;^"~|!/\\()<>[]{}+=*irlv'.includes(ch) ? 0.45 : '#@%&$MWBNHQRDE08'.includes(ch) ? 1 : 0.7;
+let BLUR = true; // popup blur: false turns it off
+let BORD = true; // borders: true draws ┌─│, false the older .-' | text version
+const edges = () => BORD ? { tl: '┌', tr: '┐', bl: '└', br: '┘', h: '─', v: '│' } : { tl: '.', tr: '.', bl: "'", br: "'", h: '-', v: '|' };
+function setBlur(v) { BLUR = v; dirty = true; syncURL(); }
+function setBord(v) { BORD = v; dirty = true; syncURL(); }
+const inkOf = ch => ch === ' ' ? 0 : ".'`,-_·".includes(ch) ? 0.2 : ':;^"~|!/\\()<>[]{}+=*irlv─│┌┐└┘'.includes(ch) ? 0.45 : '#@%&$MWBNHQRDE08'.includes(ch) ? 1 : 0.7;
 function blur() {
   if (!ask || !BLUR) return;
   const ink = G.map(row => row.map(inkOf));
@@ -748,8 +772,8 @@ function popup() {
   const { x, y, w, h, buttons } = popupShape();
   const write = (px, py, t, c) => put(px, py - pad, t, c + ' pp');
   for (let r = 0; r < h; r++) {
-    const end = r === 0 || r === h - 1, edge = r === 0 ? '.' : "'";
-    write(x, y + r, end ? edge + '-'.repeat(w - 2) + edge : '|' + ' '.repeat(w - 2) + '|', 'r br');
+    const e = edges(), end = r === 0 || r === h - 1, [lc, rc] = r === 0 ? [e.tl, e.tr] : [e.bl, e.br];
+    write(x, y + r, end ? lc + e.h.repeat(w - 2) + rc : e.v + ' '.repeat(w - 2) + e.v, 'r br');
   }
   write(x + 3, y + 2, ask.question, 'w');
   buttons.forEach((b, i) => [...b.label].forEach((ch, k) => write(b.x + k, b.y, ch, (i !== askAt ? 'd' : /[a-z]/.test(ch) ? 'hw' : 'hv') + ' bt')));
@@ -767,7 +791,7 @@ addEventListener('keydown', e => {
 
 // a tap or click is judged on pointerup. the browser's own click is never sent if the text under the
 // press was redrawn before release, which is why a popup sometimes ignored the first click
-let press = null, tp = null, lastCodeTap = 0, fadeT = 0;
+let press = null, tp = null, fadeT = 0;
 // touch shows the same hover and cursor effects as the mouse, for a moment after the finger lifts
 function fadeTouch() {
   clearTimeout(fadeT);
@@ -834,10 +858,6 @@ function tapAt(e) {
   const c = copyHit(x, y);
   if (c === 0) { const text = pickedText(); toClipboard(text).then(ok => ok && afterCopy(text)); return; }
   if (c === 1) { toClipboard(UI).then(ok => ok && SFX.soft()); return; }
-  if (e.pointerType !== 'mouse' && onCode(x, y)) { // a double tap on the code changes colour, as a double click does
-    if (e.timeStamp - lastCodeTap < 350) { lastCodeTap = 0; nextScheme(); } else lastCodeTap = e.timeStamp;
-    return;
-  }
   if (onNav(x, y)) NAV[1]();
   else if (onSound(x, y)) toggleSound();
   else pageTap(e, x, y);
@@ -979,14 +999,14 @@ function links() {
 // a 12 x 7 box with its name set into the top and bottom edges
 function card(i) {
   const [name, , art] = D[i], { x, y } = cards[i], lit = i === hover;
-  const rule = (t, c) => { const l = Math.floor((10 - t.length) / 2); return c + '-'.repeat(l) + t + '-'.repeat(10 - t.length - l) + c; };
+  const e = edges(), rule = (t, a, b) => { const l = Math.floor((10 - t.length) / 2); return a + e.h.repeat(l) + t + e.h.repeat(10 - t.length - l) + b; };
   const TOP = "oSzu's:", left = t => 1 + Math.floor((10 - t.length) / 2);
   for (let r = 0; r < 7; r++) {
     const end = r === 0 || r === 6;
-    put(x, y + r, end ? (r ? rule(name, "'") : rule(TOP, '.')) : '|' + ' '.repeat(10) + '|', (lit ? 'hv' : 'g') + ' an br');
+    put(x, y + r, end ? (r ? rule(name, e.bl, e.br) : rule(TOP, e.tl, e.tr)) : e.v + ' '.repeat(10) + e.v, (lit ? 'hv' : 'g') + ' an br');
     if (end) {
-      const t = r ? name : TOP, corner = r ? "'" : '.';
-      if (!lit) { put(x, y + r, corner, 'g an br'); put(x + 11, y + r, corner, 'g an br'); }
+      const t = r ? name : TOP, ca = r ? e.bl : e.tl, cb = r ? e.br : e.tr;
+      if (!lit) { put(x, y + r, ca, 'g an br'); put(x + 11, y + r, cb, 'g an br'); }
       put(x + left(t), y + r, t, (lit ? 'hv' : 'w') + ' an t'); // t marks box text, which selects in red
     }
   }
@@ -1036,11 +1056,10 @@ const TURN = 0.012, MAX = 200, PULL = 14, ASSIST = 0.4, DRAG = 0.6;
 let free = false, flung = [0, 0, 0]; // the last fling's direction
 const RAINBOW_ON = 130, RAINBOW_OFF = 85, FADE_FROM = 40, FADE_TO = 115;
 
-// without dragging: a double click or tap on the logo moves to the next colour scheme, 28 in a row bring up the coin, and a double brings the spokes back
-let taps = 0, lastTap = 0, pending = 0;
+// without dragging: 28 taps in a row on the logo bring up the coin, and a double tap brings the spokes back
+let taps = 0, lastTap = 0;
 const TAP_GAP = 220; // ms for a double; it waits this long in case a third is coming
 const RUN_GAP = 600; // ms allowed between later taps on the way to 28
-const nextColour = () => { pending = 0; setScheme((scheme + 1) % SCHEMES.length); };
 function release(e) {
   down = false;
   if (!grab || e.pointerId !== grab.id) return;
@@ -1050,9 +1069,6 @@ function release(e) {
     // with the coin showing, a double click puts the spokes back without changing colour
     if (emblem && taps === 2) { setEmblem(false); taps = 0; SFX.select(); }
     lastTap = e.timeStamp;
-    // this press held back a double that didn't become a triple, so apply it now
-    if (grab.held && !still) nextColour();
-    if (taps === 2) pending = setTimeout(nextColour, TAP_GAP);
     if (taps === 28) { taps = 0; setEmblem(!emblem); SFX.select(); }
   }
   const recent = grab.trail.filter(p => e.timeStamp - p[0] < 100);
@@ -1068,7 +1084,6 @@ function release(e) {
     free = speed > 0.6;
     if (speed > 4) SFX.fling(Math.min(speed, 90));
   }
-  if (e.type === 'pointercancel' && grab.held) nextColour();
   grab = null; dirty = true;
   if (e.pointerType !== 'mouse') fadeTouch(); else point(...cell(e));
   cursor();
@@ -1079,7 +1094,8 @@ addEventListener('pointercancel', release);
 // ===== the home page's side of the engine =====
 const boxAt = (x, y) => cards.findIndex(c => x >= c.x && x < c.x + 12 && y >= c.y && y < c.y + 7);
 const onLogo = (x, y) => Math.hypot((x + 0.5 - logoAt.x - 22) * CW, y + 0.5 - logoAt.y - 13) <= 13.5;
-const NAV = ['[ theme ]', () => openEditor()];
+const OVERSTEER_K = 25, OVERSTEER_ZETA = 0.38; // spring stiffness, and damping (1 = no overshoot, lower swings further)
+const NAV = ['', () => openEditor()]; // ctrl+t opens the editor; there is no button for it
 PAGE_KEYS = ['logo'];
 const pageState = () => ['logo:' + (emblem ? 'emblem' : 'spokes')];
 const pageRead = kv => { if (kv.logo) emblem = kv.logo === 'emblem'; };
@@ -1090,11 +1106,11 @@ const pageReadouts = () => [`speed ${speed.toFixed(1)} rad/s`, `quat ${q[0].toFi
 const pageOwns = (x, y) => onLogo(x, y) && boxAt(x, y) < 0;
 const pageHit = (x, y) => boxAt(x, y) >= 0 || onLogo(x, y);
 const pageLit = () => hover >= 0 || logoLit;
-// shift+c, or the [ theme ] button: open theme/index.html, which remembers this address, state and all, to come back to
+// ctrl+t: open theme.html, which remembers this address, state and all, to come back to
 function openEditor() {
   syncURL(); flushURL();
   try { sessionStorage.setItem('themeReturn', location.href); } catch {}
-  location.href = 'theme/index.html' + location.hash;
+  location.href = 'theme.html' + location.hash;
 }
 function pageLayout(vw) {
   // the text fills the whole window: every blank area is real spaces
@@ -1149,7 +1165,6 @@ function pageDown(e, x, y) {
     grab = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, w: w, trail: [] };
     SFX.grab();
     grab.chain = e.timeStamp - lastTap < (taps > 2 ? RUN_GAP : TAP_GAP);
-    if (grab.chain && pending) { clearTimeout(pending); pending = 0; grab.held = true; }
     w = [0, 0, 0]; logoLit = true; hover = -1; dirty = true;
     mouse = [x, y]; cursor();
     return true;
@@ -1185,12 +1200,15 @@ function pageFrame(dt, now) {
     // settled on the cursor: hand back to the ordinary following
     if (emblem && !mouse && !down ? Math.hypot(...w) < 1.5 : Math.hypot(...w) < 0.5 && Math.hypot(...err) < 0.1) { free = false; w = [0, 0, 0]; }
   } else if (!grab) {
-    // looking around on its own has its own, gentler easing
+    // following the cursor (or looking around): a spring with momentum, damped just under critical,
+    // so it always over-steers past the target and swings back, however slowly it was moved
     const darting = !mouse && !down && !emblem;
-    const ease = darting ? 1 - Math.exp(-dt / 0.13) : 1 - Math.pow(0.8, dt / 0.05);
     const err = errorTo(facing(aimYaw, aimPitch));
-    if (darting && Math.hypot(...err) > 0.01) dirty = true; // draw every frame while moving
-    turn(err.map(c => c * ease));
+    const k = darting ? 18 : OVERSTEER_K, c = 2 * OVERSTEER_ZETA * Math.sqrt(k);
+    w = w.map((v, i) => v + (k * err[i] - c * v) * dt);
+    turn(w.map(v => v * dt));
+    if (Math.hypot(...w) > 0.01 || Math.hypot(...err) > 0.01) dirty = true; // draw every frame while moving
+    else w = [0, 0, 0];
   }
   // how fast the logo is really turning, smoothed, in radians per second
   if (dt > 0) speed += ((grab || free ? turned / dt : 0) - speed) * Math.min(1, dt * 10);
@@ -1209,7 +1227,7 @@ function pageFrame(dt, now) {
   const goal = Math.max(0, Math.min(1, (speed - FADE_FROM) / (FADE_TO - FADE_FROM)));
   fade = heat > 0 ? 1 : fade + (goal - fade) * Math.min(1, dt * 2.5);
   shimmer(heat);
-  return spinning;
+  return spinning || Math.hypot(...w) > 0.01;
 }
 
 // ===== START =====

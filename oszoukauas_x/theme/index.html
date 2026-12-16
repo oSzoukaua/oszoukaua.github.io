@@ -7,7 +7,8 @@
 <title>oSzoukaua's: Theme editor</title>
 <style>
   :root { color-scheme:dark; --a:#c6ff00; --a2:#ff2e4d; --cur:#ff00ff; --bg:#050505; --mix:#00ff66;
-    --sel:#ff2e4d; --selbr:#c3aef5; --selbt:#ffc857; --seld:#074b55; --sell:#c6ff00; }
+    --sel:#ff2e4d; --selbr:#c3aef5; --selbt:#6fd3ff; --seld:#074b55; --sell:#c6ff00;
+    --vg:1; --vy:1; --tr:255; --tg:255; --tb:255; --mr:0; --mg:255; --mb:102; }
   body { margin:0; background:var(--bg); color:var(--cd6d6d6, #d6d6d6); }
   html, body { height:100%; overflow:hidden; overscroll-behavior:none; touch-action:none; }
   pre { margin:0; width:max-content; font-family:"Courier New",Courier,monospace; line-height:1; touch-action:none; overflow:hidden; }
@@ -38,13 +39,15 @@
   .h1 { color:var(--c6e6e6e, #6e6e6e); } .h2 { color:var(--c505050, #505050); } .h3 { color:var(--c383838, #383838); }
   .au { color:#e0b52e; font-weight:bold; } .au1 { color:#ffe680; font-weight:bold; } .au2 { color:#b88a14; } .au3 { color:#6e520c; }
   .lit { color:#FEF800; font-weight:bold; }
-  .ln { color:var(--c444, #444); } .y0 { color:var(--a); } .y1 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 25%); } .y2 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 50%); }
-  .y3 { color:color-mix(in srgb, var(--a), var(--mix) 35%); } .y4 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 72%); } .y5 { color:color-mix(in srgb, var(--a), #000 23%); }
+  .ln { color:var(--c444, #444); } .y0 { color:var(--a); } .y1 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 25%); color:rgb(from var(--a) calc(r + (var(--tr) - r) * 0.25 * var(--vy)) calc(g + (var(--tg) - g) * 0.25 * var(--vy)) calc(b + (var(--tb) - b) * 0.25 * var(--vy)) / alpha); } .y2 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 50%); color:rgb(from var(--a) calc(r + (var(--tr) - r) * 0.5 * var(--vy)) calc(g + (var(--tg) - g) * 0.5 * var(--vy)) calc(b + (var(--tb) - b) * 0.5 * var(--vy)) / alpha); }
+  .y3 { color:color-mix(in srgb, var(--a), var(--mix) 35%); color:rgb(from var(--a) calc(r + (var(--mr) - r) * 0.35 * var(--vy)) calc(g + (var(--mg) - g) * 0.35 * var(--vy)) calc(b + (var(--mb) - b) * 0.35 * var(--vy)) / alpha); } .y4 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 72%); color:rgb(from var(--a) calc(r + (var(--tr) - r) * 0.72 * var(--vy)) calc(g + (var(--tg) - g) * 0.72 * var(--vy)) calc(b + (var(--tb) - b) * 0.72 * var(--vy)) / alpha); } .y5 { color:color-mix(in srgb, var(--a), #000 23%); color:rgb(from var(--a) calc(r + (0 - r) * 0.23 * var(--vy)) calc(g + (0 - g) * 0.23 * var(--vy)) calc(b + (0 - b) * 0.23 * var(--vy)) / alpha); }
   /* per-character shade: each is a small step from whatever colour the character already has */
-  .v1 { color:color-mix(in srgb, currentColor, #fff 10%); } .v2 { color:color-mix(in srgb, currentColor, #fff 20%); }
-  .v3 { color:color-mix(in srgb, currentColor, #000 9%); } .v4 { color:color-mix(in srgb, currentColor, #000 17%); }
-  .v5 { color:color-mix(in srgb, currentColor, var(--mix) 12%); }
-  .o { color:rgba(255,255,255,.045); } /* the background dots */
+  .v1 { color:color-mix(in srgb, currentColor, #fff 10%); color:rgb(from currentColor calc(r + (255 - r) * 0.1 * var(--vg)) calc(g + (255 - g) * 0.1 * var(--vg)) calc(b + (255 - b) * 0.1 * var(--vg)) / alpha); } .v2 { color:color-mix(in srgb, currentColor, #fff 20%); color:rgb(from currentColor calc(r + (255 - r) * 0.2 * var(--vg)) calc(g + (255 - g) * 0.2 * var(--vg)) calc(b + (255 - b) * 0.2 * var(--vg)) / alpha); }
+  .v3 { color:color-mix(in srgb, currentColor, #000 9%); color:rgb(from currentColor calc(r + (0 - r) * 0.09 * var(--vg)) calc(g + (0 - g) * 0.09 * var(--vg)) calc(b + (0 - b) * 0.09 * var(--vg)) / alpha); } .v4 { color:color-mix(in srgb, currentColor, #000 17%); color:rgb(from currentColor calc(r + (0 - r) * 0.17 * var(--vg)) calc(g + (0 - g) * 0.17 * var(--vg)) calc(b + (0 - b) * 0.17 * var(--vg)) / alpha); }
+  .v5 { color:color-mix(in srgb, currentColor, var(--mix) 12%); color:rgb(from currentColor calc(r + (var(--mr) - r) * 0.12 * var(--vg)) calc(g + (var(--mg) - g) * 0.12 * var(--vg)) calc(b + (var(--mb) - b) * 0.12 * var(--vg)) / alpha); }
+  .o { color:var(--dots, rgba(255,255,255,.045)); } /* the background dots */
+  .br:not(.sel):not(.hv):not(.hw) { color:var(--bd, #6a6a6a); } /* the border colour, for card, popup and preview borders */
+  .ln.br:not(.sel) { color:color-mix(in srgb, var(--bd, #6a6a6a) 70%, var(--bg)); } /* the lines joining the cards, a little dimmer */
     body { user-select:none; -webkit-user-select:none; }
   /* highlight colours by type: text red, borders and lines purple, logos and icons the main colour,
      buttons amber, background dots teal */
@@ -60,6 +63,8 @@
   .num { color:#fff; font-weight:bold; }
   /* underscores hang below their row, where a highlight hides them, so they sit a little higher */
   .u { position:relative; top:-.14em; }
+  /* every non-ascii character gets a cell exactly one column wide, so a fallback font can't shift the row */
+  .cw { display:inline-block; width:.6em; height:1em; vertical-align:top; white-space:pre; }
   #kb { position:fixed; left:-100px; top:0; width:1px; height:1px; opacity:0; }
 </style>
 </head>
@@ -73,6 +78,12 @@ const el = document.getElementById('screen'), TAU = Math.PI * 2, CW = 0.6;
 // pageOwns, pageDown, pageMove, pageTap, pageFrame, pageColours, pageState, pageRead, NAV, and may set SELKEY / PAGE_KEYS
 let vtop = 0, VIEW = 0, BAR = false, BX = 0, pad = 0, COLS, ROWS, G = [], K = [], fs, down = false, mouse = null, lines = [], grab = null, dragged = false, last = null;
 let SELKEY = 'selection', PAGE_KEYS = [];
+let FILL = '·'; // the character every blank cell is filled with (saved in the address as its hex code)
+function setFill(c) { FILL = c; dirty = true; syncURL(); }
+// colour variety: 0 off, 1 low, 2 normal, 3 high, 4 max. VT is the per-character grain, VL the logo's spoke shades
+let VT = 26, VL = 84; // 0 to 100: how far each shade strays
+function applyVary() { const r = document.documentElement.style; r.setProperty('--vg', VT / 100 * 3); r.setProperty('--vy', VL / 100 * 1.38); lines = []; dirty = true; }
+function setVary(t, l) { VT = t; VL = l; applyVary(); syncURL(); }
 const typing = e => e.target && e.target.tagName === 'INPUT'; // keys typed into a field belong to the field
 // the page sets fs, COLS, ROWS (and pad); the rest is the same on every page: rows beyond the window are never drawn
 function layout(bar = 0) {
@@ -190,7 +201,7 @@ function toggleSound() {
   if (!muted) { wake(); audio?.resume().then(SFX.scheme); }
 }
 const soundLabel = () => `[ sound: ${muted ? 'flse' : 'true'} ]`;
-const onNav = (x, y) => y === 4 && x >= Math.floor((COLS - NAV[0].length) / 2) && x < Math.floor((COLS + NAV[0].length) / 2);
+const onNav = (x, y) => !!NAV[0] && y === 4 && x >= Math.floor((COLS - NAV[0].length) / 2) && x < Math.floor((COLS + NAV[0].length) / 2);
 const onSound = (x, y) => y === 3 && x >= Math.floor((COLS - soundLabel().length) / 2) && x < Math.floor((COLS + soundLabel().length) / 2);
 
 let writing = false; // our own fallback copy must not be caught by the copy listener
@@ -213,7 +224,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V2';
+const VERSION = 'V4';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -313,7 +324,8 @@ function decode(row, y) {
   let low = false;
   const group = () => {
     if (!same) return;
-    const shaded = shade ? `<span class="v${shade}">${same}</span>` : same;
+    const cells = same.replace(/[^\x00-\x7f]/gu, c => c === '·' ? c : `<span class="cw">${c}</span>`);
+    const shaded = shade ? `<span class="v${shade}">${cells}</span>` : cells;
     run += low ? `<span class="u">${shaded}</span>` : shaded;
     same = '';
   };
@@ -321,11 +333,13 @@ function decode(row, y) {
     group();
     if (colour && run) {
       // a class px:BG:FG paints a cell any colour (the theme editor's squares and sliders); a selection tints it
-      const p = /\bpx:([0-9a-f]{6}):([0-9a-f]{6})\b/.exec(colour);
+      const p = /\bpx:([0-9a-f]{6,8}):([0-9a-f]{6,8})\b/.exec(colour);
       if (!p) html += `<span class="${colour}">${run}</span>`;
       else {
-        const tint = /\bsel\b/.test(colour) ? `color-mix(in srgb, #${p[1]} 50%, var(--sel))` : '#' + p[1];
-        const fg = /\bm\b/.test(colour) ? '' : `;color:${p[1] === p[2] ? tint : '#' + p[2]}`;
+        const selVar = /\bbr\b/.test(colour) ? '--selbr' : /\bbt\b/.test(colour) ? '--selbt' : /\bic\b/.test(colour) ? '--sell' : '--sel'; // each kind of thing highlights in its own colour
+        const on = /\bsel\b/.test(colour), flatSel = on && p[1] !== p[2]; // text and lines highlight exactly like the other pages; swatches are tinted so their colour still shows
+        const tint = flatSel ? `var(${selVar})` : on ? `color-mix(in srgb, #${p[1]} 50%, var(${selVar}))` : '#' + p[1];
+        const fg = /\bm\b/.test(colour) ? '' : `;color:${flatSel ? 'var(--bg)' : p[1] === p[2] ? tint : '#' + p[2]}`;
         html += `<span class="${colour.replace(p[0], 'px')}" style="background:${tint}${fg}">${run}</span>`;
       }
     } else html += run;
@@ -336,7 +350,7 @@ function decode(row, y) {
     const ch = lt || rep || plain, safe = ESC[ch] || ch, flat = ch === ' ' || /\b(o|num|px)\b/.test(colour), under = ch === '_';
     for (let i = +n || 1; i > 0; i--, x++) {
       if (x && x % BLOCK === 0) { flush(); blocks.push(html); html = ''; }
-      const v = flat ? 0 : GRAIN[(y * 263 + x) % GRAIN.length];
+      const v = flat || !VT ? 0 : GRAIN[(y * 263 + x) % GRAIN.length];
       if (v !== shade || under !== low) { group(); shade = v; low = under; }
       same += safe;
     }
@@ -387,7 +401,7 @@ function paint() {
   for (let y = 0; y < ROWS; y++) { G[y].fill(' '); K[y].fill(''); }
   backdrop(); footer();
   mid(3, soundLabel(), soundLit ? 'hv bt' : 'd bt');
-  mid(4, NAV[0], navLit ? 'hv bt' : 'd bt');
+  if (NAV[0]) mid(4, NAV[0], navLit ? 'hv bt' : 'd bt');
   // on hover the words turn white, and the brackets and colon stay red
   if (soundLit) G[3 + pad].forEach((ch, x) => { if (K[3 + pad][x] === 'hv bt' && /[a-z]/.test(ch)) K[3 + pad][x] = 'hw bt'; });
   pageDraw();
@@ -402,8 +416,8 @@ function paint() {
   G.forEach((row, y) => row.forEach((ch, x) => {
     if (ch !== ' ') return;
     const c = K[y][x];
-    if (!c) { row[x] = '·'; K[y][x] = 'o'; }
-    else if (!/\b(hv|hw|sbh|pp)\b/.test(c)) { row[x] = '·'; K[y][x] = /\bsel\b/.test(c) ? c + ' o' : 'o'; }
+    if (!c) { row[x] = FILL; K[y][x] = 'o'; }
+    else if (!/\b(hv|hw|sbh|pp)\b/.test(c)) { row[x] = FILL; K[y][x] = /\bsel\b/.test(c) ? c + ' o' : 'o'; }
   }));
   render(UI = encode());
 }
@@ -422,7 +436,7 @@ function cursor_() {
   const y = onBar ? vtop + Math.floor(barY / fs) : mouse[1] + pad;
   if (G[y] && x >= 0 && x < COLS) { // only a blank that would have been a dot counts as one: spaces in a lit button don't
     const dot = G[y][x] === ' ' && !/\b(hv|hw|sbh|pp)\b/.test(K[y][x]);
-    under = { x, y, ch: dot ? '·' : G[y][x] }; G[y][x] = glyph; K[y][x] = /\b(sel|hv|hw|sbh)\b|px:/.test(K[y][x]) ? K[y][x] + (dot ? ' o m' : ' m') : 'm'; }
+    under = { x, y, ch: dot ? FILL : G[y][x] }; G[y][x] = glyph; K[y][x] = /\b(sel|hv|hw|sbh)\b|px:/.test(K[y][x]) ? K[y][x] + (dot ? ' o m' : ' m') : 'm'; }
 }
 
 
@@ -441,7 +455,7 @@ function point(x, y) {
     if (i !== askAt) { askAt = i; dirty = true; if (i >= 0) SFX.hover(); }
     return;
   }
-  overCode = onCode(x, y) || onSound(x, y) || onNav(x, y);
+  overCode = onSound(x, y) || onNav(x, y);
   if (frozen) return; // highlights hold still; the cursor carries on
   const snd = !grab && onSound(x, y), nav = !grab && onNav(x, y);
   if (snd && !soundLit) SFX.hover();
@@ -537,20 +551,20 @@ addEventListener('pointerdown', e => {
 
 // ten colour schemes on keys 1-9 then 0. every element has its own hex (no #), in this order;
 // an empty text keeps the plain greys. highlight is the default selection colour
-const KEYS = ['main', 'hover', 'cursor', 'bg', 'mix', 'text', 'highlight', 'border_highlight', 'button_highlight', 'dots_highlight', 'logo_highlight'];
-const VARS = ['--a', '--a2', '--cur', '--bg', '--mix', null, '--sel', '--selbr', '--selbt', '--seld', '--sell'];
+const KEYS = ['main', 'hover', 'cursor', 'bg', 'mix', 'text', 'border', 'dots', 'highlight', 'border_highlight', 'button_highlight', 'dots_highlight', 'logo_highlight'];
+const VARS = ['--a', '--a2', '--cur', '--bg', '--mix', null, '--bd', '--dots', '--sel', '--selbr', '--selbt', '--seld', '--sell'];
 const ALIAS = { boarder_highlight: 'border_highlight' };
 const SCHEMES = [
-  ['c6ff00', 'ff2e4d', 'ff00ff', '050505', '00ff66', '',       'ff2e4d', 'c3aef5', 'ffc857', '074b55', 'c6ff00'], // 1 default greenyellow
-  ['33ff66', 'b6ffc8', 'eaffef', '010501', '00a83a', 'c8ffd5', '00ff00', 'aaffcc', 'eaffef', '04330f', '33ff66'], // 2 green terminal
-  ['ffb000', 'ffd978', 'fff0c8', '080503', 'c46a00', 'ffe2a0', 'ffd978', 'fff0c8', 'ff8800', '3a2200', 'ffb000'], // 3 amber terminal
-  ['1D2D27', '1D2D27', '1D2D27', '575b15', '1D2D27', '1D2D27', '1D2D27', '30493c', '0f1a15', '6b7020', '1D2D27'], // 4 game boy
-  ['ff8a2a', 'ffd2a0', '8fb4ff', '120705', 'e0440e', 'ffd9b0', 'ffd2a0', '8fb4ff', 'e0440e', '3a1405', 'ff8a2a'], // 5 nixie tube
-  ['a49aff', 'eef17c', 'ffffff', '35287a', '70a4b2', 'e4e1ff', 'eef17c', 'ffffff', '70a4b2', '4b3fa0', 'a49aff'], // 6 commodore 64
-  ['ff1f1f', 'ff8a8a', 'ffd0d0', '0d0000', '8a0000', 'ffb0b0', 'ff8a8a', 'ffd0d0', 'ff4040', '3a0000', 'ff1f1f'], // 7 virtual boy
-  ['e8e8e8', '9a9a9a', 'ffffff', '000000', '777777', '',       '9a9a9a', 'ffffff', 'cccccc', '333333', 'e8e8e8'], // 8 black and white
-  ['d8ecff', 'ffd75e', 'ffffff', '0b3a75', '5fa8e8', 'ffffff', 'ffd75e', 'ffffff', '5fa8e8', '1b5aa5', 'd8ecff'], // 9 blueprint
-  ['55ffff', 'ff55ff', 'ffffff', '000000', '00aaaa', 'ffffff', 'ff55ff', 'ffffff', 'ffff55', '005555', '55ffff']  // 0 IBM CGA
+  ['c6ff00', 'ff2e4d', 'ff00ff', '050505', '00ff66', '', '7e7e7e', '', 'eb2a47', 'b4a0e2', '66c2eb', '06454f', 'b6eb00'], // 1 default greenyellow
+  ['33ff66', 'b6ffc8', 'eaffef', '010501', '00a83a', 'c8ffd5', '74967c', '', '00eb00', '9debbc', 'd8ebdc', '042f0e', '2feb5e'], // 2 green terminal
+  ['ffb000', 'ffd978', 'fff0c8', '080503', 'c46a00', 'ffe2a0', '97855e', '', 'ebc86f', 'ebddb9', 'eb7d00', '362000', 'eba200'], // 3 amber terminal
+  ['1D2D27', '1D2D27', '1D2D27', '575b15', '1D2D27', '1D2D27', '1d2d27', '', '1f312a', '314a3d', '121f19', '696e20', '1f312a'], // 4 game boy
+  ['ff8a2a', 'ffd2a0', '8fb4ff', '120705', 'e0440e', 'ffd9b0', '9b8168', '', 'ecc294', '84a7ec', 'd03f0d', '371305', 'ec8027'], // 5 nixie tube
+  ['a49aff', 'eef17c', 'ffffff', '35287a', '70a4b2', 'e4e1ff', '9b93c7', '', 'e5e777', 'f4f4f4', '6da0ae', '4a3e9d', '9d94f4'], // 6 commodore 64
+  ['ff1f1f', 'ff8a8a', 'ffd0d0', '0d0000', '8a0000', 'ffb0b0', '996666', '', 'ec8080', 'ecc0c0', 'ec3b3b', '360000', 'ec1d1d'], // 7 virtual boy
+  ['e8e8e8', '9a9a9a', 'ffffff', '000000', '777777', '', '7c7c7c', '', '8e8e8e', 'ebebeb', 'bcbcbc', '2f2f2f', 'd5d5d5'], // 8 black and white
+  ['d8ecff', 'ffd75e', 'ffffff', '0b3a75', '5fa8e8', 'ffffff', '99acc5', '', 'f4ce5a', 'f4f4f4', '5ba1df', '1a58a1', 'cfe2f4'], // 9 blueprint
+  ['55ffff', 'ff55ff', 'ffffff', '000000', '00aaaa', 'ffffff', '949494', '', 'eb4eeb', 'ebebeb', 'ebeb4e', '004e4e', '4eebeb']  // 0 IBM CGA
 ];
 const schemeObj = n => Object.fromEntries(KEYS.map((k, i) => [k, SCHEMES[n][i]]));
 // each original grey, and how strongly the text colour shows through in its place
@@ -559,23 +573,30 @@ let scheme = 0, COL = {};
 function setColours(c, quiet) {
   COL = { ...c }; dirty = true;
   const root = document.documentElement.style, ink = c.text ? '#' + c.text : '';
-  KEYS.forEach((k, i) => VARS[i] && root.setProperty(VARS[i], '#' + c[k]));
+  KEYS.forEach((k, i) => VARS[i] && (c[k] ? root.setProperty(VARS[i], '#' + c[k]) : root.removeProperty(VARS[i]))); // an empty dots colour keeps the faint default
   for (const [grey, share] of Object.entries(TINTS))
-    ink ? root.setProperty('--c' + grey, `color-mix(in srgb, ${ink} ${share}%, var(--bg))`) : root.removeProperty('--c' + grey);
+    // scale the text colour's own opacity (same look over the background when opaque, and fully clear at opacity 0)
+    ink ? root.setProperty('--c' + grey, CSS.supports('color', 'rgb(from red r g b / alpha)') ? `rgb(from ${ink} r g b / calc(alpha * ${share / 100}))` : `color-mix(in srgb, ${ink} ${share}%, var(--bg))`) : root.removeProperty('--c' + grey);
   ink ? root.setProperty('--cf2f2f2', ink) : root.removeProperty('--cf2f2f2');
+  // channel numbers, so shaded colours can be worked out per channel and keep the main colour's opacity
+  const chan = h => [0, 2, 4].map(i => parseInt((h || '').slice(i, i + 2), 16) || 0);
+  const [tr, tg, tb] = c.text ? chan(c.text) : [255, 255, 255], [mr, mg, mb] = chan(c.mix);
+  root.setProperty('--tr', tr); root.setProperty('--tg', tg); root.setProperty('--tb', tb);
+  root.setProperty('--mr', mr); root.setProperty('--mg', mg); root.setProperty('--mb', mb);
   pageColours();
   if (!quiet) syncURL();
 }
-function setScheme(n) { scheme = n; SFX.scheme(); setColours(schemeObj(n)); }
-const nextScheme = () => setScheme((scheme + 1 + Math.floor(Math.random() * (SCHEMES.length - 1))) % SCHEMES.length);
+// each preset also sets the background fill and the two colour varieties: [fill, text variety, graphics variety]
+const EXTRA = [['·', 26, 84], ['·', 35, 60], ['·', 35, 60], ['░', 10, 20], ['.', 30, 70], ['·', 26, 84], [':', 40, 80], ['·', 15, 30], ['+', 20, 40], ['·', 26, 84]];
+function setScheme(n) { scheme = n; SFX.scheme(); const [f, t, l] = EXTRA[n]; FILL = f; VT = t; VL = l; applyVary(); setColours(schemeObj(n)); }
 
 // every toggle lives in the address, as  #main:c6ff00,hover:ff2e4d,...,sound:true,selection:x0.y0.x1.y1
-// so a link or reload brings the page back exactly as it was. #theme:2 (or the old #theme=2) loads a whole scheme.
+// so a link or reload brings the page back exactly as it was. a colour is 3, 4, 6 or 8 hex digits (the last two are opacity)
 // keys a page does not know are carried along untouched, so the pages can hand each other their state
 let lastHash = '', wroteHash = '', urlT = 0, passthru = [];
 function syncURL() {
   const parts = KEYS.map(k => `${k}:${COL[k] || 'none'}`);
-  parts.push('sound:' + (muted ? 'false' : 'true'), ...pageState());
+  parts.push('sound:' + (muted ? 'false' : 'true'), 'fill:' + FILL.codePointAt(0).toString(16), 'grain:' + VT, 'shades:' + VL, 'blur:' + BLUR, 'borderstyle:' + (BORD ? 'box' : 'text'), ...pageState());
   if (picked) parts.push(`${SELKEY}:${picked.x0}.${picked.y0}.${picked.x1}.${picked.y1}`);
   parts.push(...passthru);
   const h = '#' + parts.join(',');
@@ -588,11 +609,11 @@ function flushURL() {
   wroteHash = lastHash;
   try { history.replaceState(history.state, '', lastHash); } catch {}
 }
-const HEXRE = /^(?:[0-9a-f]{3}|[0-9a-f]{6})$/;
+const HEXRE = /^(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/;
 function readURL() {
   if (location.hash === wroteHash) return;
   let raw = ''; try { raw = decodeURIComponent(location.hash.slice(1)); } catch {}
-  const own = new Set([...KEYS, 'theme', 'sound', SELKEY, ...PAGE_KEYS]), kv = {};
+  const own = new Set([...KEYS, 'sound', 'fill', 'grain', 'shades', 'blur', 'borderstyle', SELKEY, ...PAGE_KEYS]), kv = {};
   passthru = [];
   for (const part of raw.split(/[,&]/)) {
     const m = /^\s*([a-z_]+)\s*[:=]\s*(.*?)\s*$/i.exec(part);
@@ -600,15 +621,22 @@ function readURL() {
     const k = m[1].toLowerCase(), key = ALIAS[k] || k;
     if (own.has(key)) kv[key] = m[2].toLowerCase().replace(/^#/, ''); else passthru.push(`${k}:${m[2]}`);
   }
-  let base = null;
-  if (/^\d$/.test(kv.theme || '')) { scheme = (+kv.theme + 9) % 10; base = SCHEMES[scheme]; }
   const c = {};
   KEYS.forEach((k, i) => {
     const v = kv[k] || '';
-    c[k] = v === 'none' ? '' : HEXRE.test(v) ? (v.length === 3 ? [...v].map(d => d + d).join('') : v) : base ? base[i] : COL[k];
+    c[k] = v === 'none' ? '' : HEXRE.test(v) ? (v.length < 5 ? [...v].map(d => d + d).join('') : v) : COL[k];
   });
   setColours(c, true);
   if (kv.sound !== undefined) muted = /^(false|flse|0|off|no)$/.test(kv.sound);
+  if (kv.blur !== undefined) BLUR = !/^(false|0|off|no)$/.test(kv.blur);
+  if (kv.borderstyle !== undefined) BORD = kv.borderstyle !== 'text';
+  if (/^[0-9a-f]{2,6}$/.test(kv.fill || '')) { const cp = parseInt(kv.fill, 16); if (cp >= 32 && cp <= 0x10ffff) FILL = String.fromCodePoint(cp); }
+  const lvl = v => /^(?:100|[1-9]?\d)$/.test(v || '');
+  if (lvl(kv.grain) || lvl(kv.shades)) {
+    if (lvl(kv.grain)) VT = +kv.grain;
+    if (lvl(kv.shades)) VL = +kv.shades;
+    applyVary();
+  }
   pageRead(kv);
   const s = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(kv[SELKEY] || '');
   picked = null; touchSel = false;
@@ -620,14 +648,14 @@ function readURL() {
 }
 addEventListener('hashchange', readURL);
 
-// hold Space to freeze the page; number keys pick a scheme
+// hold Space to freeze the page. ctrl+s toggles sound; ctrl+t is the page's own button (the home page opens the theme editor)
 let frozen = false;
 addEventListener('keydown', e => {
   if (typing(e)) return;
-  if (e.key === 'C' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !ask) { e.preventDefault(); NAV[1](); return; }
+  const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey, key = (e.key || '').toLowerCase();
+  if (mod && key === 't' && !ask) { e.preventDefault(); NAV[1](); return; }
+  if (mod && key === 's') { e.preventDefault(); toggleSound(); return; }
   if (e.code === 'Space') { e.preventDefault(); setFrozen(true); } // no page jump
-  const digit = /^(?:Digit|Numpad)(\d)$/.exec(e.code);
-  if (digit && !e.ctrlKey && !e.metaKey && !e.altKey) setScheme((+digit[1] + 9) % 10);
 });
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); setFrozen(false); } });
 addEventListener('blur', () => setFrozen(false));
@@ -639,14 +667,6 @@ function setFrozen(on) {
   if (!on && mouse) point(...mouse);
   cursor();
 }
-const onCode = (x, y) => {
-  const top = Math.floor((ROWS - CODE.length) / 2) - pad;
-  return Math.abs(x - (COLS >= 84 ? 1 : 0)) <= 1 && y >= top && y < top + CODE.length;
-};
-el.addEventListener('dblclick', e => {
-  if (!onCode(...cell(e))) return;
-  nextScheme();
-});
 
 // block highlight: dragging selects a rectangle of characters (mouse only); Ctrl+C copies it
 let marquee = null, picked = null, touchSel = false;
@@ -675,7 +695,7 @@ function pickedText() {
   return page.slice(picked.y0, picked.y1).map(row => row.slice(picked.x0, picked.x1).join('')).join('\n');
 }
 // already copied; answering yes copies it again without the dots. this takes the place of any popup already open
-const afterCopy = text => openPopup('replace background with blank space?', [['yes', () => copyString(text.replace(/·/g, ' '))], ['no']]);
+const afterCopy = text => openPopup('replace background with blank space?', [['yes', () => copyString(FILL === ' ' ? text : text.split(FILL).join(' '))], ['no']]);
 addEventListener('copy', e => {
   if (writing) return;
   e.preventDefault();
@@ -702,8 +722,12 @@ const drawCopy = () => copyBtns().forEach(b => put(b.x, b.y - pad, b.label, 'hv 
 
 
 // behind a popup, each character is swapped for a soft one of about the same weight; colours stay
-const BLUR = true; // false turns it off
-const inkOf = ch => ch === ' ' ? 0 : ".'`,-_·".includes(ch) ? 0.2 : ':;^"~|!/\\()<>[]{}+=*irlv'.includes(ch) ? 0.45 : '#@%&$MWBNHQRDE08'.includes(ch) ? 1 : 0.7;
+let BLUR = true; // popup blur: false turns it off
+let BORD = true; // borders: true draws ┌─│, false the older .-' | text version
+const edges = () => BORD ? { tl: '┌', tr: '┐', bl: '└', br: '┘', h: '─', v: '│' } : { tl: '.', tr: '.', bl: "'", br: "'", h: '-', v: '|' };
+function setBlur(v) { BLUR = v; dirty = true; syncURL(); }
+function setBord(v) { BORD = v; dirty = true; syncURL(); }
+const inkOf = ch => ch === ' ' ? 0 : ".'`,-_·".includes(ch) ? 0.2 : ':;^"~|!/\\()<>[]{}+=*irlv─│┌┐└┘'.includes(ch) ? 0.45 : '#@%&$MWBNHQRDE08'.includes(ch) ? 1 : 0.7;
 function blur() {
   if (!ask || !BLUR) return;
   const ink = G.map(row => row.map(inkOf));
@@ -749,8 +773,8 @@ function popup() {
   const { x, y, w, h, buttons } = popupShape();
   const write = (px, py, t, c) => put(px, py - pad, t, c + ' pp');
   for (let r = 0; r < h; r++) {
-    const end = r === 0 || r === h - 1, edge = r === 0 ? '.' : "'";
-    write(x, y + r, end ? edge + '-'.repeat(w - 2) + edge : '|' + ' '.repeat(w - 2) + '|', 'r br');
+    const e = edges(), end = r === 0 || r === h - 1, [lc, rc] = r === 0 ? [e.tl, e.tr] : [e.bl, e.br];
+    write(x, y + r, end ? lc + e.h.repeat(w - 2) + rc : e.v + ' '.repeat(w - 2) + e.v, 'r br');
   }
   write(x + 3, y + 2, ask.question, 'w');
   buttons.forEach((b, i) => [...b.label].forEach((ch, k) => write(b.x + k, b.y, ch, (i !== askAt ? 'd' : /[a-z]/.test(ch) ? 'hw' : 'hv') + ' bt')));
@@ -768,7 +792,7 @@ addEventListener('keydown', e => {
 
 // a tap or click is judged on pointerup. the browser's own click is never sent if the text under the
 // press was redrawn before release, which is why a popup sometimes ignored the first click
-let press = null, tp = null, lastCodeTap = 0, fadeT = 0;
+let press = null, tp = null, fadeT = 0;
 // touch shows the same hover and cursor effects as the mouse, for a moment after the finger lifts
 function fadeTouch() {
   clearTimeout(fadeT);
@@ -835,10 +859,6 @@ function tapAt(e) {
   const c = copyHit(x, y);
   if (c === 0) { const text = pickedText(); toClipboard(text).then(ok => ok && afterCopy(text)); return; }
   if (c === 1) { toClipboard(UI).then(ok => ok && SFX.soft()); return; }
-  if (e.pointerType !== 'mouse' && onCode(x, y)) { // a double tap on the code changes colour, as a double click does
-    if (e.timeStamp - lastCodeTap < 350) { lastCodeTap = 0; nextScheme(); } else lastCodeTap = e.timeStamp;
-    return;
-  }
   if (onNav(x, y)) NAV[1]();
   else if (onSound(x, y)) toggleSound();
   else pageTap(e, x, y);
@@ -856,10 +876,11 @@ document.documentElement.addEventListener('pointerleave', e => {
 
 // ===== PAGE =====
 // ===== the theme editor's side of the engine =====
-// every element of the page has its own colour: pick one, then set it with the colour square, the hue strip,
-// RGB / HSV sliders or a typed hex. shift+c (or [ done ]) keeps the theme and goes back; esc / [ cancel ] goes back unchanged
+// every element of the page has its own colour (and opacity): pick one, then set it with the colour square, the hue strip,
+// the RGB / HSV / A sliders (one character is one step; the [-] [+] buttons move one number at a time) or a typed hex.
+// ctrl+t, esc or [ Back to previous page ] keep the theme and go back; [ cancel ] goes back unchanged; keys 1-9 and 0 pick a preset
 SELKEY = 'theme_selection'; // the home page's own selection is carried along untouched
-const NAV = ['[ done ]', () => leave(true)];
+const NAV = ['[ Back to previous page ]', () => leave(true)];
 const pageState = () => [];
 const pageRead = () => {};
 const pageResize = () => {};
@@ -888,157 +909,374 @@ function rgb2hsv(r, g, b) {
   return [h * 60, max === 0 ? 0 : d / max, max];
 }
 const hsvHex = (h, s, v) => hex(...hsv2rgb(h, s, v));
-const ink = h => { const [r, g, b] = hexRGB(h); return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.55 ? '000000' : 'ffffff'; };
+const mixHex = (a, b, t) => { const x = hexRGB(a), y = hexRGB(b); return hex(...x.map((v, i) => v + (y[i] - v) * t)); };
+const lum = h => { const [r, g, b] = hexRGB(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const ink = h => ratio(h, 'ffffff') >= ratio(h, '000000') ? 'ffffff' : '000000';
 const px = c => `px:${c}:${c}`; // a cell painted any colour
 
+// the editor's own text never uses the theme being edited: it is always black or white, whichever reads best on the
+// current background, and a hovered or chosen item is that pair inverted. so no theme can make the editor unreadable
+let U = { bg: '000000', fg: 'ffffff', dim: '999999' };
+function uiColours() {
+  // the editor's text follows the theme's own text, main and background colours; each is nudged lighter or darker if it
+  // would be hard to read, so a bad theme still leaves the editor usable
+  const bg = (COL.bg || '000000').slice(0, 6), ok = (c, min) => { c = (c || '').slice(0, 6); return c && ratio(c, bg) >= min ? c : c ? legible(c, bg, min) : ink(bg); };
+  const fg = ok(COL.text || 'd6d6d6', 7), dim = ok(mixHex(fg, bg, 0.45), 3), acc = ok(COL.main, 4.5);
+  U = { bg, fg, dim, acc };
+}
+const uc = v => v === 'i' ? `px:${U.fg}:${U.bg} pp` : v === 'd' ? `px:${U.bg}:${U.dim} pp` : v === 'a' ? `px:${U.bg}:${U.acc} pp` : `px:${U.bg}:${U.fg} pp`;
+const ui = (x, y, t, v = 'n', kind = '') => put(x, y, t, uc(v) + (kind ? ' ' + kind : '')); // kind: br (border) or bt (button), for the highlight colour
+function box(b, title) {
+  const e = edges(), bc = (COL.border || '').slice(0, 6);
+  // the theme's own border colour (nudged lighter or darker if it would vanish against the background)
+  const line = (x, y, t) => !bc ? ui(x, y, t, 'd', 'br') : ratio(bc, U.bg) >= 1.6 ? put(x, y, t, 'br') : put(x, y, t, `px:${U.bg}:${legible(bc, U.bg, 1.6)} pp br`); // too close to the background: the same hue, nudged until it shows
+  line(b.x, b.y, e.tl + e.h.repeat(b.w - 2) + e.tr);
+  for (let r = 1; r < b.h - 1; r++) { line(b.x, b.y + r, e.v); line(b.x + b.w - 1, b.y + r, e.v); }
+  line(b.x, b.y + b.h - 1, e.bl + e.h.repeat(b.w - 2) + e.br);
+  if (title) ui(b.x + 2, b.y, ' ' + title + ' ', 'a');
+}
+
 // ---------- the picker's model ----------
-let sel = 0, H = 0, S = 0, V = 0, hexEdit = null, hov = null, drag = null, selfSet = false;
+let sel = 0, H = 0, S = 0, V = 0, A = 1, hov = null, drag = null, rep = null, selfSet = false, edit = null, buf = '';
+const hist = [];
+const pushHist = () => { hist.push({ c: { ...COL }, f: FILL, t: VT, l: VL }); if (hist.length > 30) hist.shift(); };
 function loadPicker() {
-  const k = KEYS[sel];
-  [H, S, V] = rgb2hsv(...hexRGB(COL[k] || (k === 'text' ? 'd6d6d6' : '000000')));
+  const k = KEYS[sel], c = COL[k] || (k === 'text' ? 'd6d6d6' : k === 'dots' ? '262626' : '000000');
+  [H, S, V] = rgb2hsv(...hexRGB(c));
+  A = c.length === 8 ? parseInt(c.slice(6), 16) / 255 : 1;
   dirty = true;
 }
-const pageColours = () => { if (!selfSet) loadPicker(); }; // number keys, presets and the address all land here
+let presetOn = -1; // the preset last chosen, lit until the colours stop matching it
+const sameAs = n => KEYS.every((k, i) => (COL[k] || '').toLowerCase() === SCHEMES[n][i].toLowerCase());
+// on load (and when the address changes) the preset that matches the current theme is lit
+const findPreset = () => { presetOn = -1; for (let n = 0; n < SCHEMES.length; n++) if (sameAs(n) && FILL === EXTRA[n][0] && VT === EXTRA[n][1] && VL === EXTRA[n][2]) { presetOn = n; break; } };
+const pageColours = () => {
+  if (presetOn >= 0 && !sameAs(presetOn)) presetOn = -1;
+  if (!selfSet) loadPicker();
+}; // presets, undo and the address all land here
 const choose = i => { sel = i; endEdit(); loadPicker(); };
-function commit() { selfSet = true; setColours({ ...COL, [KEYS[sel]]: hsvHex(H, S, V) }); selfSet = false; }
+const alphaHex = () => A < 1 ? Math.round(A * 255).toString(16).padStart(2, '0') : '';
+function commit() { selfSet = true; setColours({ ...COL, [KEYS[sel]]: hsvHex(H, S, V) + alphaHex() }); selfSet = false; }
 function setRGB(r, g, b) {
   const [h, s, v] = rgb2hsv(r, g, b);
   if (s > 0 && v > 0) H = h;
   if (v > 0) S = s;
   V = v; commit();
 }
-function endEdit() { if (hexEdit !== null) { hexEdit = null; kb.blur(); dirty = true; } }
+// [-] and [+]: one number at a time
+function stepVal(k, d) {
+  const [r, g, b] = hsv2rgb(H, S, V), cl = (v, a, z) => Math.max(a, Math.min(z, v));
+  if (k === 'R') return setRGB(cl(r + d, 0, 255), g, b);
+  if (k === 'G') return setRGB(r, cl(g + d, 0, 255), b);
+  if (k === 'B') return setRGB(r, g, cl(b + d, 0, 255));
+  if (k === 'H') H = (Math.round(H) + d + 360) % 360;
+  else if (k === 'S') S = cl(Math.round(S * 100) + d, 0, 100) / 100;
+  else if (k === 'V') V = cl(Math.round(V * 100) + d, 0, 100) / 100;
+  else A = cl(Math.round(A * 100) + d, 0, 100) / 100;
+  commit();
+}
+function startEdit(mode) { edit = mode; buf = ''; kb.value = ''; kb.focus(); dirty = true; }
+function endEdit() { if (edit) { edit = null; kb.blur(); dirty = true; } }
+function applyHex(h) {
+  if (h.length < 5) h = [...h].map(d => d + d).join('');
+  A = h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1;
+  setRGB(...hexRGB(h));
+}
 kb.addEventListener('input', () => {
-  if (hexEdit === null) return;
-  hexEdit = kb.value = kb.value.replace(/[^0-9a-f]/gi, '').slice(0, 6).toLowerCase();
-  if (hexEdit.length === 3 || hexEdit.length === 6) setRGB(...hexRGB(hexEdit.length === 3 ? [...hexEdit].map(d => d + d).join('') : hexEdit));
+  if (!edit) return;
+  if (edit === 'hex') {
+    buf = kb.value = kb.value.replace(/[^0-9a-f]/gi, '').slice(0, 8).toLowerCase();
+    if ([3, 4, 6, 8].includes(buf.length)) applyHex(buf);
+  } else { // a custom fill character: the last one typed
+    const chars = [...kb.value], ch = chars[chars.length - 1];
+    if (ch) { kb.value = ch; setFill(ch); }
+  }
   dirty = true;
 });
-kb.addEventListener('blur', () => { if (hexEdit !== null) { hexEdit = null; dirty = true; } });
+kb.addEventListener('blur', () => { if (edit) { edit = null; dirty = true; } });
+
+// ---------- randomise ----------
+const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+const oneOf = a => a[Math.floor(Math.random() * a.length)];
+function randomAll() { // anything at all
+  pushHist(); const c = {};
+  KEYS.forEach(k => c[k] = hex(rnd(0, 255), rnd(0, 255), rnd(0, 255)));
+  setColours(c); SFX.scheme();
+}
+// keep a colour readable against the background: nudge its brightness away from the background until it passes
+function legible(h, bg, min) {
+  let [hh, s, v] = rgb2hsv(...hexRGB(h));
+  const up = lum(bg) < 0.4;
+  for (let i = 0; i < 24 && ratio(hex(...hsv2rgb(hh, s, v)), bg) < min; i++) { v = Math.max(0, Math.min(1, v + (up ? 0.04 : -0.04))); if (i > 8) s *= 0.95; }
+  return hex(...hsv2rgb(hh, s, v));
+}
+// a palette from one random hue and a harmony: dark (mostly) or light background, a tinted text, accents spaced around
+// the hue wheel, saturations and brightnesses kept in ranges that look good, and contrast checked against the background
+const mix2 = mixHex;
+function niceRandom() {
+  pushHist();
+  const dark = Math.random() < 0.8, h0 = rnd(0, 360);
+  const [a, b, c2] = oneOf([[0, 30, -30], [0, 180, 150], [0, 120, 240], [0, 150, 210], [0, 0, 0], [0, 60, 180], [0, 25, 200]]);
+  const hh = o => (h0 + o + 360) % 360, c = {};
+  c.bg = dark ? hsvHex(hh(rnd(-15, 15)), rnd(0.25, 0.75), rnd(0.02, 0.13)) : hsvHex(hh(rnd(-15, 15)), rnd(0.03, 0.14), rnd(0.93, 0.99));
+  const bright = dark ? [0.82, 1] : [0.38, 0.62], mid = dark ? [0.55, 0.85] : [0.45, 0.75];
+  c.main = legible(hsvHex(hh(a), rnd(0.6, 1), rnd(...bright)), c.bg, 6);
+  c.hover = legible(hsvHex(hh(b), rnd(0.5, 0.95), rnd(...bright)), c.bg, 4.5);
+  c.cursor = legible(hsvHex(hh(c2), rnd(0.55, 1), rnd(...bright)), c.bg, 4.5);
+  c.mix = legible(hsvHex(hh(a + rnd(-20, 20)), rnd(0.6, 1), rnd(...mid)), c.bg, 3);
+  c.text = Math.random() < 0.8 ? legible(hsvHex(hh(a), rnd(0.04, 0.3), dark ? rnd(0.86, 1) : rnd(0.1, 0.3)), c.bg, 9) : '';
+  c.border = mix2(c.text || (dark ? 'd6d6d6' : '202020'), c.bg, 0.42); c.dots = '';
+  c.highlight = legible(hsvHex(hh(b), rnd(0.55, 1), rnd(...bright)), c.bg, 3.5);
+  c.border_highlight = legible(hsvHex(hh(c2), rnd(0.2, 0.5), dark ? rnd(0.88, 1) : rnd(0.3, 0.5)), c.bg, 3.5);
+  c.button_highlight = legible(hsvHex(hh(c2 + rnd(-25, 25)), rnd(0.6, 1), rnd(...bright)), c.bg, 3.5);
+  c.dots_highlight = hsvHex(hh(b), rnd(0.5, 0.9), dark ? rnd(0.12, 0.3) : rnd(0.55, 0.8));
+  c.logo_highlight = c.main;
+  setColours(c); SFX.scheme();
+}
+function undo() { const h = hist.pop(); if (h) { FILL = h.f; VT = h.t; VL = h.l; applyVary(); setColours(h.c); SFX.scheme(); } }
 
 // ---------- layout ----------
+const FILLS = ['·', '.', ':', '░', '▒', '▓', '+', '-', ' '];
+const SLIDERS = 'RGBHSVA';
+const NONE = { text: '[ none: plain greys ]', dots: '[ none: faint default ]' }; // elements that may be left unset
+
 let L = {};
 function pageLayout(vw) {
   const wide = vw >= 620;
-  fs = wide ? Math.max(8, Math.min(14, vw / (84 * CW), innerHeight / 50)) : Math.min(14, vw / (44 * CW));
+  fs = wide ? Math.max(8, Math.min(14, vw / (84 * CW), innerHeight / 82)) : Math.min(14, vw / (44 * CW));
   fs = Math.floor(fs * 10) / 10;
   COLS = Math.max(wide ? 84 : 44, Math.ceil(vw / (fs * CW))); COLS += COLS % 2;
-  const tall = Math.floor(innerHeight / fs + 0.01);
+  const tall = Math.floor(innerHeight / fs + 0.01), y0 = 10;
   pad = 0;
-  if (wide) { // the list on the left, the picker on the right
-    const x0 = Math.floor((COLS - 76) / 2);
-    L = { ty: 10, lx: x0, ly: 12, px: x0 + 40, py: 12, vx: x0, vy: 25, bx: x0, by: 32 }; ROWS = Math.max(tall, 50);
-  } else { // stacked
-    const x0 = Math.floor((COLS - 36) / 2);
-    L = { ty: 10, lx: x0, ly: 12, px: x0, py: 25, vx: x0, vy: 53, bx: x0, by: 59 }; ROWS = Math.max(tall, 76);
+  if (wide) { // the lists on the left, the picker on the right, the previews across the bottom
+    const x0 = Math.floor((COLS - 80) / 2);
+    L = {
+      wide, pres: { x: x0, y: y0, w: 38, h: 4 }, list: { x: x0, y: y0 + 5, w: 38, h: 16 }, rand: { x: x0, y: y0 + 22, w: 38, h: 4 },
+      fill: { x: x0, y: y0 + 27, w: 38, h: 4 }, vary: { x: x0, y: y0 + 32, w: 38, h: 5 }, opts: { x: x0, y: y0 + 38, w: 38, h: 4 }, pick: { x: x0 + 40, y: y0, w: 40, h: 36 }, prev: { x: x0, y: y0 + 43, w: 80, h: 15 }, cancel: { x: x0, y: y0 + 59 }
+    };
+  } else { // one column
+    const x0 = Math.floor((COLS - 40) / 2), x1 = x0 + 1;
+    L = {
+      wide, pres: { x: x1, y: y0, w: 38, h: 4 }, list: { x: x1, y: y0 + 5, w: 38, h: 16 }, pick: { x: x0, y: y0 + 22, w: 40, h: 36 },
+      rand: { x: x1, y: y0 + 59, w: 38, h: 4 }, fill: { x: x1, y: y0 + 64, w: 38, h: 4 }, vary: { x: x1, y: y0 + 69, w: 38, h: 5 }, opts: { x: x1, y: y0 + 75, w: 38, h: 4 }, prev: { x: x1, y: y0 + 80, w: 38, h: 28 }, cancel: { x: x1, y: y0 + 109 }
+    };
   }
+  ROWS = Math.max(tall, L.cancel.y + 13);
 }
-const PRESET_X = () => Math.floor((COLS - 39) / 2);
 function hit(x, y) {
-  if (y === L.ty && x >= PRESET_X() && x < PRESET_X() + 39 && (x - PRESET_X()) % 4 < 3) return { t: 'preset', i: Math.floor((x - PRESET_X()) / 4) };
-  if (y > L.ly && y <= L.ly + KEYS.length && x >= L.lx && x < L.lx + 36) return { t: 'list', i: y - L.ly - 1 };
-  if (x >= L.px && x < L.px + 36) {
-    const r = y - L.py;
-    if (r >= 1 && r <= 14) return { t: 'sv' };
-    if (r === 16 || r === 17) return { t: 'hue' };
-    if (r >= 18 && r <= 23 && x < L.px + 31) return { t: 'sl', k: 'RGBHSV'[r - 18] };
-    if (r === 25 && x < L.px + 20) return { t: 'hex' };
-    if (r === 26 && KEYS[sel] === 'text' && x < L.px + 24) return { t: 'none' };
+  const inB = b => x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h;
+  if (inB(L.pres)) {
+    const r = y - L.pres.y - 1, c = Math.floor((x - L.pres.x - 2) / 7), o = (x - L.pres.x - 2) % 7;
+    return r >= 0 && r < 2 && c >= 0 && c < 5 && o < 3 ? { t: 'preset', i: r * 5 + c } : null;
   }
-  if (y === L.by && x >= L.bx && x < L.bx + 10) return { t: 'cancel' };
+  if (inB(L.list)) { const i = y - L.list.y - 2; return i >= 0 && i < KEYS.length && x > L.list.x && x < L.list.x + L.list.w - 1 ? { t: 'list', i } : null; }
+  if (inB(L.rand)) {
+    const o = x - L.rand.x - 2;
+    if (y === L.rand.y + 1) return o >= 0 && o < 15 ? { t: 'rand', k: 'random' } : o >= 17 && o < 25 ? { t: 'rand', k: 'undo' } : null;
+    return y === L.rand.y + 2 && o >= 0 && o < 24 ? { t: 'rand', k: 'nice' } : null;
+  }
+  if (inB(L.fill)) {
+    const o = x - L.fill.x - 2;
+    if (y === L.fill.y + 1) return o >= 0 && o < 36 && o % 4 < 3 ? { t: 'fill', i: Math.floor(o / 4) } : null;
+    return y === L.fill.y + 2 && o >= 0 && o < 13 ? { t: 'fillc' } : null;
+  }
+  if (inB(L.opts)) {
+    const row = y - L.opts.y - 1, o = x - L.opts.x;
+    if (row < 0 || row > 1) return null;
+    const at = row ? [[13, 20], [21, 29]] : [[13, 19], [20, 27]], i = at.findIndex(([a, b]) => o >= a && o < b);
+    return i >= 0 ? { t: 'opt', k: row ? 'border' : 'blur', i } : null;
+  }
+  if (inB(L.vary)) {
+    const row = y - L.vary.y - 2, o = x - L.vary.x, k = row ? 'shades' : 'grain';
+    if (row < 0 || row > 1) return null;
+    return o >= 11 && o < 26 ? { t: 'vs', k } : o >= 31 && o < 34 ? { t: 'vstep', k, d: -1 } : o >= 34 && o < 37 ? { t: 'vstep', k, d: 1 } : null;
+  }
+  if (inB(L.pick)) {
+    const r = y - L.pick.y, o = x - L.pick.x - 2;
+    if (r >= 2 && r <= 15 && o >= 0 && o < 36) return { t: 'sv' };
+    if ((r === 16 || r === 17) && o >= 0 && o < 36) return { t: 'hue' };
+    if (r >= 19 && r <= 31) {
+      if ((r - 19) % 2) return null;
+      const k = SLIDERS[(r - 19) / 2];
+      if (o >= 3 && o < 23) return { t: 'sl', k };
+      if (o >= 29 && o < 32) return { t: 'step', k, d: -1 };
+      if (o >= 32 && o < 35) return { t: 'step', k, d: 1 };
+      return null;
+    }
+    if (r === 33 && o >= 4 && o < 17) return { t: 'hex' };
+    if (r === 34 && NONE[KEYS[sel]] && o >= 0 && o < 23) return { t: 'none' };
+    return null;
+  }
+  if (y === L.cancel.y && x >= L.cancel.x && x < L.cancel.x + 10) return { t: 'cancel' };
   return null;
 }
-const isHov = (t, v) => hov && hov.t === t && (v === undefined || hov.i === v);
-const dragging = h => h && (h.t === 'sv' || h.t === 'hue' || h.t === 'sl');
+const isHov = (t, v, k) => hov && hov.t === t && (v === undefined || hov.i === v) && (k === undefined || hov.k === k);
+const holds = h => h && (h.t === 'sv' || h.t === 'hue' || h.t === 'sl' || h.t === 'step' || h.t === 'vs' || h.t === 'vstep');
+const btn = (x, y, t, on) => ui(x, y, t, on ? 'i' : 'd', 'bt');
 
 function pageDraw() {
-  mid(1, "oSzoukaua's:", 'w'); mid(2, '{ theme editor }', 'r');
-  for (let i = 0; i < 10; i++) put(PRESET_X() + i * 4, L.ty, `[${(i + 1) % 10}]`, isHov('preset', i) ? 'hv bt' : 'd bt');
-  put(L.lx, L.ly, 'elements', 'g');
+  uiColours();
+  if (presetOn >= 0 && (FILL !== EXTRA[presetOn][0] || VT !== EXTRA[presetOn][1] || VL !== EXTRA[presetOn][2])) presetOn = -1;
+  ui(Math.floor((COLS - 12) / 2), 1, "oSzoukaua's:", 'n'); ui(Math.floor((COLS - 16) / 2), 2, '{ theme editor }', 'd');
+  const cur = hsvHex(H, S, V), [r, g, b] = hsv2rgb(H, S, V);
+  // presets
+  box(L.pres, 'presets');
+  for (let i = 0; i < 10; i++) btn(L.pres.x + 2 + (i % 5) * 7, L.pres.y + 1 + Math.floor(i / 5), `[${(i + 1) % 10}]`, isHov('preset', i) || presetOn === i);
+  // the elements
+  box(L.list, 'elements');
   KEYS.forEach((k, i) => {
-    const y = L.ly + 1 + i, on = i === sel, c = COL[k];
-    put(L.lx, y, on ? '> ' : '  ', 'r');
-    if (c) put(L.lx + 2, y, '██', px(c)); else put(L.lx + 2, y, '░░', 'd');
-    put(L.lx + 5, y, k.padEnd(17), isHov('list', i) ? 'hv' : on ? 'w' : 'd');
-    put(L.lx + 23, y, c ? '#' + c : 'none', 'g');
+    const y = L.list.y + 2 + i, on = i === sel, c = COL[k], x = L.list.x;
+    ui(x + 2, y, on ? '>' : ' ', 'n');
+    if (c) put(x + 4, y, '██', px(c)); else ui(x + 4, y, '░░', 'd');
+    ui(x + 7, y, k.padEnd(17), isHov('list', i) ? 'i' : on ? 'n' : 'd');
+    ui(x + 25, y, c ? '#' + c : 'none', 'd');
   });
-  const P = L.px, Y = L.py, cur = hsvHex(H, S, V), [r, g, b] = hsv2rgb(H, S, V);
-  put(P, Y, 'editing: ' + KEYS[sel], 'w');
-  for (let j = 0; j < 14; j++) for (let i = 0; i < 36; i++) put(P + i, Y + 1 + j, '█', px(hsvHex(H, i / 35, 1 - j / 13)));
-  put(P + Math.round(S * 35), Y + 1 + Math.round((1 - V) * 13), '+', `px:${cur}:${ink(cur)}`);
-  for (let i = 0; i < 36; i++) put(P + i, Y + 16, '█', px(hsvHex(i / 35 * 359.99, 1, 1)));
-  put(P + Math.round(H / 360 * 35), Y + 17, '^', 'w');
-  const val = { R: r, G: g, B: b, H: Math.round(H), S: Math.round(S * 100), V: Math.round(V * 100) };
-  const frac = { R: r / 255, G: g / 255, B: b / 255, H: H / 360, S, V };
-  'RGBHSV'.split('').forEach((k, n) => {
-    const y = Y + 18 + n, at = Math.round(Math.min(1, frac[k]) * 23);
-    put(P, y, k, (drag && drag.type === k) || (isHov('sl') && hov.k === k) ? 'w' : 'd'); put(P + 2, y, '[', 'g');
-    for (let c = 0; c < 24; c++) {
-      const t = c / 23;
-      const col = { R: () => hex(t * 255, g, b), G: () => hex(r, t * 255, b), B: () => hex(r, g, t * 255), H: () => hsvHex(t * 359.99, 1, 1), S: () => hsvHex(H, t, V), V: () => hsvHex(H, S, t) }[k]();
-      put(P + 3 + c, y, c === at ? '|' : '█', c === at ? `px:${col}:${ink(col)}` : px(col));
+  // randomise
+  box(L.rand, 'randomise');
+  btn(L.rand.x + 2, L.rand.y + 1, '[ true random ]', isHov('rand', undefined, 'random'));
+  btn(L.rand.x + 19, L.rand.y + 1, '[ undo ]', isHov('rand', undefined, 'undo'));
+  btn(L.rand.x + 2, L.rand.y + 2, '[ pretty biased random ]', isHov('rand', undefined, 'nice'));
+  // the background fill character
+  box(L.fill, 'background fill');
+  FILLS.forEach((ch, i) => btn(L.fill.x + 2 + i * 4, L.fill.y + 1, `[${ch}]`, isHov('fill', i) || FILL === ch));
+  btn(L.fill.x + 2, L.fill.y + 2, edit === 'fill' ? `[ custom: ${FILL} ]` : `[ custom: ${FILL} ]`, edit === 'fill' || isHov('fillc'));
+  ui(L.fill.x + 17, L.fill.y + 2, 'click, then type', 'd');
+  // random colour variety: how far each character's shade strays (text) and how far the logo's spokes do (logo)
+  box(L.vary, 'colour variety');
+  const vbg = (COL.bg || '000000').slice(0, 6), vfg = (COL.main || 'ffffff').slice(0, 6);
+  [['text', 'grain', VT], ['graphics', 'shades', VL]].forEach(([name, key, now], n) => {
+    const y = L.vary.y + 2 + n, live = (drag && drag.type === key) || isHov('vs', undefined, key), at = Math.round(now / 100 * 14);
+    ui(L.vary.x + 2, y, name, live ? 'i' : 'n');
+    for (let c = 0; c < 15; c++) { const col = mixHex(vbg, vfg, c / 14); put(L.vary.x + 11 + c, y, c === at ? '|' : '█', c === at ? `px:${ink(col)}:${col}` : px(col)); }
+    ui(L.vary.x + 27, y, String(now).padStart(3), 'n');
+    btn(L.vary.x + 31, y, '[-]', isHov('vstep', undefined, key) && hov.d < 0); btn(L.vary.x + 34, y, '[+]', isHov('vstep', undefined, key) && hov.d > 0);
+  });
+  // display options: the blur behind popups, and the border style
+  box(L.opts, 'display');
+  ui(L.opts.x + 2, L.opts.y + 1, 'popup blur', 'd'); ui(L.opts.x + 2, L.opts.y + 2, 'borders', 'd');
+  btn(L.opts.x + 13, L.opts.y + 1, '[ on ]', BLUR || isHov('opt', 0, 'blur')); btn(L.opts.x + 20, L.opts.y + 1, '[ off ]', !BLUR || isHov('opt', 1, 'blur'));
+  btn(L.opts.x + 13, L.opts.y + 2, '[ ┌─│ ]', BORD || isHov('opt', 0, 'border')); btn(L.opts.x + 21, L.opts.y + 2, '[ text ]', !BORD || isHov('opt', 1, 'border'));
+  // the picker for the chosen element
+  const P = L.pick, X = P.x + 2;
+  box(P, 'editing: ' + KEYS[sel]);
+  for (let j = 0; j < 14; j++) for (let i = 0; i < 36; i++) put(X + i, P.y + 2 + j, '█', px(hsvHex(H, i / 35, 1 - j / 13)));
+  put(X + Math.round(S * 35), P.y + 2 + Math.round((1 - V) * 13), '+', `px:${cur}:${ink(cur)}`);
+  for (let i = 0; i < 36; i++) put(X + i, P.y + 16, '█', px(hsvHex(i * 10, 1, 1)));
+  ui(X + Math.min(35, Math.floor(H / 10)), P.y + 17, '^', 'n');
+  const val = { R: r, G: g, B: b, H: Math.round(H) % 360, S: Math.round(S * 100), V: Math.round(V * 100), A: Math.round(A * 100) };
+  const frac = { R: r / 255, G: g / 255, B: b / 255, H: Math.min(1, H / 359), S, V, A };
+  const bgc = U.bg === COL.bg ? U.bg : (COL.bg || '000000').slice(0, 6);
+  [...SLIDERS].forEach((k, n) => {
+    const y = P.y + 19 + n * 2, at = Math.round(Math.min(1, frac[k]) * 19), live = (drag && drag.type === k) || isHov('sl', undefined, k);
+    ui(X, y, k, live ? 'i' : 'n'); ui(X + 2, y, '[', 'd');
+    for (let c = 0; c < 20; c++) {
+      const t = c / 19;
+      const col = { R: () => hex(t * 255, g, b), G: () => hex(r, t * 255, b), B: () => hex(r, g, t * 255), H: () => hsvHex(t * 359, 1, 1), S: () => hsvHex(H, t, V), V: () => hsvHex(H, S, t), A: () => mixHex(bgc, cur, t) }[k]();
+      put(X + 3 + c, y, c === at ? '|' : '█', c === at ? `px:${ink(col)}:${col}` : px(col));
     }
-    put(P + 27, y, ']', 'g'); put(P + 29, y, String(val[k]).padStart(3), 'w');
+    ui(X + 23, y, ']', 'd'); ui(X + 25, y, String(val[k]).padStart(3), 'n');
+    btn(X + 29, y, '[-]', isHov('step', undefined, k) && hov.d < 0); btn(X + 32, y, '[+]', isHov('step', undefined, k) && hov.d > 0);
   });
-  put(P, Y + 25, 'hex', 'd');
-  put(P + 4, Y + 25, hexEdit !== null ? `[ #${hexEdit.padEnd(6, '_')} ]` : `[ #${cur} ]`, hexEdit !== null || isHov('hex') ? 'hv bt' : 'd bt');
-  if (KEYS[sel] === 'text') put(P, Y + 26, '[ none: plain greys ]', isHov('none') ? 'hv bt' : 'd bt');
-  // a preview of every element, in its own colour
-  const X = L.vx, T = L.vy;
-  put(X, T, 'preview', 'g');
-  put(X, T + 1, 'main', 'l'); put(X + 6, T + 1, 'hover', 'r'); put(X + 13, T + 1, 'text', 'w'); put(X + 19, T + 1, 'cursor', 'm');
-  put(X, T + 2, ' highlight ', 'sel'); put(X + 12, T + 2, ' border ', 'br sel'); put(X + 21, T + 2, ' button ', 'bt sel');
-  put(X, T + 3, ' logo ', 'ic sel'); put(X + 7, T + 3, '·······', 'o sel'); put(X + 15, T + 3, 'grey', 'd'); put(X + 20, T + 3, 'grey', 'k'); put(X + 25, T + 3, 'grey', 'bg');
-  put(L.bx, L.by, '[ cancel ]', isHov('cancel') ? 'hv bt' : 'd bt');
+  ui(X, P.y + 33, 'hex', 'd');
+  const shown = edit === 'hex' ? buf.padEnd(8, '_') : cur + alphaHex().padEnd(2, ' ');
+  btn(X + 4, P.y + 33, `[ #${shown.slice(0, 8).padEnd(8, ' ')} ]`, edit === 'hex' || isHov('hex'));
+  if (NONE[KEYS[sel]]) btn(X, P.y + 34, NONE[KEYS[sel]], isHov('none'));
+  // previews: the home page's own pieces, in the theme being edited
+  box(L.prev, 'preview');
+  const w = L.prev.wide ? 0 : 0, ax = L.prev.x + 2, ay = L.prev.y + 1;
+  sampleA(ax, ay);
+  if (L.wide) sampleB(L.prev.x + 41, ay); else sampleB(ax, ay + 13);
+  btn(L.cancel.x, L.cancel.y, '[ cancel ]', isHov('cancel'));
+}
+// the home page in miniature: title, cards, buttons, the fill, readouts, greys, scrollbar and cursors
+function sampleA(x, y) {
+  const e = edges(), A = (dx, dy, t, c) => put(x + dx, y + dy, t, c), card = (dx, c, t, tc) => {
+    A(dx, 3, e.tl + e.h.repeat(10) + e.tr, c); A(dx, 4, e.v, c); A(dx + 1, 4, t, tc); A(dx + 11, 4, e.v, c); A(dx, 5, e.bl + e.h.repeat(10) + e.br, c);
+  };
+  A(12, 0, "oSzoukaua's:", 'w'); A(8, 1, '{ pick a division }', 'r');
+  card(1, 'g br', '  normal  ', 'w'); card(15, 'hv br', '  hover   ', 'hv');
+  A(1, 7, '[ sound: true ]', 'd bt'); A(18, 7, '[ hovered ]', 'hv bt');
+  A(0, 8, FILL.repeat(36), 'o');
+  A(1, 9, 'speed 0.0 rad/s   page 61.9 kb', 'bg');
+  A(1, 10, 'grey', 'd'); A(6, 10, 'dimmer', 'k'); A(13, 10, 'dimmest', 'bg'); A(21, 10, 'text', 'w');
+  A(1, 11, '/^\\', 'w'); A(5, 11, '[#]', 'l'); A(9, 11, '|.|', 'd'); A(13, 11, '\\v/', 'w'); A(18, 11, '[#]', 'sbh'); A(23, 11, '*', 'm'); A(25, 11, 'O', 'm'); A(27, 11, 'X', 'm');
+  A(1, 12, 'shades', 'd'); for (let i = 0; i < 6; i++) A(8 + i * 3, 12, '///', 'y' + i);
+}
+// selection colours, colour ramps from each colour into the background, and a popup
+function sampleB(x, y) {
+  const B = (dx, dy, t, c) => put(x + dx, y + dy, t, c), bgc = (COL.bg || '000000').slice(0, 6);
+  B(1, 0, ' highlight ', 'sel'); B(13, 0, ' selected text ', 'sel');
+  B(1, 1, ' border ', 'br sel'); B(10, 1, ' button ', 'bt sel'); B(19, 1, ' logo ', 'ic sel'); B(26, 1, FILL.repeat(5), 'o sel');
+  [['main', 'l'], ['hover', 'r'], ['select', 'sel'], ['text', 'w']].forEach(([name, cls], n) => {
+    const key = { main: 'main', hover: 'hover', select: 'highlight', text: 'text' }[name], c = (COL[key] || 'd6d6d6').slice(0, 6);
+    B(0, 3 + n, name.padEnd(7), cls === 'sel' ? 'sel' : cls);
+    for (let i = 0; i < 28; i++) B(8 + i, 3 + n, '█', px(mixHex(c, bgc, i / 27)));
+  });
+  const e = edges();
+  B(1, 8, e.tl + e.h.repeat(22) + e.tr, 'r br'); B(1, 9, e.v, 'r br'); B(24, 9, e.v, 'r br');
+  B(3, 9, 'ok?', 'w'); B(7, 9, '[ yes ]', 'hv bt'); B(15, 9, '[ no ]', 'd bt'); B(1, 10, e.bl + e.h.repeat(22) + e.br, 'r br');
+  B(1, 11, 'popups, ramps and selections', 'g');
 }
 function pageReadouts() {
   const [r, g, b] = hsv2rgb(H, S, V);
-  return [`element ${KEYS[sel]}`, `hex #${hsvHex(H, S, V)}`, `rgb ${r} ${g} ${b}`, `hsv ${Math.round(H)} ${Math.round(S * 100)} ${Math.round(V * 100)}`];
+  return [`element ${KEYS[sel]}`, `hex #${hsvHex(H, S, V)}${alphaHex()}`, `rgb ${r} ${g} ${b}`, `hsv ${Math.round(H)} ${Math.round(S * 100)} ${Math.round(V * 100)}`, `opacity ${Math.round(A * 100)}%`];
 }
 
 // ---------- interaction (selection, copy, popups and scrolling are the engine's) ----------
-const pageOwns = (x, y) => dragging(hit(x, y));
+const pageOwns = (x, y) => holds(hit(x, y));
 const pageHit = (x, y) => !!hit(x, y);
 const pageLit = () => !!hov;
 const pageReset = () => { hov = null; };
-const sameHit = (a, b) => (!a && !b) || (a && b && a.t === b.t && a.i === b.i && a.k === b.k);
+const sameHit = (a, b) => (!a && !b) || (a && b && a.t === b.t && a.i === b.i && a.k === b.k && a.d === b.d);
 function pagePoint(x, y) {
   const h = hit(x, y);
   if (sameHit(h, hov)) return;
-  if (h && !dragging(h)) SFX.hover();
+  if (h && !holds(h)) SFX.hover();
   hov = h; dirty = true;
 }
+// one character is one step: the cell under the pointer decides the value, never the position inside the cell
 function dragTo(e) {
-  const b = el.getBoundingClientRect(), fx = (e.clientX - b.left) / (fs * CW), fy = (e.clientY - b.top) / fs + vtop;
-  const t = (f, a, n) => Math.max(0, Math.min(1, (f - a - 0.5) / (n - 1)));
-  const k = drag.type;
+  const b = el.getBoundingClientRect(), fx = (e.clientX - b.left) / (b.width / COLS), fy = (e.clientY - b.top) / fs + vtop;
+  const cellOf = (f, a, n) => Math.max(0, Math.min(n - 1, Math.floor(f) - a)), P = L.pick, k = drag.type;
   dragged = dirty = true;
-  if (k === 'sv') { S = t(fx, L.px, 36); V = 1 - t(fy, L.py + 1, 14); }
-  else if (k === 'hue') H = Math.min(359.99, t(fx, L.px, 36) * 360);
+  if (k === 'grain' || k === 'shades') { const v = Math.round(cellOf(fx, L.vary.x + 11, 15) / 14 * 100); return k === 'grain' ? setVary(v, VL) : setVary(VT, v); }
+  if (k === 'sv') { S = cellOf(fx, P.x + 2, 36) / 35; V = 1 - cellOf(fy, P.y + 2, 14) / 13; }
+  else if (k === 'hue') H = cellOf(fx, P.x + 2, 36) * 10;
   else {
-    const f = t(fx, L.px + 3, 24), [r, g, bl] = hsv2rgb(H, S, V);
+    const f = cellOf(fx, P.x + 5, 20) / 19, [r, g, bl] = hsv2rgb(H, S, V);
     if (k === 'R') return setRGB(Math.round(f * 255), g, bl);
     if (k === 'G') return setRGB(r, Math.round(f * 255), bl);
     if (k === 'B') return setRGB(r, g, Math.round(f * 255));
-    if (k === 'H') H = Math.min(359.99, f * 360); else if (k === 'S') S = f; else V = f;
+    if (k === 'H') H = Math.round(f * 359); else if (k === 'S') S = f; else if (k === 'V') V = f; else A = f;
   }
   commit();
 }
+function stepVary(k, d) { const c = v => Math.max(0, Math.min(100, v + d)); if (k === 'grain') setVary(c(VT), VL); else setVary(VT, c(VL)); }
+function stopRepeat() { if (rep) { clearTimeout(rep.t); clearInterval(rep.i); rep = null; } }
 function pageDown(e, x, y) {
   const h = hit(x, y);
-  if (hexEdit !== null && !(h && h.t === 'hex')) endEdit();
-  if (ask || !dragging(h)) return false;
+  if (edit && !(h && (h.t === 'hex' || h.t === 'fillc'))) endEdit();
+  if (ask || !holds(h)) return false;
   e.preventDefault();
   grab = { id: e.pointerId }; // the engine treats a held picker like a held logo
-  drag = { type: h.t === 'sl' ? h.k : h.t };
-  try { el.setPointerCapture(e.pointerId); } catch {}
-  mouse = [x, y]; hov = h; dragTo(e); cursor();
+  mouse = [x, y]; hov = h; dragged = true;
+  if (h.t === 'step' || h.t === 'vstep') { // a press steps once; holding repeats
+    const go = () => h.t === 'step' ? stepVal(h.k, h.d) : stepVary(h.k, h.d);
+    go(); SFX.hover();
+    rep = { t: setTimeout(() => { rep.i = setInterval(go, 60); }, 380) };
+  } else {
+    drag = { type: h.t === 'sl' || h.t === 'vs' ? h.k : h.t };
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    dragTo(e);
+  }
+  cursor();
   return true;
 }
 const pageMove = e => { if (drag) dragTo(e); };
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => {
   if (!grab || e.pointerId !== grab.id) return;
-  grab = null; drag = null; dirty = true;
+  grab = null; drag = null; stopRepeat(); dirty = true;
   if (e.pointerType !== 'mouse') fadeTouch(); else point(...cell(e));
   cursor();
 });
@@ -1046,24 +1284,30 @@ function pageTap(e, x, y) {
   const h = hit(x, y);
   if (!h) return;
   if (h.t === 'list') choose(h.i);
-  else if (h.t === 'preset') setScheme(h.i);
-  else if (h.t === 'hex') { hexEdit = ''; kb.value = ''; kb.focus(); dirty = true; }
-  else if (h.t === 'none') setColours({ ...COL, text: '' });
+  else if (h.t === 'preset') { pushHist(); setScheme(h.i); presetOn = h.i; }
+  else if (h.t === 'rand') { if (h.k === 'random') randomAll(); else if (h.k === 'nice') niceRandom(); else undo(); }
+  else if (h.t === 'fill') { SFX.select(); setFill(FILLS[h.i]); }
+  else if (h.t === 'fillc') startEdit('fill');
+  else if (h.t === 'opt') { SFX.select(); if (h.k === 'blur') setBlur(h.i === 0); else setBord(h.i === 0); }
+  else if (h.t === 'hex') startEdit('hex');
+  else if (h.t === 'none') { pushHist(); setColours({ ...COL, [KEYS[sel]]: '' }); }
   else if (h.t === 'cancel') leave(false);
 }
 const pageFrame = () => false;
 // esc goes back as it was (a capture listener, so an open popup's own esc does not also leave); tab moves between elements
 addEventListener('keydown', e => {
-  if (hexEdit !== null) { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endEdit(); } return; }
+  if (edit) { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endEdit(); } return; }
   if (e.ctrlKey || e.metaKey || e.altKey || ask) return;
-  if (e.key === 'Escape') leave(false);
+  if (e.key === 'Escape') leave(true);
+  else if (/^[0-9]$/.test(e.key) && !typing(e)) { pushHist(); const n = (+e.key + 9) % 10; setScheme(n); presetOn = n; }
   else if (e.key === 'Tab') { e.preventDefault(); choose((sel + (e.shiftKey ? KEYS.length - 1 : 1)) % KEYS.length); }
 }, true);
 
 // ===== START =====
 addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
 
-layout(); setColours(schemeObj(0), true); readURL(); syncURL(); paint();
+layout(); setColours(schemeObj(0), true); readURL(); findPreset(); syncURL(); paint();
+addEventListener('hashchange', () => { findPreset(); dirty = true; });
 let prev = performance.now(), drawn = prev;
 function frame(now) {
   requestAnimationFrame(frame);
