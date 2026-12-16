@@ -1142,7 +1142,7 @@ const wrap = (t, w) => { const out = []; let line = ''; for (const word of t.spl
 // a hover/click area; true while the pointer is over it. nothing happens in the measuring pass
 function zone(x, y, w, h, tap) { if (dry) return false; return region(x, y, w, h, { tap }).hot; }
 const go = (url) => () => { SFX.select(); setTimeout(() => { location.href = url; }, muted ? 0 : 140); };
-const goHome = () => { syncURL(); flushURL(); location.href = 'index.html' + location.hash; };
+const goHome = () => { syncURL(); flushURL(); location.href = 'oszoukauas_x/index.html' + location.hash; };
 function link(x, y, label, tap, cls = 'bt') { const on = zone(x, y, label.length, 1, tap); P(x, y, label, (on ? 'hv ' : 'd ') + cls); }
 // a plain rule
 function scuff(y, x = X0, w = W, c = 'k') { P(x, y, '-'.repeat(w), c); }
@@ -1467,7 +1467,7 @@ const pageOwns = () => false, pageHit = () => false, pageLit = () => false, page
 function openEditor() {
   syncURL(); flushURL();
   try { sessionStorage.setItem('themeReturn', location.href); } catch {}
-  location.href = 'theme.html' + location.hash;
+  location.href = 'theme/index.html' + location.hash;
 }
 function pageLayout(vw) {
   wide = vw >= 620;
