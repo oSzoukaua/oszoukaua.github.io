@@ -248,7 +248,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V2';
+const VERSION = 'V3';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -1183,11 +1183,17 @@ const pageState = () => [], pageRead = () => {}, pageColours = () => {}, pageRes
 const P = (k, l, t, d, o) => ({ k, l, t, d, o });
 const I = (n, k, l, prop) => ({ n, k, l: l ?? n, prop });
 const O = (n, k, l) => ({ n, k, l: l ?? n });
+const VTYPES = ['text', 'integer', 'float', 'boolean', 'vector2'];
+const W_ = (p, when) => (p.when = when, p); // shows only while the node is set that way (see shape)
 const T = {
   page: { cat: 'page', title: 'Page', one: true, tip: 'the root of the page. one only. layout: stack = the nodes below, home / division / theme = a full page that the nodes feed', ins: [], outs: [O('content', 'el')], props: [
-    P('layout', 'layout', 'pick', 'stack', ['stack', 'home', 'division', 'theme']), P('title', 'title', 'text', 'My page'), P('brand', 'brand line', 'text', "oSzoukaua's:"), P('sub', 'subtitle', 'text', '{ built in the editor }'), P('width', 'width', 'num', 60), P('gap', 'gap', 'num', 1),
+    P('layout', 'layout', 'pick', 'stack', ['stack', 'division', 'theme']), P('title', 'title', 'text', 'My page'), P('brand', 'brand line', 'text', "oSzoukaua's:"), P('sub', 'subtitle', 'text', '{ built in the editor }'), P('width', 'width', 'num', 60), P('gap', 'gap', 'num', 1),
     P('align', 'align', 'pick', 'center', ['left', 'center']), P('preset', 'preset 0-9', 'num', 0), P('fill', 'fill char', 'text', ''),
-    P('theme', 'theme page', 'text', 'theme/index.html'), P('bake', 'keep theme', 'bool', true), P('ver', 'version', 'text', 'V1')] },
+    P('theme', 'theme page', 'text', 'theme/index.html'), P('bake', 'keep theme', 'bool', true), P('ver', 'version', 'text', 'V1'),
+    P('head', 'header', 'pick', 'title', ['title', 'brand', 'none']), P('margin', 'bottom space', 'num', 17),
+    P('fit', 'fit window', 'pick', 'scroll', ['scroll', 'window']),
+    W_(P('maxfont', 'biggest font', 'num', 14), 'fit'), W_(P('gw', 'grid cols', 'num', 84), 'fit'), W_(P('gh', 'grid rows', 'num', 68), 'fit'),
+    W_(P('wideAt', 'wide from (px)', 'num', 620), 'fit'), W_(P('ngw', 'narrow cols', 'num', 44), 'fit'), W_(P('ngh', 'narrow rows', 'num', 77), 'fit')] },
   text: { cat: 'page', title: 'Text', tip: 'a line of text. \\n makes a new line', ins: [I('in', 'el'), I('text', 'val', 'text', 'text')], outs: [O('next', 'el')], props: [
     P('text', 'text', 'text', 'Hello'), P('tone', 'tone', 'pick', 'normal', ['normal', 'dim', 'accent', 'alert', 'bright']), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right'])] },
   button: { cat: 'page', title: 'Button', tip: 'a button. onClick runs what is wired to it', ins: [I('in', 'el'), I('label', 'val', 'label', 'label')], outs: [O('next', 'el'), O('onClick', 'ex')], props: [P('label', 'label', 'text', 'Click me')] },
@@ -1197,8 +1203,48 @@ const T = {
     P('label', 'label', 'text', 'volume'), P('name', 'variable', 'text', 'volume'), P('min', 'min', 'num', 0), P('max', 'max', 'num', 100)] },
   rule: { cat: 'page', title: 'Divider', tip: 'a line across the page', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('ch', 'char', 'text', '─')] },
   space: { cat: 'page', title: 'Spacer', tip: 'blank rows', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('rows', 'rows', 'num', 2)] },
-  card: { cat: 'home', title: 'Card', tip: 'a division on the home ring: name, link and a 3 line drawing', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
-    P('name', 'name', 'text', 'Name'), P('link', 'link', 'text', 'https://example.com'), P('a1', 'drawing 1', 'text', ' ____'), P('a2', 'drawing 2', 'text', '|____|'), P('a3', 'drawing 3', 'text', '  ||')] },
+  heading: { cat: 'page', title: 'Heading', tip: 'a section heading, three looks', ins: [I('in', 'el'), I('text', 'val', 'text', 'text')], outs: [O('next', 'el')], props: [
+    P('text', 'text', 'text', 'Section'), P('style', 'style', 'pick', 'underline', ['underline', 'brackets', 'slashes']), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right'])] },
+  linktext: { cat: 'page', title: 'Link Text', tip: 'text you can click. onClick runs what is wired to it', ins: [I('in', 'el'), I('text', 'val', 'text', 'text')], outs: [O('next', 'el'), O('onClick', 'ex')], props: [
+    P('text', 'text', 'text', 'read more'), P('brackets', 'brackets', 'bool', true)] },
+  check: { cat: 'page', title: 'Checkbox', tip: 'a box that flips a variable between 0 and 1', ins: [I('in', 'el')], outs: [O('next', 'el'), O('onChange', 'ex')], props: [P('label', 'label', 'text', 'sound on'), P('name', 'variable', 'text', 'flag')] },
+  input: { cat: 'page', title: 'Text Input', tip: 'a field the visitor types into. the text goes in a variable', ins: [I('in', 'el')], outs: [O('next', 'el'), O('onChange', 'ex')], props: [
+    P('label', 'label', 'text', 'name'), P('name', 'variable', 'text', 'name'), P('width', 'width', 'num', 20)] },
+  progress: { cat: 'page', title: 'Progress Bar', tip: 'a bar that fills from a value (0 to max)', ins: [I('in', 'el'), I('value', 'val', 'value', 'value')], outs: [O('next', 'el')], props: [
+    P('label', 'label', 'text', 'loaded'), P('value', 'value', 'text', '50'), P('max', 'max', 'num', 100), P('width', 'width', 'num', 20)] },
+  list: { cat: 'page', title: 'List', tip: 'bullet points. \\n between items', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
+    P('items', 'items', 'text', 'first\\nsecond\\nthird'), P('mark', 'marker', 'text', '*'), P('tone', 'tone', 'pick', 'normal', ['normal', 'dim', 'accent', 'alert', 'bright'])] },
+  art: { cat: 'page', title: 'Ascii Art', tip: 'text drawn exactly as typed, never wrapped. \\n between rows', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
+    P('art', 'art', 'text', ' /|_/|\\n( o.o )\\n > ^ <'), P('tone', 'tone', 'pick', 'accent', ['normal', 'dim', 'accent', 'alert', 'bright']), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right'])] },
+  showif: { cat: 'page', title: 'Show If', tip: 'shows its own chain only while a comparison is true', ins: [I('in', 'el'), I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('next', 'el'), O('children', 'el')], props: [
+    P('a', 'a', 'text', '0'), P('op', 'op', 'pick', '>', ['==', '!=', '>', '<', '>=', '<=']), P('b', 'b', 'text', '0')] },
+  reroute: { cat: 'flow', title: 'Reroute', tip: 'a knot on a wire: it passes whatever comes in straight out. double-click a wire to add one, and drag it to bend the wire', ins: [I('in', 'val', '')], outs: [O('out', 'val', '')], props: [P('kind', 'kind', 'pick', 'value', ['value', 'element', 'event', 'model'])] },
+  at: { cat: 'page', title: 'Place At', tip: 'puts its chain at an exact spot, out of the flow of the page. x and y are cells (right and down)', ins: [I('in', 'el'), I('x', 'val', 'x', 'x'), I('y', 'val', 'y', 'y')], outs: [O('next', 'el'), O('children', 'el')], props: [
+    P('x', 'x', 'text', '0'), P('y', 'y', 'text', '0'), P('from', 'from', 'pick', 'page', ['page', 'window', 'centre']), P('anchor', 'anchor', 'pick', 'top-left', ['top-left', 'centre'])] },
+  screen: { cat: 'data', title: 'Screen', tip: 'the window in cells: width, height, the middle, the radii of a ring that fits it, and whether it is wide (1) or narrow (0). they change as the window does', ins: [], outs: [O('cols', 'val'), O('rows', 'val'), O('cx', 'val', 'centre x'), O('cy', 'val', 'centre y'), O('rx', 'val', 'ring radius x'), O('ry', 'val', 'ring radius y'), O('wide', 'val', 'wide (1 or 0)')], props: [] },
+  polar: { cat: 'data', title: 'Point On Circle', tip: 'a point on an ellipse: angle in degrees (0 right, 90 down), the two radii and the centre. the same as cos and sin in Math nodes, in one node', ins: [I('angle', 'val', 'angle', 'angle'), I('rx', 'val', 'radius x', 'rx'), I('ry', 'val', 'radius y', 'ry'), I('cx', 'val', 'centre x', 'cx'), I('cy', 'val', 'centre y', 'cy')], outs: [O('x', 'val'), O('y', 'val')], props: [
+    P('angle', 'angle', 'text', '0'), P('rx', 'rx', 'text', '10'), P('ry', 'ry', 'text', '5'), P('cx', 'cx', 'text', '0'), P('cy', 'cy', 'text', '0')] },
+  interval: { cat: 'flow', title: 'On Timer', tip: 'runs again and again, every few seconds', ins: [], outs: [O('then', 'ex')], props: [P('secs', 'every (s)', 'num', 1)] },
+  delay: { cat: 'flow', title: 'Wait', tip: 'waits, then carries on', ins: [I('in', 'ex')], outs: [O('then', 'ex')], props: [P('ms', 'milliseconds', 'num', 500)] },
+  preset: { cat: 'flow', title: 'Set Colours', tip: 'switches to one of the colour presets, 0 to 9', ins: [I('in', 'ex')], outs: [O('then', 'ex')], props: [P('n', 'preset 0-9', 'num', 1)] },
+  clock: { cat: 'data', title: 'Clock', tip: 'the time or date now, or seconds since the page opened', ins: [], outs: [O('value', 'val')], props: [P('fmt', 'format', 'pick', 'time', ['time', 'date', 'date time', 'seconds open'])] },
+  textop: { cat: 'data', title: 'Text Op', tip: 'upper, lower, length, trim, reverse or first word of a text', ins: [I('in', 'val', 'text', 'text')], outs: [O('out', 'val', 'result')], props: [
+    P('text', 'text', 'text', 'hello'), P('op', 'op', 'pick', 'upper', ['upper', 'lower', 'length', 'trim', 'reverse', 'first word'])] },
+  choice: { cat: 'data', title: 'Pick One', tip: 'one of a list of texts, at random. \\n between items. it re-rolls on every click', ins: [], outs: [O('out', 'val', 'value')], props: [P('items', 'items', 'text', 'red\\ngreen\\nblue')] },
+  card: { cat: 'draw', title: 'Card', tip: 'a 12 x 7 box with a name, a link and a 3 line drawing. it lights on hover and opens its link when clicked', ins: [I('in', 'el'), I('name', 'val', 'name', 'name'), I('link', 'val', 'link', 'link'), I('a1', 'val', 'drawing 1', 'a1'), I('a2', 'val', 'drawing 2', 'a2'), I('a3', 'val', 'drawing 3', 'a3')], outs: [O('next', 'el')], props: [
+    P('name', 'name', 'text', 'Name'), P('top', 'top label', 'text', "oSzu's:"), P('link', 'link', 'text', 'https://example.com'), P('a1', 'drawing 1', 'text', ' ____'), P('a2', 'drawing 2', 'text', '|____|'), P('a3', 'drawing 3', 'text', '  ||')] },
+  line: { cat: 'draw', title: 'Line', tip: 'dashes from one point to another (cells). with join next, each copy in a Repeat is joined to the following copy', ins: [I('in', 'el'), I('x1', 'val', 'x1', 'x1'), I('y1', 'val', 'y1', 'y1'), I('x2', 'val', 'x2', 'x2'), I('y2', 'val', 'y2', 'y2')], outs: [O('next', 'el')], props: [
+    P('x1', 'x1', 'text', '0'), P('y1', 'y1', 'text', '0'), P('x2', 'x2', 'text', '10'), P('y2', 'y2', 'text', '5'), P('from', 'from', 'pick', 'window', ['page', 'window', 'centre']),
+    P('next', 'join next', 'bool', false), P('style', 'dashes', 'pick', 'every 2nd', ['every 2nd', 'solid']), P('snap', 'ends', 'pick', 'exact', ['exact', 'card centres']), P('layer', 'layer', 'pick', 'back', ['back', 'normal', 'front'])] },
+  repeat: { cat: 'page', title: 'Repeat', tip: 'draws its chain again for each number from 0. wire the index pin into Math, List Item and Select nodes to make every copy different', ins: [I('in', 'el'), I('count', 'val', 'count', 'count')], outs: [O('next', 'el'), O('children', 'el'), O('index', 'val')], props: [P('count', 'count', 'text', '3')] },
+  listitem: { cat: 'data', title: 'List Item', tip: 'the item of a list at an index (it wraps round). \\n between items', ins: [I('index', 'val', 'index', 'index')], outs: [O('item', 'val')], props: [P('index', 'index', 'text', '0'), P('items', 'items', 'text', 'a\\nb\\nc')] },
+  select: { cat: 'data', title: 'Select', tip: 'if a compares true to b, the then value, else the else value. this is how a page reshuffles: wire in Screen or Math values', ins: [I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b'), I('then', 'val', 'then', 'then'), I('else', 'val', 'else', 'else')], outs: [O('out', 'val', 'value')], props: [
+    P('a', 'a', 'text', '0'), P('op', 'op', 'pick', '==', ['==', '!=', '>', '<', '>=', '<=']), P('b', 'b', 'text', '0'), P('then', 'then', 'text', '1'), P('else', 'else', 'text', '0')] },
+  model: { cat: 'draw', title: '3D Model', tip: 'a spinning wireframe, 44 x 26 cells. wire a Model Shape into model. you can grab and fling it', ins: [I('in', 'el'), I('model', 'mdl', 'model')], outs: [O('next', 'el')], props: [
+    P('rainbow', 'rainbow', 'bool', true), P('drag', 'grab and fling', 'bool', true)] },
+  shape: { cat: 'draw', title: 'Model Shape', tip: 'the wireframe a 3D Model shows: ring, coin, cube, pyramid, octahedron, sphere, torus, or your own points and edges', ins: [], outs: [O('model', 'mdl')], props: [
+    P('kind', 'shape', 'pick', 'ring', ['ring', 'coin', 'cube', 'pyramid', 'octahedron', 'sphere', 'torus', 'custom']), P('spokes', 'spokes (ring)', 'num', 28), P('echo', 'echo (ring)', 'bool', true),
+    P('points', 'points (custom)', 'text', '1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1'), P('edges', 'edges (custom)', 'text', '0-1, 0-2, 0-3, 1-2, 1-3, 2-3')] },
   info: { cat: 'div', title: 'Division Info', tip: 'the words and links of a division page that are not in a list', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
     P('say1', 'headline', 'text', ''), P('say2', 'intro', 'text', ''), P('say3', 'motto', 'text', ''), P('store', 'store link', 'text', 'https://example.com'), P('home', 'home link', 'text', 'index.html'),
     P('pkhead', 'packaging title', 'text', ''), P('pk1', 'packaging 1', 'text', ''), P('pk2', 'packaging 2', 'text', ''), P('ledger', 'money intro', 'text', ''), P('soda1', 'odd line', 'text', ''), P('soda2', 'odd line note', 'text', ''),
@@ -1222,31 +1268,53 @@ const T = {
     P('a', 'a', 'text', '0'), P('op', 'op', 'pick', '==', ['==', '!=', '>', '<', '>=', '<=']), P('b', 'b', 'text', '0')] },
   sound: { cat: 'flow', title: 'Toggle Sound', tip: 'the page sound on or off', ins: [I('in', 'ex')], outs: [O('then', 'ex')], props: [] },
   copy: { cat: 'flow', title: 'Copy Text', tip: 'puts text on the clipboard', ins: [I('in', 'ex'), I('text', 'val', 'text', 'text')], outs: [O('then', 'ex')], props: [P('text', 'text', 'text', 'copied!')] },
-  variable: { cat: 'data', title: 'Variable', tip: 'the value of a variable', ins: [], outs: [O('value', 'val')], props: [P('name', 'name', 'text', 'count')] },
+  variable: { cat: 'data', title: 'Variable', tip: 'declares a variable, with its type and starting value, and gives its value. Set Variable changes it', ins: [], outs: [O('value', 'val')], props: [
+    P('name', 'name', 'text', 'count'), P('type', 'type', 'pick', 'text', VTYPES), P('default', 'starts as', 'text', '0')] },
+  make2: { cat: 'data', title: 'Make Vector 2D', tip: 'a vector 2D (a pair of numbers, like a point) from x and y', ins: [I('x', 'val', 'x', 'x'), I('y', 'val', 'y', 'y')], outs: [O('v', 'val', 'vector')], props: [P('x', 'x', 'text', '0'), P('y', 'y', 'text', '0')] },
+  break2: { cat: 'data', title: 'Break Vector 2D', tip: 'the x and y of a vector 2D', ins: [I('v', 'val', 'vector', 'v')], outs: [O('x', 'val'), O('y', 'val')], props: [P('v', 'vector', 'text', '0,0')] },
+  vmath: { cat: 'data', title: 'Vector Math', tip: 'add, subtract, scale or divide vectors; or get the length, dot product, distance or the unit vector. scale and divide take a number in b', ins: [I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('out', 'val', 'result')], props: [
+    P('a', 'a', 'text', '0,0'), P('op', 'op', 'pick', 'add', ['add', 'subtract', 'scale', 'divide', 'length', 'dot', 'distance', 'normalize']), P('b', 'b', 'text', '1,1')] },
   join: { cat: 'data', title: 'Join', tip: 'two values written one after the other', ins: [I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('out', 'val', 'text')], props: [P('a', 'a', 'text', 'You clicked '), P('b', 'b', 'text', '')] },
-  math: { cat: 'data', title: 'Math', tip: 'add, subtract, multiply, divide', ins: [I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('out', 'val', 'result')], props: [
-    P('a', 'a', 'text', '0'), P('op', 'op', 'pick', '+', ['+', '-', '*', '/', '%']), P('b', 'b', 'text', '1')] },
+  math: { cat: 'data', title: 'Math', tip: 'arithmetic. sin and cos take a in degrees and give sin(a) * b, so b is the radius. round and floor use a only', ins: [I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('out', 'val', 'result')], props: [
+    P('a', 'a', 'text', '0'), P('op', 'op', 'pick', '+', ['+', '-', '*', '/', '%', 'min', 'max', 'pow', 'sin', 'cos', 'round', 'floor']), P('b', 'b', 'text', '1')] },
   random: { cat: 'data', title: 'Random', tip: 'a whole number between two values', ins: [I('a', 'val', 'min', 'a'), I('b', 'val', 'max', 'b')], outs: [O('out', 'val', 'value')], props: [P('a', 'min', 'text', '1'), P('b', 'max', 'text', '6')] },
 };
-const CATS = [['page', 'Page'], ['flow', 'Flow'], ['data', 'Data'], ['home', 'Home'], ['div', 'Division']];
-const CATCOL = { page: 'main', flow: 'hover', data: 'mix', home: 'cur', div: 'hi' };
-// the fixed shape of each type: its rows, and how wide it is
-function shape(type) {
-  const d = T[type]; if (d.g) return d.g;
-  const tied = new Set(d.ins.filter(p => p.prop).map(p => p.prop)), rows = [];
-  for (let i = 0; i < Math.max(d.ins.length, d.outs.length); i++) rows.push({ i: d.ins[i], o: d.outs[i], idx: i });
-  const free = d.props.filter(p => !tied.has(p.k));
+// every element can be placed at an exact spot: place = absolute adds x and y (typed or wired), what they are measured from, and which corner or edge of the element they name
+const ANCHORS = ['top-left', 'top', 'top-right', 'left', 'centre', 'right', 'bottom-left', 'bottom', 'bottom-right'], FROMS = ['page', 'window', 'centre'];
+for (const t of ['text', 'button', 'box', 'row', 'slider', 'heading', 'linktext', 'check', 'input', 'progress', 'list', 'art', 'card', 'model']) {
+  const d = T[t];
+  d.ins.push(W_(I('x', 'val', 'x', 'px'), 'abs'), W_(I('y', 'val', 'y', 'py'), 'abs'));
+  d.props.push(P('place', 'place', 'pick', 'flow', ['flow', 'absolute']), W_(P('px', 'x', 'text', '0'), 'abs'), W_(P('py', 'y', 'text', '0'), 'abs'),
+    W_(P('from', 'from', 'pick', 'page', FROMS), 'abs'), W_(P('anchor', 'anchor', 'pick', t === 'card' || t === 'model' ? 'centre' : 'top-left', ANCHORS), 'abs'), W_(P('layer', 'layer', 'pick', 'normal', ['back', 'normal', 'front']), 'abs'));
+}
+const CATS = [['page', 'Page'], ['draw', 'Draw'], ['flow', 'Flow'], ['data', 'Data'], ['div', 'Div']];
+const CATCOL = { page: 'main', draw: 'cur', flow: 'hover', data: 'mix', div: 'hi' };
+let RG = null;
+// the shape of a node: its rows, and how wide it is. a pin or prop with `when` shows only while the node is set that way
+// ('abs': placed at an exact spot; 'fit': the page fits its grid to the window), so a node grows only when you ask for more
+function shape(type, n) {
+  if (type === 'reroute') return RG ??= { rows: [], ins: T.reroute.ins, outs: T.reroute.outs, LW: 0, RW: 0, PW: 0, w: 5, h: 1, tied: new Set(), mini: true };
+  const d = T[type], ab = !!(n && n.p.place === 'absolute'), fit = !!(n && n.p.fit === 'window'), col = !!(n && n.c);
+  // a collapsed node shows only the pins that have a wire, so its shape depends on which those are
+  const isIn = p => wires.some(w => w.t[0] === n.id && w.t[1] === p.n), isOut = p => wires.some(w => w.f[0] === n.id && w.f[1] === p.n);
+  const key = (ab ? 'A' : '') + (fit ? 'F' : '') + (col ? 'C' + d.ins.filter(isIn).map(p => p.n).join('.') + '/' + d.outs.filter(isOut).map(p => p.n).join('.') : '');
+  d.g ??= {}; if (d.g[key]) return d.g[key];
+  const vis = p => !p.when || (p.when === 'abs' ? ab : fit);
+  const ins = d.ins.filter(p => vis(p) && (!col || isIn(p))), outs = d.outs.filter(p => vis(p) && (!col || isOut(p))), rows = [];
+  const tied = new Set(col ? [] : ins.filter(p => p.prop).map(p => p.prop));
+  for (let i = 0; i < Math.max(ins.length, outs.length); i++) rows.push({ i: ins[i], o: outs[i], idx: i });
+  const free = col ? [] : d.props.filter(p => vis(p) && !tied.has(p.k));
   free.forEach(p => rows.push({ p }));
-  const LW = Math.max(0, ...d.ins.map(p => p.l.length)), RW = Math.max(0, ...d.outs.map(p => p.l.length)), PW = Math.max(0, ...free.map(p => p.l.length));
-  const w = Math.max(d.title.length + 6, 2 + LW + 1 + (tied.size ? 12 : 0) + (RW ? RW + 1 : 0) + 2, free.length ? 2 + PW + 1 + 12 + 2 : 0, 18);
-  return d.g = { rows, LW, RW, PW, w, h: rows.length + 2, tied };
+  const LW = Math.max(0, ...ins.map(p => p.l.length)), RW = Math.max(0, ...outs.map(p => p.l.length)), PW = Math.max(0, ...free.map(p => p.l.length));
+  const w = Math.max(d.title.length + 8, 2 + LW + 1 + (tied.size ? 12 : 0) + (RW ? RW + 1 : 0) + 2, free.length ? 2 + PW + 1 + 12 + 2 : 0, col ? 14 : 18);
+  return d.g[key] = { rows, ins, outs, LW, RW, PW, w, h: rows.length + 2, tied };
 }
 
 const EX = {"home": {"D": [["BunPit", "bunpit/index.html", [" ____", "|____|", "  ||"]], ["Animation", "https://example.com", [" ____", "| |> |", " ----"]], ["Sound", "https://example.com", ["  ___", " |  |", "()  ()"]], ["SlugYard", "https://example.com", [" ______", "| + oo |", " \\/  \\/"]], ["Yummers", "https://example.com", ["_/\\/\\_", "\\    /", " |__|"]], ["Store", "https://example.com", ["  __", " |__|", "[____]"]], ["SheathLine", "https://example.com", [" _n__", "| () |", "'----'"]], ["x", "https://example.com", ["  /\\", " /  \\", "/____\\"]]], "TXT": {"brand": "oSzoukaua's:", "sub": "{ pick a division }", "top": "oSzu's:", "theme": "theme/index.html"}}, "div": {"DATA": {"STORE": "https://example.com", "SAY": {"line1": "Fuck the good old days.", "line2": "We make things how they are supposed to be made, not how they used to be made.", "line3": "No shareholders. No Evil."}, "STATEMENTS": [["It says what it is.", "The box names every material and its grade. Nothing vague, nothing called \"premium\"."], ["It lasts.", "Parts that wear can be swapped. Things that break get fixed, not binned."], ["Nobody's skimming.", "Our margin fits on one line, and it is printed below. Nobody takes a bonus for making this worse."]], "PRODUCTS": [{"id": "BP-01", "name": "SCRIBE", "price": 48, "kind": "pen", "art": ["", "  ______________", " [____|========>", "", ""], "specs": [["body", "6061-T6 aluminium", "M-01"], ["clip", "solid brass", "M-04"], ["refill", "standard, replaceable"], ["finish", "hard anodised, no paint"], ["packed", "formed aluminium", "M-05"]], "note": "A pen is a small thing, so it should be a very good small thing. Machined from bar, assembled by hand, and refillable for as long as you like."}, {"id": "BP-02", "name": "CARRY", "price": 36, "kind": "flask", "art": ["  [==]", " /    \\", " |    |", " |    |", " '----'"], "specs": [["body", "18/8 stainless steel", "M-03"], ["seal", "welded, not glued"], ["liner", "none: steel all through"], ["size", "500 ml"], ["packed", "formed aluminium", "M-05"]], "note": "Steel inside and out. No plastic liner to flake, no coating to wear off. It will outlive the bag you carry it in."}, {"id": "BP-03", "name": "LEDGER", "price": 29, "kind": "card case", "art": ["", ".---------.", "| BUNPIT  |", "'---------'", ""], "specs": [["plate", "7075 aluminium, 1 mm", "M-02"], ["holds", "six cards, folded notes"], ["hinge", "none: it is a sleeve"], ["finish", "bead blasted"], ["packed", "formed aluminium", "M-05"]], "note": "One plate of metal, folded once. Nothing to snap, nothing to stitch, nothing that wears out before the thing inside it does."}], "MATERIALS": [["M-01", "6061-T6 aluminium", "metal", "2.70", 32, "Pen bodies"], ["M-02", "7075-T6 aluminium", "metal", "2.81", 22, "Card case plate"], ["M-03", "18/8 stainless steel", "metal", "8.00", 30, "Flask bodies, welded"], ["M-04", "Brass CW614N", "metal", "8.50", 14, "Pen clips and threads"], ["M-05", "1050A aluminium, 99.5%", "metal", "2.71", 100, "All packaging: case, foil and pressed sheets"]], "FAQ": [["SHIPPING?", "At cost. We show you the number before you pay for anything."], ["WARRANTY?", "No small print. If it breaks, send it back and we fix it. We replace it only when we cannot."], ["REPAIRS?", "Every part is sold on its own. Ask and we send it."], ["PLASTIC?", "Never in the packaging. Inside a product only if metal cannot do the job properly, and the box will say so."], ["RECYCLING?", "Put the whole pack in with your aluminium. One piece, nothing to pull apart."], ["WHO MAKES THIS?", "Bunpit is a division of oSzoukaua's. Nobody else owns a piece of it."]], "PKMARKS": [[["   /\\", "  /  \\", " / ALU \\", "/__41___\\"], "ALU 41", "aluminium"], [[" ,--->--.", " |      |", " `---<--'"], "loop", "recyclable pack"], [["^   ^", "|   |", "|   |"], "this way up", ""], [[".-------.", "|  ONE  |", "| PIECE |", "'-------'"], "one piece", "nothing to separate"]], "DOC": "oSzu-Bunpit-0001", "REV": "0001", "LICENSE": "https://creativecommons.org/licenses/by-nc-sa/4.0/", "CONTACT": "contact.oszoukaua@gmail.com", "LEDGER": [["materials", 38, "Metal, wood and leather, bought by grade and named on the box."], ["workshop wages", 24, "The people who make it, paid to make it well rather than quickly."], ["shipping", 8, "At cost."], ["tax", 8, "Paid, in full, where it is owed."], ["packaging", 6, "Formed aluminium, all one grade. It costs more than plastic, on purpose."], ["repair fund", 6, "Set aside to fix things, not to replace them."], ["what we keep", 10, "The whole margin. It pays for the next thing, not for a yacht."]], "ZEROS": [["advertising", "We do not buy attention. The product is the advert."], ["influencers", "Nobody is paid to like it."], ["investor dividends", "There are no investors to pay."], ["executive bonuses", "There is no executive floor."], ["lobbying", "Nobody is paid to lean on anybody."], ["human trafficking", "No. Obviously no."]], "SODA": ["bubbly pop pop soda juice", "Strictly speaking, this one is not zero."]}, "TXT": {"brand": "oSzoukaua's:", "tag": "{ Bunpit }", "pk1": "Each product gets packaging formed to fit it. The case, the foil and the pressed, folded sheets that hold it still are all one grade of pure aluminium. No plastic, no foam, no glue.", "pk2": "So it goes in the recycling in one piece, with nothing to pull apart. Recycled aluminium takes about 95% less energy to make than new, and it can be recycled again and again.", "pkhead": "One metal. One piece.", "close": "If it breaks, tell us. If we got something wrong, also tell us.", "ledger": "Per unit sold. Draft figures; the real ones will be printed here.", "home": "oszoukauas_x/index.html", "theme": "theme/index.html", "foot": "oSzoukaua's: Bunpit"}}};
 
 
 // ---------- the graph ----------
-let nodes = [], wires = [], nextId = 1, view = { x: 0, y: 0 };
+let nodes = [], wires = [], nextId = 1, view = { x: 0, y: 0 }, ZOOM = 1, ZA = 1;
 let selN = new Set(), selW = null, drag = null, hov = null, palette = null, editing = null, toast = '', toastT = 0, CY0 = 6, CY1 = 40, tbH = 1, hint = '';
 const undoS = [], redoS = [], byId = id => nodes.find(n => n.id === id);
 const snap = () => JSON.stringify({ nodes, wires, nextId });
@@ -1262,7 +1330,7 @@ let saveT = 0;
 function changed() { dirty = true; clearTimeout(saveT); saveT = setTimeout(() => save(), 400); }
 function save(now) {
   clearTimeout(saveT);
-  try { localStorage.setItem(STORE, JSON.stringify({ nodes, wires, nextId, view })); } catch {}
+  try { localStorage.setItem(STORE, JSON.stringify({ nodes, wires, nextId, view: { ...view, z: ZOOM } })); } catch {}
 }
 function addNode(type, x, y, quiet) {
   const d = T[type]; if (d.one && nodes.some(n => n.type === type)) { say('there is only one Page node'); return null; }
@@ -1270,10 +1338,15 @@ function addNode(type, x, y, quiet) {
   d.props.forEach(p => n.p[p.k] = p.d);
   nodes.push(n); return n;
 }
-const pinOf = (n, side, name) => T[n.type][side === 'out' ? 'outs' : 'ins'].find(p => p.n === name);
+const RKIND = { value: 'val', element: 'el', event: 'ex', model: 'mdl' }, RPIN = {};
+const pinOf = (n, side, name) => {
+  const p = T[n.type][side === 'out' ? 'outs' : 'ins'].find(q => q.n === name);
+  if (!p || n.type !== 'reroute') return p;
+  const k = RKIND[n.p.kind] || 'val'; return RPIN[side + k + name] ??= { ...p, k };  // a reroute takes the kind of what it carries; one object per kind so hover tests can compare them
+};
 const pinPos = (n, side, name) => {
-  const g = shape(n.type), p = pinOf(n, side, name), idx = (side === 'out' ? T[n.type].outs : T[n.type].ins).indexOf(p);
-  return [side === 'out' ? n.x + g.w - 1 : n.x, n.y + 1 + idx];
+  const g = shape(n.type, n), p = pinOf(n, side, name), idx = (side === 'out' ? g.outs : g.ins).indexOf(p);
+  return idx < 0 ? null : [side === 'out' ? n.x + g.w - 1 : n.x, n.y + (g.mini ? 0 : 1 + idx)];
 };
 const wired = (id, pin, side) => wires.some(w => { const e = side === 'out' ? w.f : w.t; return e[0] === id && e[1] === pin; });
 function reaches(a, b, seen = new Set()) { // can a's wires lead to b?
@@ -1286,12 +1359,17 @@ function connect(f, t) { // f: [node, out pin], t: [node, in pin]
   if (!po || !pi || po.k !== pi.k) return false;
   if (reaches(t[0], f[0])) { say('that would make a loop'); return false; }
   pushHist();
-  if (po.k !== 'val') wires = wires.filter(w => !(w.f[0] === f[0] && w.f[1] === f[1])); // an element or event pin leads one place
+  if (po.k !== 'val' && po.k !== 'mdl') wires = wires.filter(w => !(w.f[0] === f[0] && w.f[1] === f[1])); // an element or event pin leads one place
   if (pi.k !== 'ex') wires = wires.filter(w => !(w.t[0] === t[0] && w.t[1] === t[1]));   // an element or value pin is fed once
   wires.push({ f, t }); changed(); SFX.select(); return true;
 }
 function removeNodes(ids) {
   if (!ids.size) return; pushHist();
+  for (const id of ids) { // taking a reroute out joins the wire back up
+    const r = byId(id); if (!r || r.type !== 'reroute') continue;
+    const inw = wires.find(w => w.t[0] === id && w.t[1] === 'in');
+    if (inw && !ids.has(inw.f[0])) for (const o of wires.filter(w => w.f[0] === id && w.f[1] === 'out')) if (!ids.has(o.t[0])) wires.push({ f: inw.f, t: o.t });
+  }
   nodes = nodes.filter(n => !ids.has(n.id)); wires = wires.filter(w => !ids.has(w.f[0]) && !ids.has(w.t[0]));
   selN = new Set(); changed(); SFX.soft();
 }
@@ -1327,11 +1405,25 @@ function demo() {
 
 // ---------- the full-page layouts: the nodes fill in the data the page template needs ----------
 const rows_ = t => String(t ?? '').split('\\n'), unrows = a => a.join('\\n'), pnum = (v, d = 0) => { const x = parseFloat(v); return isNaN(x) ? d : x; };
+// wireframes for the 3D Model: points [x, y, z] and edges [a, b], later scaled to fit the ring. ring and coin are built into the page, so they have none
+function wireOf(sh) {
+  const k = sh.kind, pts = [], edges = [], P_ = (x, y, z) => pts.push([x, y, z]) - 1;
+  const loop = ps => { const ids = ps.map(p => P_(...p)); ids.forEach((id, i) => edges.push([id, ids[(i + 1) % ids.length]])); };
+  const circle = (n, f) => Array.from({ length: n }, (_, i) => f(i / n * Math.PI * 2));
+  if (k === 'cube') { for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) P_(x, y, z); for (let a = 0; a < 8; a++) for (const b of [1, 2, 4]) if (!(a & b)) edges.push([a, a | b]); }
+  else if (k === 'pyramid') { [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1], [0, 1.3, 0]].forEach(p => P_(...p)); [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [1, 4], [2, 4], [3, 4]].forEach(e => edges.push(e)); }
+  else if (k === 'octahedron') { [[1.3, 0, 0], [-1.3, 0, 0], [0, 1.3, 0], [0, -1.3, 0], [0, 0, 1.3], [0, 0, -1.3]].forEach(p => P_(...p)); for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) if ((a >> 1) !== (b >> 1)) edges.push([a, b]); }
+  else if (k === 'sphere') { for (const y of [-0.6, 0, 0.6]) loop(circle(28, t => [Math.cos(t) * Math.sqrt(1 - y * y), y, Math.sin(t) * Math.sqrt(1 - y * y)])); for (let m = 0; m < 4; m++) { const r = m / 4 * Math.PI; loop(circle(28, t => [Math.cos(t) * Math.cos(r), Math.sin(t), Math.cos(t) * Math.sin(r)])); } }
+  else if (k === 'torus') { for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; loop(circle(10, t => [(1 + 0.4 * Math.cos(t)) * Math.cos(a), 0.4 * Math.sin(t), (1 + 0.4 * Math.cos(t)) * Math.sin(a)])); } loop(circle(42, t => [1.4 * Math.cos(t), 0, 1.4 * Math.sin(t)])); loop(circle(42, t => [0.6 * Math.cos(t), 0, 0.6 * Math.sin(t)])); }
+  else if (k === 'custom') {
+    String(sh.points || '').split(';').map(t => t.split(',').map(Number)).filter(p => p.length === 3 && p.every(isFinite)).forEach(p => P_(...p));
+    String(sh.edges || '').split(',').map(t => t.split('-').map(Number)).filter(e => e.length === 2 && e.every(i => Number.isInteger(i) && i >= 0 && i < pts.length)).forEach(e => edges.push(e));
+  } else return null;
+  const r = Math.max(1e-6, ...pts.map(p => Math.hypot(...p))), f = 10.5 / r;
+  return { points: pts.map(p => p.map(v => Math.round(v * f * 100) / 100)), edges };
+}
 function tplData(spec) {
   const of = t => spec.kids.filter(k => k.t === t).map(k => k.p);
-  if (spec.layout === 'home') {
-    return { D: of('card').map(c => [c.name, c.link, [c.a1, c.a2, c.a3]]), TXT: { brand: spec.brand, sub: spec.sub, top: spec.top ?? "oSzu's:", theme: spec.theme } };
-  }
   if (spec.layout !== 'division') return {};
   const i = of('info')[0] || {}, g = k => String(i[k] ?? '');
   return { DATA: {
@@ -1348,13 +1440,13 @@ function tplData(spec) {
 
 // ---------- examples: the pages of this site, as graphs ----------
 // every example lays its chain out in rows, one row per kind of node, so the wires between neighbours run straight
-function chainRows(page, list) {
+function chainRows(page, list, startPin = 'content', y0 = 0) {
   const A = (t, x, y, p) => { const n = addNode(t, x, y); Object.assign(n.p, p); return n; };
-  let y = 0, prev = page, pin = 'content', first = true;
+  let y = y0, prev = page, pin = startPin, first = y0 === 0;
   const groups = []; list.forEach(([t, p]) => { const g = groups[groups.length - 1]; if (g && g.t === t) g.items.push(p); else groups.push({ t, items: [p] }); });
   for (const g of groups) {
     let x = first ? shape('page').w + 4 : 0, rowH = 0;
-    if (!first) y += 2; else first = false;
+    if (!first && y > y0) y += 2; first = false;
     for (const p of g.items) {
       const n = A(g.t, x, y, p), sh = shape(g.t);
       wires.push({ f: [prev.id, pin], t: [n.id, 'in'] }); prev = n; pin = 'next';
@@ -1368,11 +1460,43 @@ function exStart(p) {
   const page = addNode('page', 0, 0); Object.assign(page.p, p); return page;
 }
 function exHome() {
-  const e = EX.home, page = exStart({ layout: 'home', title: "oSzoukaua's: Home page", brand: e.TXT.brand, sub: e.TXT.sub, theme: e.TXT.theme, bake: false, ver: 'V48' });
-  chainRows(page, e.D.map(([name, link, a]) => ['card', { name, link, a1: a[0], a2: a[1], a3: a[2] }]));
+  const e = EX.home, page = exStart({ layout: 'stack', title: "oSzoukaua's: Home page", brand: e.TXT.brand, sub: e.TXT.sub, theme: e.TXT.theme, bake: false, ver: 'V49', head: 'brand', fit: 'window', margin: 8 });
+  const A = (t, x, y, p = {}) => { const n = addNode(t, x, y); Object.assign(n.p, p); return n; }, Wr = (a, ap, b, bp) => wires.push({ f: [a.id, ap], t: [b.id, bp] });
+  const L = k => e.D.map(c => k === 0 ? c[0] : k === 1 ? c[1] : c[2][k - 2]).join('\\n');
+  const gap = 4, X = [0]; // columns, left to right
+  for (const t of ['page', 'model', 'repeat', 'line', 'card']) X.push(X[X.length - 1] + shape(t).w + gap);
+  // page -> 3D model -> repeat -> (line, card): the model sits at the middle of the window; the repeat draws eight cards on a ring and a line to the next one
+  const model = A('model', X[1], 0, { place: 'absolute', from: 'window', anchor: 'centre' }), sh = A('shape', X[1], shape('model', { p: { place: 'absolute' } }).h + 1, { kind: 'ring', spokes: 28, echo: true });
+  const rep = A('repeat', X[2], 0, { count: String(e.D.length) });
+  const line = A('line', X[3], 0, { from: 'window', next: true, snap: 'card centres', layer: 'back' });
+  const card = A('card', X[4], 0, { place: 'absolute', from: 'window', anchor: 'centre', top: e.TXT.top ?? "oSzu's:" });
+  Wr(page, 'content', model, 'in'); Wr(sh, 'model', model, 'model'); Wr(model, 'next', rep, 'in'); Wr(rep, 'children', line, 'in'); Wr(line, 'next', card, 'in');
+  // data nodes, below: the screen, the angle of each card, the ring, and the two layouts (wide: on the ring, narrow: stacked in a column)
+  const y0 = Math.max(shape('page', page).h, shape('card', card).h, shape('shape').h + shape('model', model).h + 1) + 2;
+  const scr = A('screen', 0, y0);
+  const ang = A('math', X[1], y0, { op: '*', b: '45' }), ang2 = A('math', X[1], y0 + shape('math').h + 1, { op: '+', b: '-90' });
+  const pol = A('polar', X[2], y0);
+  Wr(rep, 'index', ang, 'a'); Wr(ang, 'out', ang2, 'a'); Wr(ang2, 'out', pol, 'angle');
+  for (const k of ['rx', 'ry', 'cx', 'cy']) Wr(scr, k, pol, k);
+  const y1 = y0 + Math.max(shape('screen').h, shape('polar').h, 2 * shape('math').h + 1) + 2;
+  const dx = A('listitem', X[1], y1, { items: '-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14' }), ny = A('listitem', X[1], y1 + shape('listitem').h + 1, { items: '37\\n37\\n37\\n45\\n45\\n53\\n53\\n53' });
+  const nx = A('math', X[2], y1, { op: '+' }), nyy = A('math', X[2], y1 + shape('math').h + 1, { op: '+', b: '3.5' });
+  Wr(rep, 'index', dx, 'index'); Wr(rep, 'index', ny, 'index'); Wr(scr, 'cx', nx, 'a'); Wr(dx, 'item', nx, 'b'); Wr(ny, 'item', nyy, 'a');
+  const sx = A('select', X[3], y1, { op: '==', b: '1' }), sy = A('select', X[3], y1 + shape('select').h + 1, { op: '==', b: '1' });
+  Wr(scr, 'wide', sx, 'a'); Wr(pol, 'x', sx, 'then'); Wr(nx, 'out', sx, 'else');
+  Wr(scr, 'wide', sy, 'a'); Wr(pol, 'y', sy, 'then'); Wr(nyy, 'out', sy, 'else');
+  for (const c of [card, line]) { Wr(sx, 'out', c, c === card ? 'x' : 'x1'); Wr(sy, 'out', c, c === card ? 'y' : 'y1'); }
+  // the line ends at the next card, through the same two values (Repeat's join next shifts the index by one)
+  Wr(sx, 'out', line, 'x2'); Wr(sy, 'out', line, 'y2');
+  // card text
+  const names = ['name', 'link', 'a1', 'a2', 'a3'], ty = y1 + 2 * shape('select').h + 2;
+  names.forEach((k, i) => { const li = A('listitem', i * (shape('listitem').w + 2), ty, { items: L(i) }); Wr(rep, 'index', li, 'index'); Wr(li, 'item', card, k); });
+  // the model: centre of the window when wide, a fixed row when narrow
+  const my = A('select', X[4], y1, { op: '==', b: '1', else: '22' });
+  Wr(scr, 'wide', my, 'a'); Wr(scr, 'cy', my, 'then'); Wr(scr, 'cx', model, 'x'); Wr(my, 'out', model, 'y');
 }
 function exDivision() {
-  const e = EX.div, D = e.DATA, X = e.TXT, page = exStart({ layout: 'division', title: 'Bunpit', brand: X.brand, sub: X.tag, theme: X.theme, bake: false, ver: 'V13' });
+  const e = EX.div, D = e.DATA, X = e.TXT, page = exStart({ layout: 'division', title: 'Bunpit', brand: X.brand, sub: X.tag, theme: X.theme, bake: false, ver: 'V14' });
   const list = [['info', { say1: D.SAY.line1, say2: D.SAY.line2, say3: D.SAY.line3, store: D.STORE, home: X.home, pkhead: X.pkhead, pk1: X.pk1, pk2: X.pk2, ledger: X.ledger,
     soda1: D.SODA[0], soda2: D.SODA[1], close: X.close, foot: X.foot, doc: D.DOC, rev: D.REV, license: D.LICENSE, contact: D.CONTACT }]];
   D.STATEMENTS.forEach(([t, b]) => list.push(['statement', { t, b }]));
@@ -1384,7 +1508,7 @@ function exDivision() {
   D.FAQ.forEach(([q, a]) => list.push(['faq', { q, a }]));
   chainRows(page, list);
 }
-function exTheme() { exStart({ layout: 'theme', title: "oSzoukaua's: Theme editor", brand: "oSzoukaua's:", sub: '', bake: false, ver: 'V11' }); }
+function exTheme() { exStart({ layout: 'theme', title: "oSzoukaua's: Theme editor", brand: "oSzoukaua's:", sub: '', bake: false, ver: 'V12' }); }
 function loadExample(fn, name) { pushHist(); fn(); frameAll(); changed(); say('loaded the ' + name + ' example'); }
 function examples() {
   openPopup('Replace the graph with an example?', [['counter', () => loadExample(() => { demo(); }, 'counter')], ['home', () => loadExample(exHome, 'home page')], ['more', () =>
@@ -1395,9 +1519,17 @@ function examples() {
 function compile() {
   const page = nodes.find(n => n.type === 'page'), warn = [];
   if (!page) return { error: 'there is no Page node' };
-  const from = (n, pin) => { const w = wires.find(x => x.t[0] === n.id && x.t[1] === pin); return w && { n: byId(w.f[0]), pin: w.f[1] }; };
-  const to = (n, pin) => { const w = wires.find(x => x.f[0] === n.id && x.f[1] === pin); return w && byId(w.t[0]); };
-  const used = new Set([page.id]);
+  const used = new Set([page.id]); // reroutes are knots: compiling looks straight through them
+  const from = (n, pin) => {
+    let w = wires.find(x => x.t[0] === n.id && x.t[1] === pin);
+    for (let g = 0; w && byId(w.f[0]).type === 'reroute' && g < 99; g++) { const r = byId(w.f[0]); used.add(r.id); w = wires.find(x => x.t[0] === r.id && x.t[1] === 'in'); }
+    return w && byId(w.f[0]).type !== 'reroute' ? { n: byId(w.f[0]), pin: w.f[1] } : null;
+  };
+  const to = (n, pin) => {
+    let w = wires.find(x => x.f[0] === n.id && x.f[1] === pin);
+    for (let g = 0; w && byId(w.t[0]).type === 'reroute' && g < 99; g++) { const r = byId(w.t[0]); used.add(r.id); w = wires.find(x => x.f[0] === r.id && x.f[1] === 'out'); }
+    return w && byId(w.t[0]).type !== 'reroute' ? byId(w.t[0]) : null;
+  };
   const expr = (n, pin, key, depth = 0) => {
     const s = from(n, pin);
     if (!s || depth > 24) return { lit: String(n.p[key] ?? '') };
@@ -1405,7 +1537,18 @@ function compile() {
     if (m.type === 'variable') return { var: String(m.p.name || '') };
     if (m.type === 'join') return { join: [e('a', 'a'), e('b', 'b')] };
     if (m.type === 'math') return { math: [e('a', 'a'), e('b', 'b'), m.p.op] };
-    if (m.type === 'random') return { rnd: [e('a', 'a'), e('b', 'b')] };
+    if (m.type === 'screen') return { scr: s.pin };
+    if (m.type === 'make2') return { mk2: [e('x', 'x'), e('y', 'y')] };
+    if (m.type === 'break2') return { br2: [e('v', 'v'), s.pin] };
+    if (m.type === 'vmath') return { vm: [e('a', 'a'), e('b', 'b'), m.p.op] };
+    if (m.type === 'repeat') return { idx: m.id };
+    if (m.type === 'listitem') return { li: [String(m.p.items), e('index', 'index')] };
+    if (m.type === 'select') return { sel: [e('a', 'a'), m.p.op, e('b', 'b'), e('then', 'then'), e('else', 'else')] };
+    if (m.type === 'polar') return { pol: [e('angle', 'angle'), e('rx', 'rx'), e('ry', 'ry'), e('cx', 'cx'), e('cy', 'cy')], o: s.pin };
+    if (m.type === 'random') return { rnd: [e('a', 'a'), e('b', 'b')], id: m.id };
+    if (m.type === 'clock') return { clock: m.p.fmt };
+    if (m.type === 'textop') return { tx: [e('in', 'text'), m.p.op] };
+    if (m.type === 'choice') return { pick: rows_(m.p.items), id: m.id };
     return { lit: '' };
   };
   const steps = (n, pin) => {
@@ -1416,6 +1559,8 @@ function compile() {
       if (cur.type === 'setvar') out.push({ do: 'set', name: String(p.name || ''), op: p.op, value: expr(cur, 'value', 'value') });
       else if (cur.type === 'link') out.push({ do: 'link', url: expr(cur, 'url', 'url'), tab: !!p.tab });
       else if (cur.type === 'sound') out.push({ do: 'sound' });
+      else if (cur.type === 'delay') out.push({ do: 'delay', ms: Math.max(0, parseFloat(p.ms) || 0) });
+      else if (cur.type === 'preset') out.push({ do: 'preset', n: Math.max(0, Math.min(9, parseInt(p.n) || 0)) });
       else if (cur.type === 'copy') out.push({ do: 'copy', text: expr(cur, 'text', 'text') });
       else if (cur.type === 'popup') { out.push({ do: 'popup', q: expr(cur, 'q', 'q'), yes: steps(cur, 'yes'), no: steps(cur, 'no') }); break; }
       else if (cur.type === 'branch') { out.push({ do: 'if', l: expr(cur, 'a', 'a'), op: p.op, r: expr(cur, 'b', 'b'), yes: steps(cur, 'yes'), no: steps(cur, 'no') }); break; }
@@ -1427,7 +1572,7 @@ function compile() {
   const chain = (n, pin) => {
     const out = [], seen = new Set(); let cur = to(n, pin);
     while (cur && !seen.has(cur.id)) {
-      seen.add(cur.id); used.add(cur.id); const p = cur.p;
+      seen.add(cur.id); used.add(cur.id); const p = cur.p, before = out.length;
       if (cur.type === 'text') out.push({ t: 'text', text: expr(cur, 'text', 'text'), tone: p.tone, align: p.align });
       else if (cur.type === 'button') out.push({ t: 'button', label: expr(cur, 'label', 'label'), run: steps(cur, 'onClick') });
       else if (cur.type === 'box') out.push({ t: 'box', title: String(p.title || ''), w: num(p.width, 0), kids: chain(cur, 'children') });
@@ -1435,7 +1580,21 @@ function compile() {
       else if (cur.type === 'slider') out.push({ t: 'slider', label: String(p.label || ''), name: String(p.name || 'value'), min: num(p.min, 0), max: num(p.max, 100) });
       else if (cur.type === 'rule') out.push({ t: 'rule', ch: [...String(p.ch || '─')][0] || '─' });
       else if (cur.type === 'space') out.push({ t: 'space', rows: num(p.rows, 1) });
-      else if (T[cur.type].cat === 'home' || T[cur.type].cat === 'div') out.push({ t: cur.type, p: { ...p } });
+      else if (cur.type === 'heading') out.push({ t: 'heading', text: expr(cur, 'text', 'text'), style: p.style, align: p.align });
+      else if (cur.type === 'linktext') out.push({ t: 'linktext', text: expr(cur, 'text', 'text'), br: !!p.brackets, run: steps(cur, 'onClick') });
+      else if (cur.type === 'check') out.push({ t: 'check', label: String(p.label || ''), name: String(p.name || 'flag'), run: steps(cur, 'onChange') });
+      else if (cur.type === 'input') out.push({ t: 'input', label: String(p.label || ''), name: String(p.name || 'text'), w: Math.max(4, num(p.width, 20)), run: steps(cur, 'onChange') });
+      else if (cur.type === 'progress') out.push({ t: 'progress', label: String(p.label || ''), value: expr(cur, 'value', 'value'), max: num(p.max, 100) || 100, w: Math.max(4, num(p.width, 20)) });
+      else if (cur.type === 'list') out.push({ t: 'list', items: String(p.items || ''), mark: String(p.mark || '*'), tone: p.tone });
+      else if (cur.type === 'art') out.push({ t: 'art', art: String(p.art || ''), tone: p.tone, align: p.align });
+      else if (cur.type === 'showif') out.push({ t: 'showif', l: expr(cur, 'a', 'a'), op: p.op, r: expr(cur, 'b', 'b'), kids: chain(cur, 'children') });
+      else if (cur.type === 'at') out.push({ t: 'at', x: expr(cur, 'x', 'x'), y: expr(cur, 'y', 'y'), from: p.from, anchor: p.anchor, kids: chain(cur, 'children') });
+      else if (cur.type === 'card') out.push({ t: 'card', name: expr(cur, 'name', 'name'), link: expr(cur, 'link', 'link'), top: String(p.top ?? ''), art: [expr(cur, 'a1', 'a1'), expr(cur, 'a2', 'a2'), expr(cur, 'a3', 'a3')] });
+      else if (cur.type === 'line') out.push({ t: 'line', x1: expr(cur, 'x1', 'x1'), y1: expr(cur, 'y1', 'y1'), x2: expr(cur, 'x2', 'x2'), y2: expr(cur, 'y2', 'y2'), from: p.from, next: !!p.next, step: p.style === 'solid' ? 1 : 2, snap: p.snap, layer: p.layer });
+      else if (cur.type === 'repeat') out.push({ t: 'repeat', id: cur.id, n: expr(cur, 'count', 'count'), kids: chain(cur, 'children') });
+      else if (cur.type === 'model') { const sh = from(cur, 'model'); if (sh) used.add(sh.n.id); out.push({ t: 'model', p: { ...p }, shape: sh ? { ...sh.n.p } : { kind: 'ring', spokes: 28, echo: true } }); }
+      else if (T[cur.type].cat === 'div') out.push({ t: cur.type, p: { ...p } });
+      if (out.length > before) { const it = out[out.length - 1]; if (p.layer && p.layer !== 'normal' && cur.type !== 'line') it.layer = p.layer; if (p.place === 'absolute' && T[cur.type].props.some(q => q.k === 'place')) it.abs = { x: expr(cur, 'x', 'px'), y: expr(cur, 'y', 'py'), from: p.from, anchor: p.anchor }; }
       cur = to(cur, 'next');
     }
     return out;
@@ -1443,17 +1602,28 @@ function compile() {
   const p = page.p, spec = {
     title: String(p.title || 'page'), sub: String(p.sub || ''), width: num(p.width, 60), gap: num(p.gap, 1), align: p.align, preset: num(p.preset, 0), fill: String(p.fill || ''),
     theme: String(p.theme || ''), ver: String(p.ver || 'V1'), hash: p.bake ? location.hash.replace(/[,#]?editor_selection:[^,]*/g, '').replace(/^#?,/, '#') : '',
-    kids: chain(page, 'content'), load: [], layout: p.layout || 'stack', brand: String(p.brand ?? ''), tpl: null
+    kids: chain(page, 'content'), load: [], layout: p.layout === 'division' || p.layout === 'theme' ? p.layout : 'stack', brand: String(p.brand ?? ''), tpl: null,
+    head: p.head, margin: num(p.margin, 17), fit: p.fit, maxfont: num(p.maxfont, 14), gw: num(p.gw, 84), gh: num(p.gh, 68), wideAt: num(p.wideAt, 620), ngw: num(p.ngw, 44), ngh: num(p.ngh, 77)
   };
   if (spec.layout !== 'stack') { // a full page: the nodes below are its data, not elements to stack
-    const mine = spec.layout === 'home' ? 'home' : spec.layout === 'division' ? 'div' : '';
+    const mine = spec.layout === 'division' ? 'div' : '';
     const stray = spec.kids.filter(k => !(mine && T[k.t].cat === mine)).length;
     if (stray) warn.push(`${stray} node${stray > 1 ? 's' : ''} below the Page do nothing in a ${spec.layout} layout`);
     if (spec.layout === 'theme') spec.kids = [];
     spec.tpl = tplData(spec);
-  } else if (spec.kids.some(k => T[k.t].cat === 'home' || T[k.t].cat === 'div')) warn.push('Card / Division nodes need the home or division layout');
+  } else {
+    if (spec.kids.some(k => T[k.t] && T[k.t].cat === 'div')) warn.push('Division nodes need the division layout');
+    // the model, if any, wherever it sits in the page; and which layers are drawn, back to front
+    const all = [], walk = ks => ks.forEach(k => { all.push(k); if (k.kids) walk(k.kids); });
+    walk(spec.kids);
+    const m = all.find(k => k.t === 'model');
+    if (m) { const sh = m.shape; spec.model = { kind: sh.kind, spokes: Math.max(3, Math.min(60, pnum(sh.spokes, 28) | 0)), echo: !!sh.echo, rainbow: !!m.p.rainbow, drag: !!m.p.drag, wire: wireOf(sh) }; }
+    spec.layers = ['back', 'normal', 'front'].filter(L => L === 'normal' || all.some(k => (k.layer || 'normal') === L));
+  }
+  spec.vars = {}; nodes.filter(n => n.type === 'variable' && n.p.name).forEach(n => { used.add(n.id); spec.vars[n.p.name] ??= { t: n.p.type, d: String(n.p.default ?? '') }; }); // declarations need no wire
   nodes.filter(n => n.type === 'start').forEach(n => { used.add(n.id); spec.load.push(...steps(n, 'then')); });
-  const loose = nodes.filter(n => !used.has(n.id) && n.type !== 'start').length;
+  spec.timers = nodes.filter(n => n.type === 'interval').map(n => { used.add(n.id); return { secs: Math.max(0.05, num(n.p.secs, 1)), run: steps(n, 'then') }; });
+  const loose = nodes.filter(n => !used.has(n.id) && n.type !== 'start' && n.type !== 'interval').length;
   if (loose) warn.push(`${loose} node${loose > 1 ? 's' : ''} not connected to the page`);
   return { spec, warn };
 }
@@ -1461,18 +1631,22 @@ function buildHTML() {
   const c = compile(); if (c.error) { say(c.error); return null; }
   const src = document.getElementById('src').textContent, engine = src.slice(0, src.indexOf('// ===== PAGE =====')).replace(/const VERSION = '[^']*';/, `const VERSION = '${c.spec.ver.replace(/[^\w.-]/g, '')}';`);
   const json = s => JSON.stringify(s).replace(/</g, '\\u003c');
-  const sp = c.spec, tpl = { home: 'tpl-home', division: 'tpl-div', theme: 'tpl-theme' }[sp.layout];
+  const sp = c.spec, tpl = { division: 'tpl-div', theme: 'tpl-theme' }[sp.layout];
   let runtime;
   if (tpl) {
     runtime = document.getElementById(tpl).textContent;
     const t = sp.tpl, consts = o => Object.entries(o).map(([k, v]) => `const ${k} = ${json(v)};`).join('\n');
-    if (sp.layout === 'home') runtime = runtime.replace('__D__', () => json(t.D)).replace('__TXT__', () => json(t.TXT));
     if (sp.layout === 'division') runtime = runtime.replace('__DATA__', () => consts(t.DATA) + '\nconst TXT = ' + json(t.TXT) + ';');
-  } else runtime = document.getElementById('runtime').textContent.replace('__SPEC__', () => json(sp));
+  } else {
+    runtime = document.getElementById('runtime').textContent;
+    // the 3D model code is only in pages that have a model
+    if (sp.model) runtime = runtime.replace(/\/\/ <model3d>[\s\S]*?\/\/ <\/model3d>/, () => document.getElementById('m3d').textContent);
+    runtime = runtime.replace('__SPEC__', () => json(sp));
+  }
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const head = document.querySelector('link[rel=icon]').outerHTML + `\n<title>${esc(c.spec.title)}</title>\n<style>${document.querySelector('style').textContent}</style>`;
   const html = `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${head}\n</head>\n<body>\n<pre id="screen"></pre>\n<input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typed value">\n` +
-    `<script type="application/json" id="graph">${json({ nodes, wires, nextId, view })}<` + `/script>\n<script>\n${engine}// ===== PAGE =====\n${runtime}\n<` + `/script>\n</body>\n</html>\n`;
+    `<script type="application/json" id="graph">${json({ nodes, wires, nextId, view: { ...view, z: ZOOM } })}<` + `/script>\n<script>\n${engine}// ===== PAGE =====\n${runtime}\n<` + `/script>\n</body>\n</html>\n`;
   return { html, spec: c.spec, warn: c.warn };
 }
 const kb_ = n => (n / 1024).toFixed(1) + ' kb';
@@ -1489,12 +1663,14 @@ function exportPage() {
 }
 function copyPage() { const b = buildHTML(); if (!b) return; toClipboard(b.html).then(ok => say(ok ? `copied the page (${kb_(b.html.length)})` : 'could not copy')); }
 function loadGraph(g) {
+  let legacy = false;
   if (!g || !Array.isArray(g.nodes) || !Array.isArray(g.wires)) return false;
   pushHist(); nodes = g.nodes.filter(n => T[n.type]); const ok = new Set(nodes.map(n => n.id));
   nodes.forEach(n => { n.p = { ...Object.fromEntries(T[n.type].props.map(p => [p.k, p.d])), ...n.p }; });
-  wires = g.wires.filter(w => ok.has(w.f[0]) && ok.has(w.t[0]));
-  nextId = Math.max(g.nextId || 1, ...nodes.map(n => n.id + 1), 1); view = g.view || { x: 0, y: 0 }; selN = new Set(); selW = null;
-  changed(); return true;
+  nodes.forEach(n => { if (n.type === 'page' && n.p.layout === 'home') { n.p.layout = 'stack'; legacy = true; } });
+  wires = g.wires.filter(w => ok.has(w.f[0]) && ok.has(w.t[0]) && pinOf(byId(w.f[0]), 'out', w.f[1]) && pinOf(byId(w.t[0]), 'in', w.t[1]));
+  nextId = Math.max(g.nextId || 1, ...nodes.map(n => n.id + 1), 1); view = g.view || { x: 0, y: 0 }; ZOOM = (g.view && g.view.z) || ZOOM; selN = new Set(); selW = null;
+  changed(); if (legacy) say('this graph used the old home layout: its cards now need Repeat / Place nodes (see the home example)'); return true;
 }
 function readFile(f) {
   const r = new FileReader();
@@ -1518,7 +1694,7 @@ function newGraph() {
 }
 function frameAll() {
   if (!nodes.length) { view = { x: -3, y: -2 }; return; }
-  const x0 = Math.min(...nodes.map(n => n.x)), x1 = Math.max(...nodes.map(n => n.x + shape(n.type).w)), y0 = Math.min(...nodes.map(n => n.y)), y1 = Math.max(...nodes.map(n => n.y + shape(n.type).h));
+  const x0 = Math.min(...nodes.map(n => n.x)), x1 = Math.max(...nodes.map(n => n.x + shape(n.type, n).w)), y0 = Math.min(...nodes.map(n => n.y)), y1 = Math.max(...nodes.map(n => n.y + shape(n.type, n).h));
   const cw = COLS, ch = CY1 - CY0;
   view = { x: x1 - x0 > cw - 4 ? x0 - 2 : Math.round((x0 + x1 - cw) / 2), y: y1 - y0 > ch - 2 ? y0 - 1 : Math.round((y0 + y1 - ch) / 2) };
   dirty = true;
@@ -1526,7 +1702,7 @@ function frameAll() {
 
 // ---------- layout of the editor itself: a header, a toolbar, the canvas, a status line ----------
 const TB = [
-  ['+ node', () => openPalette(Math.round(view.x + COLS / 2 - 15), Math.round(view.y + (CY1 - CY0) / 2 - 7))], ['undo', () => doUndo()], ['redo', () => doRedo()], ['frame all', () => frameAll()],
+  ['+ node', () => openPalette(Math.round(view.x + COLS / 2 - 15), Math.round(view.y + (CY1 - CY0) / 2 - 7))], ['undo', () => doUndo()], ['redo', () => doRedo()], ['frame all', () => frameAll()], ['zoom -', () => zoomStep(-1)], ['zoom +', () => zoomStep(1)],
   ['run ▸', () => runPage()], ['export', () => exportPage()], ['copy', () => copyPage()], ['import', () => importPage()], ['examples', () => examples()], ['new', () => newGraph()]
 ];
 function tbRows() { // the buttons wrap onto as many rows as they need
@@ -1541,11 +1717,21 @@ function tbRows() { // the buttons wrap onto as many rows as they need
 function pageLayout(vw) {
   const wide = vw >= 620;
   fs = wide ? Math.max(9, Math.min(13, vw / (96 * CW))) : Math.min(12, vw / (44 * CW));
-  fs = Math.floor(fs * 10) / 10;
-  COLS = Math.max(wide ? 84 : 44, Math.ceil(vw / (fs * CW))); COLS += COLS % 2;
-  pad = 0; ROWS = Math.max(20, Math.floor(innerHeight / fs + 0.01)); // the editor fills the window and never scrolls
+  fs = Math.max(3, Math.floor(fs * 10) / 10 * ZOOM); ZA = ZOOM; // zoom is the size of the whole grid's text, so it is a real zoom: the cells themselves grow and shrink
+  COLS = Math.max(ZOOM === 1 ? (wide ? 84 : 44) : 24, Math.ceil(vw / (fs * CW))); COLS += COLS % 2;
+  pad = 0; ROWS = Math.max(ZOOM === 1 ? 20 : 12, Math.floor(innerHeight / fs + 0.01)); // the editor fills the window and never scrolls
   tbH = tbRows().length; CY0 = 5 + tbH + 1; CY1 = ROWS - 3;
 }
+const ZSTEPS = Array.from({ length: 51 }, (_, i) => Math.round((0.5 + i * 0.05) * 100) / 100); // 50% to 300%, 5% a step
+function zoomTo(z, px, py) { // px, py: the spot (in pixels) that stays put under the cursor
+  z = Math.max(0.5, Math.min(3, Math.round(z * 100) / 100)); if (z === ZOOM) return;
+  if (px == null) { px = innerWidth / 2; py = (CY0 + CY1) / 2 * fs; }
+  const gx = view.x + px / (CW * fs), gy = view.y + py / fs - CY0;
+  ZOOM = z; layout(); clearLit(); pageResize(); lines = [];
+  view.x = Math.round(gx - px / (CW * fs)); view.y = Math.round(gy + CY0 - py / fs);
+  dirty = true; changed(); say('zoom ' + Math.round(z * 100) + '%');
+}
+const zoomStep = (d, px, py) => { const i = ZSTEPS.findIndex(v => v >= ZOOM - 1e-6), at = ZSTEPS[Math.max(0, Math.min(ZSTEPS.length - 1, (ZSTEPS[i] > ZOOM + 1e-6 && d > 0 ? i - 1 : i) + d))]; zoomTo(at, px, py); };
 const inCanvas = (x, y) => y >= CY0 && y < CY1;
 const w2 = (x, y) => [x + view.x, y - CY0 + view.y];     // a screen cell to a place in the graph
 const s2 = (x, y) => [x - view.x, y - view.y + CY0];     // and back
@@ -1558,9 +1744,36 @@ function palette_() {
   const bg = U.bg, fg = U.fg, c = k => legible(((COL[k] || fg) + '').slice(0, 6).toLowerCase(), bg, 3.2);
   return { bg, fg, dim: U.dim, body: mixHex(bg, fg, 0.07), field: mixHex(bg, fg, 0.17), edit: mixHex(bg, fg, 0.34), border: mixHex(bg, fg, 0.4),
     main: c('main'), hover: c('hover'), mix: c('mix'), hi: c('highlight'), cur: c('cursor'),
-    kind: { el: c('main'), ex: legible(fg, bg, 5), val: c('hover') } };
+    kind: { el: c('main'), ex: legible(fg, bg, 5), val: c('hover'), mdl: c('cursor') },
+    // the colours of Unreal's Blueprint pins, nudged to read on this theme
+    ue: Object.fromEntries(Object.entries(UE).map(([k, v]) => [k, legible(v, bg, 2.2)])) };
 }
-const GL = () => BORD ? { el: ['□', '■'], ex: ['▷', '▶'], val: ['○', '●'], v: '│' } : { el: ['o', 'O'], ex: ['>', '>'], val: ['o', 'O'], v: '|' };
+// Unreal's own pin colours: exec white, boolean dark red, integer teal, float lime, string magenta, name lilac, object blue, struct deep blue, wildcard grey
+const UE = { vec: 'fbc622', exec: 'ffffff', obj: '00a8f2', int: '1fe3af', float: 'a0fc46', str: 'fb00d4', name: 'cd7ffb', struct: '0058c8', bool: '920101', wild: '808080' };
+// what a value is, as Blueprint would colour it: whole numbers teal, decimals green, text magenta, points gold, anything else grey
+const VALTYPE = { make2: 'vec', break2: 'float', screen: 'int', repeat: 'int', math: 'float', random: 'float', polar: 'float', join: 'str', listitem: 'str', textop: 'str', choice: 'str', clock: 'str' };
+const PINTYPE = { 'screen.ry': 'float', 'screen.wide': 'bool' };
+const PROPTYPE = { num: 'float', text: 'str', bool: 'bool', pick: 'name' };
+const VT_UE = { text: 'str', integer: 'int', float: 'float', boolean: 'bool', vector2: 'vec' };
+const varType = name => (nodes.find(m => m.type === 'variable' && m.p.name === name) || { p: {} }).p.type;
+function outCol(n, pin, C, depth = 0) { // the colour of an output pin
+  if (pin.k === 'ex') return C.ue.exec; if (pin.k === 'el') return C.ue.obj; if (pin.k === 'mdl') return C.ue.struct;
+  if (n.type === 'reroute') { const w = wires.find(x => x.t[0] === n.id && x.t[1] === 'in'); return w && depth < 40 ? outCol(byId(w.f[0]), pinOf(byId(w.f[0]), 'out', w.f[1]), C, depth + 1) : C.ue.wild; }
+  if (n.type === 'variable') return C.ue[VT_UE[n.p.type] || 'wild'];
+  if (n.type === 'vmath') return C.ue[['length', 'dot', 'distance'].includes(n.p.op) ? 'float' : 'vec'];
+  return C.ue[PINTYPE[n.type + '.' + pin.n] || VALTYPE[n.type] || 'wild'];
+}
+function inCol(n, pin, C) { // an input pin: the colour of the wire in, else of what its field holds
+  if (pin.k === 'ex') return C.ue.exec; if (pin.k === 'el') return C.ue.obj; if (pin.k === 'mdl') return C.ue.struct;
+  const w = wires.find(x => x.t[0] === n.id && x.t[1] === pin.n);
+  if (w) return outCol(byId(w.f[0]), pinOf(byId(w.f[0]), 'out', w.f[1]), C);
+  const p = pin.prop && T[n.type].props.find(q => q.k === pin.prop);
+  if (n.type === 'setvar' && pin.n === 'value') return C.ue[VT_UE[varType(n.p.name)] || 'wild']; // a Set Variable's value takes its variable's type
+  if (n.type === 'make2' || n.type === 'break2') return C.ue[n.type === 'make2' ? 'float' : 'vec'];
+  if (n.type === 'vmath') return C.ue[pin.n === 'b' && ['scale', 'divide'].includes(n.p.op) ? 'float' : 'vec'];
+  return C.ue[p ? PROPTYPE[p.t] || 'wild' : 'wild'];
+}
+const GL = () => BORD ? { el: ['□', '■'], ex: ['▷', '▶'], val: ['○', '●'], mdl: ['◇', '◆'], v: '│' } : { el: ['o', 'O'], ex: ['>', '>'], val: ['o', 'O'], mdl: ['<', '<'], v: '|' };
 // a wire is a set of cells with the directions that leave each; crossing wires merge into ┼
 const WG = BORD ? { 0: ' ', 1: '│', 2: '─', 3: '└', 4: '│', 5: '│', 6: '┌', 7: '├', 8: '─', 9: '┘', 10: '─', 11: '┴', 12: '┐', 13: '┤', 14: '┬', 15: '┼' } : null;
 let wireAt = new Map();
@@ -1585,11 +1798,12 @@ function trace(pts, put_) { // walk the corners, calling put_(x, y, bits) for ev
 }
 function drawWires(C) {
   const cells = new Map(); wireAt = new Map();
-  const add = (pts, col, wi) => trace(pts, (x, y, b) => { const k = x + ',' + y, c = cells.get(k) || { x, y, b: 0 }; c.b |= b; c.col = col; cells.set(k, c); if (wi) wireAt.set(k, wi); });
+  const add = (pts, col, wi) => trace(pts, (x, y, b) => { const k = x + ',' + y, c = cells.get(k) || { x, y, b: 0 }; c.b |= b; c.col = col; if (wi && wi === selW) c.sel = 1; cells.set(k, c); if (wi) wireAt.set(k, wi); });
   for (const w of wires) {
     const a = byId(w.f[0]), b = byId(w.t[0]); if (!a || !b) continue;
-    const [ox, oy] = pinPos(a, 'out', w.f[1]), [ix, iy] = pinPos(b, 'in', w.t[1]);
-    add(route(ox, oy, ix, iy), w === selW ? C.cur : C.kind[pinOf(a, 'out', w.f[1]).k], w);
+    const po_ = pinPos(a, 'out', w.f[1]), pi_ = pinPos(b, 'in', w.t[1]); if (!po_ || !pi_) continue; // a pin that is folded away has no wire
+    const [ox, oy] = po_, [ix, iy] = pi_;
+    add(route(ox, oy, ix, iy), w === selW ? C.cur : outCol(a, pinOf(a, 'out', w.f[1]), C), w);
   }
   if (drag && drag.mode === 'wire') { // the wire being pulled
     const n = drag.n, [px, py] = pinPos(n, drag.side, drag.pin.n), [ax, ay] = drag.at, col = C.cur;
@@ -1597,23 +1811,34 @@ function drawWires(C) {
   }
   for (const c of cells.values()) {
     const [sx, sy] = s2(c.x, c.y);
-    cput(sx, sy, WG ? WG[c.b] : (c.b & 5 && c.b & 10 ? '+' : c.b & 5 ? '|' : '-'), cl(C.bg, c.col));
+    cput(sx, sy, WG ? WG[c.b] : (c.b & 5 && c.b & 10 ? '+' : c.b & 5 ? '|' : '-'), c.sel ? 'br sel' : cl(C.bg, c.col));
   }
 }
 function drawNode(n, C) {
-  const d = T[n.type], g = shape(n.type), w = g.w, [sx, sy] = s2(n.x, n.y), sel = selN.has(n.id), gl = GL();
+  const d = T[n.type], g = shape(n.type, n), w = g.w, [sx, sy] = s2(n.x, n.y), sel = selN.has(n.id), gl = GL();
   if (sx >= COLS || sx + w <= 0 || sy >= CY1 || sy + g.h <= CY0) return;
-  const catc = C[CATCOL[d.cat]], headBg = sel ? C.hi : catc, body = C.body, edge = sel ? C.hi : C.border;
-  cput(sx, sy, ' '.repeat(w), cl(headBg, ink(headBg)));
-  cput(sx + 2, sy, d.title, cl(headBg, ink(headBg)));
-  cput(sx, sy + g.h - 1, ' '.repeat(w), cl(sel ? C.hi : C.border, sel ? ink(C.hi) : C.bg));
+  if (g.mini) { // a reroute: just two pins and a bit of wire between them, in the colour of what it carries
+    const pi = pinOf(n, 'in', 'in'), po = pinOf(n, 'out', 'out'), col = outCol(n, po, C), over = hov && hov.n === n && !sel;
+    const lit = side => hov && hov.t === 'pin' && hov.n === n && hov.side === side;
+    cput(sx, sy, gl[pi.k][wired(n.id, 'in', 'in') ? 1 : 0], lit('in') ? cl(col, ink(col)) : cl(C.bg, col));
+    cput(sx + 1, sy, (BORD ? '───' : '---'), sel ? 'br sel' : over ? 'hv nb' : cl(C.bg, col));
+    cput(sx + w - 1, sy, gl[po.k][wired(n.id, 'out', 'out') ? 1 : 0], lit('out') ? cl(col, ink(col)) : cl(C.bg, col));
+    return;
+  }
+  // a selected node is drawn in the engine's own selection colours (the same as highlighted text); one under the cursor in its hover colours
+  const catc = C[CATCOL[d.cat]], body = C.body, over = hov && hov.n === n && !sel, hc = sel ? 'sel' : over ? 'hv nb' : cl(catc, ink(catc));
+  cput(sx, sy, ' '.repeat(w), hc);
+  cput(sx + 2, sy, d.title + (n.c ? (BORD ? ' ▸' : ' >') : ''), hc);
+  cput(sx, sy + g.h - 1, ' '.repeat(w), sel ? 'sel' : cl(C.border, C.bg));
+  const edgeC = sel ? 'br sel' : cl(body, C.border);
   g.rows.forEach((r, k) => {
     const y = sy + 1 + k;
     cput(sx, y, ' '.repeat(w), cl(body, C.fg));
-    cput(sx, y, gl.v, cl(body, edge)); cput(sx + w - 1, y, gl.v, cl(body, edge));
+    cput(sx, y, gl.v, edgeC); cput(sx + w - 1, y, gl.v, edgeC);
     if (r.i) {
       const on = wired(n.id, r.i.n, 'in'), lit = hov && hov.t === 'pin' && hov.n === n && hov.pin === r.i || (drag && drag.mode === 'wire' && drag.cand === r.i && drag.candN === n);
-      cput(sx, y, gl[r.i.k][on ? 1 : 0], lit ? cl(C.kind[r.i.k], ink(C.kind[r.i.k])) : cl(body, C.kind[r.i.k]));
+      const ic_ = inCol(n, r.i, C);
+      cput(sx, y, gl[r.i.k][on ? 1 : 0], lit ? cl(ic_, ink(ic_)) : cl(body, ic_));
       cput(sx + 2, y, r.i.l, cl(body, on || !r.i.prop ? C.fg : C.dim));
       if (r.i.prop && !on) {
         const p = d.props.find(q => q.k === r.i.prop), fx = 3 + g.LW, fw = w - 2 - (g.RW ? g.RW + 1 : 0) - fx;
@@ -1623,7 +1848,8 @@ function drawNode(n, C) {
     if (r.o) {
       const on = wired(n.id, r.o.n, 'out'), lit = hov && hov.t === 'pin' && hov.n === n && hov.pin === r.o || (drag && drag.mode === 'wire' && drag.cand === r.o && drag.candN === n);
       cput(sx + w - 2 - r.o.l.length, y, r.o.l, cl(body, C.fg));
-      cput(sx + w - 1, y, gl[r.o.k][on ? 1 : 0], lit ? cl(C.kind[r.o.k], ink(C.kind[r.o.k])) : cl(body, C.kind[r.o.k]));
+      const oc_ = outCol(n, r.o, C);
+      cput(sx + w - 1, y, gl[r.o.k][on ? 1 : 0], lit ? cl(oc_, ink(oc_)) : cl(body, oc_));
     }
     if (r.p) {
       cput(sx + 2, y, r.p.l, cl(body, C.dim));
@@ -1631,25 +1857,39 @@ function drawNode(n, C) {
     }
   });
 }
-// one editable value: text and numbers are typed, a choice cycles when clicked, a flag flips
+// one editable value: text and numbers are typed; a choice or a flag opens a dropdown
+let dd = null, ddShut = null; // dd: the dropdown that is open (node id, prop key, and where its field is on screen)
+const ARROW = () => BORD ? '▾' : 'v';
 function field(n, p, x, y, w, C) {
-  const live = edit && editing && editing.id === n.id && editing.key === p.k, v = n.p[p.k];
-  let txt, fw = w;
-  if (p.t === 'bool') { txt = v ? '[x]' : '[ ]'; fw = 3; }
-  else if (p.t === 'pick') { const s = String(v); txt = '<' + (' ' + s).padEnd(w - 2).slice(0, w - 2) + '>'; }
+  const open = dd && dd.id === n.id && dd.key === p.k, live = edit && editing && editing.id === n.id && editing.key === p.k, v = n.p[p.k];
+  let txt;
+  if (p.t === 'bool' || p.t === 'pick') { const s = p.t === 'bool' ? (v ? 'yes' : 'no') : String(v); txt = '[' + (' ' + s).padEnd(w - 3).slice(0, w - 3) + ARROW() + ']'; if (open) { dd.x = x; dd.y = y; dd.fw = w; } }
   else {
     const s = String(v ?? ''), room = w - 2;
     const inner = live ? s.slice(-(room - 1)) + (blinkOn() ? '|' : ' ') : s.length > room ? s.slice(0, room - 1) + '…' : s;
     txt = '[' + inner.padEnd(room) + ']';
   }
   const visible = y >= CY0 && y < CY1;
-  const z = visible ? region(x, y, fw, 1, { keeps: true, tap: () => {
-    selN = new Set([n.id]); selW = null;
-    if (p.t === 'bool') { pushHist(); n.p[p.k] = !v; changed(); SFX.select(); }
-    else if (p.t === 'pick') { pushHist(); n.p[p.k] = p.o[(p.o.indexOf(v) + 1) % p.o.length]; changed(); SFX.select(); }
+  const z = visible ? region(x, y, w, 1, { keeps: true, tap: () => {
+    if (p.t === 'bool' || p.t === 'pick') { if (open || (ddShut && ddShut.id === n.id && ddShut.key === p.k && performance.now() - ddShut.t < 400)) { dd = null; return; } dd = { id: n.id, key: p.k, x, y, fw: w }; SFX.soft(); dirty = true; }
     else beginEdit(n, p);
   } }) : { hot: false };
-  cput(x, y, txt, cl(live || z.hot ? C.edit : C.field, C.fg));
+  cput(x, y, txt, open || live || z.hot ? 'hv nb' : cl(C.field, C.fg));
+}
+const closeDD = () => { if (dd) { ddShut = { id: dd.id, key: dd.key, t: performance.now() }; dd = null; dirty = true; } };
+const inDD = (x, y) => dd && dd.box && x >= dd.box.x && x < dd.box.x + dd.box.w && y >= dd.box.y && y < dd.box.y + dd.box.h;
+function drawDD(C) {
+  if (!dd) return;
+  const n = byId(dd.id), p = n && T[n.type].props.find(q => q.k === dd.key); if (!p) { dd = null; return; }
+  const opts = p.t === 'bool' ? ['yes', 'no'] : p.o, cur = p.t === 'bool' ? (n.p[p.k] ? 'yes' : 'no') : n.p[p.k];
+  const w = Math.max(dd.fw, ...opts.map(o => o.length + 6)), h = opts.length + 2;
+  const x = Math.max(0, Math.min(dd.x, COLS - w)), y = dd.y + 1 + h > CY1 ? Math.max(CY0, dd.y - h) : dd.y + 1;
+  dd.box = { x, y, w, h };
+  for (let r = 0; r < h; r++) ui(x, y + r, ' '.repeat(w), 'n');
+  box({ x, y, w, h }, '');
+  opts.forEach((o, i) => button(x + 1, y + 1 + i, ((o === cur ? '> ' : '  ') + o).padEnd(w - 2), { on: o === cur, tap: () => {
+    pushHist(); n.p[p.k] = p.t === 'bool' ? o === 'yes' : o; closeDD(); changed(); SFX.select();
+  } }));
 }
 function beginEdit(n, p) {
   pushHist(); editing = { id: n.id, key: p.k };
@@ -1658,9 +1898,10 @@ function beginEdit(n, p) {
 }
 function drawBoxSel(C) {
   const b = drag.box, x0 = Math.min(b.x0, b.x1), x1 = Math.max(b.x0, b.x1), y0 = Math.min(b.y0, b.y1), y1 = Math.max(b.y0, b.y1);
-  const [sx, sy] = s2(x0, y0), w = x1 - x0 + 1, h = y1 - y0 + 1, c = cl(C.bg, C.cur), e = edges();
+  const [sx, sy] = s2(x0, y0), w = x1 - x0 + 1, h = y1 - y0 + 1, c = 'br sel', e = edges();
   cput(sx, sy, e.tl + e.h.repeat(Math.max(0, w - 2)) + e.tr, c); cput(sx, sy + h - 1, e.bl + e.h.repeat(Math.max(0, w - 2)) + e.br, c);
   for (let r = 1; r < h - 1; r++) { cput(sx, sy + r, e.v, c); cput(sx + w - 1, sy + r, e.v, c); }
+  if (w > 8) cput(sx + 2, sy, ` ${w}x${h} `, 'sel'); // the size, as the engine shows it for a selection
 }
 
 // ---------- the add-node palette (right-click, Tab, [ + node ], or letting go of a wire on empty ground) ----------
@@ -1669,12 +1910,28 @@ function openPalette(wx, wy, pend) {
   let tab = palette ? palette.tab : 'page';
   if (pend) tab = (CATS.find(([c]) => Object.keys(T).some(t => T[t].cat === c && fits(t))) || [tab])[0];
   const [sx, sy] = s2(wx, wy);
-  palette = { wx, wy, tab, pend, x: Math.max(0, Math.min(COLS - PALW, sx)), y: Math.max(CY0, Math.min(CY1 - 15, sy)), fits };
-  SFX.soft(); dirty = true;
+  palette = { wx, wy, tab, pend, q: '', sel: 0, scroll: 0, x: Math.max(0, Math.min(COLS - PALW, sx)), y: Math.max(CY0, Math.min(CY1 - palH(), sy)), fits };
+  SFX.soft(); dirty = true; searchEdit();
 }
-const PALW = 42;
-const closePalette = () => { palette = null; dirty = true; };
-const inPalette = (x, y) => palette && x >= palette.x && x < palette.x + PALW && y >= palette.y && y < palette.y + 15;
+const PALW = 44, palH = () => Math.max(15, Math.min(25, CY1 - CY0 - 1));
+// the search box takes whatever is typed while the palette is open
+function searchEdit() {
+  if (!palette) return;
+  startEdit('field', { filter: v => v.replace(/[\r\n]/g, '').slice(0, 40), change: q => { if (palette) { palette.q = q; palette.sel = 0; palette.scroll = 0; dirty = true; } } });
+  kb.value = buf = palette.q; dirty = true;
+}
+const closePalette = () => { palette = null; dirty = true; if (edit) endEdit(); };
+const inPalette = (x, y) => palette && x >= palette.x && x < palette.x + PALW && y >= palette.y && y < palette.y + palH();
+function palList(pd) { // the nodes the palette offers: this tab, or whatever matches the search from every tab
+  const all = Object.keys(T).filter(t => !T[t].hide && pd.fits(t)), q = pd.q.trim().toLowerCase();
+  if (!q) return all.filter(t => T[t].cat === pd.tab);
+  const words = q.split(/\s+/);
+  return all.map(t => {
+    const d = T[t], title = d.title.toLowerCase(), hay = `${title} ${t} ${d.cat} ${(d.tip || '').toLowerCase()}`;
+    if (!words.every(w => hay.includes(w))) return null;
+    return [title.startsWith(q) ? 0 : title.includes(q) ? 1 : words.every(w => title.includes(w)) ? 2 : 3, t];
+  }).filter(Boolean).sort((a, b) => a[0] - b[0]).map(a => a[1]);
+}
 function placeNew(type) {
   const pd = palette; if (!pd) return; pushHist();
   const g = shape(type), at = pd.pend && pd.pend.side === 'in' ? [pd.wx - g.w - 2, pd.wy - 1] : [pd.wx + 1, pd.wy - 1];
@@ -1688,27 +1945,67 @@ function placeNew(type) {
 }
 function drawPalette(C) {
   if (!palette) return;
-  const pd = palette, x = pd.x, y = pd.y, w = PALW, h = 15;
+  const pd = palette, x = pd.x, y = pd.y, w = PALW, h = palH();
   for (let r = 0; r < h; r++) ui(x, y + r, ' '.repeat(w), 'n');
   box({ x, y, w, h }, 'add a node');
   button(x + w - 6, y, '[x]', { tap: closePalette });
   let tx = x + 2;
-  for (const [c, name] of CATS) { button(tx, y + 1, `[${name}]`, { on: pd.tab === c, tap: () => { pd.tab = c; dirty = true; SFX.select(); } }); tx += name.length + 3; }
-  const list = Object.keys(T).filter(t => T[t].cat === pd.tab && pd.fits(t));
+  for (const [c, name] of CATS) { button(tx, y + 1, `[${name}]`, { on: !pd.q && pd.tab === c, tap: () => { pd.tab = c; pd.q = ''; pd.sel = 0; pd.scroll = 0; dirty = true; SFX.select(); searchEdit(); } }); tx += name.length + 3; }
+  // the search box
+  const live = !!edit, qs = pd.q.slice(-(w - 14));
+  region(x + 2, y + 2, w - 4, 1, { keeps: true, tap: () => searchEdit() });
+  ui(x + 2, y + 2, 'find ', 'd'); ui(x + 7, y + 2, '[' + (qs + (live && blinkOn() ? '|' : '')).padEnd(w - 13) + ']', live ? 'l' : 'n');
+  const list = palList(pd), rows = h - 7;
+  pd.sel = Math.max(0, Math.min(list.length - 1, pd.sel)); pd.scroll = Math.max(0, Math.min(Math.max(0, list.length - rows), pd.scroll));
+  if (pd.sel < pd.scroll) pd.scroll = pd.sel; if (pd.sel >= pd.scroll + rows) pd.scroll = pd.sel - rows + 1;
   let tip = '';
-  list.forEach((t, i) => {
-    const d = T[t], taken = d.one && nodes.some(n => n.type === t), yy = y + 3 + i;
-    if (yy >= y + h - 2) return;
+  list.slice(pd.scroll, pd.scroll + rows).forEach((t, k) => {
+    const i = k + pd.scroll, d = T[t], taken = d.one && nodes.some(n => n.type === t), yy = y + 4 + k;
     put(x + 2, yy, '█', cl(C.bg, C[CATCOL[d.cat]]));
-    const z = button(x + 4, yy, `[ ${d.title.padEnd(14)} ]`, { tap: () => { if (!taken) placeNew(t); else say('there is only one Page node'); } });
+    const lab = `${i === pd.sel ? '>' : ' '} ${d.title.padEnd(w - 18)}`;
+    const z = button(x + 4, yy, `[${lab}${pd.q ? CATS.find(c => c[0] === d.cat)[1].padStart(6) : ''}]`.slice(0, w - 8), { on: i === pd.sel, tap: () => { if (!taken) placeNew(t); else say('there is only one Page node'); } });
     if (z.hot) tip = d.tip;
   });
-  if (!list.length) ui(x + 3, y + 4, 'nothing here fits that pin', 'd');
-  ui(x + 2, y + h - 2, tip.slice(0, w - 4).padEnd(w - 4), 'd');
+  if (!list.length) ui(x + 3, y + 5, pd.q ? 'no node matches that' : 'nothing here fits that pin', 'd');
+  if (list.length > rows) ui(x + w - 8, y + h - 3, `${pd.scroll + 1}-${Math.min(list.length, pd.scroll + rows)}/${list.length}`.padStart(7), 'd');
+  const t0 = tip || (list[pd.sel] ? T[list[pd.sel]].tip : '');
+  ui(x + 2, y + h - 2, (t0 || '').slice(0, w - 4).padEnd(w - 4), 'd');
+}
+
+// ---------- the right-click menu ----------
+let cm = null;
+const closeCM = () => { if (cm) { cm = null; dirty = true; } };
+const inCM = (x, y) => cm && cm.box && x >= cm.box.x && x < cm.box.x + cm.box.w && y >= cm.box.y && y < cm.box.y + cm.box.h;
+function openCM(x, y, items) { closeDD(); cm = { x, y, items }; SFX.soft(); dirty = true; }
+function drawCM() {
+  if (!cm) return;
+  const w = Math.max(...cm.items.map(i => i[0].length)) + 6, h = cm.items.length + 2;
+  const x = Math.max(0, Math.min(cm.x, COLS - w)), y = Math.max(CY0, Math.min(cm.y, CY1 - h));
+  cm.box = { x, y, w, h };
+  for (let r = 0; r < h; r++) ui(x, y + r, ' '.repeat(w), 'n');
+  box({ x, y, w, h }, '');
+  cm.items.forEach(([label, fn], i) => button(x + 1, y + 1 + i, ('  ' + label).padEnd(w - 2), { tap: () => { closeCM(); fn(); } }));
+}
+function breakLinks(id, pin) { // every wire on a node, or on one of its pins
+  const gone = wires.filter(w => (w.f[0] === id && (!pin || w.f[1] === pin)) || (w.t[0] === id && (!pin || w.t[1] === pin)));
+  if (!gone.length) return say('nothing to unplug'); pushHist(); wires = wires.filter(w => !gone.includes(w)); changed(); SFX.soft(); say(`unplugged ${gone.length} wire${gone.length > 1 ? 's' : ''}`);
+}
+function toggleCollapse(ids) { // a collapsed node shows only the pins that have a wire
+  const ns = [...ids].map(byId).filter(n => n && n.type !== 'reroute'); if (!ns.length) return;
+  pushHist(); const to = !ns.every(n => n.c); ns.forEach(n => { n.c = to ? 1 : 0; }); changed(); SFX.soft();
+}
+function nodeMenu(h, x, y) {
+  const n = h.n; if (!selN.has(n.id)) { selN = new Set([n.id]); selW = null; }
+  const many = selN.size > 1, ids = new Set(selN), items = [];
+  if (n.type !== 'reroute') items.push([[...ids].every(i => byId(i).c) ? 'expand' : 'collapse', () => toggleCollapse(ids)]);
+  if (h.t === 'pin') items.push(['unplug this pin', () => breakLinks(n.id, h.pin.n)]);
+  items.push([many ? 'unplug all pins' : 'unplug all', () => ids.forEach(i => breakLinks(i))], ['duplicate', () => duplicate()], ['delete', () => removeNodes(new Set(ids))]);
+  openCM(x, y, items);
 }
 
 // ---------- drawing the page ----------
 function pageDraw() {
+  if (ZA !== ZOOM) setTimeout(() => { layout(); clearLit(); lines = []; dirty = true; }, 0); // a loaded graph had its own zoom
   const C = palette_();
   for (let y = 4; y < ROWS; y++) { G[y].fill(' '); K[y].fill(''); } // the canvas is clear of the engine's readouts
   mid(1, "oSzoukaua's:", 'w'); mid(2, '{ page editor }', 'r');
@@ -1724,10 +2021,12 @@ function pageDraw() {
   if (drag && drag.mode === 'box') drawBoxSel(C);
   // the status line: what is under the cursor, or the latest message
   const now = performance.now();
-  const left = `${nodes.length} nodes  ${wires.length} wires`;
+  const left = `${nodes.length} nodes  ${wires.length} wires  ${Math.round(ZOOM * 100)}%` + (selN.size ? `  ${selN.size} selected` : selW ? '  1 wire selected' : '');
   put(2, CY1 + 1, left, 'bg');
   const msg = now < toastT ? toast : hint;
   put(Math.max(left.length + 6, COLS - 2 - msg.length), CY1 + 1, msg.slice(0, COLS - left.length - 8), now < toastT ? 'l' : 'd');
+  drawDD(C);
+  drawCM();
   drawPalette(C);
 }
 function pageReadouts() { return []; }
@@ -1735,8 +2034,9 @@ function pageReadouts() { return []; }
 // ---------- pointer: hit-testing, then the drags ----------
 function hitAt(wx, wy) {
   for (let i = nodes.length - 1; i >= 0; i--) {
-    const n = nodes[i], g = shape(n.type);
+    const n = nodes[i], g = shape(n.type, n);
     if (wx < n.x || wx >= n.x + g.w || wy < n.y || wy >= n.y + g.h) continue;
+    if (g.mini) return wx === n.x ? { t: 'pin', n, side: 'in', pin: pinOf(n, 'in', 'in') } : wx === n.x + g.w - 1 ? { t: 'pin', n, side: 'out', pin: pinOf(n, 'out', 'out') } : { t: 'node', n, head: true };
     const r = wy - n.y - 1;
     if (r >= 0 && r < g.rows.length) {
       const row = g.rows[r];
@@ -1752,9 +2052,9 @@ const same = (a, b) => (!a && !b) || (a && b && a.t === b.t && a.n === b.n && a.
 function pagePoint(x, y) {
   let h = inCanvas(x, y) && !inPalette(x, y) && !zoneAt(x, y) ? hitAt(...w2(x, y)) : null;
   if (!same(h, hov)) { hov = h; dirty = true; }
-  const nh = !h ? (inCanvas(x, y) ? 'drag to pan   right-click or Tab to add a node   shift+drag to box select' : '')
+  const nh = !h ? (inCanvas(x, y) ? 'drag to pan   ctrl+scroll or + - to zoom   Tab to add a node, then type to search   right-click a node or wire for more   shift+drag to select' : '')
     : h.t === 'pin' ? (h.side === 'out' ? 'drag from here to a ' + (h.pin.k === 'el' ? 'square' : h.pin.k === 'ex' ? 'triangle' : 'round') + ' input' : 'drag from here to an output, or drag a wire off')
-    : h.t === 'wire' ? 'click to select, Delete removes it' : (T[h.n.type].tip || '');
+    : h.t === 'wire' ? 'click to select, double-click to add a reroute, Delete removes it' : (T[h.n.type].tip || '');
   if (nh !== hint) { hint = nh; dirty = true; }
 }
 const pageHit = (x, y) => inCanvas(x, y) && !!hitAt(...w2(x, y)), pageLit = () => !!hov || !!drag || !!palette;
@@ -1762,14 +2062,25 @@ const pageReset = () => { if (hov) { hov = null; dirty = true; } };
 const pageOwns = (x, y) => inCanvas(x, y);
 const pageTap = () => {};
 const pageFrame = () => !!drag;
+let lastWire = null;
+function addReroute(w, wx, wy) {
+  const a = byId(w.f[0]), po = pinOf(a, 'out', w.f[1]); pushHist();
+  const n = addNode('reroute', wx - 2, wy); n.p.kind = { val: 'value', el: 'element', ex: 'event', mdl: 'model' }[po.k] || 'value';
+  wires = wires.filter(x => x !== w); wires.push({ f: w.f, t: [n.id, 'in'] }, { f: [n.id, 'out'], t: w.t });
+  selN = new Set([n.id]); selW = null; changed(); SFX.select(); say('added a reroute: drag it to bend the wire');
+}
 function pageDown(e, x, y) {
-  if (ask || zoneAt(x, y)) return false;
+  if (ask) return false;
+  if (dd && !inDD(x, y)) { closeDD(); if (!zoneAt(x, y)) return true; }
+  if (zoneAt(x, y)) return false;
+  if (cm && !inCM(x, y)) { closeCM(); if (!zoneAt(x, y)) return true; }
   if (palette) { if (inPalette(x, y)) return false; closePalette(); return true; }
   if (!inCanvas(x, y)) return false;
   const [wx, wy] = w2(x, y), h = hitAt(wx, wy);
   e.preventDefault();
   grab = { id: e.pointerId }; try { el.setPointerCapture(e.pointerId); } catch {}
   const base = { id: e.pointerId, cx: e.clientX, cy: e.clientY, moved: false, vx: view.x, vy: view.y, touch: e.pointerType !== 'mouse' };
+  if (h && h.t === 'pin' && e.altKey) { breakLinks(h.n.id, h.pin.n); grab = null; dirty = true; return true; } // alt-click a pin unplugs it
   if (h && h.t === 'pin') {
     selW = null;
     if (h.side === 'in' && wired(h.n.id, h.pin.n, 'in') && h.pin.k !== 'ex') { // pick the wire up by its input end
@@ -1782,7 +2093,11 @@ function pageDown(e, x, y) {
     else if (!selN.has(h.n.id)) selN = new Set([h.n.id]);
     nodes.splice(nodes.indexOf(h.n), 1); nodes.push(h.n); // the node you grab comes to the front
     drag = { ...base, mode: 'move', org: new Map([...selN].map(id => [id, [byId(id).x, byId(id).y]])) };
-  } else if (h && h.t === 'wire') { selW = h.w; selN = new Set(); drag = { ...base, mode: 'none' }; }
+  } else if (h && h.t === 'wire') {
+    const now = performance.now();
+    if (lastWire && lastWire.w === h.w && now - lastWire.t < 420) { lastWire = null; grab = null; addReroute(h.w, wx, wy); dirty = true; return true; } // double-click: a knot on the wire
+    lastWire = { w: h.w, t: now }; selW = h.w; selN = new Set(); drag = { ...base, mode: 'none' };
+  }
   else {
     if (e.shiftKey) drag = { ...base, mode: 'box', box: { x0: wx, y0: wy, x1: wx, y1: wy }, keep: new Set(selN) };
     else { selN = new Set(); selW = null; drag = { ...base, mode: 'pan' }; }
@@ -1811,7 +2126,7 @@ function pageMove(e) {
   } else if (drag.mode === 'box') {
     drag.box.x1 = at[0]; drag.box.y1 = at[1];
     const b = drag.box, x0 = Math.min(b.x0, b.x1), x1 = Math.max(b.x0, b.x1), y0 = Math.min(b.y0, b.y1), y1 = Math.max(b.y0, b.y1);
-    selN = new Set([...drag.keep, ...nodes.filter(n => { const g = shape(n.type); return n.x <= x1 && n.x + g.w > x0 && n.y <= y1 && n.y + g.h > y0; }).map(n => n.id)]);
+    selN = new Set([...drag.keep, ...nodes.filter(n => { const g = shape(n.type, n); return n.x <= x1 && n.x + g.w > x0 && n.y <= y1 && n.y + g.h > y0; }).map(n => n.id)]);
   }
   dirty = true;
 }
@@ -1827,24 +2142,46 @@ function endDrag(e) {
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, endDrag);
 addEventListener('contextmenu', e => {
   const [x, y] = cell(e); if (!inCanvas(x, y)) return;
-  e.preventDefault(); if (ask) return; openPalette(...w2(x, y));
+  e.preventDefault(); if (ask) return; closeCM();
+  const [wx, wy] = w2(x, y), h = inPalette(x, y) ? null : hitAt(wx, wy);
+  if (h && (h.t === 'node' || h.t === 'pin')) nodeMenu(h, x, y);
+  else if (h && h.t === 'wire') { selW = h.w; selN = new Set(); dirty = true; openCM(x, y, [['add reroute', () => addReroute(h.w, wx, wy)], ['delete wire', () => { pushHist(); wires = wires.filter(w => w !== h.w); selW = null; changed(); SFX.soft(); }]]); }
+  else openPalette(wx, wy);
 });
 addEventListener('wheel', e => {
+  if (palette && inPalette(...cell(e))) { e.preventDefault(); palette.scroll += Math.sign(e.deltaY) * 2; dirty = true; return; }
   if (ask || palette || !inCanvas(...cell(e))) return;
   e.preventDefault();
+  if (e.ctrlKey || e.metaKey) { // ctrl + scroll, or a pinch on a trackpad
+    zt = (zt && Math.abs(zt / ZOOM - 1) < 0.5 ? zt : ZOOM) * Math.exp(Math.max(-0.08, Math.min(0.08, -e.deltaY * (e.deltaMode === 1 ? 0.02 : 0.002)))); zoomTo(zt, e.clientX, e.clientY); return;
+  }
   const k = e.deltaMode === 1 ? fs : 1, dx = (e.shiftKey ? e.deltaY : e.deltaX) * k, dy = (e.shiftKey ? 0 : e.deltaY) * k;
   wheel.x += dx / (fs * CW); wheel.y += dy / fs;
   const rx = Math.trunc(wheel.x), ry = Math.trunc(wheel.y);
   if (rx || ry) { wheel.x -= rx; wheel.y -= ry; view.x += rx; view.y += ry; dirty = true; changed(); }
 }, { passive: false });
-const wheel = { x: 0, y: 0 };
+const wheel = { x: 0, y: 0 }; let zt = 0;
 
 // ---------- keys ----------
+// the palette: arrows pick, Enter places, Escape closes (the search box is typed into the engine's own hidden field, which swallows Enter and Escape, so those are caught as the key comes up)
+addEventListener('keydown', e => {
+  if (!palette) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); palette.sel += e.key === 'ArrowDown' ? 1 : -1; dirty = true; }
+  else if (e.key === 'Tab') { e.preventDefault(); closePalette(); }
+});
+addEventListener('keyup', e => {
+  if (!palette) return;
+  if (e.key === 'Escape') closePalette();
+  else if (e.key === 'Enter') { const t = palList(palette)[palette.sel]; if (t) { if (T[t].one && nodes.some(n => n.type === t)) say('there is only one Page node'); else placeNew(t); } }
+});
 addEventListener('keydown', e => {
   if (edit || ask || typing(e)) return;
   const mod = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
   if (mod && key === 'z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); }
   else if (mod && key === 'y') { e.preventDefault(); doRedo(); }
+  else if (mod && (key === '=' || key === '+')) { e.preventDefault(); zoomStep(1); }
+  else if (mod && key === '-') { e.preventDefault(); zoomStep(-1); }
+  else if (mod && key === '0') { e.preventDefault(); zoomTo(1); }
   else if (mod && key === 'a') { e.preventDefault(); selN = new Set(nodes.map(n => n.id)); dirty = true; }
   else if (mod && key === 'd') { e.preventDefault(); duplicate(); }
   else if (mod || e.altKey) return;
@@ -1852,8 +2189,12 @@ addEventListener('keydown', e => {
     e.preventDefault();
     if (selW) { pushHist(); wires = wires.filter(w => w !== selW); selW = null; changed(); SFX.soft(); }
     else removeNodes(new Set(selN));
-  } else if (key === 'escape') { if (palette) closePalette(); else if (drag) { drag = null; grab = null; dirty = true; } else { selN = new Set(); selW = null; dirty = true; } }
+  } else if (key === 'c') { toggleCollapse(selN); }
+  else if (key === 'escape') { if (cm) closeCM(); else if (dd) closeDD(); else if (palette) closePalette(); else if (drag) { drag = null; grab = null; dirty = true; } else { selN = new Set(); selW = null; dirty = true; } }
   else if (key === 'tab') { e.preventDefault(); if (palette) closePalette(); else { const m = mouse && inCanvas(...mouse) ? mouse : [Math.floor(COLS / 2), Math.floor((CY0 + CY1) / 2)]; openPalette(...w2(...m)); } }
+  else if (key === '+' || key === '=') zoomStep(1);
+  else if (key === '-' || key === '_') zoomStep(-1);
+  else if (key === '0') zoomTo(1);
   else if (key === 'home' || key === 'f') { frameAll(); }
   else if (key.startsWith('arrow')) { e.preventDefault(); const s = e.shiftKey ? 12 : 4; view.x += key === 'arrowright' ? s : key === 'arrowleft' ? -s : 0; view.y += key === 'arrowdown' ? s : key === 'arrowup' ? -s : 0; dirty = true; changed(); }
 });
@@ -1861,7 +2202,7 @@ addEventListener('keydown', e => {
 // ===== START =====
 addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
 let fresh = true;
-try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; nodes = g.nodes.filter(n => T[n.type]); wires = g.wires.filter(w => byId(w.f[0]) && byId(w.t[0])); nextId = g.nextId || nodes.length + 1; view = g.view || view; } else demo(); } catch { demo(); }
+try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; nodes = g.nodes.filter(n => T[n.type]); wires = g.wires.filter(w => byId(w.f[0]) && byId(w.t[0])); nextId = g.nextId || nodes.length + 1; view = g.view || view; ZOOM = (g.view && g.view.z) || 1; } else demo(); } catch { demo(); }
 layout(); setColours(schemeObj(0), true); readURL(); syncURL();
 if (fresh) frameAll();
 paint();
@@ -1885,24 +2226,65 @@ const NAV = ['', () => {
   try { sessionStorage.setItem('themeReturn', location.href); } catch {}
   location.href = SPEC.theme + location.hash;
 }];
-const pageState = () => [], pageRead = () => {}, pageColours = () => {}, pageResize = () => {};
-const pageOwns = () => false, pageHit = () => false, pageLit = () => false, pageReset = () => {}, pagePoint = () => {}, pageDown = () => false, pageMove = () => {}, pageTap = () => {}, pageFrame = () => false;
+const pageColours = () => {}, pageResize = () => {}, pageTap = () => {};
+const LOGO = { x: 0, y: 0 }; let LOGO_AT = false, LAYER = 'normal', ABS = null, ABSB = 0;
+// <model3d> (swapped for the real model code when the page has a 3D Model node)
+const MODEL = { on: false };
+const m3dDraw = () => {}, pageState = () => [], pageRead = () => {}, pageOwns = () => false, pageHit = () => false, pageLit = () => false, pageReset = () => {}, pagePoint = () => {}, pageDown = () => false, pageMove = () => {}, pageFrame = () => false;
 const pageReadouts = () => [`page ${SPEC.title}`, ...Object.keys(V).slice(0, 4).map(k => `${k} ${V[k]}`)];
+// </model3d>
 
 // ---------- values: variables, and the little expressions the data nodes make ----------
-const V = {};
+const V = {}, RC = {}; // RC: random values, kept until the next click so a page does not flicker
 const asNum = v => typeof v === 'number' ? v : (v !== '' && v != null && isFinite(+v)) ? +v : NaN;
+const T_OPEN = Date.now();
+const mathop = (op, a, b) => {
+  const d = Math.PI / 180;
+  const r = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : op === '/' ? (b ? a / b : 0) : op === '%' ? (b ? a % b : 0) : op === 'min' ? Math.min(a, b) : op === 'max' ? Math.max(a, b) :
+    op === 'pow' ? Math.pow(a, b) : op === 'sin' ? Math.sin(a * d) * b : op === 'cos' ? Math.cos(a * d) * b : op === 'round' ? Math.round(a) : Math.floor(a);
+  return Math.round(r * 1e6) / 1e6;
+};
+// the window in cells, for Screen nodes: its middle, and the radii of a ring that fits it (the rows left under a ring of boxes decide how tall it can be)
+let WIDE = true;
+let SNAP = null; // taken when the page is laid out, from that layout's font size: the engine may then shrink the font a little, and the ring must not move
+const SCR = () => SNAP || scrNow();
+const scrNow = () => {
+  const mx = COLS / 2, tall = Math.floor(innerHeight / fs + 0.01);
+  let ry = Math.max(20, Math.min(26, Math.floor((tall - 23) / 2)));
+  const rx = Math.min(Math.round(ry / CW), mx - 9); ry = Math.min(ry, rx * CW);
+  return { cols: COLS, rows: ROWS, cx: mx, cy: Math.ceil(Math.max(ry + 8, Math.floor(tall / 2) - 4)), rx, ry, wide: WIDE ? 1 : 0 };
+};
+const rndv = x => { const a = asNum(ev(x.rnd[0])) || 0, b = asNum(ev(x.rnd[1])) || 0, lo = Math.min(a, b), hi = Math.max(a, b); return lo + Math.floor(Math.random() * (hi - lo + 1)); };
 const asVal = v => { const n = asNum(v); return isNaN(n) ? v : n; };
+// vectors are written "x,y": Make and Break Vector 2D, and Vector Math, read and write that
+const vparse = s => { const p = String(s ?? '').split(',').map(Number); return [p[0] || 0, p[1] || 0]; };
+const vfmt = (x, y) => (Math.round(x * 1e6) / 1e6) + ',' + (Math.round(y * 1e6) / 1e6);
+const coerceT = (t, v) => t === 'integer' ? Math.round(asNum(v) || 0) : t === 'float' ? (asNum(v) || 0) : t === 'boolean' ? ((v === true || String(v).toLowerCase() === 'true' || (asNum(v) || 0) !== 0) ? 1 : 0) : t === 'vector2' ? vfmt(...vparse(v)) : asVal(v);
 function ev(x) {
   if (x == null) return '';
+  if ('mk2' in x) return vfmt(asNum(ev(x.mk2[0])) || 0, asNum(ev(x.mk2[1])) || 0);
+  if ('br2' in x) return vparse(ev(x.br2[0]))[x.br2[1] === 'x' ? 0 : 1];
+  if ('vm' in x) {
+    const [a, b] = x.vm, op = x.vm[2], A = vparse(ev(a)), k = asNum(ev(b)) || 0, B = vparse(ev(b));
+    return op === 'add' ? vfmt(A[0] + B[0], A[1] + B[1]) : op === 'subtract' ? vfmt(A[0] - B[0], A[1] - B[1]) : op === 'scale' ? vfmt(A[0] * k, A[1] * k) : op === 'divide' ? (k ? vfmt(A[0] / k, A[1] / k) : vfmt(0, 0))
+      : op === 'length' ? Math.round(Math.hypot(...A) * 1e6) / 1e6 : op === 'dot' ? Math.round((A[0] * B[0] + A[1] * B[1]) * 1e6) / 1e6 : op === 'distance' ? Math.round(Math.hypot(A[0] - B[0], A[1] - B[1]) * 1e6) / 1e6
+      : (() => { const l = Math.hypot(...A); return l ? vfmt(A[0] / l, A[1] / l) : vfmt(0, 0); })();
+  }
   if ('lit' in x) return x.lit;
   if ('var' in x) return x.var in V ? V[x.var] : 0;
   if ('join' in x) return x.join.map(ev).join('');
-  if ('rnd' in x) { const a = asNum(ev(x.rnd[0])) || 0, b = asNum(ev(x.rnd[1])) || 0, lo = Math.min(a, b), hi = Math.max(a, b); return lo + Math.floor(Math.random() * (hi - lo + 1)); }
-  if ('math' in x) {
-    const a = asNum(ev(x.math[0])) || 0, b = asNum(ev(x.math[1])) || 0, op = x.math[2];
-    const r = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : op === '/' ? (b ? a / b : 0) : (b ? a % b : 0);
-    return Math.round(r * 1e6) / 1e6;
+  if ('clock' in x) { const d = new Date(), p2 = n => String(n).padStart(2, '0'), t = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), dt = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); return x.clock === 'time' ? t : x.clock === 'date' ? dt : x.clock === 'date time' ? dt + ' ' + t : Math.floor((Date.now() - T_OPEN) / 1000); }
+  if ('idx' in x) return LOOP[x.idx] ?? 0;
+  if ('li' in x) { const L = String(x.li[0]).split('\\n'), i = Math.floor(asNum(ev(x.li[1])) || 0); return L[((i % L.length) + L.length) % L.length] ?? ''; }
+  if ('sel' in x) return cmp(ev(x.sel[0]), x.sel[1], ev(x.sel[2])) ? ev(x.sel[3]) : ev(x.sel[4]);
+  if ('tx' in x) { const t = String(ev(x.tx[0])), o = x.tx[1]; return o === 'upper' ? t.toUpperCase() : o === 'lower' ? t.toLowerCase() : o === 'length' ? t.length : o === 'trim' ? t.trim() : o === 'reverse' ? [...t].reverse().join('') : t.trim().split(/\s+/)[0] || ''; }
+  if ('pick' in x) return (RC[x.id + JSON.stringify(LOOP)] ??= x.pick[Math.floor(Math.random() * x.pick.length)] ?? '');
+  if ('rnd' in x) return (RC[x.id + JSON.stringify(LOOP)] ??= rndv(x)); if (0) { const a = asNum(ev(x.rnd[0])) || 0, b = asNum(ev(x.rnd[1])) || 0, lo = Math.min(a, b), hi = Math.max(a, b); return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+  if ('math' in x) return mathop(x.math[2], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0);
+  if ('scr' in x) return SCR()[x.scr] ?? 0;
+  if ('pol' in x) {
+    const [an, rx, ry, cx, cy] = x.pol.map(q => asNum(ev(q)) || 0), t = an * Math.PI / 180;
+    return x.o === 'x' ? cx + rx * Math.cos(t) : cy + ry * Math.sin(t);
   }
   return '';
 }
@@ -1914,13 +2296,17 @@ const cmp = (a, op, b) => {
 };
 
 // ---------- events: a list of steps, run in order ----------
-function run(steps) {
-  for (const s of steps || []) {
-    if (s.do === 'set') {
-      const v = ev(s.value);
-      if (s.op === 'add') V[s.name] = (asNum(V[s.name]) || 0) + (asNum(v) || 0);
+function run(steps, keep) {
+  if (!keep) for (const k in RC) delete RC[k]; // a click rolls the dice again
+  for (let i = 0; i < (steps || []).length; i++) {
+    const s = steps[i];
+    if (s.do === 'delay') { setTimeout(() => { run(steps.slice(i + 1), true); relayout(); }, s.ms); return; }
+    if (s.do === 'preset') { const [f, t, l] = EXTRA[s.n]; FILL = f; VT = t; VL = l; applyVary(); setColours(schemeObj(s.n), true); lines = []; dirty = true; }
+    else if (s.do === 'set') {
+      const v = ev(s.value), ty = (SPEC.vars && SPEC.vars[s.name] || {}).t || 'text';
+      if (s.op === 'add') V[s.name] = ty === 'vector2' ? vfmt(vparse(V[s.name])[0] + vparse(v)[0], vparse(V[s.name])[1] + vparse(v)[1]) : coerceT(ty === 'text' ? 'float' : ty, (asNum(V[s.name]) || 0) + (asNum(v) || 0));
       else if (s.op === 'toggle') V[s.name] = V[s.name] ? 0 : 1;
-      else V[s.name] = asVal(v);
+      else V[s.name] = coerceT(ty, v);
     } else if (s.do === 'link') {
       const url = String(ev(s.url)); SFX.select();
       if (s.tab) window.open(url, '_blank', 'noopener');
@@ -1929,7 +2315,7 @@ function run(steps) {
       openPopup(String(ev(s.q)).slice(0, 60), [['yes', () => { run(s.yes); relayout(); }], ['no', () => { run(s.no); relayout(); }]]);
       return; // the answer carries on from here
     } else if (s.do === 'if') {
-      run(cmp(ev(s.l), s.op, ev(s.r)) ? s.yes : s.no);
+      run(cmp(ev(s.l), s.op, ev(s.r)) ? s.yes : s.no, true);
     } else if (s.do === 'sound') toggleSound();
     else if (s.do === 'copy') copyString(String(ev(s.text)).replace(/\\n/g, '\n'));
   }
@@ -1952,32 +2338,68 @@ const wrapText = (s, W) => {
 };
 let CW_ = 60, X0 = 0; // content width and left edge, in cells
 const GAP = () => Math.max(0, SPEC.gap | 0);
+const headText = n => str(n.text);
+const listItems = n => String(n.items).split('\\n').filter(Boolean);
+const shown = n => cmp(ev(n.l), n.op, ev(n.r));
+const alignX = (al, x, W, w) => { const a = al === 'page' ? SPEC.align : al; return a === 'center' ? x + Math.floor((W - w) / 2) : a === 'right' ? x + W - w : x; };
+const LOOP = {}, LOOPN = {}; // Repeat nodes: where each loop is now, and how long it is
+const ANCH = { 'top-left': [0, 0], top: [0.5, 0], 'top-right': [1, 0], left: [0, 0.5], centre: [0.5, 0.5], right: [1, 0.5], 'bottom-left': [0, 1], bottom: [0.5, 1], 'bottom-right': [1, 1] };
+const origin = f => f === 'window' ? [0, 0] : f === 'centre' ? [SCR().cx, SCR().cy] : [X0, top0];
+// run fn with every loop moved on one step (wrapping), to read "the next copy" of a Repeat
+function withNext(fn) { const s = { ...LOOP }; for (const k in LOOP) LOOP[k] = (LOOP[k] + 1) % (LOOPN[k] || 1); try { return fn(); } finally { Object.assign(LOOP, s); } }
+const bindLoop = f => { const s = { ...LOOP }; return (...a) => { const o = { ...LOOP }; Object.assign(LOOP, s); try { return f(...a); } finally { for (const k in LOOP) delete LOOP[k]; Object.assign(LOOP, o); } }; };
+// an element placed at an exact spot: out of the flow, takes no room
+function placeAbs(n, go) {
+  const a = n.abs, [ox, oy] = origin(a.from), [fx, fy] = ANCH[a.anchor] || [0, 0];
+  let w, h;
+  if (n.t === 'card') [w, h] = [12, 7]; else if (n.t === 'model') [w, h] = [44, 26]; else if (n.t === 'line') [w, h] = [0, 0];
+  else { w = Math.max(1, nat({ ...n, abs: null }, CW_)); const o = ABS; ABS = n; h = lay(n, 0, 0, w, false)[1]; ABS = o; }
+  const px = Math.round(ox + (asNum(ev(a.x)) || 0) - fx * w), py = Math.round(oy + (asNum(ev(a.y)) || 0) - fy * h);
+  ABSB = Math.max(ABSB, py + h);
+  const o = ABS; ABS = n; lay(n, px, py, w, go); ABS = o;
+  return [0, 0];
+}
+let editNode = null; // the Text Input being typed into
 // the natural width of an element: what it would take if nothing limited it
 function nat(n, W) {
   if (n.t === 'text') return Math.min(W, Math.max(0, ...str(n.text).split('\n').map(l => l.length)));
   if (n.t === 'button') return str(n.label).length + 4;
   if (n.t === 'slider') return n.label.length + 1 + 20 + 5;
   if (n.t === 'box') return n.w > 0 ? Math.min(W, n.w) : Math.min(W, Math.max(n.title.length + 6, ...(n.kids.length ? n.kids.map(k => nat(k, W - 4) + 4) : [8])));
+  if (n.t === 'heading') return Math.min(W, headText(n).length + (n.style === 'brackets' ? 12 : 0));
+  if (n.t === 'linktext') return Math.min(W, str(n.text).length + (n.br ? 4 : 0));
+  if (n.t === 'check') return Math.min(W, n.label.length + 4);
+  if (n.t === 'input') return Math.min(W, n.label.length + 1 + n.w + 2);
+  if (n.t === 'progress') return Math.min(W, (n.label ? n.label.length + 1 : 0) + n.w + 7);
+  if (n.t === 'list') return Math.min(W, Math.max(0, ...listItems(n).map(l => l.length + 2)));
+  if (n.t === 'art') return Math.min(W, Math.max(0, ...str({ lit: n.art }).split('\n').map(l => l.length)));
+  if (n.t === 'at' || n.abs && ABS !== n) return 0;
+  if (n.t === 'card') return 12;
+  if (n.t === 'model') return 44;
+  if (n.t === 'line') return 0;
+  if (n.t === 'showif') return shown(n) ? Math.min(W, Math.max(0, ...n.kids.map(k => nat(k, W)))) : 0;
   if (n.t === 'row') return Math.min(W, n.kids.reduce((a, k) => a + nat(k, W) + (a ? n.gap : 0), 0));
   return W; // rules and spacers fill the line
 }
 // returns [width, height]; draws too when `go` is set
 function lay(n, x, y, W, go) {
+  if (n.abs && ABS !== n) return placeAbs(n, go);
+  const mine = go && (n.layer || 'normal') === LAYER;
   if (n.t === 'space') return [W, Math.max(0, n.rows | 0)];
-  if (n.t === 'rule') { if (go) put(x, y, (n.ch || '─').repeat(W).slice(0, W), 'd'); return [W, 1]; }
+  if (n.t === 'rule') { if (mine) put(x, y, (n.ch || '─').repeat(W).slice(0, W), 'd'); return [W, 1]; }
   if (n.t === 'text') {
     const lines = wrapText(str(n.text), W), w = Math.max(...lines.map(l => l.length)), al = n.align === 'page' ? SPEC.align : n.align;
-    if (go) lines.forEach((l, i) => put(x + (al === 'center' ? Math.floor((W - l.length) / 2) : al === 'right' ? W - l.length : 0), y + i, l, TONE[n.tone] || ''));
+    if (mine) lines.forEach((l, i) => put(x + (al === 'center' ? Math.floor((W - l.length) / 2) : al === 'right' ? W - l.length : 0), y + i, l, TONE[n.tone] || ''));
     return [w, lines.length];
   }
   if (n.t === 'button') {
     const label = `[ ${str(n.label)} ]`, bx = SPEC.align === 'center' && W < 1e4 ? x + Math.floor((W - label.length) / 2) : x;
-    if (go) button(bx, y, label, { tap: () => { SFX.select(); run(n.run); relayout(); } });
+    if (mine) button(bx, y, label, { tap: bindLoop(() => { SFX.select(); run(n.run); relayout(); }) });
     return [label.length, 1];
   }
   if (n.t === 'slider') {
     const val = asNum(V[n.name]) || 0, span = n.max - n.min || 1;
-    if (go) slider({
+    if (mine) slider({
       x, y, label: n.label, labelW: n.label.length + 1, n: 20, frac: (val - n.min) / span, display: Math.round(val),
       track: t => mixHex(U.bg, U.acc, t), set: f => { V[n.name] = Math.round(n.min + f * span); },
       step: d => { V[n.name] = Math.max(n.min, Math.min(n.max, (asNum(V[n.name]) || 0) + d)); }
@@ -1986,9 +2408,113 @@ function lay(n, x, y, W, go) {
   }
   if (n.t === 'box') {
     const w = nat(n, W), inner = stack(n.kids, x + 2, y + 1, w - 4, false), h = inner + 2;
-    if (go) { box({ x, y, w, h }, n.title); stack(n.kids, x + 2, y + 1, w - 4, true); }
+    if (mine) box({ x, y, w, h }, n.title);
+    if (go) stack(n.kids, x + 2, y + 1, w - 4, true);
     return [w, h];
   }
+  if (n.t === 'heading') {
+    const t = headText(n), st = n.style;
+    if (st === 'brackets') { const l = '<<<  ' + t + '  >>>'; if (mine) put(alignX(n.align, x, W, l.length), y, l, 'w'); return [l.length, 1]; }
+    if (st === 'slashes') { if (mine) { const hx = alignX(n.align, x, W, t.length + 3); put(hx, y, '// ', 'r'); put(hx + 3, y, t.toUpperCase(), 'w'); put(x, y + 1, '-'.repeat(W), 'k'); } return [t.length + 3, 2]; }
+    if (mine) { const hx = alignX(n.align, x, W, t.length); put(hx, y, t, 'w'); put(hx, y + 1, '─'.repeat(t.length), 'd'); }
+    return [t.length, 2];
+  }
+  if (n.t === 'linktext') {
+    const t = (n.br ? '[ ' : '') + str(n.text) + (n.br ? ' ]' : '');
+    if (mine) { const on = region(x, y, t.length, 1, { tap: bindLoop(() => { SFX.select(); run(n.run); relayout(); }) }).hot; put(x, y, t, (on ? 'hv' : 'd') + ' bt'); }
+    return [t.length, 1];
+  }
+  if (n.t === 'check') {
+    const t = (V[n.name] ? '[x] ' : '[ ] ') + n.label;
+    if (mine) { const on = region(x, y, t.length, 1, { tap: bindLoop(() => { SFX.select(); V[n.name] = V[n.name] ? 0 : 1; run(n.run, true); relayout(); }) }).hot; put(x, y, t, on ? 'hv' : ''); }
+    return [t.length, 1];
+  }
+  if (n.t === 'input') {
+    const live = edit && editNode === n, v = String(V[n.name] ?? ''), room = n.w;
+    if (mine) {
+      const lx = n.label ? n.label.length + 1 : 0;
+      if (n.label) put(x, y, n.label, 'd');
+      const inner = live ? v.slice(-(room - 1)) + (Math.floor(performance.now() / 500) % 2 ? '|' : ' ') : v.slice(0, room);
+      const on = region(x + lx, y, room + 2, 1, { keeps: true, tap: () => {
+        editNode = n; startEdit('field', { filter: t => t.replace(/[\r\n]/g, '').slice(0, 200), change: t => { V[n.name] = t; run(n.run, true); } });
+        kb.value = buf = v; dirty = true;
+      } }).hot;
+      put(x + lx, y, '[' + inner.padEnd(room) + ']', live || on ? 'hv' : '');
+    }
+    return [n.label.length + 1 + room + 2, 1];
+  }
+  if (n.t === 'progress') {
+    const val = Math.max(0, Math.min(n.max, asNum(ev(n.value)) || 0)), fill = Math.round(val / n.max * n.w), lx = n.label ? n.label.length + 1 : 0;
+    if (mine) {
+      if (n.label) put(x, y, n.label, 'd');
+      for (let k = 0; k < n.w; k++) put(x + lx + k, y, k < fill ? '█' : '.', k < fill ? 'l' : 'bg');
+      put(x + lx + n.w + 1, y, Math.round(val / n.max * 100) + '%', 'd');
+    }
+    return [lx + n.w + 6, 1];
+  }
+  if (n.t === 'list') {
+    let r = 0;
+    for (const item of listItems(n)) for (const [i, l] of wrapText(item, Math.max(4, W - 2)).entries()) { if (mine) put(x + (i ? 2 : 0), y + r, (i ? '' : n.mark.slice(0, 1) + ' ') + l, TONE[n.tone] || ''); r++; }
+    return [nat(n, W), r];
+  }
+  if (n.t === 'art') {
+    const rows = str({ lit: n.art }).split('\n'), w = Math.max(0, ...rows.map(l => l.length));
+    if (mine) rows.forEach((l, i) => put(alignX(n.align, x, W, w), y + i, l, (TONE[n.tone] || '') + ' ic'));
+    return [w, rows.length];
+  }
+  if (n.t === 'at') { // out of the flow: drawn at an exact spot, takes no room
+    if (go) {
+      const [ox, oy] = origin(n.from), w = Math.max(1, ...n.kids.map(k => nat(k, CW_))), h = stack(n.kids, 0, 0, w, false), [fx, fy] = ANCH[n.anchor] || [0, 0];
+      stack(n.kids, Math.round(ox + (asNum(ev(n.x)) || 0) - fx * w), Math.round(oy + (asNum(ev(n.y)) || 0) - fy * h), w, true);
+    }
+    return [0, 0];
+  }
+  if (n.t === 'card') { // a 12 x 7 box with its name set into the top and bottom edges
+    const name = String(ev(n.name)).slice(0, 10), top = String(n.top).slice(0, 10), link = String(ev(n.link)), art = n.art.map(a => String(ev(a)));
+    if (mine) {
+      const on = region(x, y, 12, 7, { tap: () => { if (link) { SFX.select(); setTimeout(() => location.href = link, muted ? 0 : 140); } } }).hot;
+      if (on && !n._hot) SFX.hover(); n._hot = on;
+      const e = edges(), rule = (t, a, b) => { const l = Math.floor((10 - t.length) / 2); return a + e.h.repeat(l) + t + e.h.repeat(10 - t.length - l) + b; };
+      const left = t => 1 + Math.floor((10 - t.length) / 2);
+      for (let rw = 0; rw < 7; rw++) {
+        const end = rw === 0 || rw === 6;
+        put(x, y + rw, end ? (rw ? rule(name, e.bl, e.br) : rule(top, e.tl, e.tr)) : e.v + ' '.repeat(10) + e.v, (on ? 'hv' : 'g') + ' an br');
+        if (end) {
+          const t = rw ? name : top, ca = rw ? e.bl : e.tl, cb = rw ? e.br : e.tr;
+          if (!on) { put(x, y + rw, ca, 'g an br'); put(x + 11, y + rw, cb, 'g an br'); }
+          put(x + left(t), y + rw, t, (on ? 'hv' : 'w') + ' an t'); // t marks box text, which selects in red
+        }
+      }
+      const aw = Math.max(0, ...art.map(a => a.length));
+      art.forEach((a, k) => put(x + Math.floor((12 - aw) / 2), y + 2 + k, a.padEnd(aw), (on ? 'hw' : 'l') + ' an ic'));
+    }
+    return [12, 7];
+  }
+  if (n.t === 'line') { // dashes joining two points; with `next` it joins each copy in a Repeat to the following one
+    let a = [ev(n.x1), ev(n.y1)].map(v => asNum(v) || 0), b = [ev(n.x2), ev(n.y2)].map(v => asNum(v) || 0);
+    if (n.next) b = withNext(() => [ev(n.x1), ev(n.y1)].map(v => asNum(v) || 0));
+    if (n.snap === 'card centres') { const sn = p => [Math.round(p[0] - 6) + 5.5, Math.round(p[1] - 3.5) + 3]; a = sn(a); b = sn(b); }
+    const [ox, oy] = origin(n.from);
+    if (mine) {
+      const dx = b[0] - a[0], dy = b[1] - a[1], deg = (Math.atan2(dy, dx * CW) * 180 / Math.PI + 180) % 180;
+      const ch = n.step === 1 ? (deg < 22 || deg > 158 ? '-' : deg < 68 ? '\\' : deg < 112 ? '|' : '/') : (deg < 22 || deg > 158 ? '-' : deg < 68 ? '\\' : deg < 112 ? '|' : '/'), len = Math.max(Math.abs(dx), Math.abs(dy)) || 1;
+      for (let k = 0; k <= len; k += n.step || 2) put(Math.round(ox + a[0] + dx * k / len), Math.round(oy + a[1] + dy * k / len), ch, 'ln br');
+    }
+    return [0, 0];
+  }
+  if (n.t === 'model') { // the spinning wireframe: 44 x 26 cells
+    LOGO.x = x; LOGO.y = y; LOGO_AT = true;
+    if (mine) m3dDraw();
+    return [44, 26];
+  }
+  if (n.t === 'repeat') {
+    const cnt = Math.max(0, Math.min(500, Math.floor(asNum(ev(n.n)) || 0))); let h = 0, any = false;
+    LOOPN[n.id] = cnt;
+    for (let i = 0; i < cnt; i++) { LOOP[n.id] = i; const hh = stack(n.kids, x, y + h + (any ? GAP() : 0), W, go); if (hh > 0) { h += (any ? GAP() : 0) + hh; any = true; } }
+    delete LOOP[n.id]; delete LOOPN[n.id];
+    return [W, h];
+  }
+  if (n.t === 'showif') return shown(n) ? [W, stack(n.kids, x, y, W, go)] : [0, 0];
   if (n.t === 'row') {
     let cx = x, cy = y, rowH = 0, total = 0;
     for (const k of n.kids) {
@@ -2002,27 +2528,34 @@ function lay(n, x, y, W, go) {
 }
 function stack(kids, x, y, W, go) {
   let cy = y;
-  kids.forEach((k, i) => { const [, h] = lay(k, x, cy, W, go); cy += h + (i < kids.length - 1 ? GAP() : 0); });
+  let any = false;
+  kids.forEach(k => { const [, h] = lay(k, x, cy + (any ? GAP() : 0), W, go); if (h > 0 || k.t === 'space') { cy += (any ? GAP() : 0) + h; any = true; } });
   return cy - y;
 }
 
 let top0 = 6;
 function pageLayout(vw) {
-  const wide = vw >= 620;
-  fs = wide ? Math.max(8, Math.min(14, vw / (84 * CW))) : Math.min(14, vw / (44 * CW));
+  const fit = SPEC.fit === 'window';
+  WIDE = vw >= (SPEC.wideAt || 620);
+  const gw = fit ? (WIDE ? SPEC.gw : SPEC.ngw) : (WIDE ? 84 : 44), gh = fit ? (WIDE ? SPEC.gh : SPEC.ngh) : 0, mf = fit ? SPEC.maxfont : 14;
+  fs = WIDE ? Math.max(8, Math.min(mf, vw / (gw * CW), fit ? innerHeight / gh : 1e9)) : Math.min(mf, vw / (gw * CW));
   fs = Math.floor(fs * 10) / 10;
-  COLS = Math.max(wide ? 84 : 44, Math.ceil(vw / (fs * CW))); COLS += COLS % 2;
+  COLS = Math.max(gw, Math.ceil(vw / (fs * CW))); COLS += COLS % 2;
   const seen = Math.floor(vw / (fs * CW)), tall = Math.floor(innerHeight / fs + 0.01);
   CW_ = Math.max(10, Math.min(SPEC.width | 0 || 60, seen - 4));
   X0 = Math.floor((seen - CW_) / 2);
   top0 = X0 >= 26 ? 6 : 10; // the faint readouts sit in the corners: on a narrow window the content starts below them
-  pad = 0;
-  ROWS = Math.max(tall, top0 + stack(SPEC.kids, X0, top0, CW_, false) + 17);
+  pad = 0; ROWS = tall; ABSB = 0; LOGO_AT = false; SNAP = null; SNAP = scrNow(); SNAP.rows = ROWS;
+  const m = SPEC.margin ?? 17, flow = stack(SPEC.kids, X0, top0, CW_, false);
+  ROWS = Math.max(tall, fit && !WIDE ? SPEC.ngh : 0, (flow ? top0 + flow + m : 0), ABSB ? ABSB + m : 0);
+  if (fit && !WIDE) pad = Math.floor((ROWS - SPEC.ngh) / 2); // a narrow window: the page sits in the middle of the height
+  ABSB = 0; stack(SPEC.kids, X0, top0, CW_, false); // measured again, now the rows are known (Screen nodes can read them)
 }
 function pageDraw() {
-  mid(1, SPEC.title, 'w');
+  const hd = SPEC.head || 'title';
+  if (hd !== 'none') mid(1, hd === 'brand' ? SPEC.brand : SPEC.title, 'w');
   if (SPEC.sub) mid(2, SPEC.sub, 'r');
-  stack(SPEC.kids, X0, top0, CW_, true);
+  for (const L of SPEC.layers || ['normal']) { LAYER = L; stack(SPEC.kids, X0, top0, CW_, true); }
 }
 
 // ===== START =====
@@ -2033,24 +2566,26 @@ function pageDraw() {
   if (!location.hash && SPEC.hash) { try { history.replaceState(null, '', SPEC.hash); } catch {} }
 }
 addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
+for (const k in SPEC.vars || {}) V[k] = coerceT(SPEC.vars[k].t, SPEC.vars[k].d); // declared variables start at their defaults
 run(SPEC.load);
+(SPEC.timers || []).forEach(t => setInterval(() => { if (!frozen) { run(t.run); relayout(); } }, t.secs * 1000));
+addEventListener('keydown', () => { if (!edit) editNode = null; }, true);
 layout(); readURL(); syncURL(); paint();
 let prev = performance.now(), drawn = prev;
 function frame(now) {
   requestAnimationFrame(frame);
+  const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now;
   if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
-  const busy = pageFrame(0, now);
+  const busy = pageFrame(dt, now);
   if (dirty || busy || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
 }
 requestAnimationFrame(frame);
 </script>
-<script type="text/plain" id="tpl-home">
-// ===== PAGE =====
-let cards, logoAt, spin = 0, hover = -1, logoLit = false, w = [0, 0, 0];
-const TXT = __TXT__;
-// name, link ('' until the page exists), 5-line logo
-const D = __D__;
-
+<script type="text/plain" id="m3d">
+// ===== the 3D Model node: a wireframe you can grab and fling, ported from the home page =====
+const MODEL = SPEC.model ? { on: true, ...SPEC.model } : { on: false };
+const logoAt = LOGO; let spin = 0, hover = -1, logoLit = false, w = [0, 0, 0];
+const boxAt = () => -1, OVERSTEER_K = 25, OVERSTEER_ZETA = 0.38; // spring stiffness, and damping (1 = no overshoot, lower swings further)
 // orientation is a quaternion [w, x, y, z]; turns are rotation vectors (axis * angle) in screen space
 const qmul = ([a, b, c, d], [e, f, g, h]) => [a*e - b*f - c*g - d*h, a*f + b*e + c*h - d*g, a*g - b*h + c*e + d*f, a*h + b*g - c*f + d*e];
 const qexp = ([x, y, z]) => {
@@ -2084,16 +2619,16 @@ const within = (poly, x, y) => {
 };
 // a random greenyellow for each spoke, picked once per visit, never the same as its neighbour
 const SHADES = [];
-for (let i = 0; i < 28; i++) {
+for (let i = 0; i < MODEL.spokes; i++) {
   let c;
-  do c = 'y' + Math.floor(Math.random() * 6); while (c === SHADES[i - 1] || (i === 27 && c === SHADES[0]));
+  do c = 'y' + Math.floor(Math.random() * 6); while (c === SHADES[i - 1] || (i === MODEL.spokes - 1 && c === SHADES[0]));
   SHADES.push(c);
 }
 // triple click or tap swaps the spokes for this emblem and back
 // the coin's mark as [x, y] points, traced in image pixels: centre (927, 521), rim radius 418
 const coin = pts => pts.map(([x, y]) => [(x - 927) * 12.5 / 418, (y - 521) * 12.5 / 418]);
 const EMBLEM = coin([[560, 690], [860, 270], [885, 248], [975, 248], [1000, 270], [1292, 682], [1135, 682], [935, 392], [902, 418], [1095, 685], [932, 685], [830, 535], [718, 690]]);
-let emblem = false;
+let emblem = MODEL.kind === 'coin';
 function setEmblem(v) { emblem = v; dirty = true; syncURL(); }
 function logo() {
   const tick = Math.floor(performance.now() / 45); // one clock reading per frame
@@ -2120,6 +2655,12 @@ function logo() {
       if (!(z[k] > d)) { z[k] = d; put(logoAt.x + x, logoAt.y + y, ch, colour + ' an ic'); }
     }
   };
+  if (MODEL.wire) { // any other model: a wireframe of points and edges, turned by the same orientation
+    const p3 = ([x, y, z]) => { const [side, up, d] = M.map(m => m[0] * x + m[1] * y + m[2] * z), k = 60 / (60 - d); return [W / 2 + side * k / CW, H / 2 + up * k, d]; };
+    const pts = MODEL.wire.points.map(p3);
+    for (const [a, b] of MODEL.wire.edges) line(pts[a], pts[b], logoLit ? 'w' : pts[a][2] + pts[b][2] > 0 ? 'l' : 'g');
+    return;
+  }
   for (let i = 0; i < 84; i++) {
     const a = i / 84 * TAU, b = (i + 1) / 84 * TAU;
     const near = emblem && !front ? -f : f;
@@ -2130,10 +2671,10 @@ function logo() {
   const outer = outline(R + 0.5);
   // dithered echo rings set back behind the logo: [radius, depth, colour]
   // they thin out as the spin nears shimmer speed
-  for (const [r, depth, c] of emblem ? [] : [[7, -7, 'f1'], [4.8, -14, 'f2'], [2.8, -21, 'f3']])
+  for (const [r, depth, c] of emblem || !MODEL.echo ? [] : [[7, -7, 'f1'], [4.8, -14, 'f2'], [2.8, -21, 'f3']])
     for (let i = 0; i < 56; i++) line(project(r, i / 56 * TAU, depth), project(r, (i + 1) / 56 * TAU, depth), logoLit ? c.replace('f', 'h') : c, true);
   if (!emblem) {
-    for (let i = 0; i < 28; i++) { const a = i / 28 * TAU + spin; line(project(8, a, f), project(11.3, a, f), logoLit ? 'w' : SHADES[i]); }
+    for (let i = 0; i < MODEL.spokes; i++) { const a = i / MODEL.spokes * TAU + spin; line(project(8, a, f), project(11.3, a, f), logoLit ? 'w' : SHADES[i]); }
   } else {
     const side = front ? 1 : -1, relief = side * Math.abs(M[2][2]);
     const at = ([x, y], depth) => project(Math.hypot(x, y), Math.atan2(y, side * x), depth);
@@ -2150,34 +2691,6 @@ function logo() {
     path(EMBLEM, (f + 2) * relief, logoLit ? 'lit' : 'au1');
   }
 }
-// lines joining each box to the next; the boxes are drawn on top, so only the gaps show
-function links() {
-  cards.forEach((a, i) => {
-    const b = cards[(i + 1) % cards.length], dx = b.x - a.x, dy = b.y - a.y;
-    const deg = (Math.atan2(dy, dx * CW) * 180 / Math.PI + 180) % 180;
-    const ch = deg < 22 || deg > 158 ? '-' : deg < 68 ? '\\' : deg < 112 ? '|' : '/';
-    const n = Math.max(Math.abs(dx), Math.abs(dy));
-    for (let k = 0; k <= n; k += 2) put(Math.round(a.x + 5.5 + dx * k / n), Math.round(a.y + 3 + dy * k / n), ch, 'ln br');
-  });
-}
-// a 12 x 7 box with its name set into the top and bottom edges
-function card(i) {
-  const [name, , art] = D[i], { x, y } = cards[i], lit = i === hover;
-  const e = edges(), rule = (t, a, b) => { const l = Math.floor((10 - t.length) / 2); return a + e.h.repeat(l) + t + e.h.repeat(10 - t.length - l) + b; };
-  const TOP = TXT.top, left = t => 1 + Math.floor((10 - t.length) / 2);
-  for (let r = 0; r < 7; r++) {
-    const end = r === 0 || r === 6;
-    put(x, y + r, end ? (r ? rule(name, e.bl, e.br) : rule(TOP, e.tl, e.tr)) : e.v + ' '.repeat(10) + e.v, (lit ? 'hv' : 'g') + ' an br');
-    if (end) {
-      const t = r ? name : TOP, ca = r ? e.bl : e.tl, cb = r ? e.br : e.tr;
-      if (!lit) { put(x, y + r, ca, 'g an br'); put(x + 11, y + r, cb, 'g an br'); }
-      put(x + left(t), y + r, t, (lit ? 'hv' : 'w') + ' an t'); // t marks box text, which selects in red
-    }
-  }
-  const aw = Math.max(...art.map(a => a.length));
-  art.forEach((a, k) => put(x + Math.floor((12 - aw) / 2), y + 2 + k, a.padEnd(aw), (lit ? 'hw' : 'l') + ' an ic'));
-}
-
 // turn the ring to face a point on screen
 let aimYaw = 0, aimPitch = 0;
 function aim(e) {
@@ -2255,75 +2768,8 @@ function release(e) {
 addEventListener('pointerup', release);
 addEventListener('pointercancel', release);
 
-// ===== the home page's side of the engine =====
-const boxAt = (x, y) => cards.findIndex(c => x >= c.x && x < c.x + 12 && y >= c.y && y < c.y + 7);
-const onLogo = (x, y) => Math.hypot((x + 0.5 - logoAt.x - 22) * CW, y + 0.5 - logoAt.y - 13) <= 13.5;
-const OVERSTEER_K = 25, OVERSTEER_ZETA = 0.38; // spring stiffness, and damping (1 = no overshoot, lower swings further)
-const NAV = ['', () => openEditor()]; // shift+t opens the editor; there is no button for it
-PAGE_KEYS = ['logo'];
-const pageState = () => ['logo:' + (emblem ? 'emblem' : 'spokes')];
-const pageRead = kv => { if (kv.logo) emblem = kv.logo === 'emblem'; };
-const pageColours = () => {};
-const pageResize = () => {};
-const pageReset = () => { hover = -1; logoLit = false; };
-const pageReadouts = () => [`speed ${speed.toFixed(1)} rad/s`, `quat ${q[0].toFixed(2)} ${q[1].toFixed(2)}`, `     ${q[2].toFixed(2)} ${q[3].toFixed(2)}`];
-const pageOwns = (x, y) => onLogo(x, y) && boxAt(x, y) < 0;
-const pageHit = (x, y) => boxAt(x, y) >= 0 || onLogo(x, y);
-const pageLit = () => hover >= 0 || logoLit;
-// shift+t: open theme.html, which remembers this address, state and all, to come back to
-function openEditor() {
-  syncURL(); flushURL();
-  try { sessionStorage.setItem('themeReturn', location.href); } catch {}
-  location.href = TXT.theme + location.hash;
-}
-function pageLayout(vw) {
-  // the text fills the whole window: every blank area is real spaces
-  const ring = vw >= 620;
-  fs = ring ? Math.max(8, Math.min(14, vw / (84 * CW), innerHeight / 68)) : Math.min(14, vw / (44 * CW));
-  fs = Math.floor(fs * 10) / 10; // round down so rounding never adds a scrollbar
-  COLS = Math.max(ring ? 84 : 44, Math.ceil(vw / (fs * CW)));
-  COLS += COLS % 2;
-  const tall = Math.floor(innerHeight / fs + 0.01), mx = COLS / 2;
-  if (ring) {
-    // boxes sit on a true circle: a character is CW as wide as it is tall, so columns need 1/CW the radius
-    let ry = Math.max(20, Math.min(26, Math.floor((tall - 23) / 2)));
-    const rx = Math.min(Math.round(ry / CW), mx - 9);
-    ry = Math.min(ry, rx * CW);
-    // a whole row: the logo is placed from this, and can't be drawn between rows
-    const cy = Math.ceil(Math.max(ry + 8, Math.floor(tall / 2) - 4));
-    pad = 0; ROWS = Math.ceil(Math.max(tall, cy + ry + 15)); // ry can be fractional
-    logoAt = { x: mx - 22, y: cy - 13 };
-    cards = D.map((_, i) => {
-      const a = i / D.length * TAU - Math.PI / 2;
-      return { x: Math.round(mx + rx * Math.cos(a)) - 6, y: Math.round(cy + ry * Math.sin(a) - 3.5) };
-    });
-  } else {
-    // too narrow for a ring of boxes: stack them under the logo
-    ROWS = Math.max(77, tall); pad = Math.floor((ROWS - 77) / 2);
-    logoAt = { x: mx - 22, y: 9 };
-    const at = (dx, y) => ({ x: mx + dx - 6, y });
-    cards = [at(-14,37), at(0,37), at(14,37), at(-7,45), at(7,45), at(-14,53), at(0,53), at(14,53)];
-  }
-}
-function pageDraw() {
-  links();
-  mid(1, TXT.brand, 'w');
-  mid(2, TXT.sub, 'r');
-  logo();
-  cards.forEach((_, i) => card(i));
-}
-function pagePoint(x, y) {
-  const lit = !!grab || onLogo(x, y), h = grab ? -1 : boxAt(x, y);
-  if (h >= 0 && h !== hover) SFX.hover();
-  if (lit !== logoLit || h !== hover) { logoLit = lit; hover = h; dirty = true; }
-}
-function pageTap(e, x, y) {
-  const i = boxAt(x, y);
-  if (i >= 0 && D[i][1]) { SFX.select(); setTimeout(() => location.href = D[i][1], muted ? 0 : 140); }
-}
-// grab the logo and fling it
-function pageDown(e, x, y) {
-  if (!frozen && !ask && onLogo(x, y) && boxAt(x, y) < 0) {
+function m3dDown(e, x, y) {
+  if (!frozen && !ask && MODEL.drag && onLogo(x, y) && !zoneAt(x, y)) {
     e.preventDefault();
     // catching it stops it, but remembers its speed for the next fling
     grab = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, w: w, trail: [] };
@@ -2336,7 +2782,7 @@ function pageDown(e, x, y) {
   aim(e);
   return false;
 }
-function pageMove(e) {
+function m3dMove(e) {
   if (grab) {
     const dx = (e.clientX - grab.x) * TURN, dy = (e.clientY - grab.y) * TURN, t = e.timeStamp;
     turn([-dy, dx, 0]); grab.x = e.clientX; grab.y = e.clientY;
@@ -2347,8 +2793,7 @@ function pageMove(e) {
   }
   aim(e);
 }
-// per frame: spin, wander, the rainbow. true while it is moving
-function pageFrame(dt, now) {
+function m3dFrame(dt, now) {
   spin += 0.4 * dt;
   wander(dt);
   const spinning = !grab && free;
@@ -2382,7 +2827,7 @@ function pageFrame(dt, now) {
   }
   turned = 0;
   // easter egg: rainbow above RAINBOW_ON, and it lingers until the spin drops below RAINBOW_OFF
-  if (!hot && speed > RAINBOW_ON) { hot = true; SFX.rainbow(); }
+  if (MODEL.rainbow && !hot && speed > RAINBOW_ON) { hot = true; SFX.rainbow(); }
   else if (hot && speed < RAINBOW_OFF) hot = false;
   const was = heat;
   heat = Math.max(0, Math.min(1, heat + (hot ? dt * 4 : -dt * 1.5)));
@@ -2394,20 +2839,19 @@ function pageFrame(dt, now) {
   return spinning || Math.hypot(...w) > 0.01;
 }
 
-// ===== START =====
-addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
-
-layout(); setColours(schemeObj(0), true); readURL(); syncURL(); paint();
-let prev = performance.now(), drawn = prev;
-function frame(now) {
-  requestAnimationFrame(frame);
-  const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now;
-  if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
-  const busy = pageFrame(dt, now); // true while the page is animating
-  // full frame rate while something is happening, 20 fps at rest
-  if (dirty || busy || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
-}
-requestAnimationFrame(frame);
+const onLogo = (x, y) => MODEL.on && Math.hypot((x + 0.5 - LOGO.x - 22) * CW, y + 0.5 - LOGO.y - 13) <= 13.5;
+const m3dDraw = () => { if (MODEL.on && LOGO_AT) logo(); };
+PAGE_KEYS = ['logo'];
+const pageState = () => ['logo:' + (emblem ? 'emblem' : 'spokes')];
+const pageRead = kv => { if (kv.logo) emblem = kv.logo === 'emblem'; };
+const pageReset = () => { logoLit = false; };
+const pageReadouts = () => [`speed ${speed.toFixed(1)} rad/s`, `quat ${q[0].toFixed(2)} ${q[1].toFixed(2)}`, `     ${q[2].toFixed(2)} ${q[3].toFixed(2)}`];
+const pageOwns = (x, y) => onLogo(x, y) && !zoneAt(x, y);
+const pageHit = (x, y) => onLogo(x, y);
+const pageLit = () => logoLit;
+function pagePoint(x, y) { const lit = !!grab || onLogo(x, y); if (lit !== logoLit) { logoLit = lit; dirty = true; } }
+const pageDown = (e, x, y) => MODEL.on ? m3dDown(e, x, y) : false, pageMove = e => { if (MODEL.on) m3dMove(e); };
+const pageFrame = (dt, now) => MODEL.on ? m3dFrame(dt, now) : false;
 </script>
 <script type="text/plain" id="tpl-div">
 // ===== PAGE =====

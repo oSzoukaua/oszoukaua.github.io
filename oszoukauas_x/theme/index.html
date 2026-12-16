@@ -79,7 +79,7 @@
 <body>
 <pre id="screen"></pre>
 <input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typed value">
-<script type="application/json" id="graph">{"nodes":[{"id":1,"type":"page","x":0,"y":0,"p":{"layout":"theme","title":"oSzoukaua's: Theme editor","brand":"oSzoukaua's:","sub":"","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","bake":false,"ver":"V11"}}],"wires":[],"nextId":2,"view":{"x":-3,"y":-2}}</script>
+<script type="application/json" id="graph">{"nodes":[{"id":1,"type":"page","x":0,"y":0,"p":{"layout":"theme","title":"oSzoukaua's: Theme editor","brand":"oSzoukaua's:","sub":"","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","bake":false,"ver":"V12","head":"title","margin":17,"fit":"scroll","maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77}}],"wires":[],"nextId":2,"view":{"x":-3,"y":-2,"z":1}}</script>
 <script>
 
 // ===== ENGINE: the same on every page of the system. a page is this block plus its own PAGE block =====
@@ -250,7 +250,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V11';
+const VERSION = 'V12';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
