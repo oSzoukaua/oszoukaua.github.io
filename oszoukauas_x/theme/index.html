@@ -224,7 +224,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V7';
+const VERSION = 'V8';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -232,7 +232,7 @@ catch { session = code(); }
 const CODE = `${VERSION}-${session}-${code()}`;
 // live, real readouts in dark grey behind everything else
 const BYTES = (document.documentElement.outerHTML || '').length;
-let ready = '--';
+let ready = '--', frozenAt = null;
 function backdrop() {
   // version-session-random, one character per row down the left edge
   const top = Math.floor((ROWS - CODE.length) / 2) - pad;
@@ -251,7 +251,7 @@ function backdrop() {
   const right = [
     `page ${(BYTES / 1024).toFixed(1)} kb`,
     `ready ${ready}`,
-    `time ${new Date().toTimeString().slice(0, 8)}`,
+    `time ${(frozen ? (frozenAt ||= new Date()) : (frozenAt = null, new Date())).toTimeString().slice(0, 8)}`, // held while frozen
     ...pageReadouts()
   ];
   left.forEach((t, i) => put(1, 4 - pad + i, t, 'bg'));
@@ -397,17 +397,20 @@ function sizes() {
   }
   if (SELO.lines) for (const c of cells.values()) put(c.x, c.y - pad, c.ch, 'num');
   if (!SELO.num) return;
-  // the number goes in the longest stretch of its edge that is still showing
+  // every stretch of an edge that is still showing is measured on its own: the number is that stretch's length
   for (const r of rs) for (const { n, at } of edgesOf(r)) {
-    let best = [0, 0], from = -1;
+    let from = -1;
     for (let i = 0; i <= n; i++) {
       if (i < n && !inAny(...at(i))) { if (from < 0) from = i; }
-      else if (from >= 0) { if (i - from > best[1]) best = [from, i - from]; from = -1; }
+      else if (from >= 0) {
+        const len = i - from, s = String(len);
+        if (len >= s.length) {
+          const start = from + Math.floor((len - s.length) / 2);
+          [...s].forEach((d, k) => put(at(start + k)[0], at(start + k)[1] - pad, d, 'num'));
+        }
+        from = -1;
+      }
     }
-    const s = String(n);
-    if (best[1] < s.length) continue;
-    const start = best[0] + Math.floor((best[1] - s.length) / 2);
-    [...s].forEach((d, k) => put(at(start + k)[0], at(start + k)[1] - pad, d, 'num'));
   }
 }
 
@@ -691,6 +694,10 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); setFrozen(false); } });
 addEventListener('blur', () => setFrozen(false));
+// leaving the window or tab closes an open popup (answering no), so it is not still waiting on return
+const dropAsk = () => { if (ask) closePopup(-1); };
+addEventListener('blur', dropAsk);
+document.addEventListener('visibilitychange', () => { if (document.hidden) dropAsk(); });
 function setFrozen(on) {
   if (on === frozen) return;
   frozen = on;

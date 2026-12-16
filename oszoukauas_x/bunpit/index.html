@@ -224,7 +224,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V9';
+const VERSION = 'V10';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -232,7 +232,7 @@ catch { session = code(); }
 const CODE = `${VERSION}-${session}-${code()}`;
 // live, real readouts in dark grey behind everything else
 const BYTES = (document.documentElement.outerHTML || '').length;
-let ready = '--';
+let ready = '--', frozenAt = null;
 function backdrop() {
   // version-session-random, one character per row down the left edge
   const top = Math.floor((ROWS - CODE.length) / 2) - pad;
@@ -251,7 +251,7 @@ function backdrop() {
   const right = [
     `page ${(BYTES / 1024).toFixed(1)} kb`,
     `ready ${ready}`,
-    `time ${new Date().toTimeString().slice(0, 8)}`,
+    `time ${(frozen ? (frozenAt ||= new Date()) : (frozenAt = null, new Date())).toTimeString().slice(0, 8)}`, // held while frozen
     ...pageReadouts()
   ];
   left.forEach((t, i) => put(1, 4 - pad + i, t, 'bg'));
@@ -397,17 +397,20 @@ function sizes() {
   }
   if (SELO.lines) for (const c of cells.values()) put(c.x, c.y - pad, c.ch, 'num');
   if (!SELO.num) return;
-  // the number goes in the longest stretch of its edge that is still showing
+  // every stretch of an edge that is still showing is measured on its own: the number is that stretch's length
   for (const r of rs) for (const { n, at } of edgesOf(r)) {
-    let best = [0, 0], from = -1;
+    let from = -1;
     for (let i = 0; i <= n; i++) {
       if (i < n && !inAny(...at(i))) { if (from < 0) from = i; }
-      else if (from >= 0) { if (i - from > best[1]) best = [from, i - from]; from = -1; }
+      else if (from >= 0) {
+        const len = i - from, s = String(len);
+        if (len >= s.length) {
+          const start = from + Math.floor((len - s.length) / 2);
+          [...s].forEach((d, k) => put(at(start + k)[0], at(start + k)[1] - pad, d, 'num'));
+        }
+        from = -1;
+      }
     }
-    const s = String(n);
-    if (best[1] < s.length) continue;
-    const start = best[0] + Math.floor((best[1] - s.length) / 2);
-    [...s].forEach((d, k) => put(at(start + k)[0], at(start + k)[1] - pad, d, 'num'));
   }
 }
 
@@ -691,6 +694,10 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); setFrozen(false); } });
 addEventListener('blur', () => setFrozen(false));
+// leaving the window or tab closes an open popup (answering no), so it is not still waiting on return
+const dropAsk = () => { if (ask) closePopup(-1); };
+addEventListener('blur', dropAsk);
+document.addEventListener('visibilitychange', () => { if (document.hidden) dropAsk(); });
 function setFrozen(on) {
   if (on === frozen) return;
   frozen = on;
@@ -1285,7 +1292,7 @@ function saleAdd(off) {
   while (SALES.length > 4) SALES.shift(); dirty = true;
 }
 saleAdd(38); saleAdd(21); saleAdd(9); saleAdd(0);
-(function next() { setTimeout(() => { saleAdd(0); next(); }, 3000 + Math.random() * 5000); })();
+(function next() { setTimeout(() => { if (!frozen) saleAdd(0); next(); }, 3000 + Math.random() * 5000); })(); // no new order while frozen
 try { // visits, in this browser only
   const seen = sessionStorage.getItem('bp-seen'); let v = +localStorage.getItem('bp-visits') || 0;
   if (!seen) { v++; localStorage.setItem('bp-visits', v); sessionStorage.setItem('bp-seen', '1'); }
@@ -1293,7 +1300,10 @@ try { // visits, in this browser only
 } catch {}
 const baseTitle = document.title;
 document.addEventListener('visibilitychange', () => { document.title = document.hidden ? 'bunpit: still here…' : baseTitle; });
-const blinkOn = (ms = 550) => Math.floor(performance.now() / ms) % 2 === 0;
+// one reading of the clocks per freeze: while Space is held, nothing that ticks (clock, timer, blinking dots) moves, even when the cursor redraws the page
+let fz = null;
+const clock = () => { if (!frozen) { fz = null; return { p: performance.now(), d: Date.now() }; } return fz ||= { p: performance.now(), d: Date.now() }; };
+const blinkOn = (ms = 550) => Math.floor(clock().p / ms) % 2 === 0;
 
 const MENU = [['01', 'short version', 'intro'], ['02', 'things', 'things'], ['03', 'materials', 'mats'], ['04', 'packaging', 'pack'], ['05', 'money', 'money'], ['06', 'faq', 'faq']];
 function scrollTo(y) { goal = Math.max(0, Math.min(ROWS - VIEW, (y || 0) - 2)); dirty = true; }
@@ -1320,7 +1330,7 @@ function navbar() {
 }
 // ---------- materials: a table with usage bars, filled in as it scrolls into view ----------
 function materials() {
-  const t = performance.now(), anim = 1, ease = 1;
+  const t = clock().p, anim = 1, ease = 1;
   const cRef = X0, cName = X0 + (wide ? 7 : 6), nameW = 24, cCls = cName + nameW + 2, cDen = PC ? cCls + 9 : cName + nameW + 1;
   const cMeter = PC ? cDen + 8 : wide ? cDen + 7 : X0 + 30, mw = BIG ? 30 : PC ? 18 : wide ? 16 : 9, cUse = cMeter + mw + 3;
   P(cRef, Y, 'ref', 'd'); P(cName, Y, 'material', 'd'); if (PC) P(cCls, Y, 'class', 'd'); if (wide) P(cDen, Y, 'g/cm3', 'd'); P(cMeter, Y, 'usage', 'd'); if (PC) P(cUse, Y, 'used for', 'd');
@@ -1382,7 +1392,7 @@ function foot() {
       P(x, Y, 'license', 'd'); Y++; link(x, Y, '[ cc by-nc-sa 4.0 ]', () => { SFX.select(); open_(LICENSE); }); Y += 2;
       P(x, Y, 'contact', 'd'); Y++; link(x, Y, '[ ' + CONTACT + ' ]', () => { SFX.select(); location.href = 'mailto:' + CONTACT; }); Y++;
     } else {
-      const s = Math.floor((Date.now() - T0) / 1000);
+      const s = Math.floor((clock().d - T0) / 1000);
       leader(x, w, 'doc', DOC); leader(x, w, 'rev', REV); leader(x, w, 'page', '1 / 1'); leader(x, w, 'your visits', String(VIS).padStart(4, '0')); leader(x, w, 'session', pad2(Math.floor(s / 60)) + ':' + pad2(s % 60));
     }
   });
@@ -1401,12 +1411,12 @@ function build() {
     P(x, Y, '|' + '-'.repeat(l), 'k'); P(x + 1 + l, Y, t, 'd'); P(x + 1 + l + t.length, Y, '-'.repeat(Wd - 2 - l - t.length) + '|', 'k'); Y += 3;
   }
   { // the status strip: document, revision, a live clock
-    const a = 'DOC ' + DOC + '  REV ' + REV + '  ', b = ' ONLINE ' + (() => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + hms(d); })();
+    const a = '', b = ' ONLINE ' + (() => { const d = new Date(clock().d); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + hms(d); })();
     const x = Math.floor((COLS - (a.length + 1 + b.length)) / 2);
     P(x, Y, a, 'd'); P(x + a.length, Y, '*', blinkOn(900) ? 'l' : 'k'); P(x + a.length + 1, Y, b, 'd'); Y += 2;
     // a live feed of orders: when, what, how many, where, and what it cost
     const lx = Math.floor((COLS - 38) / 2);
-    P(lx, Y, '*', blinkOn(900) ? 'l' : 'k'); P(lx + 2, Y, 'LIVE SALES', 'w'); P(lx + 34, Y, 'cost', 'd'); Y += 2;
+    P(lx, Y, 'LIVE SALES', 'w'); P(lx + 34, Y, 'cost', 'd'); Y += 2;
     SALES.forEach((s, i) => P(lx, Y + i, '[' + s.t + '] ' + s.name.padEnd(7) + ' x' + s.q + '  ' + s.town.padEnd(8) + s.total.toFixed(2).padStart(7), i === SALES.length - 1 ? '' : 'd')); Y += 4;
   }
   Y += 4;
