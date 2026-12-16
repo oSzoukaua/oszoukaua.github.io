@@ -1110,7 +1110,7 @@ const pageLit = () => hover >= 0 || logoLit;
 function openEditor() {
   syncURL(); flushURL();
   try { sessionStorage.setItem('themeReturn', location.href); } catch {}
-  location.href = 'theme.html' + location.hash;
+  location.href = 'theme/index.html' + location.hash;
 }
 function pageLayout(vw) {
   // the text fills the whole window: every blank area is real spaces
