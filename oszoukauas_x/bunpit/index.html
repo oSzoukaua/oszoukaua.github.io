@@ -1477,7 +1477,7 @@ const pageOwns = () => false, pageHit = () => false, pageLit = () => false, page
 function openEditor() {
   syncURL(); flushURL();
   try { sessionStorage.setItem('themeReturn', location.href); } catch {}
-  location.href = 'theme/index.html' + location.hash;
+  location.href = '../theme/index.html' + location.hash;
 }
 function pageLayout(vw) {
   wide = vw >= 620;
