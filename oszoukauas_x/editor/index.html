@@ -1,0 +1,3074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='25'/%3E%3Cg%3E%3Cpath d='M54.5 32H44'/%3E%3Cpath d='M54 37 43.7 34.2'/%3E%3Cpath d='M52.5 41.8 42.5 36.4'/%3E%3Cpath d='M50.2 46.2 40.8 38.5'/%3E%3Cpath d='M47 50.2 38.5 40.8'/%3E%3Cpath d='M43.1 53.4 36.4 42.5'/%3E%3Cpath d='M38.6 55.7 34.2 43.7'/%3E%3Cpath d='M33.8 56.9 32 44'/%3E%3Cpath d='M28.8 56.9 29.8 44'/%3E%3Cpath d='M23.9 55.7 27.6 43.7'/%3E%3Cpath d='M19.4 53.4 25.4 42.5'/%3E%3Cpath d='M15.5 50.2 23.5 40.8'/%3E%3Cpath d='M12.3 46.2 21.2 38.5'/%3E%3Cpath d='M10 41.8 19.5 36.4'/%3E%3Cpath d='M8.5 37 18.3 34.2'/%3E%3Cpath d='M8 32H18'/%3E%3Cpath d='M8.5 27 18.3 29.8'/%3E%3Cpath d='M10 22.2 19.5 27.6'/%3E%3Cpath d='M12.3 17.8 21.2 25.5'/%3E%3Cpath d='M15.5 13.8 23.5 23.2'/%3E%3Cpath d='M19.4 10.6 25.4 21.5'/%3E%3Cpath d='M23.9 8.3 27.6 20.3'/%3E%3Cpath d='M28.8 7.1 29.8 20'/%3E%3Cpath d='M33.8 7.1 32 20'/%3E%3Cpath d='M38.6 8.3 34.2 20.3'/%3E%3Cpath d='M43.1 10.6 36.4 21.5'/%3E%3Cpath d='M47 13.8 38.5 23.2'/%3E%3Cpath d='M50.2 17.8 40.8 25.5'/%3E%3Cpath d='M52.5 22.2 42.5 27.6'/%3E%3Cpath d='M54 27 43.7 29.8'/%3E%3C/g%3E%3C/svg%3E">
+<title>oSzoukaua's: Page editor</title>
+<style>
+  :root { color-scheme:dark; --a:#c6ff00; --a2:#ff2e4d; --cur:#ff00ff; --bg:#050505; --mix:#00ff66;
+    --sel:#ff2e4d; --selbr:#c3aef5; --selbt:#6fd3ff; --seld:#074b55; --sell:#c6ff00;
+    --vg:1; --vy:1; --tr:255; --tg:255; --tb:255; --mr:0; --mg:255; --mb:102; }
+  body { margin:0; background:var(--bg); color:var(--cd6d6d6, #d6d6d6); }
+  html, body { height:100%; overflow:hidden; overscroll-behavior:none; touch-action:none; }
+  pre { margin:0; width:max-content; font-family:"Courier New",Courier,monospace; line-height:1; touch-action:none; overflow:hidden; }
+  .bg { color:var(--c3c3c3c, #3c3c3c); } .k { color:var(--c4a4a4a, #4a4a4a); }
+  .m { color:var(--cur); font-weight:bold; } .g { color:var(--c6a6a6a, #6A6A6A); } .r { color:var(--a2); } .l { color:var(--a); } .w { color:var(--cf2f2f2, #f2f2f2); font-weight:bold; } .d { color:var(--c6a6a6a, #6a6a6a); }
+  .hv { background:rgba(255,255,255,.14); color:var(--a2); font-weight:bold; }
+  .hw { background:rgba(255,255,255,.14); color:#fff; font-weight:bold; }
+  pre div { height:1em; }
+  #screen { position:relative; }
+  #rows { position:absolute; left:0; top:0; width:100%; background:var(--bg); will-change:transform; }
+  #rows > div { position:absolute; left:0; }
+  /* each block of a row is a box of its own (its width is set from the script), so changing one never makes the browser lay out or paint the whole row again */
+  #rows > div > span { display:inline-block; vertical-align:top; height:1em; contain:size layout style; }
+  /* highlights are exactly one row tall: an inline background would follow the font's taller box */
+  pre .sel, pre .hv, pre .hw, pre .sbh, pre .px { display:inline-block; height:1em; vertical-align:top; }
+  /* each cell run reaches one device pixel into its neighbour (the neighbour paints over it), so rounding at a fractional zoom can never leave a hairline between two blocks */
+  pre .sel, pre .hv, pre .hw, pre .sbh, pre .px { padding-right:1px; margin-right:-1px; }
+  html { scrollbar-width:none; }
+  html::-webkit-scrollbar { display:none; }
+  .sbh { background:var(--a); color:var(--bg); }
+  /* rainbow shimmer */
+  .z0 { color:hsl(0 100% 62%); font-weight:bold; }
+  .z1 { color:hsl(30 100% 62%); font-weight:bold; }
+  .z2 { color:hsl(60 100% 62%); font-weight:bold; }
+  .z3 { color:hsl(90 100% 62%); font-weight:bold; }
+  .z4 { color:hsl(120 100% 62%); font-weight:bold; }
+  .z5 { color:hsl(150 100% 62%); font-weight:bold; }
+  .z6 { color:hsl(180 100% 62%); font-weight:bold; }
+  .z7 { color:hsl(210 100% 62%); font-weight:bold; }
+  .z8 { color:hsl(240 100% 62%); font-weight:bold; }
+  .z9 { color:hsl(270 100% 62%); font-weight:bold; }
+  .z10 { color:hsl(300 100% 62%); font-weight:bold; }
+  .z11 { color:hsl(330 100% 62%); font-weight:bold; }
+  .f1 { color:var(--c484848, #484848); } .f2 { color:var(--c333, #333); } .f3 { color:var(--c232323, #232323); }
+  .h1 { color:var(--c6e6e6e, #6e6e6e); } .h2 { color:var(--c505050, #505050); } .h3 { color:var(--c383838, #383838); }
+  .au { color:#e0b52e; font-weight:bold; } .au1 { color:#ffe680; font-weight:bold; } .au2 { color:#b88a14; } .au3 { color:#6e520c; }
+  .lit { color:#FEF800; font-weight:bold; }
+  .ln { color:var(--c444, #444); } .y0 { color:var(--a); } .y1 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 25%); color:rgb(from var(--a) calc(r + (var(--tr) - r) * 0.25 * var(--vy)) calc(g + (var(--tg) - g) * 0.25 * var(--vy)) calc(b + (var(--tb) - b) * 0.25 * var(--vy)) / alpha); } .y2 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 50%); color:rgb(from var(--a) calc(r + (var(--tr) - r) * 0.5 * var(--vy)) calc(g + (var(--tg) - g) * 0.5 * var(--vy)) calc(b + (var(--tb) - b) * 0.5 * var(--vy)) / alpha); }
+  .y3 { color:color-mix(in srgb, var(--a), var(--mix) 35%); color:rgb(from var(--a) calc(r + (var(--mr) - r) * 0.35 * var(--vy)) calc(g + (var(--mg) - g) * 0.35 * var(--vy)) calc(b + (var(--mb) - b) * 0.35 * var(--vy)) / alpha); } .y4 { color:color-mix(in srgb, var(--a), var(--cf2f2f2, #fff) 72%); color:rgb(from var(--a) calc(r + (var(--tr) - r) * 0.72 * var(--vy)) calc(g + (var(--tg) - g) * 0.72 * var(--vy)) calc(b + (var(--tb) - b) * 0.72 * var(--vy)) / alpha); } .y5 { color:color-mix(in srgb, var(--a), #000 23%); color:rgb(from var(--a) calc(r + (0 - r) * 0.23 * var(--vy)) calc(g + (0 - g) * 0.23 * var(--vy)) calc(b + (0 - b) * 0.23 * var(--vy)) / alpha); }
+  /* per-character shade: each is a small step from whatever colour the character already has */
+  .v1 { color:color-mix(in srgb, currentColor, #fff 10%); color:rgb(from currentColor calc(r + (255 - r) * 0.1 * var(--vg)) calc(g + (255 - g) * 0.1 * var(--vg)) calc(b + (255 - b) * 0.1 * var(--vg)) / alpha); } .v2 { color:color-mix(in srgb, currentColor, #fff 20%); color:rgb(from currentColor calc(r + (255 - r) * 0.2 * var(--vg)) calc(g + (255 - g) * 0.2 * var(--vg)) calc(b + (255 - b) * 0.2 * var(--vg)) / alpha); }
+  .v3 { color:color-mix(in srgb, currentColor, #000 9%); color:rgb(from currentColor calc(r + (0 - r) * 0.09 * var(--vg)) calc(g + (0 - g) * 0.09 * var(--vg)) calc(b + (0 - b) * 0.09 * var(--vg)) / alpha); } .v4 { color:color-mix(in srgb, currentColor, #000 17%); color:rgb(from currentColor calc(r + (0 - r) * 0.17 * var(--vg)) calc(g + (0 - g) * 0.17 * var(--vg)) calc(b + (0 - b) * 0.17 * var(--vg)) / alpha); }
+  .v5 { color:color-mix(in srgb, currentColor, var(--mix) 12%); color:rgb(from currentColor calc(r + (var(--mr) - r) * 0.12 * var(--vg)) calc(g + (var(--mg) - g) * 0.12 * var(--vg)) calc(b + (var(--mb) - b) * 0.12 * var(--vg)) / alpha); }
+  .o { color:var(--dots, rgba(255,255,255,.045)); } /* the background dots */
+  .br:not(.sel):not(.hv):not(.hw) { color:var(--bd, #6a6a6a); } /* the border colour, for card, popup and preview borders */
+  .ln.br:not(.sel) { color:color-mix(in srgb, var(--bd, #6a6a6a) 70%, var(--bg)); } /* the lines joining the cards, a little dimmer */
+    body { user-select:none; -webkit-user-select:none; }
+  /* highlight colours by type: text red, borders and lines purple, logos and icons the main colour,
+     buttons amber, background dots teal */
+  pre .sel { background:var(--sel); color:var(--bg); }
+  pre .br.sel { background:var(--selbr); }
+  pre .ic.sel { background:var(--sell); }
+  pre .bt.sel { background:var(--selbt); }
+  pre .o.sel { background:var(--seld); color:rgba(255,255,255,.45); }
+  pre .m.sbh { color:var(--cur); } /* the cursor keeps its colour over the lit scrollbar */
+  pre .m.sel { color:var(--cur); font-weight:bold; } /* the cursor keeps its colour, over the highlight */
+  pre .m.hv, pre .m.hw { color:var(--cur); }
+  .bl { opacity:.75; } /* blurred behind a popup: a quarter dimmer */
+  .num { color:#fff; font-weight:bold; }
+  /* underscores hang below their row, where a highlight hides them, so they sit a little higher */
+  .u { position:relative; top:-.14em; }
+  /* every non-ascii character gets a cell exactly one column wide, so a fallback font can't shift the row */
+  .cw { display:inline-block; width:.6em; height:1em; vertical-align:top; white-space:pre; }
+  #kb { position:fixed; left:-100px; top:0; width:1px; height:1px; opacity:0; }
+  pre .nb { font-weight:normal; } /* the editor's own cells are highlighted (so blanks show their colour) but not bold */
+</style>
+</head>
+<body>
+<pre id="screen"></pre>
+<input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typed value">
+<script id="src">
+// ===== ENGINE: the same on every page of the system. a page is this block plus its own PAGE block =====
+const el = document.getElementById('screen'), TAU = Math.PI * 2, CW = 0.6;
+// shared state. a page supplies: pageLayout, pageDraw, pageReadouts, pagePoint, pageHit, pageLit, pageReset, pageResize,
+// pageOwns, pageDown, pageMove, pageTap, pageFrame, pageColours, pageState, pageRead, NAV, and may set SELKEY / PAGE_KEYS
+let vtop = 0, VIEW = 0, BAR = false, BX = 0, pad = 0, COLS, ROWS, G = [], K = [], fs, down = false, mouse = null, lines = [], grab = null, dragged = false, last = null;
+let SELKEY = 'selection', PAGE_KEYS = [];
+let HEAD = 0; // rows a page pins at the top as a header: the scrollbar starts just below them
+let FILL = '·'; // the character every blank cell is filled with (saved in the address as its hex code)
+function setFill(c) { FILL = c; dirty = true; syncURL(); }
+// colour variety: 0 off, 1 low, 2 normal, 3 high, 4 max. VT is the per-character grain, VL the logo's spoke shades
+let VT = 26, VL = 84; // 0 to 100: how far each shade strays
+function applyVary() { const r = document.documentElement.style; r.setProperty('--vg', VT / 100 * 3); r.setProperty('--vy', VL / 100 * 1.38); lines = []; dirty = true; }
+function setVary(t, l) { VT = t; VL = l; applyVary(); syncURL(); }
+const typing = e => e.target && e.target.tagName === 'INPUT'; // keys typed into a field belong to the field
+// the page sets fs, COLS, ROWS (and pad); the rest is the same on every page: rows beyond the window are never drawn
+// fonts differ in how wide a character really is, and some phones round it to whole pixels. measure it, and correct it with
+// letter-spacing, so that every cell is exactly 0.6em wide and the columns stay straight whatever the font does
+function fixAdvance() {
+  el.style.letterSpacing = '0px';
+  const m = document.createElement('span');
+  m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+  m.textContent = 'M'.repeat(200); el.appendChild(m);
+  const adv = m.getBoundingClientRect().width / 200; m.remove();
+  if (adv > 0) el.style.letterSpacing = (CW * fs - adv) + 'px';
+  el.style.width = COLS * CW * fs + 'px';
+}
+function layout(bar = 0) {
+  const full = document.documentElement.clientWidth || innerWidth, vw = full - bar;
+  pageLayout(vw);
+  // the grid always spans the whole window: the text is sized so that exactly COLS cells fill its width
+  fs = Math.floor(full / (COLS * CW) * 100) / 100;
+  el.style.fontSize = fs + 'px';
+  fixAdvance();
+  VIEW = Math.floor(innerHeight / fs + 0.01);
+  if (ROWS < VIEW) ROWS = VIEW;
+  // too tall for the window: lay out again, leaving room for our scrollbar
+  if (!bar && ROWS > VIEW) layout(4 * fs * CW);
+  else {
+    BAR = !!bar;
+    vtop = Math.max(0, Math.min(vtop, ROWS - VIEW));
+    el.style.height = Math.min(VIEW, ROWS) * fs + 'px'; // only what fits is ever in the page
+    // the last three columns that are fully on screen
+    BX = Math.min(COLS, Math.floor((document.documentElement.clientWidth || innerWidth) / (fs * CW) + 1e-6)) - 3;
+  }
+}
+const put = (x, y, t, c) => { const g = G[y + pad], k = K[y + pad]; if (g) for (let i = 0; i < t.length; i++) if (x + i >= 0 && x + i < COLS) { g[x + i] = t[i]; k[x + i] = c; } };
+const mid = (y, t, c) => put(Math.floor((COLS - t.length) / 2), y, t, c);
+
+// tiny chip sounds, made on the spot: square and triangle waves, no audio files
+let audio = null, muted = false, turned = 0, speed = 0, heat = 0, hot = false, fade = 0, ticked = 0, tickAt = 0;
+try { muted = localStorage.getItem('muted') === '1'; } catch {}
+function wake() {
+  away = false;
+  const AC = self.AudioContext || self.webkitAudioContext;
+  if (!AC || muted) return;
+  // iPhones treat web audio like a ringtone and mute it in silent mode unless told it is playback
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  audio ||= new AC();
+  if (audio.state === 'running') return;
+  audio.resume().catch(() => {});
+  // some mobile browsers only unlock once something has been played from inside a tap
+  const blip = audio.createBufferSource();
+  blip.buffer = audio.createBuffer(1, 1, 22050); blip.connect(audio.destination); blip.start();
+}
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(type, wake, true);
+function note(freq, len = 0.06, { to = freq, type = 'square', vol = 0.04, at = 0, out } = {}) {
+  if (away || muted || !audio || audio.state !== 'running') return;
+  const t = audio.currentTime + at, osc = audio.createOscillator(), gain = audio.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t); osc.frequency.exponentialRampToValueAtTime(to, t + len);
+  gain.gain.setValueAtTime(vol, t); gain.gain.exponentialRampToValueAtTime(0.001, t + len);
+  osc.connect(gain).connect(out || audio.destination);
+  osc.start(t); osc.stop(t + len);
+}
+// the shimmer: the spin's chip ticks grown huge: a racing arpeggio over a deep chord, all echoing
+let drone = null;
+const RUN = [523, 659, 784, 1047, 1319, 1568, 2093, 1568, 1319, 1047, 784, 659];
+function shimmer(level) {
+  if (away || muted || !audio || audio.state !== 'running') level = 0;
+  if (!level) {
+    if (drone) {
+      // let the chord and echoes ring out, then unplug
+      const t = audio.currentTime, { oscs, gain, nodes } = drone;
+      gain.gain.setTargetAtTime(0, t, 0.3); oscs.forEach(o => o.stop(t + 1.8)); drone = null;
+      setTimeout(() => nodes.forEach(n => n.disconnect()), 3000);
+    }
+    return;
+  }
+  if (!drone) {
+    const gain = audio.createGain(), echo = audio.createDelay(), back = audio.createGain(), soft = audio.createBiquadFilter(), pad = audio.createGain();
+    gain.gain.value = 0; echo.delayTime.value = 0.165; back.gain.value = 0.5; soft.frequency.value = 2600; pad.gain.value = 0.3;
+    gain.connect(audio.destination); gain.connect(echo); echo.connect(back).connect(echo); echo.connect(audio.destination);
+    pad.connect(soft).connect(gain);
+    // a wide C chord from the bass up, each voice doubled slightly out of tune
+    const oscs = [65.4, 130.8, 196, 261.6, 329.6].flatMap((freq, i) => [-4, 4].map(cents => {
+      const osc = audio.createOscillator();
+      osc.type = i < 2 ? 'triangle' : 'square'; osc.frequency.value = freq; osc.detune.value = cents;
+      const voice = audio.createGain(); voice.gain.value = i < 2 ? 0.5 : 0.12;
+      osc.connect(voice).connect(pad); osc.start();
+      return osc;
+    }));
+    drone = { oscs, gain, nodes: [gain, echo, back, soft, pad], next: 0, step: 0 };
+  }
+  const t = audio.currentTime;
+  drone.gain.gain.setTargetAtTime(level * 0.09, t, 0.12);
+  // queue blips a little ahead, so a slow frame doesn't break the rhythm
+  drone.next = Math.max(drone.next, t);
+  while (drone.next < t + 0.12) {
+    const f = RUN[drone.step++ % RUN.length], at = drone.next - t;
+    note(f, 0.045, { vol: 0.22, at, out: drone.gain });
+    note(f / 2, 0.06, { vol: 0.35, type: 'triangle', at, out: drone.gain });
+    drone.next += 0.055; // the same pace as the ticks
+  }
+}
+// leaving the page cuts every sound at once; nothing plays again until you're back
+let away = false;
+function leave() {
+  away = true;
+  if (drone) { drone.oscs.forEach(o => o.stop()); drone.nodes.forEach(n => n.disconnect()); drone = null; }
+  audio?.suspend().catch(() => {});
+}
+function back() { away = false; if (!muted) audio?.resume().catch(() => {}); }
+addEventListener('pagehide', leave);
+addEventListener('blur', leave);
+addEventListener('focus', back);
+addEventListener('pageshow', back);
+document.addEventListener('visibilitychange', () => document.hidden ? leave() : back());
+const tune = (notes, step, len, opts) => notes.forEach((f, i) => note(f, len, { ...opts, at: i * step }));
+const SFX = {
+  hover: () => note(880, 0.03, { vol: 0.02 }),
+  select: () => tune([523, 784, 1047], 0.04, 0.06),
+  grab: () => note(220, 0.07, { to: 110, type: 'triangle', vol: 0.12 }),
+  fling: s => note(180, 0.18, { to: 180 + s * 18, type: 'triangle', vol: 0.1 }),
+  tick: s => note(160 + s * 22, 0.025, { vol: 0.018 }),
+  rainbow: () => tune([523, 659, 784, 1047, 1319, 1568], 0.055, 0.18, { type: 'sine', vol: 0.035 }),
+  scheme: () => tune([659, 988], 0.06, 0.08),
+  soft: () => note(440, 0.09, { type: 'sine', vol: 0.02 }),
+  step: () => note(330, 0.04, { vol: 0.025 })
+};
+function toggleSound() {
+  muted = !muted; dirty = true; syncURL();
+  try { localStorage.setItem('muted', muted ? '1' : '0'); } catch {}
+  if (!muted) { wake(); audio?.resume().then(SFX.scheme); }
+}
+const soundLabel = () => `[ sound: ${muted ? 'flse' : 'true'} ]`;
+const onNav = (x, y) => !!NAV[0] && y === 4 && x >= Math.floor((COLS - NAV[0].length) / 2) && x < Math.floor((COLS + NAV[0].length) / 2);
+const onSound = (x, y) => y === 3 && x >= Math.floor((COLS - soundLabel().length) / 2) && x < Math.floor((COLS + soundLabel().length) / 2);
+
+let writing = false; // our own fallback copy must not be caught by the copy listener
+async function toClipboard(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    // older browsers, and pages opened without https
+    const box = document.createElement('textarea');
+    box.value = text; box.readOnly = true; box.style.cssText = 'position:fixed;opacity:0;user-select:text;-webkit-user-select:text';
+    document.body.appendChild(box); box.select(); box.setSelectionRange(0, text.length);
+    writing = true;
+    const ok = document.execCommand('copy');
+    writing = false; box.remove();
+    return ok;
+  }
+}
+async function copyString(text) {
+  if (await toClipboard(text)) SFX.soft();
+}
+
+
+// VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
+const VERSION = 'V2';
+const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
+let session;
+try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
+catch { session = code(); }
+const CODE = `${VERSION}-${session}-${code()}`;
+// live, real readouts in dark grey behind everything else
+const BYTES = (document.documentElement.outerHTML || '').length;
+let ready = '--', frozenAt = null;
+function backdrop() {
+  // version-session-random, one character per row down the left edge
+  const top = Math.floor((ROWS - CODE.length) / 2) - pad;
+  [...CODE].forEach((ch, i) => put(COLS >= 84 ? 1 : 0, top + i, ch, 'bg'));
+  if (ready === '--') {
+    const end = self.performance?.getEntriesByType?.('navigation')[0]?.domContentLoadedEventEnd;
+    if (end) ready = Math.round(end) + ' ms';
+  }
+  const left = [
+    `viewport ${innerWidth}x${innerHeight}`,
+    `pixel ratio ${+(self.devicePixelRatio || 1).toFixed(2)}`,
+    `grid ${COLS}x${ROWS}`,
+    `chars ${COLS * ROWS}`,
+    `type ${fs.toFixed(1)}px mono`
+  ];
+  const right = [
+    `page ${(BYTES / 1024).toFixed(1)} kb`,
+    `ready ${ready}`,
+    `time ${(frozen ? (frozenAt ||= new Date()) : (frozenAt = null, new Date())).toTimeString().slice(0, 8)}`, // held while frozen
+    ...pageReadouts()
+  ];
+  left.forEach((t, i) => put(1, 4 - pad + i, t, 'bg'));
+  right.forEach((t, i) => put(COLS - 1 - (BAR ? 3 : 0) - t.length, 4 - pad + i, t, 'bg'));
+}
+// footer marks: abstract emblems, and every claim is true of this file
+const MARKS = [
+  ['HTML5',       [' \\=====/ ', '  \\ 5 /  ', '   \\_/   ']],
+  ['UTF-8',       ['  [01]   ', ' [10][11]', '  [01]   ']],
+  ['NO COOKIES',  ['  .-/-.  ', ' ( /   ) ', "  /-'-'  "]],
+  ['NO TRACKERS', ['  _\\__   ', ' <_(\\)_> ', '      \\  ']],
+  ['NO ID',   ['  +--/+  ', '  | / |  ', '  +/--+  ']]
+];
+function footer() {
+  const rows = COLS >= 84 ? [MARKS] : [MARKS.slice(0, 3), MARKS.slice(3)];
+  let y = ROWS - pad - 4 - rows.length * 5;
+  for (const set of rows) {
+    let x = Math.floor((COLS - (set.length * 14 - 3)) / 2);
+    for (const [label, art] of set) {
+      art.forEach((a, k) => put(x + 1, y + k, a, 'k ic'));
+      put(x + Math.floor((11 - label.length) / 2), y + 3, label, 'k');
+      x += 14;
+    }
+    y += 5;
+  }
+  mid(y, 'no third-party files are loaded.', 'k');
+  mid(y + 1, "(c) 2026 oSzoukaua", 'k');
+}
+
+
+// shades are fixed to screen positions: random per visit, so nothing flickers
+const GRAIN = Array.from({ length: 4093 }, () => Math.floor(Math.random() * 6));
+// THE WHOLE SCREEN AS ONE STRING
+//   <:name>  change colour (a CSS class above); <:> goes back to none
+//   <X/n>    the character X, n times in a row (only used when shorter than writing it out)
+//   <<       a literal "<"
+//   newline  next row (colour starts again at none)
+// The per-character grain is not stored: it depends only on position, so render() adds it.
+let UI = '';
+const pack = (ch, n) => {
+  if (ch === '<') return '<<'.repeat(n);
+  const code = `<${ch}/${n}>`;
+  return code.length < n ? code : ch.repeat(n);
+};
+function encodeRow(row, y) {
+  {
+    let out = '', colour = '', ch = '', n = 0;
+    for (let x = 0; x < COLS; x++) {
+      let c = K[y][x];
+      // a blank only shows its colour when highlighted, so otherwise it joins what came before
+      if (row[x] === ' ' && !/\b(hv|hw|sel)\b/.test(c) && !/\b(hv|hw|sel)\b/.test(colour)) c = colour;
+      if (c !== colour || row[x] !== ch) {
+        if (n) out += pack(ch, n);
+        if (c !== colour) out += `<:${colour = c}>`;
+        ch = row[x]; n = 0;
+      }
+      n++;
+    }
+    return out + pack(ch, n);
+  }
+}
+const encode = () => G.map(encodeRow).join('\n'); // the whole page's string, only for copying it
+const TOKEN = /<(?:(<)|([^<])\/(\d+)>|:([^>]*)>)|([^<])/g;
+const ESC = { '<': '&lt;', '>': '&gt;', '&': '&amp;' };
+// returns the row's html in blocks of BLOCK columns, so an unchanged block is left alone on screen
+const BLOCK = 16;
+function decode(row, y) {
+  const blocks = [];
+  let html = '', colour = '', run = '', same = '', shade = 0, x = 0;
+  // characters in a row with the same shade and kind share one wrapper
+  let low = false;
+  const group = () => {
+    if (!same) return;
+    const cells = same.replace(/[^\x00-\x7f]/gu, c => c === '·' ? c : `<span class="cw">${c}</span>`);
+    const shaded = shade ? `<span class="v${shade}">${cells}</span>` : cells;
+    run += low ? `<span class="u">${shaded}</span>` : shaded;
+    same = '';
+  };
+  const flush = () => {
+    group();
+    if (colour && run) {
+      // a class px:BG:FG paints a cell any colour (the theme editor's squares and sliders); a selection tints it
+      const p = /\bpx:([0-9a-f]{6,8}):([0-9a-f]{6,8})\b/.exec(colour);
+      if (!p) html += `<span class="${colour}">${run}</span>`;
+      else {
+        const selVar = /\bbr\b/.test(colour) ? '--selbr' : /\bbt\b/.test(colour) ? '--selbt' : /\bic\b/.test(colour) ? '--sell' : '--sel'; // each kind of thing highlights in its own colour
+        const on = /\bsel\b/.test(colour), flatSel = on && p[1] !== p[2]; // text and lines highlight exactly like the other pages; swatches are tinted so their colour still shows
+        const tint = flatSel ? `var(${selVar})` : on ? `color-mix(in srgb, #${p[1]} 50%, var(${selVar}))` : '#' + p[1];
+        const fg = /\bm\b/.test(colour) ? '' : `;color:${flatSel ? 'var(--bg)' : p[1] === p[2] ? tint : '#' + p[2]}`;
+        html += `<span class="${colour.replace(p[0], 'px')}" style="background:${tint}${fg}">${run}</span>`;
+      }
+    } else html += run;
+    run = '';
+  };
+  for (const [, lt, rep, n, cls, plain] of row.matchAll(TOKEN)) {
+    if (cls !== undefined) { flush(); colour = cls; continue; }
+    const ch = lt || rep || plain, safe = ESC[ch] || ch, flat = ch === ' ' || /\b(o|num|px)\b/.test(colour), under = ch === '_';
+    for (let i = +n || 1; i > 0; i--, x++) {
+      if (x && x % BLOCK === 0) { flush(); blocks.push(html); html = ''; }
+      const v = flat || !VT ? 0 : GRAIN[(y * 263 + x) % GRAIN.length];
+      if (v !== shade || under !== low) { group(); shade = v; low = under; }
+      same += safe;
+    }
+  }
+  flush();
+  blocks.push(html);
+  return blocks;
+}
+// draws the rows on screen. every row of the page is a line of its own, placed at its own height inside one block that is
+// slid up and down to scroll: a scroll moves the block and only fills in the rows that have come into view. what a row
+// looks like is worked out once and remembered, and only the blocks of a row that changed are touched
+const DC = new Map(); // absolute row -> { row, vt, blocks }
+const inner = document.createElement('div');
+inner.id = 'rows'; el.appendChild(inner);
+let seenLines = lines, seenRows = -1, seenShift = null, BW = [], bwKey = '';
+// every block is a whole number of device pixels wide, and starts where the true grid puts it (the widths are rounded from
+// the running total, so nothing drifts): a block that began between two device pixels would be drawn a pixel off, leaving a hairline
+function blockWidths() {
+  const dpr = self.devicePixelRatio || 1, cell = CW * fs, key = fs + '|' + dpr + '|' + COLS;
+  if (key === bwKey) return false;
+  bwKey = key; BW = [];
+  for (let x = 0; x < COLS; x += BLOCK) BW.push((Math.round(Math.min(COLS, x + BLOCK) * cell * dpr) - Math.round(x * cell * dpr)) / dpr);
+  return true;
+}
+function render(first, rows) {
+  if (seenLines !== lines) { seenLines = lines; DC.clear(); for (const d of inner.children) d._row = undefined; } // `lines = []` anywhere means: draw everything again
+  if (blockWidths()) for (const d of inner.children) [...d.children].forEach((b, k) => { b.style.width = BW[k] + 'px'; });
+  const held = new Map(), out = new Array(rows.length), spare = [];
+  for (const d of inner.children) held.set(d._ay, d);
+  rows.forEach((_, i) => { const d = held.get(first + i); if (d) { out[i] = d; held.delete(first + i); } });
+  for (const d of held.values()) spare.push(d);
+  rows.forEach((_, i) => { if (!out[i]) { out[i] = spare.pop() || inner.appendChild(document.createElement('div')); } });
+  for (const d of spare) d.remove();
+  rows.forEach((row, i) => {
+    const d = out[i], ay = first + i;
+    if (d._ay === ay && d._row === row) return;
+    let c = DC.get(ay);
+    if (!c || c.row !== row || c.vt !== VT) { c = { row, vt: VT, blocks: decode(row, ay) }; DC.set(ay, c); }
+    const blocks = c.blocks;
+    if (d._ay === ay && d._blocks && d.children.length === blocks.length) blocks.forEach((b, k) => { if (b !== d._blocks[k]) d.children[k].innerHTML = b; });
+    else d.innerHTML = blocks.map((b, k) => `<span style="width:${BW[k]}px">${b}</span>`).join('');
+    if (d._ay !== ay) d.style.top = ay + 'em';
+    d._ay = ay; d._row = row; d._blocks = blocks;
+  });
+  if (seenRows !== ROWS) { seenRows = ROWS; inner.style.height = ROWS + 'em'; }
+  // the block slides by whole device pixels, so the text stays sharp
+  const dpr = self.devicePixelRatio || 1, shift = -Math.round(first * fs * dpr) / dpr;
+  if (shift !== seenShift) { seenShift = shift; inner.style.transform = `translate3d(0, ${shift}px, 0)`; }
+}
+// the selection's size in cells, just outside each edge: width above and below, height down each side
+function sizes() {
+  if (!(SELO.num || SELO.lines)) return;
+  const rs = sels(), inAny = (x, y) => rs.some(r => x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1);
+  // each edge is measured only where it faces the outside: a stretch buried in another block is left out
+  const edgesOf = ({ x0, x1, y0, y1 }) => [
+    ...[y0 - 1, y1].map(y => ({ n: x1 - x0, at: i => [x0 + i, y], caps: '|-|', flat: true })),
+    ...[x0 - 1, x1].map(x => ({ n: y1 - y0, at: i => [x, y0 + i], caps: '-|-', flat: false })),
+  ];
+  const cells = new Map();
+  for (const r of rs) for (const { n, at, caps, flat } of edgesOf(r)) for (let i = 0; i < n; i++) {
+    const [x, y] = at(i);
+    if (inAny(x, y)) continue;
+    // short sides get plain line first; end caps only once there is room for a run of line between them
+    const ch = n >= 5 && i === 0 ? caps[0] : n >= 5 && i === n - 1 ? caps[2] : caps[1];
+    const key = y * 65536 + x, c = cells.get(key) || { x, y };
+    c[flat ? 'h' : 'v'] = true; c.ch = c.h && c.v ? '+' : ch; // two lines meeting at an inside corner make a +
+    cells.set(key, c);
+  }
+  if (SELO.lines) for (const c of cells.values()) put(c.x, c.y - pad, c.ch, 'num');
+  if (!SELO.num) return;
+  // every stretch of an edge that is still showing is measured on its own: the number is that stretch's length
+  for (const r of rs) for (const { n, at } of edgesOf(r)) {
+    let from = -1;
+    for (let i = 0; i <= n; i++) {
+      if (i < n && !inAny(...at(i))) { if (from < 0) from = i; }
+      else if (from >= 0) {
+        const len = i - from, s = String(len);
+        if (len >= s.length) {
+          const start = from + Math.floor((len - s.length) / 2);
+          [...s].forEach((d, k) => put(at(start + k)[0], at(start + k)[1] - pad, d, 'num'));
+        }
+        from = -1;
+      }
+    }
+  }
+}
+
+
+// the string renderer's blank-cell rules, the paint order, and what every page gets for free
+function paint() {
+  if (G.length !== ROWS || G[0].length !== COLS) {
+    G = Array.from({ length: ROWS }, () => Array(COLS));
+    K = Array.from({ length: ROWS }, () => Array(COLS));
+  }
+  for (let y = 0; y < ROWS; y++) { G[y].fill(' '); K[y].fill(''); }
+  zones = []; uiColours(); // the controls are registered again as the page draws them
+  backdrop(); footer();
+  mid(3, soundLabel(), soundLit ? 'hv bt' : 'd bt');
+  if (NAV[0]) mid(4, NAV[0], navLit ? 'hv bt' : 'd bt');
+  // on hover the words turn white, and the brackets and colon stay red
+  if (soundLit) G[3 + pad].forEach((ch, x) => { if (K[3 + pad][x] === 'hv bt' && /[a-z]/.test(ch)) K[3 + pad][x] = 'hw bt'; });
+  pageDraw();
+  blur();
+  popup();
+  for (const r of sels()) for (const row of K.slice(r.y0, r.y1))
+    for (let x = r.x0; x < Math.min(r.x1, COLS); x++) if (!/ sel\b/.test(row[x])) row[x] += ' sel'; // overlapping blocks are tinted once
+  sizes(); drawCopy();
+  scrollbar();
+  cursor_();
+  // every blank cell gets a faint dot, written into the string like anything else
+  G.forEach((row, y) => row.forEach((ch, x) => {
+    if (ch !== ' ') return;
+    const c = K[y][x];
+    if (!c) { row[x] = FILL; K[y][x] = 'o'; }
+    else if (!/\b(hv|hw|sbh|pp)\b/.test(c)) { row[x] = FILL; K[y][x] = /\bsel\b/.test(c) ? c + ' o' : 'o'; }
+  }));
+  const shownRows = []; // only the rows in the window are turned into a string
+  for (let y = vtop; y < Math.min(ROWS, vtop + VIEW); y++) shownRows.push(encodeRow(G[y], y));
+  render(vtop, shownRows);
+}
+
+// the cursor is just another character in the string
+let barY = null, barHeld = false; // mouse height over the scrollbar, and whether it's pressed
+function cursor() { el.style.cursor = barY !== null || mouse ? 'none' : 'auto'; dirty = true; }
+let under = null; // what the cursor is covering
+function cursor_() {
+  under = null;
+  const onBar = barY !== null;
+  if (!onBar && !mouse) return;
+  // * normally, O over anything clickable, X while holding on
+  const glyph = grabbed() || barHeld ? 'X' : ask ? (onBar || askAt >= 0 ? 'O' : '*') : onBar || overCode || (frozen ? mouse && (pageHit(...mouse) || zoneAt(...mouse)) : pageLit() || zh !== null) ? 'O' : '*';
+  const x = onBar ? BX + 1 : mouse[0];
+  const y = onBar ? vtop + Math.floor(barY / fs) : mouse[1] + pad;
+  if (G[y] && x >= 0 && x < COLS) { // only a blank that would have been a dot counts as one: spaces in a lit button don't
+    const dot = G[y][x] === ' ' && !/\b(hv|hw|sbh|pp)\b/.test(K[y][x]);
+    under = { x, y, ch: dot ? FILL : G[y][x] }; G[y][x] = glyph; K[y][x] = /\b(sel|hv|hw|sbh)\b|px:/.test(K[y][x]) ? K[y][x] + (dot ? ' o m' : ' m') : 'm'; }
+}
+
+
+function cell(e) {
+  const b = el.getBoundingClientRect();
+  return [Math.floor((e.clientX - b.left) / (b.width / COLS)), Math.floor((e.clientY - b.top) / fs) + vtop - pad];
+}
+let overCode = false, soundLit = false, navLit = false;
+// hit-test only; the next animation frame does any redrawing
+let dirty = true;
+const clearLit = () => { soundLit = navLit = false; zh = null; pageReset(); };
+function point(x, y) {
+  // with a popup open, only its buttons light up
+  if (ask) {
+    const i = popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
+    if (i !== askAt) { askAt = i; dirty = true; if (i >= 0) SFX.hover(); }
+    return;
+  }
+  overCode = onSound(x, y) || onNav(x, y);
+  if (frozen) return; // highlights hold still; the cursor carries on
+  const snd = !grabbed() && onSound(x, y), nav = !grabbed() && onNav(x, y);
+  if (snd && !soundLit) SFX.hover();
+  if (snd !== soundLit) { soundLit = snd; dirty = true; }
+  if (nav && !navLit) SFX.hover();
+  if (nav !== navLit) { navLit = nav; dirty = true; }
+  const z = grabbed() ? null : zoneAt(x, y), key = z ? z.key : null; // the control under the pointer lights up
+  if (key !== zh) { zh = key; dirty = true; if (z && !z.hold) SFX.hover(); }
+  pagePoint(x, y);
+}
+
+// the scrollbar from BUNPIT, written into the string at whatever rows are on screen
+let sbGrab = null;
+const thumb = () => {
+  const n = Math.max(4, VIEW - HEAD), track = n - 2;
+  const size = Math.min(track, Math.max(2, Math.round(track * VIEW / ROWS))), max = Math.max(1, ROWS - VIEW);
+  return { n, size, room: track - size, max, pos: (track - size) * Math.max(0, Math.min(1, vtop / max)) };
+};
+function scrollbar() {
+  if (!BAR) return;
+  const { n, size, pos } = thumb(), top = 1 + Math.round(pos), first = vtop + HEAD;
+  for (let r = 0; r < n; r++) {
+    const y = first + r;
+    if (!G[y]) continue;
+    const [text, c] = r === 0 ? ['/^\\', 'w'] : r === n - 1 ? ['\\v/', 'w'] : r >= top && r < top + size ? ['[#]', 'l'] : ['|.|', 'd'];
+    const lit = !frozen && barY !== null && Math.floor(barY / fs) - HEAD === r;
+    for (let i = 0; i < 3; i++) { G[y][BX + i] = text[i]; K[y][BX + i] = lit ? 'sbh' : c; }
+  }
+}
+const onBar = e => BAR && e.clientY >= HEAD * fs && e.clientX - el.getBoundingClientRect().left >= BX * fs * CW;
+const sbMove = y => { const { room, max } = thumb(); setTop((y / fs - HEAD - 1 - sbGrab) / Math.max(1, room) * max); };
+// the page never scrolls: this moves the window of rows that is drawn
+function setTop(v) {
+  const n = Math.max(0, Math.min(Math.round(v), ROWS - VIEW));
+  if (n === vtop) return;
+  vtop = n; dirty = true;
+  if (mouse && last) { mouse = cell(last); if (!ask) point(...mouse); cursor(); }
+}
+const scrollRows = d => setTop(vtop + d);
+let wheelAcc = 0;
+addEventListener('wheel', e => {
+  e.preventDefault();
+  if (ROWS <= VIEW) return;
+  wheelAcc += e.deltaY * (e.deltaMode === 1 ? fs : e.deltaMode === 2 ? innerHeight : 1);
+  const rows = Math.trunc(wheelAcc / fs);
+  if (rows) { wheelAcc -= rows * fs; scrollRows(rows); }
+}, { passive: false });
+addEventListener('keydown', e => {
+  if (ask || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const page = Math.max(1, VIEW - 2);
+  const d = { ArrowDown: 3, ArrowUp: -3, PageDown: page, PageUp: -page }[e.key];
+  if (d) { e.preventDefault(); scrollRows(d); }
+  else if (e.key === 'Home') { e.preventDefault(); setTop(0); }
+  else if (e.key === 'End') { e.preventDefault(); setTop(ROWS); }
+});
+// these run first (capture), so a press on the scrollbar never reaches the page underneath
+addEventListener('pointerdown', e => {
+  if (e.button || grabbed() || !onBar(e)) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.pointerType === 'mouse') { barHeld = true; barY = e.clientY; mouse = null; el.setPointerCapture(e.pointerId); cursor(); }
+  const { n, size, pos } = thumb(), row = Math.floor(e.clientY / fs) - HEAD;
+  SFX.step();
+  if (row < 1 || row >= n - 1) return scrollRows(row < 1 ? -3 : 3);
+  const inside = e.clientY / fs - HEAD - 1 - pos;
+  sbGrab = inside >= 0 && inside < size ? inside : size / 2;
+  el.setPointerCapture(e.pointerId); sbMove(e.clientY);
+}, true);
+addEventListener('pointermove', e => {
+  if (grabbed() || (sbGrab === null && !barHeld && (e.buttons || !onBar(e)))) { if (barY !== null) { barY = null; cursor(); } return; }
+  e.stopPropagation(); mouse = null; barY = e.pointerType === 'mouse' ? e.clientY : null; cursor();
+  if (sbGrab !== null) sbMove(e.clientY);
+}, true);
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => {
+  if (sbGrab === null && !barHeld) return;
+  sbGrab = null; barHeld = false; cursor();
+}, true);
+
+
+// pointer: the page's own gestures (pageMove / pageDown) run inside this
+addEventListener('pointermove', e => {
+  barY = null; last = e;
+  if (grab && e.pointerId !== grab.id) return;
+  if (zd && e.pointerId !== zd.id) return;
+  if (zd) zoneDrag(e);
+  pageMove(e);
+  mouse = e.pointerType === 'mouse' || !(tp && tp.mode === 'scroll') ? cell(e) : null;
+  if (mouse && (!down || (e.pointerType !== 'mouse' && !grabbed()))) point(...mouse);
+  cursor();
+});
+addEventListener('pointerdown', e => {
+  if (e.button || grabbed()) return;
+  down = true; dragged = false;
+  const [x, y] = cell(e);
+  if (zoneDown(e, x, y)) return;
+  if (pageDown(e, x, y)) return;
+  if (e.pointerType !== 'mouse') { mouse = [x, y]; point(x, y); cursor(); }
+});
+
+// ten colour schemes on keys 1-9 then 0. every element has its own hex (no #), in this order;
+// an empty text keeps the plain greys. highlight is the default selection colour
+const KEYS = ['main', 'hover', 'cursor', 'bg', 'mix', 'text', 'border', 'dots', 'highlight', 'border_highlight', 'button_highlight', 'dots_highlight', 'logo_highlight'];
+const VARS = ['--a', '--a2', '--cur', '--bg', '--mix', null, '--bd', '--dots', '--sel', '--selbr', '--selbt', '--seld', '--sell'];
+const ALIAS = { boarder_highlight: 'border_highlight' };
+const SCHEMES = [
+  ['c6ff00', 'ff2e4d', 'ff00ff', '050505', '00ff66', '', '7e7e7e', '', 'eb2a47', 'b4a0e2', '66c2eb', '06454f', 'b6eb00'], // 1 default greenyellow
+  ['33ff66', 'b6ffc8', 'eaffef', '010501', '00a83a', 'c8ffd5', '74967c', '', '00eb00', '9debbc', 'd8ebdc', '042f0e', '2feb5e'], // 2 green terminal
+  ['ffb000', 'ffd978', 'fff0c8', '080503', 'c46a00', 'ffe2a0', '97855e', '', 'ebc86f', 'ebddb9', 'eb7d00', '362000', 'eba200'], // 3 amber terminal
+  ['1D2D27', '1D2D27', '1D2D27', '575b15', '1D2D27', '1D2D27', '1d2d27', '', '1f312a', '314a3d', '121f19', '696e20', '1f312a'], // 4 game boy
+  ['ff8a2a', 'ffd2a0', '8fb4ff', '120705', 'e0440e', 'ffd9b0', '9b8168', '', 'ecc294', '84a7ec', 'd03f0d', '371305', 'ec8027'], // 5 nixie tube
+  ['a49aff', 'eef17c', 'ffffff', '35287a', '70a4b2', 'e4e1ff', '9b93c7', '', 'e5e777', 'f4f4f4', '6da0ae', '4a3e9d', '9d94f4'], // 6 commodore 64
+  ['ff1f1f', 'ff8a8a', 'ffd0d0', '0d0000', '8a0000', 'ffb0b0', '996666', '', 'ec8080', 'ecc0c0', 'ec3b3b', '360000', 'ec1d1d'], // 7 virtual boy
+  ['e8e8e8', '9a9a9a', 'ffffff', '000000', '777777', '', '7c7c7c', '', '8e8e8e', 'ebebeb', 'bcbcbc', '2f2f2f', 'd5d5d5'], // 8 black and white
+  ['d8ecff', 'ffd75e', 'ffffff', '0b3a75', '5fa8e8', 'ffffff', '99acc5', '', 'f4ce5a', 'f4f4f4', '5ba1df', '1a58a1', 'cfe2f4'], // 9 blueprint
+  ['55ffff', 'ff55ff', 'ffffff', '000000', '00aaaa', 'ffffff', '949494', '', 'eb4eeb', 'ebebeb', 'ebeb4e', '004e4e', '4eebeb']  // 0 IBM CGA
+];
+const schemeObj = n => Object.fromEntries(KEYS.map((k, i) => [k, SCHEMES[n][i]]));
+// each original grey, and how strongly the text colour shows through in its place
+const TINTS = { '3c3c3c': 27, '4a4a4a': 34, '6a6a6a': 50, '484848': 33, '333': 22, '232323': 14, '6e6e6e': 52, '505050': 37, '383838': 25, '444': 31, 'd6d6d6': 88 };
+let scheme = 0, COL = {};
+function setColours(c, quiet) {
+  COL = { ...c }; dirty = true;
+  const root = document.documentElement.style, ink = c.text ? '#' + c.text : '';
+  KEYS.forEach((k, i) => VARS[i] && (c[k] ? root.setProperty(VARS[i], '#' + c[k]) : root.removeProperty(VARS[i]))); // an empty dots colour keeps the faint default
+  for (const [grey, share] of Object.entries(TINTS))
+    // scale the text colour's own opacity (same look over the background when opaque, and fully clear at opacity 0)
+    ink ? root.setProperty('--c' + grey, CSS.supports('color', 'rgb(from red r g b / alpha)') ? `rgb(from ${ink} r g b / calc(alpha * ${share / 100}))` : `color-mix(in srgb, ${ink} ${share}%, var(--bg))`) : root.removeProperty('--c' + grey);
+  ink ? root.setProperty('--cf2f2f2', ink) : root.removeProperty('--cf2f2f2');
+  // channel numbers, so shaded colours can be worked out per channel and keep the main colour's opacity
+  const chan = h => [0, 2, 4].map(i => parseInt((h || '').slice(i, i + 2), 16) || 0);
+  const [tr, tg, tb] = c.text ? chan(c.text) : [255, 255, 255], [mr, mg, mb] = chan(c.mix);
+  root.setProperty('--tr', tr); root.setProperty('--tg', tg); root.setProperty('--tb', tb);
+  root.setProperty('--mr', mr); root.setProperty('--mg', mg); root.setProperty('--mb', mb);
+  pageColours();
+  if (!quiet) syncURL();
+}
+// each preset also sets the background fill and the two colour varieties: [fill, text variety, graphics variety]
+const EXTRA = [['·', 26, 84], ['·', 35, 60], ['·', 35, 60], ['░', 10, 20], ['.', 30, 70], ['·', 26, 84], [':', 40, 80], ['·', 15, 30], ['+', 20, 40], ['·', 26, 84]];
+function setScheme(n) { scheme = n; SFX.scheme(); const [f, t, l] = EXTRA[n]; FILL = f; VT = t; VL = l; applyVary(); setColours(schemeObj(n)); }
+
+// every toggle lives in the address, as  #main:c6ff00,hover:ff2e4d,...,sound:true,selection:x0.y0.x1.y1
+// so a link or reload brings the page back exactly as it was. a colour is 3, 4, 6 or 8 hex digits (the last two are opacity)
+// keys a page does not know are carried along untouched, so the pages can hand each other their state
+let lastHash = '', wroteHash = '', urlT = 0, passthru = [];
+function syncURL() {
+  const parts = KEYS.map(k => `${k}:${COL[k] || 'none'}`);
+  parts.push('sound:' + (muted ? 'false' : 'true'), 'fill:' + FILL.codePointAt(0).toString(16), 'grain:' + VT, 'shades:' + VL, 'blur:' + BLUR, 'selnum:' + SELO.num, 'sellines:' + SELO.lines, 'selask:' + SELO.ask, 'borderstyle:' + (BORD ? 'box' : 'text'), ...pageState());
+  if (sels().length) parts.push(`${SELKEY}:` + sels().map(r => `${r.x0}.${r.y0}.${r.x1}.${r.y1}`).join('_')); // blocks are joined with _
+  parts.push(...passthru);
+  const h = '#' + parts.join(',');
+  if (h === lastHash) return;
+  lastHash = h; clearTimeout(urlT); urlT = setTimeout(flushURL, 120); // history.replaceState is rate limited
+}
+function flushURL() {
+  clearTimeout(urlT);
+  if (wroteHash === lastHash) return;
+  wroteHash = lastHash;
+  try { history.replaceState(history.state, '', lastHash); } catch {}
+}
+const HEXRE = /^(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/;
+function readURL() {
+  if (location.hash === wroteHash) return;
+  let raw = ''; try { raw = decodeURIComponent(location.hash.slice(1)); } catch {}
+  const own = new Set([...KEYS, 'sound', 'fill', 'grain', 'shades', 'blur', 'selnum', 'sellines', 'selask', 'borderstyle', SELKEY, ...PAGE_KEYS]), kv = {};
+  passthru = [];
+  for (const part of raw.split(/[,&]/)) {
+    const m = /^\s*([a-z_]+)\s*[:=]\s*(.*?)\s*$/i.exec(part);
+    if (!m) continue;
+    const k = m[1].toLowerCase(), key = ALIAS[k] || k;
+    if (own.has(key)) kv[key] = m[2].toLowerCase().replace(/^#/, ''); else passthru.push(`${k}:${m[2]}`);
+  }
+  const c = {};
+  KEYS.forEach((k, i) => {
+    const v = kv[k] || '';
+    c[k] = v === 'none' ? '' : HEXRE.test(v) ? (v.length < 5 ? [...v].map(d => d + d).join('') : v) : COL[k];
+  });
+  setColours(c, true);
+  if (kv.sound !== undefined) muted = /^(false|flse|0|off|no)$/.test(kv.sound);
+  if (kv.blur !== undefined) BLUR = !/^(false|0|off|no)$/.test(kv.blur);
+  for (const k of ['num', 'lines', 'ask']) if (kv['sel' + k] !== undefined) SELO[k] = !/^(false|0|off|no)$/.test(kv['sel' + k]);
+  if (kv.borderstyle !== undefined) BORD = kv.borderstyle !== 'text';
+  if (/^[0-9a-f]{2,6}$/.test(kv.fill || '')) { const cp = parseInt(kv.fill, 16); if (cp >= 32 && cp <= 0x10ffff) FILL = String.fromCodePoint(cp); }
+  const lvl = v => /^(?:100|[1-9]?\d)$/.test(v || '');
+  if (lvl(kv.grain) || lvl(kv.shades)) {
+    if (lvl(kv.grain)) VT = +kv.grain;
+    if (lvl(kv.shades)) VL = +kv.shades;
+    applyVary();
+  }
+  pageRead(kv);
+  picked = null; extra = []; touchSel = false;
+  if (ROWS) {
+    const found = [];
+    for (const part of (kv[SELKEY] || '').split('_')) {
+      const s = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(part);
+      if (!s) continue;
+      const [x0, y0, x1, y1] = s.slice(1).map(Number);
+      if (x0 < COLS && y0 < ROWS && x1 > x0 && y1 > y0) found.push({ x0, y0, x1: Math.min(x1, COLS), y1: Math.min(y1, ROWS) });
+    }
+    picked = found.pop() || null; extra = found;
+  }
+  dirty = true; lines = [];
+}
+addEventListener('hashchange', readURL);
+
+// hold Space to freeze the page. shift+s toggles sound; shift+t is the page's own button (the home page opens the theme editor)
+let frozen = false;
+addEventListener('keydown', e => {
+  if (typing(e)) return;
+  const key = (e.key || '').toLowerCase();
+  if (key === 't' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !ask) { e.preventDefault(); NAV[1](); return; }
+  if (key === 's' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleSound(); return; }
+  if (e.code === 'Space') { e.preventDefault(); setFrozen(true); } // no page jump
+});
+addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); setFrozen(false); } });
+addEventListener('blur', () => setFrozen(false));
+// leaving the window or tab closes an open popup (answering no), so it is not still waiting on return
+const dropAsk = () => { if (ask) closePopup(-1); };
+addEventListener('blur', dropAsk);
+document.addEventListener('visibilitychange', () => { if (document.hidden) dropAsk(); });
+function setFrozen(on) {
+  if (on === frozen) return;
+  frozen = on;
+  document.documentElement.classList.toggle('frozen', on);
+  // on release, catch the highlights up with wherever the cursor is now
+  if (!on && mouse) point(...mouse);
+  cursor();
+}
+
+// block highlight: dragging selects a rectangle of characters (mouse only); Ctrl+C copies it
+let marquee = null, picked = null, extra = [], touchSel = false; // extra: earlier blocks, kept while Shift is held for the next
+const sels = () => picked ? [...extra, picked] : extra;
+const gridAt = e => {
+  const [x, y] = cell(e);
+  return [Math.max(0, Math.min(COLS - 1, x)), Math.max(0, Math.min(ROWS - 1, y + pad))];
+};
+addEventListener('pointerdown', e => {
+  if (e.button || e.pointerType !== 'mouse') return;
+  if (e.shiftKey) { if (picked) extra.push(picked); } else extra = []; // Shift adds another block; a plain press starts over
+  picked = null; touchSel = false; dirty = true; syncURL();
+  const [x, y] = cell(e);
+  if (ask || !owns(x, y)) marquee = { at: gridAt(e), px: e.pageX, py: e.pageY };
+});
+addEventListener('pointermove', e => {
+  if (!marquee || (!picked && Math.hypot(e.pageX - marquee.px, e.pageY - marquee.py) < 4)) return;
+  const [ax, ay] = marquee.at, [bx, by] = gridAt(e);
+  picked = { x0: Math.min(ax, bx), x1: Math.max(ax, bx) + 1, y0: Math.min(ay, by), y1: Math.max(ay, by) + 1 };
+  dragged = dirty = true;
+});
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => { marquee = null; syncURL(); });
+addEventListener('resize', () => { picked = null; extra = []; touchSel = false; syncURL(); });
+// exactly what is on screen inside the highlight, blur included, with the cursor lifted off
+function pickedText() {
+  const page = G.map(row => row.slice());
+  if (under && page[under.y]) page[under.y][under.x] = under.ch;
+  // the box around every block: cells outside the blocks are filled with the background, so a paste keeps its alignment
+  const rs = sels(), X0 = Math.min(...rs.map(r => r.x0)), X1 = Math.max(...rs.map(r => r.x1)), Y0 = Math.min(...rs.map(r => r.y0)), Y1 = Math.max(...rs.map(r => r.y1));
+  const lines = [];
+  for (let y = Y0; y < Y1; y++) {
+    let line = '';
+    for (let x = X0; x < X1; x++) line += rs.some(r => x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1) ? (page[y] && page[y][x]) || FILL : FILL;
+    lines.push(line);
+  }
+  return lines.join('\n');
+}
+// already copied; answering yes copies it again without the dots. this takes the place of any popup already open
+const afterCopy = text => SELO.ask && openPopup('replace background with blank space?', [['yes', () => copyString(FILL === ' ' ? text : text.split(FILL).join(' '))], ['no']]);
+addEventListener('copy', e => {
+  if (writing) return;
+  e.preventDefault();
+  if (!sels().length) {
+    // nothing highlighted and no popup: the whole page's string, codes and all
+    if (!ask) { e.clipboardData.setData('text/plain', encode()); SFX.soft(); }
+    return;
+  }
+  const text = pickedText();
+  e.clipboardData.setData('text/plain', text);
+  afterCopy(text);
+});
+// touch has no Ctrl+C: a touch selection gets  [ copy ] [ all ]  written into the grid beside it
+const copyBtns = () => {
+  if (!picked || !touchSel) return [];
+  const labels = ['[ copy ]', '[ all ]'], width = labels.join(' ').length, bottom = vtop + VIEW - 1;
+  const y = [picked.y1 + 1, picked.y0 - 2, picked.y0].find(v => v >= vtop && v <= bottom && v >= 0 && v < ROWS);
+  if (y === undefined) return [];
+  let x = Math.max(0, Math.min(picked.x0, COLS - (BAR ? 3 : 0) - width));
+  return labels.map(label => { const b = { x, y, label }; x += label.length + 1; return b; });
+};
+const copyHit = (x, y) => copyBtns().findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
+const drawCopy = () => copyBtns().forEach(b => put(b.x, b.y - pad, b.label, 'hv bt pp'));
+
+
+// behind a popup, each character is swapped for a soft one of about the same weight; colours stay
+let BLUR = true; // popup blur: false turns it off
+// the highlight box: its size numbers, the dimension lines around it, and the copy prompt
+let SELO = { num: true, lines: true, ask: true };
+const setSel = (k, v) => { SELO[k] = v; dirty = true; syncURL(); };
+let BORD = true; // borders: true draws ┌─│, false the older .-' | text version
+const edges = () => BORD ? { tl: '┌', tr: '┐', bl: '└', br: '┘', h: '─', v: '│' } : { tl: '.', tr: '.', bl: "'", br: "'", h: '-', v: '|' };
+function setBlur(v) { BLUR = v; dirty = true; syncURL(); }
+function setBord(v) { BORD = v; dirty = true; syncURL(); }
+const inkOf = ch => ch === ' ' ? 0 : ".'`,-_·".includes(ch) ? 0.2 : ':;^"~|!/\\()<>[]{}+=*irlv─│┌┐└┘'.includes(ch) ? 0.45 : '#@%&$MWBNHQRDE08'.includes(ch) ? 1 : 0.7;
+function blur() {
+  if (!ask || !BLUR) return;
+  const ink = G.map(row => row.map(inkOf));
+  G.forEach((row, y) => row.forEach((ch, x) => {
+    if (ch === ' ') return;
+    let near = 0;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) if (i || j) near += ink[y + j]?.[x + i] || 0;
+    // mostly its own weight, softened by what surrounds it
+    const v = ink[y][x] * 0.65 + near / 8 * 0.35;
+    row[x] = v < 0.45 ? '░' : v < 0.68 ? '▒' : '▓';
+    K[y][x] += ' bl';
+  }));
+}
+
+// popups are written into the grid like everything else, so the page stays one string
+let ask = null, askAt = -1; // the open popup, and which of its buttons the cursor is on
+function openPopup(question, buttons) {
+  ask = { question, buttons }; askAt = -1;
+  picked = null; extra = []; touchSel = false; syncURL(); // the text is already taken, so the highlight goes
+  marquee = null; clearLit(); overCode = false; dirty = true;
+  SFX.soft();
+}
+function closePopup(i) {
+  const action = ask.buttons[i]?.[1];
+  ask = null; askAt = -1; dirty = true;
+  if (action) action();
+}
+// centred on what is on screen; x and y are grid cells
+function popupShape() {
+  const seen = Math.min(COLS, Math.floor((document.documentElement.clientWidth || innerWidth) / (fs * CW))) - (BAR ? 3 : 0);
+  const w = ask.question.length + 6, h = 7;
+  const x = Math.max(0, Math.floor((seen - w) / 2)), y = Math.max(0, vtop + Math.floor((Math.min(VIEW, ROWS) - h) / 2));
+  const labels = ask.buttons.map(([name]) => `[ ${name} ]`);
+  let at = x + Math.floor((w - labels.join('    ').length) / 2);
+  return { x, y, w, h, buttons: labels.map(label => { const b = { x: at, y: y + 4, label }; at += label.length + 4; return b; }) };
+}
+const popupButton = e => {
+  const [x, y] = cell(e);
+  return popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
+};
+function popup() {
+  if (!ask) return;
+  const { x, y, w, h, buttons } = popupShape();
+  const write = (px, py, t, c) => put(px, py - pad, t, c + ' pp');
+  for (let r = 0; r < h; r++) {
+    const e = edges(), end = r === 0 || r === h - 1, [lc, rc] = r === 0 ? [e.tl, e.tr] : [e.bl, e.br];
+    write(x, y + r, end ? lc + e.h.repeat(w - 2) + rc : e.v + ' '.repeat(w - 2) + e.v, 'r br');
+  }
+  write(x + 3, y + 2, ask.question, 'w');
+  buttons.forEach((b, i) => [...b.label].forEach((ch, k) => write(b.x + k, b.y, ch, (i !== askAt ? 'd' : /[a-z]/.test(ch) ? 'hw' : 'hv') + ' bt')));
+}
+// while a popup is open, clicks and its keys belong to it; dragging still highlights (runs first: capture)
+// (taps are handled on pointerup, below: a click is lost when the page redraws under the press)
+addEventListener('keydown', e => {
+  if (!ask || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (key === 'escape') closePopup(-1);
+  else if (key === 'y' || key === 'enter') { e.preventDefault(); closePopup(0); }
+  else if (key === 'n') closePopup(1);
+});
+
+
+// a tap or click is judged on pointerup. the browser's own click is never sent if the text under the
+// press was redrawn before release, which is why a popup sometimes ignored the first click
+let press = null, tp = null, fadeT = 0;
+// touch shows the same hover and cursor effects as the mouse, for a moment after the finger lifts
+function fadeTouch() {
+  clearTimeout(fadeT);
+  fadeT = setTimeout(() => {
+    if (down || grabbed() || tp) return;
+    mouse = null; clearLit(); askAt = -1; dirty = true; cursor();
+  }, 260);
+}
+const fingers = new Map(); // the touches down right now, for the two-finger swipe
+let swipe = null, glide = null;
+// a flick keeps the page coasting, slowing down until it stops; any new touch stops it
+function coast(now) {
+  if (!glide) return;
+  const dt = Math.min(50, now - glide.t); glide.t = now;
+  glide.v *= Math.exp(-dt / 420);
+  glide.acc += glide.v * dt;
+  const rows = Math.trunc(glide.acc / fs);
+  if (rows) { glide.acc -= rows * fs; const was = vtop; scrollRows(rows); if (vtop === was) glide = null; }
+  if (glide && Math.abs(glide.v) < 0.03) glide = null;
+  if (glide) requestAnimationFrame(coast);
+}
+addEventListener('pointerdown', e => {
+  press = e.button || onBar(e) ? null : { id: e.pointerId, x: e.clientX, y: e.clientY, far: false };
+  if (e.pointerType === 'mouse') return;
+  clearTimeout(fadeT); glide = null;
+  if (!e.button && !onBar(e)) fingers.set(e.pointerId, { x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY });
+  // a second finger turns the touch into a gesture: no scrolling, no highlighting, no tap
+  if (fingers.size === 2 && !ask && !(tp && tp.mode === 'select')) {
+    if (tp) { clearTimeout(tp.timer); tp.mode = 'gesture'; }
+    for (const f of fingers.values()) { f.x0 = f.x; f.y0 = f.y; }
+    press = null; swipe = { done: false };
+    return;
+  }
+  if (e.button || onBar(e) || ask || tp) return;
+  const [x, y] = cell(e);
+  if (copyHit(x, y) >= 0) return;
+  if (grabbed() || owns(x, y)) return; // a press on the logo, or a slider, is not a scroll or a highlight
+  // tap and drag scrolls; press and hold, then drag, highlights a block (a tap away from the highlight drops it)
+  tp = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, mode: null, acc: 0, trail: [] };
+  tp.timer = setTimeout(() => {
+    if (!tp || tp.mode) return;
+    if (picked) extra.push(picked); // the earlier highlights stay: each long press adds another
+    tp.mode = 'select'; touchSel = true;
+    const at = gridAt({ clientX: tp.x, clientY: tp.y });
+    marquee = { at, px: tp.x0, py: tp.y0 };
+    picked = { x0: at[0], x1: at[0] + 1, y0: at[1], y1: at[1] + 1 };
+    dragged = dirty = true; navigator.vibrate?.(12); SFX.soft();
+  }, 380);
+}, true);
+addEventListener('pointermove', e => {
+  if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) >= 8) press.far = true;
+  const fg = fingers.get(e.pointerId); if (fg) { fg.x = e.clientX; fg.y = e.clientY; }
+  if (swipe && !swipe.done && fingers.size >= 2) {
+    // two fingers moving down together, more down than across: the theme page (the same as Shift+T)
+    const all = [...fingers.values()], down = Math.min(...all.map(f => f.y - f.y0)), across = Math.max(...all.map(f => Math.abs(f.x - f.x0)));
+    if (down > Math.max(60, innerHeight * 0.1) && down > across * 1.5) { swipe.done = true; SFX.select(); NAV[1](); }
+  }
+  if (!tp || e.pointerId !== tp.id) return;
+  if (!tp.mode && Math.hypot(e.clientX - tp.x0, e.clientY - tp.y0) >= 8) {
+    clearTimeout(tp.timer); tp.mode = 'scroll';
+    mouse = null; clearLit(); dirty = true; cursor();
+  }
+  if (tp.mode === 'scroll') {
+    tp.acc -= e.clientY - tp.y;
+    tp.trail.push([e.timeStamp, e.clientY]);
+    while (tp.trail.length > 1 && e.timeStamp - tp.trail[0][0] > 120) tp.trail.shift();
+    const rows = Math.trunc(tp.acc / fs);
+    if (rows) { tp.acc -= rows * fs; scrollRows(rows); }
+  }
+  tp.x = e.clientX; tp.y = e.clientY;
+});
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => {
+  down = false;
+  const p = press, mode = tp && e.pointerId === tp.id ? tp.mode : null;
+  fingers.delete(e.pointerId); if (!fingers.size) swipe = null;
+  // lifting a finger while it is still moving fast is a flick: the page carries on scrolling
+  if (tp && e.pointerId === tp.id && mode === 'scroll' && e.type === 'pointerup' && tp.trail.length > 1) {
+    const [t0, y0] = tp.trail[0], [t1, y1] = tp.trail[tp.trail.length - 1], v = -(y1 - y0) / Math.max(1, t1 - t0);
+    if (e.timeStamp - t1 < 70 && Math.abs(v) > 0.35) { glide = { v, acc: 0, t: performance.now() }; requestAnimationFrame(coast); }
+  }
+  if (tp && e.pointerId === tp.id) { clearTimeout(tp.timer); tp = null; }
+  press = null;
+  if (e.pointerType !== 'mouse') fadeTouch();
+  if (e.type !== 'pointerup' || !p || e.pointerId !== p.id || p.far || mode) return;
+  tapAt(e);
+}, true);
+function tapAt(e) {
+  const [x, y] = cell(e);
+  if (ask) {
+    // a press on a button answers, and one outside the box cancels
+    const i = popupButton(e), box = popupShape();
+    if (i >= 0 || x < box.x || x >= box.x + box.w || y + pad < box.y || y + pad >= box.y + box.h) {
+      if (i < 0) { picked = null; extra = []; syncURL(); }
+      closePopup(i);
+    }
+    return;
+  }
+  if (dragged) return; // that was a highlight or a spin
+  const c = copyHit(x, y);
+  if (c === 0) { const text = pickedText(); toClipboard(text).then(ok => ok && afterCopy(text)); return; }
+  if (c === 1) { toClipboard(encode()).then(ok => ok && SFX.soft()); return; }
+  if (e.pointerType !== 'mouse' && sels().length) { picked = null; extra = []; touchSel = false; dirty = true; syncURL(); } // a tap away from the buttons drops the highlights
+  if (onNav(x, y)) NAV[1]();
+  else if (onSound(x, y)) toggleSound();
+  else { const z = zoneAt(x, y); if (z) { if (z.tap) z.tap(); } else pageTap(e, x, y); }
+}
+
+// on touch screens, a drag that starts on something the page owns (the logo, a slider) does not scroll
+el.addEventListener('touchstart', e => {
+  const [x, y] = cell(e.touches[0]);
+  if (onBar(e.touches[0]) || owns(x, y)) e.preventDefault();
+}, { passive: false });
+document.documentElement.addEventListener('pointerleave', e => {
+  if (grabbed() || e.pointerType !== 'mouse') return;
+  mouse = null; if (!barHeld) barY = null; if (!frozen) clearLit(); dirty = true; cursor();
+});
+
+// ===== WIDGETS: controls any page can use. the same on every page of the system =====
+// immediate mode: a page calls these from pageDraw, every frame. each call draws the control AND registers its hit area,
+// so the drawing is the only place a control's position is written down. the engine does the rest: hover lighting, the
+// cursor, press-and-drag, hold-to-repeat, touch (a held control never scrolls), selection (a held control never highlights).
+//   button(x, y, label, { on, tap, keeps })                      one-line button; lit while hovered or `on`
+//   stepper(x, y, fn)                                             [-][+]; fn(-1 | 1); holding repeats
+//   slider({ x, y, n, frac, set(f), label, labelW, brackets, track(t), display, step(d) })
+//                                                                 a bar of n cells: set(f) gets 0..1; track(t) gives each cell's colour
+//   xyPad({ x, y, w, h, colour(i, j), at: [i, j], mark, set(i, j) })   a 2D grid of coloured cells with a + marker
+//   strip({ x, y, n, colour(i), at, set(i) })                     a one-row bar with a ^ under the chosen cell
+//   region(x, y, w, h, { tap, hold, drag(i, j), step })           an invisible hit area; returns { hot }
+//   box(b, title, { display })                                    a bordered box { x, y, w, h }; display: true is the "look, don't touch" frame
+//   startEdit(mode, { filter, change }) / endEdit()               type into a field: filter(text) cleans it, change(text) receives it
+//   ui(x, y, text, 'n' | 'd' | 'a' | 'i', 'br' | 'bt')            text in the editor colours (normal, dim, accent, inverted)
+// colour helpers: hex hexRGB hsv2rgb rgb2hsv hsvHex mixHex lum ratio ink legible px
+let zones = [], zh = null, zd = null, rep = null;
+const grabbed = () => !!(grab || zd);
+const zoneAt = (x, y) => { for (let i = zones.length - 1; i >= 0; i--) { const z = zones[i]; if (x >= z.x && x < z.x + z.w && y >= z.y && y < z.y + z.h) return z; } return null; };
+const owns = (x, y) => !!zoneAt(x, y)?.hold || pageOwns(x, y);
+const fcell = e => { const b = el.getBoundingClientRect(); return [(e.clientX - b.left) / (b.width / COLS), (e.clientY - b.top) / fs + vtop - pad]; };
+function region(x, y, w, h, o = {}) {
+  const z = { x, y, w, h, key: x + ',' + y, ...o };
+  zones.push(z); z.hot = zh === z.key;
+  return z;
+}
+function zoneDown(e, x, y) {
+  const z = ask ? null : zoneAt(x, y);
+  if (edit && !(z && z.keeps)) endEdit();
+  if (!z || !z.hold) return false;
+  e.preventDefault();
+  zd = { id: e.pointerId, z }; mouse = [x, y]; zh = z.key; dragged = true;
+  if (z.step) { // a press steps once; holding repeats
+    z.step(); SFX.hover();
+    rep = { t: setTimeout(() => { rep.i = setInterval(z.step, 60); }, 380) };
+  } else {
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    zoneDrag(e);
+  }
+  cursor();
+  return true;
+}
+// one character is one step: the cell under the pointer decides the value, never the position inside the cell
+function zoneDrag(e) {
+  const z = zd.z; if (!z.drag) return;
+  const [fx, fy] = fcell(e), c = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v)));
+  dirty = dragged = true;
+  z.drag(c(fx - z.x, z.w), c(fy - z.y, z.h));
+}
+function zoneStop() { if (rep) { clearTimeout(rep.t); clearInterval(rep.i); rep = null; } zd = null; }
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => {
+  if (!zd || e.pointerId !== zd.id) return;
+  zoneStop(); dirty = true;
+  if (e.pointerType !== 'mouse') fadeTouch(); else point(...cell(e));
+  cursor();
+});
+
+// ---------- typing into a field (the hidden input takes the keys, so phones show their keyboard) ----------
+const kb = document.getElementById('kb');
+let edit = null, buf = '', editOpts = null;
+function startEdit(mode, o) { edit = mode; editOpts = o; buf = ''; kb.value = ''; kb.focus(); dirty = true; }
+function endEdit() { if (edit) { edit = null; kb.blur(); dirty = true; } }
+kb.addEventListener('input', () => { if (!edit) return; buf = kb.value = editOpts.filter(kb.value); editOpts.change(buf); dirty = true; });
+kb.addEventListener('blur', () => { if (edit) { edit = null; dirty = true; } });
+// enter and esc finish typing, and are not passed on (so esc does not also leave the page)
+addEventListener('keydown', e => { if (edit && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); e.stopImmediatePropagation(); endEdit(); } }, true);
+
+// ---------- colour maths ----------
+const hex = (r, g, b) => [r, g, b].map(n => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0')).join('');
+const hexRGB = h => [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+function hsv2rgb(h, s, v) {
+  const f = (n, k = (n + h / 60) % 6) => v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+  return [f(5), f(3), f(1)].map(x => Math.round(x * 255));
+}
+function rgb2hsv(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+  const h = d === 0 ? 0 : max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, max === 0 ? 0 : d / max, max];
+}
+const hsvHex = (h, s, v) => hex(...hsv2rgb(h, s, v));
+const mixHex = (a, b, t) => { const x = hexRGB(a), y = hexRGB(b); return hex(...x.map((v, i) => v + (y[i] - v) * t)); };
+const lum = h => { const [r, g, b] = hexRGB(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const ink = h => ratio(h, 'ffffff') >= ratio(h, '000000') ? 'ffffff' : '000000';
+const px = c => `px:${c}:${c}`; // a cell painted any colour
+// keep a colour readable against a background: nudge its brightness away from the background until it passes
+function legible(h, bg, min) {
+  let [hh, s, v] = rgb2hsv(...hexRGB(h));
+  const up = lum(bg) < 0.4;
+  for (let i = 0; i < 24 && ratio(hex(...hsv2rgb(hh, s, v)), bg) < min; i++) { v = Math.max(0, Math.min(1, v + (up ? 0.04 : -0.04))); if (i > 8) s *= 0.95; }
+  return hex(...hsv2rgb(hh, s, v));
+}
+
+// ---------- the controls' own colours: the theme's text, main and background, each nudged until it reads ----------
+let U = { bg: '000000', fg: 'ffffff', dim: '999999', acc: 'ffffff' };
+function uiColours() {
+  const bg = (COL.bg || '000000').slice(0, 6), ok = (c, min) => { c = (c || '').slice(0, 6); return c && ratio(c, bg) >= min ? c : c ? legible(c, bg, min) : ink(bg); };
+  const fg = ok(COL.text || 'd6d6d6', 7), dim = ok(mixHex(fg, bg, 0.45), 3), acc = ok(COL.main, 4.5);
+  U = { bg, fg, dim, acc };
+}
+const uc = v => v === 'i' ? `px:${U.fg}:${U.bg} pp` : v === 'd' ? `px:${U.bg}:${U.dim} pp` : v === 'a' ? `px:${U.bg}:${U.acc} pp` : `px:${U.bg}:${U.fg} pp`;
+const ui = (x, y, t, v = 'n', kind = '') => put(x, y, t, uc(v) + (kind ? ' ' + kind : '')); // kind: br (border) or bt (button), for the highlight colour
+
+// ---------- the controls ----------
+function button(x, y, label, o = {}) {
+  const z = region(x, y, label.length, 1, { tap: o.tap, keeps: o.keeps });
+  ui(x, y, label, o.on || z.hot ? 'i' : 'd', 'bt');
+  return z;
+}
+function stepper(x, y, fn) {
+  [['[-]', -1], ['[+]', 1]].forEach(([t, d], i) => {
+    const z = region(x + i * 3, y, 3, 1, { hold: true, step: () => fn(d) });
+    ui(x + i * 3, y, t, z.hot ? 'i' : 'd', 'bt');
+  });
+}
+// label, then (optionally in brackets) a bar of n coloured cells, then the number and [-][+]. the handle is drawn inverted so it always shows
+function slider(o) {
+  const n = o.n || 20, lw = o.labelW || 0, tx = o.x + lw + (o.brackets ? 1 : 0), at = Math.round(Math.max(0, Math.min(1, o.frac)) * (n - 1));
+  const z = region(tx, o.y, n, 1, { hold: true, drag: c => o.set(c / (n - 1)) });
+  const live = z.hot || (zd && zd.z.key === z.key);
+  if (o.label) ui(o.x, o.y, o.label, live ? 'i' : 'n');
+  if (o.brackets) { ui(tx - 1, o.y, '[', 'd'); ui(tx + n, o.y, ']', 'd'); }
+  for (let c = 0; c < n; c++) { const col = o.track(c / (n - 1)); put(tx + c, o.y, c === at ? '|' : '█', c === at ? `px:${ink(col)}:${col}` : px(col)); }
+  const vx = tx + n + (o.brackets ? 2 : 1);
+  if (o.display !== undefined) ui(vx, o.y, String(o.display).padStart(3), 'n');
+  if (o.step) stepper(vx + 4, o.y, o.step);
+}
+function xyPad(o) {
+  region(o.x, o.y, o.w, o.h, { hold: true, drag: (i, j) => o.set(i, j) });
+  for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) put(o.x + i, o.y + j, '█', px(o.colour(i, j)));
+  put(o.x + o.at[0], o.y + o.at[1], '+', `px:${o.mark}:${ink(o.mark)}`);
+}
+function strip(o) {
+  region(o.x, o.y, o.n, 2, { hold: true, drag: c => o.set(c) });
+  for (let i = 0; i < o.n; i++) put(o.x + i, o.y, '█', px(o.colour(i)));
+  ui(o.x + o.at, o.y + 1, '^', 'n');
+}
+// a bordered box. display: true is a different frame (double lines, in the accent colour, with an inverted label)
+// for things that only show what something looks like, so they can't be mistaken for controls
+function box(b, title, o = {}) {
+  const e = o.display ? (BORD ? { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' } : { tl: '#', tr: '#', bl: '#', br: '#', h: '=', v: '#' }) : edges(), bc = (COL.border || '').slice(0, 6);
+  // the theme's own border colour (nudged lighter or darker if it would vanish against the background)
+  const line = (x, y, t) => o.display ? ui(x, y, t, 'a', 'br') : !bc ? ui(x, y, t, 'd', 'br') : ratio(bc, U.bg) >= 1.6 ? put(x, y, t, 'br') : put(x, y, t, `px:${U.bg}:${legible(bc, U.bg, 1.6)} pp br`);
+  line(b.x, b.y, e.tl + e.h.repeat(b.w - 2) + e.tr);
+  for (let r = 1; r < b.h - 1; r++) { line(b.x, b.y + r, e.v); line(b.x + b.w - 1, b.y + r, e.v); }
+  line(b.x, b.y + b.h - 1, e.bl + e.h.repeat(b.w - 2) + e.br);
+  if (title) ui(b.x + 2, b.y, ' ' + title + ' ', o.display ? 'i' : 'a');
+}
+
+// ===== PAGE =====
+// ===== the page editor: a graph of nodes that builds a page for this engine =====
+// page nodes chain top to bottom through their square pins (Page > Text > Button ...). a Box or Row holds its own chain.
+// triangle pins carry events: a button's onClick runs the actions wired to it. round pins carry values: variables, text, sums.
+// everything autosaves in this browser. [ export ] writes a complete page (this engine + a small interpreter + the graph);
+// [ import ] reads one back. the interpreter is the block in #runtime at the bottom of this file
+SELKEY = 'editor_selection';
+const STORE = 'oszoukaua.page-editor.v1';
+const NAV = ['', () => {
+  save(true);
+  try { sessionStorage.setItem('themeReturn', location.href); } catch {}
+  location.href = 'theme/index.html' + location.hash;
+}];
+const pageState = () => [], pageRead = () => {}, pageColours = () => {}, pageResize = () => { dirty = true; };
+
+// ---------- the node types ----------
+// pins: I(name, kind, label, prop) and O(name, kind, label). kinds: el (page element chain), ex (events), val (values).
+// a pin with a prop shows that prop as a field beside it until a wire takes its place
+const P = (k, l, t, d, o) => ({ k, l, t, d, o });
+const I = (n, k, l, prop) => ({ n, k, l: l ?? n, prop });
+const O = (n, k, l) => ({ n, k, l: l ?? n });
+const T = {
+  page: { cat: 'page', title: 'Page', one: true, tip: 'the root of the page. one only. layout: stack = the nodes below, home / division / theme = a full page that the nodes feed', ins: [], outs: [O('content', 'el')], props: [
+    P('layout', 'layout', 'pick', 'stack', ['stack', 'home', 'division', 'theme']), P('title', 'title', 'text', 'My page'), P('brand', 'brand line', 'text', "oSzoukaua's:"), P('sub', 'subtitle', 'text', '{ built in the editor }'), P('width', 'width', 'num', 60), P('gap', 'gap', 'num', 1),
+    P('align', 'align', 'pick', 'center', ['left', 'center']), P('preset', 'preset 0-9', 'num', 0), P('fill', 'fill char', 'text', ''),
+    P('theme', 'theme page', 'text', 'theme/index.html'), P('bake', 'keep theme', 'bool', true), P('ver', 'version', 'text', 'V1')] },
+  text: { cat: 'page', title: 'Text', tip: 'a line of text. \\n makes a new line', ins: [I('in', 'el'), I('text', 'val', 'text', 'text')], outs: [O('next', 'el')], props: [
+    P('text', 'text', 'text', 'Hello'), P('tone', 'tone', 'pick', 'normal', ['normal', 'dim', 'accent', 'alert', 'bright']), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right'])] },
+  button: { cat: 'page', title: 'Button', tip: 'a button. onClick runs what is wired to it', ins: [I('in', 'el'), I('label', 'val', 'label', 'label')], outs: [O('next', 'el'), O('onClick', 'ex')], props: [P('label', 'label', 'text', 'Click me')] },
+  box: { cat: 'page', title: 'Box', tip: 'a bordered box with its own chain inside', ins: [I('in', 'el')], outs: [O('next', 'el'), O('children', 'el')], props: [P('title', 'title', 'text', 'box'), P('width', 'width (0 auto)', 'num', 0)] },
+  row: { cat: 'page', title: 'Row', tip: 'puts its chain side by side', ins: [I('in', 'el')], outs: [O('next', 'el'), O('children', 'el')], props: [P('gap', 'gap', 'num', 2)] },
+  slider: { cat: 'page', title: 'Slider', tip: 'a slider that sets a variable', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
+    P('label', 'label', 'text', 'volume'), P('name', 'variable', 'text', 'volume'), P('min', 'min', 'num', 0), P('max', 'max', 'num', 100)] },
+  rule: { cat: 'page', title: 'Divider', tip: 'a line across the page', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('ch', 'char', 'text', '─')] },
+  space: { cat: 'page', title: 'Spacer', tip: 'blank rows', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('rows', 'rows', 'num', 2)] },
+  card: { cat: 'home', title: 'Card', tip: 'a division on the home ring: name, link and a 3 line drawing', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
+    P('name', 'name', 'text', 'Name'), P('link', 'link', 'text', 'https://example.com'), P('a1', 'drawing 1', 'text', ' ____'), P('a2', 'drawing 2', 'text', '|____|'), P('a3', 'drawing 3', 'text', '  ||')] },
+  info: { cat: 'div', title: 'Division Info', tip: 'the words and links of a division page that are not in a list', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
+    P('say1', 'headline', 'text', ''), P('say2', 'intro', 'text', ''), P('say3', 'motto', 'text', ''), P('store', 'store link', 'text', 'https://example.com'), P('home', 'home link', 'text', 'index.html'),
+    P('pkhead', 'packaging title', 'text', ''), P('pk1', 'packaging 1', 'text', ''), P('pk2', 'packaging 2', 'text', ''), P('ledger', 'money intro', 'text', ''), P('soda1', 'odd line', 'text', ''), P('soda2', 'odd line note', 'text', ''),
+    P('close', 'closing line', 'text', ''), P('foot', 'footer name', 'text', ''), P('doc', 'document', 'text', ''), P('rev', 'revision', 'text', ''), P('license', 'license link', 'text', ''), P('contact', 'contact email', 'text', '')] },
+  statement: { cat: 'div', title: 'Statement', tip: 'a heading and a line, in the short version', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('t', 'heading', 'text', 'It says what it is.'), P('b', 'body', 'text', '')] },
+  product: { cat: 'div', title: 'Product', tip: 'a product card. specs: one per line as key | value | ref (ref optional). \\n makes a line', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
+    P('id', 'id', 'text', 'BP-01'), P('name', 'name', 'text', 'NAME'), P('price', 'price', 'num', 10), P('kind', 'kind', 'text', 'thing'), P('art', 'drawing', 'text', ''), P('specs', 'specs', 'text', ''), P('note', 'note', 'text', '')] },
+  material: { cat: 'div', title: 'Material', tip: 'a row of the materials table', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
+    P('ref', 'ref', 'text', 'M-01'), P('name', 'name', 'text', ''), P('cls', 'class', 'text', 'metal'), P('den', 'g/cm3', 'text', '1.00'), P('use', 'usage %', 'num', 10), P('what', 'used for', 'text', '')] },
+  faq: { cat: 'div', title: 'Question', tip: 'a question and its answer', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('q', 'question', 'text', 'WHY?'), P('a', 'answer', 'text', '')] },
+  mark: { cat: 'div', title: 'Pack Mark', tip: 'a package marking: drawing (\\n between rows), a name, a note', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('art', 'drawing', 'text', ''), P('a', 'name', 'text', ''), P('b', 'note', 'text', '')] },
+  split: { cat: 'div', title: 'Money Line', tip: 'where a share of each sale goes (the shares should add up to 100)', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('name', 'name', 'text', ''), P('pct', 'percent', 'num', 10), P('note', 'note', 'text', '')] },
+  zero: { cat: 'div', title: 'Zero Line', tip: 'a line of the money table that is zero on purpose', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('name', 'name', 'text', ''), P('note', 'note', 'text', '')] },
+  start: { cat: 'flow', title: 'On Load', tip: 'runs once when the page opens', ins: [], outs: [O('then', 'ex')], props: [] },
+  setvar: { cat: 'flow', title: 'Set Variable', tip: 'set, add to or flip a variable', ins: [I('in', 'ex'), I('value', 'val', 'value', 'value')], outs: [O('then', 'ex')], props: [
+    P('name', 'variable', 'text', 'count'), P('op', 'op', 'pick', 'add', ['set', 'add', 'toggle']), P('value', 'value', 'text', '1')] },
+  link: { cat: 'flow', title: 'Open Link', tip: 'go to a page or address', ins: [I('in', 'ex'), I('url', 'val', 'url', 'url')], outs: [O('then', 'ex')], props: [
+    P('url', 'url', 'text', 'index.html'), P('tab', 'new tab', 'bool', false)] },
+  popup: { cat: 'flow', title: 'Popup', tip: 'asks yes or no, then goes down one of two ways', ins: [I('in', 'ex'), I('q', 'val', 'question', 'q')], outs: [O('yes', 'ex'), O('no', 'ex')], props: [P('q', 'question', 'text', 'Are you sure?')] },
+  branch: { cat: 'flow', title: 'Branch', tip: 'compares two values and goes one of two ways', ins: [I('in', 'ex'), I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('yes', 'ex', 'true'), O('no', 'ex', 'false')], props: [
+    P('a', 'a', 'text', '0'), P('op', 'op', 'pick', '==', ['==', '!=', '>', '<', '>=', '<=']), P('b', 'b', 'text', '0')] },
+  sound: { cat: 'flow', title: 'Toggle Sound', tip: 'the page sound on or off', ins: [I('in', 'ex')], outs: [O('then', 'ex')], props: [] },
+  copy: { cat: 'flow', title: 'Copy Text', tip: 'puts text on the clipboard', ins: [I('in', 'ex'), I('text', 'val', 'text', 'text')], outs: [O('then', 'ex')], props: [P('text', 'text', 'text', 'copied!')] },
+  variable: { cat: 'data', title: 'Variable', tip: 'the value of a variable', ins: [], outs: [O('value', 'val')], props: [P('name', 'name', 'text', 'count')] },
+  join: { cat: 'data', title: 'Join', tip: 'two values written one after the other', ins: [I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('out', 'val', 'text')], props: [P('a', 'a', 'text', 'You clicked '), P('b', 'b', 'text', '')] },
+  math: { cat: 'data', title: 'Math', tip: 'add, subtract, multiply, divide', ins: [I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('out', 'val', 'result')], props: [
+    P('a', 'a', 'text', '0'), P('op', 'op', 'pick', '+', ['+', '-', '*', '/', '%']), P('b', 'b', 'text', '1')] },
+  random: { cat: 'data', title: 'Random', tip: 'a whole number between two values', ins: [I('a', 'val', 'min', 'a'), I('b', 'val', 'max', 'b')], outs: [O('out', 'val', 'value')], props: [P('a', 'min', 'text', '1'), P('b', 'max', 'text', '6')] },
+};
+const CATS = [['page', 'Page'], ['flow', 'Flow'], ['data', 'Data'], ['home', 'Home'], ['div', 'Division']];
+const CATCOL = { page: 'main', flow: 'hover', data: 'mix', home: 'cur', div: 'hi' };
+// the fixed shape of each type: its rows, and how wide it is
+function shape(type) {
+  const d = T[type]; if (d.g) return d.g;
+  const tied = new Set(d.ins.filter(p => p.prop).map(p => p.prop)), rows = [];
+  for (let i = 0; i < Math.max(d.ins.length, d.outs.length); i++) rows.push({ i: d.ins[i], o: d.outs[i], idx: i });
+  const free = d.props.filter(p => !tied.has(p.k));
+  free.forEach(p => rows.push({ p }));
+  const LW = Math.max(0, ...d.ins.map(p => p.l.length)), RW = Math.max(0, ...d.outs.map(p => p.l.length)), PW = Math.max(0, ...free.map(p => p.l.length));
+  const w = Math.max(d.title.length + 6, 2 + LW + 1 + (tied.size ? 12 : 0) + (RW ? RW + 1 : 0) + 2, free.length ? 2 + PW + 1 + 12 + 2 : 0, 18);
+  return d.g = { rows, LW, RW, PW, w, h: rows.length + 2, tied };
+}
+
+const EX = {"home": {"D": [["BunPit", "bunpit/index.html", [" ____", "|____|", "  ||"]], ["Animation", "https://example.com", [" ____", "| |> |", " ----"]], ["Sound", "https://example.com", ["  ___", " |  |", "()  ()"]], ["SlugYard", "https://example.com", [" ______", "| + oo |", " \\/  \\/"]], ["Yummers", "https://example.com", ["_/\\/\\_", "\\    /", " |__|"]], ["Store", "https://example.com", ["  __", " |__|", "[____]"]], ["SheathLine", "https://example.com", [" _n__", "| () |", "'----'"]], ["x", "https://example.com", ["  /\\", " /  \\", "/____\\"]]], "TXT": {"brand": "oSzoukaua's:", "sub": "{ pick a division }", "top": "oSzu's:", "theme": "theme/index.html"}}, "div": {"DATA": {"STORE": "https://example.com", "SAY": {"line1": "Fuck the good old days.", "line2": "We make things how they are supposed to be made, not how they used to be made.", "line3": "No shareholders. No Evil."}, "STATEMENTS": [["It says what it is.", "The box names every material and its grade. Nothing vague, nothing called \"premium\"."], ["It lasts.", "Parts that wear can be swapped. Things that break get fixed, not binned."], ["Nobody's skimming.", "Our margin fits on one line, and it is printed below. Nobody takes a bonus for making this worse."]], "PRODUCTS": [{"id": "BP-01", "name": "SCRIBE", "price": 48, "kind": "pen", "art": ["", "  ______________", " [____|========>", "", ""], "specs": [["body", "6061-T6 aluminium", "M-01"], ["clip", "solid brass", "M-04"], ["refill", "standard, replaceable"], ["finish", "hard anodised, no paint"], ["packed", "formed aluminium", "M-05"]], "note": "A pen is a small thing, so it should be a very good small thing. Machined from bar, assembled by hand, and refillable for as long as you like."}, {"id": "BP-02", "name": "CARRY", "price": 36, "kind": "flask", "art": ["  [==]", " /    \\", " |    |", " |    |", " '----'"], "specs": [["body", "18/8 stainless steel", "M-03"], ["seal", "welded, not glued"], ["liner", "none: steel all through"], ["size", "500 ml"], ["packed", "formed aluminium", "M-05"]], "note": "Steel inside and out. No plastic liner to flake, no coating to wear off. It will outlive the bag you carry it in."}, {"id": "BP-03", "name": "LEDGER", "price": 29, "kind": "card case", "art": ["", ".---------.", "| BUNPIT  |", "'---------'", ""], "specs": [["plate", "7075 aluminium, 1 mm", "M-02"], ["holds", "six cards, folded notes"], ["hinge", "none: it is a sleeve"], ["finish", "bead blasted"], ["packed", "formed aluminium", "M-05"]], "note": "One plate of metal, folded once. Nothing to snap, nothing to stitch, nothing that wears out before the thing inside it does."}], "MATERIALS": [["M-01", "6061-T6 aluminium", "metal", "2.70", 32, "Pen bodies"], ["M-02", "7075-T6 aluminium", "metal", "2.81", 22, "Card case plate"], ["M-03", "18/8 stainless steel", "metal", "8.00", 30, "Flask bodies, welded"], ["M-04", "Brass CW614N", "metal", "8.50", 14, "Pen clips and threads"], ["M-05", "1050A aluminium, 99.5%", "metal", "2.71", 100, "All packaging: case, foil and pressed sheets"]], "FAQ": [["SHIPPING?", "At cost. We show you the number before you pay for anything."], ["WARRANTY?", "No small print. If it breaks, send it back and we fix it. We replace it only when we cannot."], ["REPAIRS?", "Every part is sold on its own. Ask and we send it."], ["PLASTIC?", "Never in the packaging. Inside a product only if metal cannot do the job properly, and the box will say so."], ["RECYCLING?", "Put the whole pack in with your aluminium. One piece, nothing to pull apart."], ["WHO MAKES THIS?", "Bunpit is a division of oSzoukaua's. Nobody else owns a piece of it."]], "PKMARKS": [[["   /\\", "  /  \\", " / ALU \\", "/__41___\\"], "ALU 41", "aluminium"], [[" ,--->--.", " |      |", " `---<--'"], "loop", "recyclable pack"], [["^   ^", "|   |", "|   |"], "this way up", ""], [[".-------.", "|  ONE  |", "| PIECE |", "'-------'"], "one piece", "nothing to separate"]], "DOC": "oSzu-Bunpit-0001", "REV": "0001", "LICENSE": "https://creativecommons.org/licenses/by-nc-sa/4.0/", "CONTACT": "contact.oszoukaua@gmail.com", "LEDGER": [["materials", 38, "Metal, wood and leather, bought by grade and named on the box."], ["workshop wages", 24, "The people who make it, paid to make it well rather than quickly."], ["shipping", 8, "At cost."], ["tax", 8, "Paid, in full, where it is owed."], ["packaging", 6, "Formed aluminium, all one grade. It costs more than plastic, on purpose."], ["repair fund", 6, "Set aside to fix things, not to replace them."], ["what we keep", 10, "The whole margin. It pays for the next thing, not for a yacht."]], "ZEROS": [["advertising", "We do not buy attention. The product is the advert."], ["influencers", "Nobody is paid to like it."], ["investor dividends", "There are no investors to pay."], ["executive bonuses", "There is no executive floor."], ["lobbying", "Nobody is paid to lean on anybody."], ["human trafficking", "No. Obviously no."]], "SODA": ["bubbly pop pop soda juice", "Strictly speaking, this one is not zero."]}, "TXT": {"brand": "oSzoukaua's:", "tag": "{ Bunpit }", "pk1": "Each product gets packaging formed to fit it. The case, the foil and the pressed, folded sheets that hold it still are all one grade of pure aluminium. No plastic, no foam, no glue.", "pk2": "So it goes in the recycling in one piece, with nothing to pull apart. Recycled aluminium takes about 95% less energy to make than new, and it can be recycled again and again.", "pkhead": "One metal. One piece.", "close": "If it breaks, tell us. If we got something wrong, also tell us.", "ledger": "Per unit sold. Draft figures; the real ones will be printed here.", "home": "oszoukauas_x/index.html", "theme": "theme/index.html", "foot": "oSzoukaua's: Bunpit"}}};
+
+
+// ---------- the graph ----------
+let nodes = [], wires = [], nextId = 1, view = { x: 0, y: 0 };
+let selN = new Set(), selW = null, drag = null, hov = null, palette = null, editing = null, toast = '', toastT = 0, CY0 = 6, CY1 = 40, tbH = 1, hint = '';
+const undoS = [], redoS = [], byId = id => nodes.find(n => n.id === id);
+const snap = () => JSON.stringify({ nodes, wires, nextId });
+function pushHist() { const s = snap(); if (undoS[undoS.length - 1] === s) return; undoS.push(s); if (undoS.length > 80) undoS.shift(); redoS.length = 0; }
+function restore(s) {
+  const g = JSON.parse(s); nodes = g.nodes; wires = g.wires; nextId = g.nextId;
+  selN = new Set([...selN].filter(id => byId(id))); selW = null; changed();
+}
+function doUndo() { if (!undoS.length) return say('nothing to undo'); redoS.push(snap()); restore(undoS.pop()); }
+function doRedo() { if (!redoS.length) return say('nothing to redo'); undoS.push(snap()); restore(redoS.pop()); }
+function say(t) { toast = t; toastT = performance.now() + 3500; dirty = true; }
+let saveT = 0;
+function changed() { dirty = true; clearTimeout(saveT); saveT = setTimeout(() => save(), 400); }
+function save(now) {
+  clearTimeout(saveT);
+  try { localStorage.setItem(STORE, JSON.stringify({ nodes, wires, nextId, view })); } catch {}
+}
+function addNode(type, x, y, quiet) {
+  const d = T[type]; if (d.one && nodes.some(n => n.type === type)) { say('there is only one Page node'); return null; }
+  const n = { id: nextId++, type, x: Math.round(x), y: Math.round(y), p: {} };
+  d.props.forEach(p => n.p[p.k] = p.d);
+  nodes.push(n); return n;
+}
+const pinOf = (n, side, name) => T[n.type][side === 'out' ? 'outs' : 'ins'].find(p => p.n === name);
+const pinPos = (n, side, name) => {
+  const g = shape(n.type), p = pinOf(n, side, name), idx = (side === 'out' ? T[n.type].outs : T[n.type].ins).indexOf(p);
+  return [side === 'out' ? n.x + g.w - 1 : n.x, n.y + 1 + idx];
+};
+const wired = (id, pin, side) => wires.some(w => { const e = side === 'out' ? w.f : w.t; return e[0] === id && e[1] === pin; });
+function reaches(a, b, seen = new Set()) { // can a's wires lead to b?
+  if (a === b) return true; if (seen.has(a)) return false; seen.add(a);
+  return wires.some(w => w.f[0] === a && reaches(w.t[0], b, seen));
+}
+function connect(f, t) { // f: [node, out pin], t: [node, in pin]
+  const nf = byId(f[0]), nt = byId(t[0]); if (!nf || !nt || nf === nt) return false;
+  const po = pinOf(nf, 'out', f[1]), pi = pinOf(nt, 'in', t[1]);
+  if (!po || !pi || po.k !== pi.k) return false;
+  if (reaches(t[0], f[0])) { say('that would make a loop'); return false; }
+  pushHist();
+  if (po.k !== 'val') wires = wires.filter(w => !(w.f[0] === f[0] && w.f[1] === f[1])); // an element or event pin leads one place
+  if (pi.k !== 'ex') wires = wires.filter(w => !(w.t[0] === t[0] && w.t[1] === t[1]));   // an element or value pin is fed once
+  wires.push({ f, t }); changed(); SFX.select(); return true;
+}
+function removeNodes(ids) {
+  if (!ids.size) return; pushHist();
+  nodes = nodes.filter(n => !ids.has(n.id)); wires = wires.filter(w => !ids.has(w.f[0]) && !ids.has(w.t[0]));
+  selN = new Set(); changed(); SFX.soft();
+}
+function duplicate() {
+  const ids = [...selN].filter(id => byId(id) && !T[byId(id).type].one); if (!ids.length) return;
+  pushHist(); const map = new Map();
+  ids.forEach(id => { const o = byId(id), n = addNode(o.type, o.x + 2, o.y + 2); n.p = { ...o.p }; map.set(id, n.id); });
+  wires.slice().forEach(w => { if (map.has(w.f[0]) && map.has(w.t[0])) wires.push({ f: [map.get(w.f[0]), w.f[1]], t: [map.get(w.t[0]), w.t[1]] }); });
+  selN = new Set(map.values()); changed();
+}
+
+// ---------- a starting graph: a counter with a reset question ----------
+function demo() {
+  nodes = []; wires = []; nextId = 1;
+  const A = (t, x, y, p = {}) => { const n = addNode(t, x, y); Object.assign(n.p, p); return n; };
+  const W = (a, ap, b, bp) => wires.push({ f: [a.id, ap], t: [b.id, bp] });
+  const page = A('page', 0, 0, { title: 'Hello, editor', sub: '{ this page was wired together in the node editor }' });
+  const t2 = A('text', 58, 0, { tone: 'accent' });
+  const vr = A('variable', 0, 18, { name: 'clicks' });
+  const join = A('join', 27, 18, { a: 'You have clicked ', b: '' });
+  const b1 = A('button', 89, 0, { label: '+1' });
+  const b2 = A('button', 89, 15, { label: 'reset' });
+  const set1 = A('setvar', 124, 0, { name: 'clicks', op: 'add', value: '1' });
+  const pop = A('popup', 124, 15, { q: 'Reset the counter?' });
+  const set0 = A('setvar', 158, 15, { name: 'clicks', op: 'set', value: '0' });
+  const st = A('start', 89, 26, {});
+  const init = A('setvar', 118, 26, { name: 'clicks', op: 'set', value: '0' });
+  W(page, 'content', t2, 'in'); W(t2, 'next', b1, 'in'); W(b1, 'next', b2, 'in');
+  W(vr, 'value', join, 'b'); W(join, 'out', t2, 'text');
+  W(b1, 'onClick', set1, 'in'); W(b2, 'onClick', pop, 'in'); W(pop, 'yes', set0, 'in'); W(st, 'then', init, 'in');
+  view = { x: -3, y: -2 };
+}
+
+// ---------- the full-page layouts: the nodes fill in the data the page template needs ----------
+const rows_ = t => String(t ?? '').split('\\n'), unrows = a => a.join('\\n'), pnum = (v, d = 0) => { const x = parseFloat(v); return isNaN(x) ? d : x; };
+function tplData(spec) {
+  const of = t => spec.kids.filter(k => k.t === t).map(k => k.p);
+  if (spec.layout === 'home') {
+    return { D: of('card').map(c => [c.name, c.link, [c.a1, c.a2, c.a3]]), TXT: { brand: spec.brand, sub: spec.sub, top: spec.top ?? "oSzu's:", theme: spec.theme } };
+  }
+  if (spec.layout !== 'division') return {};
+  const i = of('info')[0] || {}, g = k => String(i[k] ?? '');
+  return { DATA: {
+    STORE: g('store'), SAY: { line1: g('say1'), line2: g('say2'), line3: g('say3') },
+    STATEMENTS: of('statement').map(s => [s.t, s.b]),
+    PRODUCTS: of('product').map(p => ({ id: p.id, name: p.name, price: pnum(p.price), kind: p.kind, art: rows_(p.art),
+      specs: rows_(p.specs).filter(Boolean).map(l => l.split(' | ')), note: p.note })),
+    MATERIALS: of('material').map(m => [m.ref, m.name, m.cls, m.den, pnum(m.use), m.what]),
+    FAQ: of('faq').map(f => [f.q, f.a]), PKMARKS: of('mark').map(m => [rows_(m.art), m.a, m.b]),
+    DOC: g('doc'), REV: g('rev'), LICENSE: g('license'), CONTACT: g('contact'),
+    LEDGER: of('split').map(m => [m.name, pnum(m.pct), m.note]), ZEROS: of('zero').map(z => [z.name, z.note]), SODA: [g('soda1'), g('soda2')]
+  }, TXT: { brand: spec.brand, tag: spec.sub, pk1: g('pk1'), pk2: g('pk2'), pkhead: g('pkhead'), close: g('close'), ledger: g('ledger'), home: g('home'), theme: spec.theme, foot: g('foot') } };
+}
+
+// ---------- examples: the pages of this site, as graphs ----------
+// every example lays its chain out in rows, one row per kind of node, so the wires between neighbours run straight
+function chainRows(page, list) {
+  const A = (t, x, y, p) => { const n = addNode(t, x, y); Object.assign(n.p, p); return n; };
+  let y = 0, prev = page, pin = 'content', first = true;
+  const groups = []; list.forEach(([t, p]) => { const g = groups[groups.length - 1]; if (g && g.t === t) g.items.push(p); else groups.push({ t, items: [p] }); });
+  for (const g of groups) {
+    let x = first ? shape('page').w + 4 : 0, rowH = 0;
+    if (!first) y += 2; else first = false;
+    for (const p of g.items) {
+      const n = A(g.t, x, y, p), sh = shape(g.t);
+      wires.push({ f: [prev.id, pin], t: [n.id, 'in'] }); prev = n; pin = 'next';
+      x += sh.w + 4; rowH = Math.max(rowH, sh.h);
+    }
+    y += rowH;
+  }
+}
+function exStart(p) {
+  nodes = []; wires = []; nextId = 1; selN = new Set(); selW = null; view = { x: -3, y: -2 };
+  const page = addNode('page', 0, 0); Object.assign(page.p, p); return page;
+}
+function exHome() {
+  const e = EX.home, page = exStart({ layout: 'home', title: "oSzoukaua's: Home page", brand: e.TXT.brand, sub: e.TXT.sub, theme: e.TXT.theme, bake: false, ver: 'V48' });
+  chainRows(page, e.D.map(([name, link, a]) => ['card', { name, link, a1: a[0], a2: a[1], a3: a[2] }]));
+}
+function exDivision() {
+  const e = EX.div, D = e.DATA, X = e.TXT, page = exStart({ layout: 'division', title: 'Bunpit', brand: X.brand, sub: X.tag, theme: X.theme, bake: false, ver: 'V13' });
+  const list = [['info', { say1: D.SAY.line1, say2: D.SAY.line2, say3: D.SAY.line3, store: D.STORE, home: X.home, pkhead: X.pkhead, pk1: X.pk1, pk2: X.pk2, ledger: X.ledger,
+    soda1: D.SODA[0], soda2: D.SODA[1], close: X.close, foot: X.foot, doc: D.DOC, rev: D.REV, license: D.LICENSE, contact: D.CONTACT }]];
+  D.STATEMENTS.forEach(([t, b]) => list.push(['statement', { t, b }]));
+  D.PRODUCTS.forEach(p => list.push(['product', { id: p.id, name: p.name, price: p.price, kind: p.kind, art: unrows(p.art), specs: unrows(p.specs.map(s => s.join(' | '))), note: p.note }]));
+  D.MATERIALS.forEach(([ref, name, cls, den, use, what]) => list.push(['material', { ref, name, cls, den, use, what }]));
+  D.PKMARKS.forEach(([art, a, b]) => list.push(['mark', { art: unrows(art), a, b }]));
+  D.LEDGER.forEach(([name, pct, note]) => list.push(['split', { name, pct, note }]));
+  D.ZEROS.forEach(([name, note]) => list.push(['zero', { name, note }]));
+  D.FAQ.forEach(([q, a]) => list.push(['faq', { q, a }]));
+  chainRows(page, list);
+}
+function exTheme() { exStart({ layout: 'theme', title: "oSzoukaua's: Theme editor", brand: "oSzoukaua's:", sub: '', bake: false, ver: 'V11' }); }
+function loadExample(fn, name) { pushHist(); fn(); frameAll(); changed(); say('loaded the ' + name + ' example'); }
+function examples() {
+  openPopup('Replace the graph with an example?', [['counter', () => loadExample(() => { demo(); }, 'counter')], ['home', () => loadExample(exHome, 'home page')], ['more', () =>
+    openPopup('Which one?', [['bunpit', () => loadExample(exDivision, 'bunpit page')], ['theme', () => loadExample(exTheme, 'theme editor')], ['cancel']])]]);
+}
+
+// ---------- compile: the graph becomes SPEC, the page the interpreter runs ----------
+function compile() {
+  const page = nodes.find(n => n.type === 'page'), warn = [];
+  if (!page) return { error: 'there is no Page node' };
+  const from = (n, pin) => { const w = wires.find(x => x.t[0] === n.id && x.t[1] === pin); return w && { n: byId(w.f[0]), pin: w.f[1] }; };
+  const to = (n, pin) => { const w = wires.find(x => x.f[0] === n.id && x.f[1] === pin); return w && byId(w.t[0]); };
+  const used = new Set([page.id]);
+  const expr = (n, pin, key, depth = 0) => {
+    const s = from(n, pin);
+    if (!s || depth > 24) return { lit: String(n.p[key] ?? '') };
+    const m = s.n; used.add(m.id); const e = (p, k) => expr(m, p, k, depth + 1);
+    if (m.type === 'variable') return { var: String(m.p.name || '') };
+    if (m.type === 'join') return { join: [e('a', 'a'), e('b', 'b')] };
+    if (m.type === 'math') return { math: [e('a', 'a'), e('b', 'b'), m.p.op] };
+    if (m.type === 'random') return { rnd: [e('a', 'a'), e('b', 'b')] };
+    return { lit: '' };
+  };
+  const steps = (n, pin) => {
+    const out = [], seen = new Set(); let cur = to(n, pin);
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id); used.add(cur.id);
+      const p = cur.p;
+      if (cur.type === 'setvar') out.push({ do: 'set', name: String(p.name || ''), op: p.op, value: expr(cur, 'value', 'value') });
+      else if (cur.type === 'link') out.push({ do: 'link', url: expr(cur, 'url', 'url'), tab: !!p.tab });
+      else if (cur.type === 'sound') out.push({ do: 'sound' });
+      else if (cur.type === 'copy') out.push({ do: 'copy', text: expr(cur, 'text', 'text') });
+      else if (cur.type === 'popup') { out.push({ do: 'popup', q: expr(cur, 'q', 'q'), yes: steps(cur, 'yes'), no: steps(cur, 'no') }); break; }
+      else if (cur.type === 'branch') { out.push({ do: 'if', l: expr(cur, 'a', 'a'), op: p.op, r: expr(cur, 'b', 'b'), yes: steps(cur, 'yes'), no: steps(cur, 'no') }); break; }
+      cur = to(cur, 'then');
+    }
+    return out;
+  };
+  const num = (v, d) => { const x = parseFloat(v); return isNaN(x) ? d : x; };
+  const chain = (n, pin) => {
+    const out = [], seen = new Set(); let cur = to(n, pin);
+    while (cur && !seen.has(cur.id)) {
+      seen.add(cur.id); used.add(cur.id); const p = cur.p;
+      if (cur.type === 'text') out.push({ t: 'text', text: expr(cur, 'text', 'text'), tone: p.tone, align: p.align });
+      else if (cur.type === 'button') out.push({ t: 'button', label: expr(cur, 'label', 'label'), run: steps(cur, 'onClick') });
+      else if (cur.type === 'box') out.push({ t: 'box', title: String(p.title || ''), w: num(p.width, 0), kids: chain(cur, 'children') });
+      else if (cur.type === 'row') out.push({ t: 'row', gap: Math.max(0, num(p.gap, 2)), kids: chain(cur, 'children') });
+      else if (cur.type === 'slider') out.push({ t: 'slider', label: String(p.label || ''), name: String(p.name || 'value'), min: num(p.min, 0), max: num(p.max, 100) });
+      else if (cur.type === 'rule') out.push({ t: 'rule', ch: [...String(p.ch || '─')][0] || '─' });
+      else if (cur.type === 'space') out.push({ t: 'space', rows: num(p.rows, 1) });
+      else if (T[cur.type].cat === 'home' || T[cur.type].cat === 'div') out.push({ t: cur.type, p: { ...p } });
+      cur = to(cur, 'next');
+    }
+    return out;
+  };
+  const p = page.p, spec = {
+    title: String(p.title || 'page'), sub: String(p.sub || ''), width: num(p.width, 60), gap: num(p.gap, 1), align: p.align, preset: num(p.preset, 0), fill: String(p.fill || ''),
+    theme: String(p.theme || ''), ver: String(p.ver || 'V1'), hash: p.bake ? location.hash.replace(/[,#]?editor_selection:[^,]*/g, '').replace(/^#?,/, '#') : '',
+    kids: chain(page, 'content'), load: [], layout: p.layout || 'stack', brand: String(p.brand ?? ''), tpl: null
+  };
+  if (spec.layout !== 'stack') { // a full page: the nodes below are its data, not elements to stack
+    const mine = spec.layout === 'home' ? 'home' : spec.layout === 'division' ? 'div' : '';
+    const stray = spec.kids.filter(k => !(mine && T[k.t].cat === mine)).length;
+    if (stray) warn.push(`${stray} node${stray > 1 ? 's' : ''} below the Page do nothing in a ${spec.layout} layout`);
+    if (spec.layout === 'theme') spec.kids = [];
+    spec.tpl = tplData(spec);
+  } else if (spec.kids.some(k => T[k.t].cat === 'home' || T[k.t].cat === 'div')) warn.push('Card / Division nodes need the home or division layout');
+  nodes.filter(n => n.type === 'start').forEach(n => { used.add(n.id); spec.load.push(...steps(n, 'then')); });
+  const loose = nodes.filter(n => !used.has(n.id) && n.type !== 'start').length;
+  if (loose) warn.push(`${loose} node${loose > 1 ? 's' : ''} not connected to the page`);
+  return { spec, warn };
+}
+function buildHTML() {
+  const c = compile(); if (c.error) { say(c.error); return null; }
+  const src = document.getElementById('src').textContent, engine = src.slice(0, src.indexOf('// ===== PAGE =====')).replace(/const VERSION = '[^']*';/, `const VERSION = '${c.spec.ver.replace(/[^\w.-]/g, '')}';`);
+  const json = s => JSON.stringify(s).replace(/</g, '\\u003c');
+  const sp = c.spec, tpl = { home: 'tpl-home', division: 'tpl-div', theme: 'tpl-theme' }[sp.layout];
+  let runtime;
+  if (tpl) {
+    runtime = document.getElementById(tpl).textContent;
+    const t = sp.tpl, consts = o => Object.entries(o).map(([k, v]) => `const ${k} = ${json(v)};`).join('\n');
+    if (sp.layout === 'home') runtime = runtime.replace('__D__', () => json(t.D)).replace('__TXT__', () => json(t.TXT));
+    if (sp.layout === 'division') runtime = runtime.replace('__DATA__', () => consts(t.DATA) + '\nconst TXT = ' + json(t.TXT) + ';');
+  } else runtime = document.getElementById('runtime').textContent.replace('__SPEC__', () => json(sp));
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const head = document.querySelector('link[rel=icon]').outerHTML + `\n<title>${esc(c.spec.title)}</title>\n<style>${document.querySelector('style').textContent}</style>`;
+  const html = `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${head}\n</head>\n<body>\n<pre id="screen"></pre>\n<input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typed value">\n` +
+    `<script type="application/json" id="graph">${json({ nodes, wires, nextId, view })}<` + `/script>\n<script>\n${engine}// ===== PAGE =====\n${runtime}\n<` + `/script>\n</body>\n</html>\n`;
+  return { html, spec: c.spec, warn: c.warn };
+}
+const kb_ = n => (n / 1024).toFixed(1) + ' kb';
+function runPage() {
+  const b = buildHTML(); if (!b) return;
+  const w = window.open(URL.createObjectURL(new Blob([b.html], { type: 'text/html' })), '_blank');
+  say(w ? 'opened in a new tab' + (b.warn.length ? ' (' + b.warn[0] + ')' : '') : 'the browser blocked the new tab: use export instead');
+}
+function exportPage() {
+  const b = buildHTML(); if (!b) return;
+  const a = document.createElement('a'), name = (b.spec.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'page') + '.html';
+  a.href = URL.createObjectURL(new Blob([b.html], { type: 'text/html' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  say(`saved ${name} (${kb_(b.html.length)})` + (b.warn.length ? ' - ' + b.warn[0] : ''));
+}
+function copyPage() { const b = buildHTML(); if (!b) return; toClipboard(b.html).then(ok => say(ok ? `copied the page (${kb_(b.html.length)})` : 'could not copy')); }
+function loadGraph(g) {
+  if (!g || !Array.isArray(g.nodes) || !Array.isArray(g.wires)) return false;
+  pushHist(); nodes = g.nodes.filter(n => T[n.type]); const ok = new Set(nodes.map(n => n.id));
+  nodes.forEach(n => { n.p = { ...Object.fromEntries(T[n.type].props.map(p => [p.k, p.d])), ...n.p }; });
+  wires = g.wires.filter(w => ok.has(w.f[0]) && ok.has(w.t[0]));
+  nextId = Math.max(g.nextId || 1, ...nodes.map(n => n.id + 1), 1); view = g.view || { x: 0, y: 0 }; selN = new Set(); selW = null;
+  changed(); return true;
+}
+function readFile(f) {
+  const r = new FileReader();
+  r.onload = () => {
+    let g = null; const text = String(r.result);
+    const m = /<script type="application\/json" id="graph">([\s\S]*?)<\/script>/.exec(text);
+    try { g = JSON.parse(m ? m[1] : text); } catch {}
+    if (!g || !Array.isArray(g.nodes)) return say('that file has no editor graph in it');
+    openPopup('Replace the graph with ' + f.name.slice(0, 24) + '?', [['yes', () => { if (loadGraph(g)) { frameAll(); say('imported ' + f.name); } }], ['no']]);
+  };
+  r.readAsText(f);
+}
+function importPage() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.html,.json,text/html,application/json';
+  i.onchange = () => { if (i.files[0]) readFile(i.files[0]); }; i.click();
+}
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files[0]) readFile(e.dataTransfer.files[0]); });
+function newGraph() {
+  openPopup('Start a new, empty page?', [['yes', () => { pushHist(); nodes = []; wires = []; selN = new Set(); addNode('page', 0, 0); view = { x: -3, y: -2 }; changed(); say('new page'); }], ['no']]);
+}
+function frameAll() {
+  if (!nodes.length) { view = { x: -3, y: -2 }; return; }
+  const x0 = Math.min(...nodes.map(n => n.x)), x1 = Math.max(...nodes.map(n => n.x + shape(n.type).w)), y0 = Math.min(...nodes.map(n => n.y)), y1 = Math.max(...nodes.map(n => n.y + shape(n.type).h));
+  const cw = COLS, ch = CY1 - CY0;
+  view = { x: x1 - x0 > cw - 4 ? x0 - 2 : Math.round((x0 + x1 - cw) / 2), y: y1 - y0 > ch - 2 ? y0 - 1 : Math.round((y0 + y1 - ch) / 2) };
+  dirty = true;
+}
+
+// ---------- layout of the editor itself: a header, a toolbar, the canvas, a status line ----------
+const TB = [
+  ['+ node', () => openPalette(Math.round(view.x + COLS / 2 - 15), Math.round(view.y + (CY1 - CY0) / 2 - 7))], ['undo', () => doUndo()], ['redo', () => doRedo()], ['frame all', () => frameAll()],
+  ['run ▸', () => runPage()], ['export', () => exportPage()], ['copy', () => copyPage()], ['import', () => importPage()], ['examples', () => examples()], ['new', () => newGraph()]
+];
+function tbRows() { // the buttons wrap onto as many rows as they need
+  const rows = [[]]; let w = 0;
+  for (const b of TB) {
+    const len = b[0].length + 4;
+    if (w && w + len + 1 > COLS - 4) { rows.push([]); w = 0; }
+    rows[rows.length - 1].push(b); w += len + 1;
+  }
+  return rows;
+}
+function pageLayout(vw) {
+  const wide = vw >= 620;
+  fs = wide ? Math.max(9, Math.min(13, vw / (96 * CW))) : Math.min(12, vw / (44 * CW));
+  fs = Math.floor(fs * 10) / 10;
+  COLS = Math.max(wide ? 84 : 44, Math.ceil(vw / (fs * CW))); COLS += COLS % 2;
+  pad = 0; ROWS = Math.max(20, Math.floor(innerHeight / fs + 0.01)); // the editor fills the window and never scrolls
+  tbH = tbRows().length; CY0 = 5 + tbH + 1; CY1 = ROWS - 3;
+}
+const inCanvas = (x, y) => y >= CY0 && y < CY1;
+const w2 = (x, y) => [x + view.x, y - CY0 + view.y];     // a screen cell to a place in the graph
+const s2 = (x, y) => [x - view.x, y - view.y + CY0];     // and back
+const blinkOn = () => Math.floor(performance.now() / 500) % 2 === 0;
+// blanks only show a colour when they carry a highlight class, so every cell is hv (exactly one row tall), and nb turns its bold off
+const cl = (b, f, x = '') => `px:${b}:${f} pp hv nb${x}`;
+const cput = (x, y, t, c) => { if (y >= CY0 && y < CY1) put(x, y, t, c); };
+// colours: the theme's own, each nudged until it reads against the background
+function palette_() {
+  const bg = U.bg, fg = U.fg, c = k => legible(((COL[k] || fg) + '').slice(0, 6).toLowerCase(), bg, 3.2);
+  return { bg, fg, dim: U.dim, body: mixHex(bg, fg, 0.07), field: mixHex(bg, fg, 0.17), edit: mixHex(bg, fg, 0.34), border: mixHex(bg, fg, 0.4),
+    main: c('main'), hover: c('hover'), mix: c('mix'), hi: c('highlight'), cur: c('cursor'),
+    kind: { el: c('main'), ex: legible(fg, bg, 5), val: c('hover') } };
+}
+const GL = () => BORD ? { el: ['□', '■'], ex: ['▷', '▶'], val: ['○', '●'], v: '│' } : { el: ['o', 'O'], ex: ['>', '>'], val: ['o', 'O'], v: '|' };
+// a wire is a set of cells with the directions that leave each; crossing wires merge into ┼
+const WG = BORD ? { 0: ' ', 1: '│', 2: '─', 3: '└', 4: '│', 5: '│', 6: '┌', 7: '├', 8: '─', 9: '┘', 10: '─', 11: '┴', 12: '┐', 13: '┤', 14: '┬', 15: '┼' } : null;
+let wireAt = new Map();
+function route(ox, oy, ix, iy) { // the cells a wire passes, from just right of an output pin to just left of an input pin
+  const x1 = ox + 1, x2 = ix - 1, pts = [[x1, oy]];
+  if (x2 >= x1 + 1) { const m = Math.floor((x1 + x2) / 2); pts.push([m, oy], [m, iy], [x2, iy]); }
+  else { const xa = x1 + 1, xb = x2 - 1, ym = oy === iy ? oy + 3 : Math.floor((oy + iy) / 2); pts.push([xa, oy], [xa, ym], [xb, ym], [xb, iy], [x2, iy]); }
+  return pts;
+}
+function trace(pts, put_) { // walk the corners, calling put_(x, y, bits) for every cell
+  put_(pts[0][0], pts[0][1], 8);
+  for (let k = 1; k < pts.length; k++) {
+    let [x, y] = pts[k - 1]; const [tx, ty] = pts[k];
+    while (x !== tx || y !== ty) {
+      const dx = Math.sign(tx - x), dy = Math.sign(ty - y);
+      put_(x, y, dx ? (dx > 0 ? 2 : 8) : (dy > 0 ? 4 : 1));
+      x += dx; y += dy;
+      put_(x, y, dx ? (dx > 0 ? 8 : 2) : (dy > 0 ? 1 : 4));
+    }
+  }
+  const [lx, ly] = pts[pts.length - 1]; put_(lx, ly, 2);
+}
+function drawWires(C) {
+  const cells = new Map(); wireAt = new Map();
+  const add = (pts, col, wi) => trace(pts, (x, y, b) => { const k = x + ',' + y, c = cells.get(k) || { x, y, b: 0 }; c.b |= b; c.col = col; cells.set(k, c); if (wi) wireAt.set(k, wi); });
+  for (const w of wires) {
+    const a = byId(w.f[0]), b = byId(w.t[0]); if (!a || !b) continue;
+    const [ox, oy] = pinPos(a, 'out', w.f[1]), [ix, iy] = pinPos(b, 'in', w.t[1]);
+    add(route(ox, oy, ix, iy), w === selW ? C.cur : C.kind[pinOf(a, 'out', w.f[1]).k], w);
+  }
+  if (drag && drag.mode === 'wire') { // the wire being pulled
+    const n = drag.n, [px, py] = pinPos(n, drag.side, drag.pin.n), [ax, ay] = drag.at, col = C.cur;
+    if (drag.side === 'out') add(route(px, py, ax, ay), col); else add(route(ax - 1, ay, px, py), col);
+  }
+  for (const c of cells.values()) {
+    const [sx, sy] = s2(c.x, c.y);
+    cput(sx, sy, WG ? WG[c.b] : (c.b & 5 && c.b & 10 ? '+' : c.b & 5 ? '|' : '-'), cl(C.bg, c.col));
+  }
+}
+function drawNode(n, C) {
+  const d = T[n.type], g = shape(n.type), w = g.w, [sx, sy] = s2(n.x, n.y), sel = selN.has(n.id), gl = GL();
+  if (sx >= COLS || sx + w <= 0 || sy >= CY1 || sy + g.h <= CY0) return;
+  const catc = C[CATCOL[d.cat]], headBg = sel ? C.hi : catc, body = C.body, edge = sel ? C.hi : C.border;
+  cput(sx, sy, ' '.repeat(w), cl(headBg, ink(headBg)));
+  cput(sx + 2, sy, d.title, cl(headBg, ink(headBg)));
+  cput(sx, sy + g.h - 1, ' '.repeat(w), cl(sel ? C.hi : C.border, sel ? ink(C.hi) : C.bg));
+  g.rows.forEach((r, k) => {
+    const y = sy + 1 + k;
+    cput(sx, y, ' '.repeat(w), cl(body, C.fg));
+    cput(sx, y, gl.v, cl(body, edge)); cput(sx + w - 1, y, gl.v, cl(body, edge));
+    if (r.i) {
+      const on = wired(n.id, r.i.n, 'in'), lit = hov && hov.t === 'pin' && hov.n === n && hov.pin === r.i || (drag && drag.mode === 'wire' && drag.cand === r.i && drag.candN === n);
+      cput(sx, y, gl[r.i.k][on ? 1 : 0], lit ? cl(C.kind[r.i.k], ink(C.kind[r.i.k])) : cl(body, C.kind[r.i.k]));
+      cput(sx + 2, y, r.i.l, cl(body, on || !r.i.prop ? C.fg : C.dim));
+      if (r.i.prop && !on) {
+        const p = d.props.find(q => q.k === r.i.prop), fx = 3 + g.LW, fw = w - 2 - (g.RW ? g.RW + 1 : 0) - fx;
+        field(n, p, sx + fx, y, fw, C);
+      }
+    }
+    if (r.o) {
+      const on = wired(n.id, r.o.n, 'out'), lit = hov && hov.t === 'pin' && hov.n === n && hov.pin === r.o || (drag && drag.mode === 'wire' && drag.cand === r.o && drag.candN === n);
+      cput(sx + w - 2 - r.o.l.length, y, r.o.l, cl(body, C.fg));
+      cput(sx + w - 1, y, gl[r.o.k][on ? 1 : 0], lit ? cl(C.kind[r.o.k], ink(C.kind[r.o.k])) : cl(body, C.kind[r.o.k]));
+    }
+    if (r.p) {
+      cput(sx + 2, y, r.p.l, cl(body, C.dim));
+      const fx = 3 + g.PW; field(n, r.p, sx + fx, y, w - 2 - fx, C);
+    }
+  });
+}
+// one editable value: text and numbers are typed, a choice cycles when clicked, a flag flips
+function field(n, p, x, y, w, C) {
+  const live = edit && editing && editing.id === n.id && editing.key === p.k, v = n.p[p.k];
+  let txt, fw = w;
+  if (p.t === 'bool') { txt = v ? '[x]' : '[ ]'; fw = 3; }
+  else if (p.t === 'pick') { const s = String(v); txt = '<' + (' ' + s).padEnd(w - 2).slice(0, w - 2) + '>'; }
+  else {
+    const s = String(v ?? ''), room = w - 2;
+    const inner = live ? s.slice(-(room - 1)) + (blinkOn() ? '|' : ' ') : s.length > room ? s.slice(0, room - 1) + '…' : s;
+    txt = '[' + inner.padEnd(room) + ']';
+  }
+  const visible = y >= CY0 && y < CY1;
+  const z = visible ? region(x, y, fw, 1, { keeps: true, tap: () => {
+    selN = new Set([n.id]); selW = null;
+    if (p.t === 'bool') { pushHist(); n.p[p.k] = !v; changed(); SFX.select(); }
+    else if (p.t === 'pick') { pushHist(); n.p[p.k] = p.o[(p.o.indexOf(v) + 1) % p.o.length]; changed(); SFX.select(); }
+    else beginEdit(n, p);
+  } }) : { hot: false };
+  cput(x, y, txt, cl(live || z.hot ? C.edit : C.field, C.fg));
+}
+function beginEdit(n, p) {
+  pushHist(); editing = { id: n.id, key: p.k };
+  startEdit('field', { filter: v => p.t === 'num' ? v.replace(/[^0-9.\-]/g, '').slice(0, 12) : v.replace(/[\r\n]/g, '').slice(0, 300), change: s => { n.p[p.k] = s; changed(); } });
+  kb.value = buf = String(n.p[p.k] ?? ''); dirty = true;
+}
+function drawBoxSel(C) {
+  const b = drag.box, x0 = Math.min(b.x0, b.x1), x1 = Math.max(b.x0, b.x1), y0 = Math.min(b.y0, b.y1), y1 = Math.max(b.y0, b.y1);
+  const [sx, sy] = s2(x0, y0), w = x1 - x0 + 1, h = y1 - y0 + 1, c = cl(C.bg, C.cur), e = edges();
+  cput(sx, sy, e.tl + e.h.repeat(Math.max(0, w - 2)) + e.tr, c); cput(sx, sy + h - 1, e.bl + e.h.repeat(Math.max(0, w - 2)) + e.br, c);
+  for (let r = 1; r < h - 1; r++) { cput(sx, sy + r, e.v, c); cput(sx + w - 1, sy + r, e.v, c); }
+}
+
+// ---------- the add-node palette (right-click, Tab, [ + node ], or letting go of a wire on empty ground) ----------
+function openPalette(wx, wy, pend) {
+  const fits = t => !pend || (pend.side === 'out' ? T[t].ins : T[t].outs).some(p => p.k === pend.k);
+  let tab = palette ? palette.tab : 'page';
+  if (pend) tab = (CATS.find(([c]) => Object.keys(T).some(t => T[t].cat === c && fits(t))) || [tab])[0];
+  const [sx, sy] = s2(wx, wy);
+  palette = { wx, wy, tab, pend, x: Math.max(0, Math.min(COLS - PALW, sx)), y: Math.max(CY0, Math.min(CY1 - 15, sy)), fits };
+  SFX.soft(); dirty = true;
+}
+const PALW = 42;
+const closePalette = () => { palette = null; dirty = true; };
+const inPalette = (x, y) => palette && x >= palette.x && x < palette.x + PALW && y >= palette.y && y < palette.y + 15;
+function placeNew(type) {
+  const pd = palette; if (!pd) return; pushHist();
+  const g = shape(type), at = pd.pend && pd.pend.side === 'in' ? [pd.wx - g.w - 2, pd.wy - 1] : [pd.wx + 1, pd.wy - 1];
+  const n = addNode(type, ...at); closePalette(); if (!n) return;
+  selN = new Set([n.id]); selW = null;
+  if (pd.pend) {
+    const q = pd.pend, pin = (q.side === 'out' ? T[type].ins : T[type].outs).find(p => p.k === q.k);
+    if (pin) q.side === 'out' ? connect([q.id, q.pin], [n.id, pin.n]) : connect([n.id, pin.n], [q.id, q.pin]);
+  }
+  SFX.select(); changed();
+}
+function drawPalette(C) {
+  if (!palette) return;
+  const pd = palette, x = pd.x, y = pd.y, w = PALW, h = 15;
+  for (let r = 0; r < h; r++) ui(x, y + r, ' '.repeat(w), 'n');
+  box({ x, y, w, h }, 'add a node');
+  button(x + w - 6, y, '[x]', { tap: closePalette });
+  let tx = x + 2;
+  for (const [c, name] of CATS) { button(tx, y + 1, `[${name}]`, { on: pd.tab === c, tap: () => { pd.tab = c; dirty = true; SFX.select(); } }); tx += name.length + 3; }
+  const list = Object.keys(T).filter(t => T[t].cat === pd.tab && pd.fits(t));
+  let tip = '';
+  list.forEach((t, i) => {
+    const d = T[t], taken = d.one && nodes.some(n => n.type === t), yy = y + 3 + i;
+    if (yy >= y + h - 2) return;
+    put(x + 2, yy, '█', cl(C.bg, C[CATCOL[d.cat]]));
+    const z = button(x + 4, yy, `[ ${d.title.padEnd(14)} ]`, { tap: () => { if (!taken) placeNew(t); else say('there is only one Page node'); } });
+    if (z.hot) tip = d.tip;
+  });
+  if (!list.length) ui(x + 3, y + 4, 'nothing here fits that pin', 'd');
+  ui(x + 2, y + h - 2, tip.slice(0, w - 4).padEnd(w - 4), 'd');
+}
+
+// ---------- drawing the page ----------
+function pageDraw() {
+  const C = palette_();
+  for (let y = 4; y < ROWS; y++) { G[y].fill(' '); K[y].fill(''); } // the canvas is clear of the engine's readouts
+  mid(1, "oSzoukaua's:", 'w'); mid(2, '{ page editor }', 'r');
+  // the toolbar
+  tbRows().forEach((row, r) => {
+    let x = Math.floor((COLS - (row.reduce((a, b) => a + b[0].length + 5, 0) - 1)) / 2);
+    row.forEach(([label, fn]) => { button(x, 4 + r, `[ ${label} ]`, { tap: () => { SFX.select(); fn(); } }); x += label.length + 5; });
+  });
+  const rule = (y, t = '') => { const e = edges(); put(0, y, e.h.repeat(COLS), 'd'); if (t) put(2, y, ' ' + t + ' ', 'd'); };
+  rule(CY0 - 1); rule(CY1);
+  drawWires(C);
+  nodes.forEach(n => drawNode(n, C));
+  if (drag && drag.mode === 'box') drawBoxSel(C);
+  // the status line: what is under the cursor, or the latest message
+  const now = performance.now();
+  const left = `${nodes.length} nodes  ${wires.length} wires`;
+  put(2, CY1 + 1, left, 'bg');
+  const msg = now < toastT ? toast : hint;
+  put(Math.max(left.length + 6, COLS - 2 - msg.length), CY1 + 1, msg.slice(0, COLS - left.length - 8), now < toastT ? 'l' : 'd');
+  drawPalette(C);
+}
+function pageReadouts() { return []; }
+
+// ---------- pointer: hit-testing, then the drags ----------
+function hitAt(wx, wy) {
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const n = nodes[i], g = shape(n.type);
+    if (wx < n.x || wx >= n.x + g.w || wy < n.y || wy >= n.y + g.h) continue;
+    const r = wy - n.y - 1;
+    if (r >= 0 && r < g.rows.length) {
+      const row = g.rows[r];
+      if (row.i && wx <= n.x + 1 + row.i.l.length) return { t: 'pin', n, side: 'in', pin: row.i };
+      if (row.o && wx >= n.x + g.w - 2 - row.o.l.length) return { t: 'pin', n, side: 'out', pin: row.o };
+    }
+    return { t: 'node', n, head: wy === n.y };
+  }
+  const w = wireAt.get(wx + ',' + wy); if (w) return { t: 'wire', w };
+  return null;
+}
+const same = (a, b) => (!a && !b) || (a && b && a.t === b.t && a.n === b.n && a.pin === b.pin && a.w === b.w);
+function pagePoint(x, y) {
+  let h = inCanvas(x, y) && !inPalette(x, y) && !zoneAt(x, y) ? hitAt(...w2(x, y)) : null;
+  if (!same(h, hov)) { hov = h; dirty = true; }
+  const nh = !h ? (inCanvas(x, y) ? 'drag to pan   right-click or Tab to add a node   shift+drag to box select' : '')
+    : h.t === 'pin' ? (h.side === 'out' ? 'drag from here to a ' + (h.pin.k === 'el' ? 'square' : h.pin.k === 'ex' ? 'triangle' : 'round') + ' input' : 'drag from here to an output, or drag a wire off')
+    : h.t === 'wire' ? 'click to select, Delete removes it' : (T[h.n.type].tip || '');
+  if (nh !== hint) { hint = nh; dirty = true; }
+}
+const pageHit = (x, y) => inCanvas(x, y) && !!hitAt(...w2(x, y)), pageLit = () => !!hov || !!drag || !!palette;
+const pageReset = () => { if (hov) { hov = null; dirty = true; } };
+const pageOwns = (x, y) => inCanvas(x, y);
+const pageTap = () => {};
+const pageFrame = () => !!drag;
+function pageDown(e, x, y) {
+  if (ask || zoneAt(x, y)) return false;
+  if (palette) { if (inPalette(x, y)) return false; closePalette(); return true; }
+  if (!inCanvas(x, y)) return false;
+  const [wx, wy] = w2(x, y), h = hitAt(wx, wy);
+  e.preventDefault();
+  grab = { id: e.pointerId }; try { el.setPointerCapture(e.pointerId); } catch {}
+  const base = { id: e.pointerId, cx: e.clientX, cy: e.clientY, moved: false, vx: view.x, vy: view.y, touch: e.pointerType !== 'mouse' };
+  if (h && h.t === 'pin') {
+    selW = null;
+    if (h.side === 'in' && wired(h.n.id, h.pin.n, 'in') && h.pin.k !== 'ex') { // pick the wire up by its input end
+      const w = wires.find(q => q.t[0] === h.n.id && q.t[1] === h.pin.n);
+      drag = { ...base, mode: 'rewire', w };
+    } else drag = { ...base, mode: 'wire', n: h.n, side: h.side, pin: h.pin, at: [wx, wy] };
+  } else if (h && h.t === 'node') {
+    selW = null;
+    if (e.shiftKey) { selN.has(h.n.id) ? selN.delete(h.n.id) : selN.add(h.n.id); selN = new Set(selN); }
+    else if (!selN.has(h.n.id)) selN = new Set([h.n.id]);
+    nodes.splice(nodes.indexOf(h.n), 1); nodes.push(h.n); // the node you grab comes to the front
+    drag = { ...base, mode: 'move', org: new Map([...selN].map(id => [id, [byId(id).x, byId(id).y]])) };
+  } else if (h && h.t === 'wire') { selW = h.w; selN = new Set(); drag = { ...base, mode: 'none' }; }
+  else {
+    if (e.shiftKey) drag = { ...base, mode: 'box', box: { x0: wx, y0: wy, x1: wx, y1: wy }, keep: new Set(selN) };
+    else { selN = new Set(); selW = null; drag = { ...base, mode: 'pan' }; }
+    if (base.touch) drag.lp = setTimeout(() => { if (drag && !drag.moved && drag.mode === 'pan') { const d = drag; drag = null; grab = null; openPalette(wx, wy); } }, 480);
+  }
+  dirty = true; return true;
+}
+function pageMove(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dxp = e.clientX - drag.cx, dyp = e.clientY - drag.cy;
+  if (!drag.moved && Math.hypot(dxp, dyp) < 4) return;
+  const first = !drag.moved; drag.moved = true; dragged = true; clearTimeout(drag.lp);
+  const dx = Math.round(dxp / (CW * fs)), dy = Math.round(dyp / fs), [cx, cy] = cell(e), at = w2(cx, cy);
+  if (drag.mode === 'pan') { view.x = drag.vx - dx; view.y = drag.vy - dy; }
+  else if (drag.mode === 'move') {
+    if (first) pushHist();
+    for (const [id, [ox, oy]] of drag.org) { const n = byId(id); if (n) { n.x = ox + dx; n.y = oy + dy; } }
+  } else if (drag.mode === 'rewire') { // lifting the end off its input: it now follows the cursor from its output
+    pushHist(); wires = wires.filter(w => w !== drag.w);
+    const n = byId(drag.w.f[0]);
+    drag = { ...drag, mode: 'wire', n, side: 'out', pin: pinOf(n, 'out', drag.w.f[1]), at, carried: true };
+  } else if (drag.mode === 'wire') {
+    drag.at = at;
+    const h = hitAt(...at); drag.cand = null; drag.candN = null;
+    if (h && h.t === 'pin' && h.n !== drag.n && h.side !== drag.side && h.pin.k === drag.pin.k) { drag.cand = h.pin; drag.candN = h.n; }
+  } else if (drag.mode === 'box') {
+    drag.box.x1 = at[0]; drag.box.y1 = at[1];
+    const b = drag.box, x0 = Math.min(b.x0, b.x1), x1 = Math.max(b.x0, b.x1), y0 = Math.min(b.y0, b.y1), y1 = Math.max(b.y0, b.y1);
+    selN = new Set([...drag.keep, ...nodes.filter(n => { const g = shape(n.type); return n.x <= x1 && n.x + g.w > x0 && n.y <= y1 && n.y + g.h > y0; }).map(n => n.id)]);
+  }
+  dirty = true;
+}
+function endDrag(e) {
+  const d = drag; if (!d || e.pointerId !== d.id) return;
+  drag = null; grab = null; clearTimeout(d.lp); dirty = true;
+  if (d.mode === 'wire' && d.moved) {
+    if (d.cand) d.side === 'out' ? connect([d.n.id, d.pin.n], [d.candN.id, d.cand.n]) : connect([d.candN.id, d.cand.n], [d.n.id, d.pin.n]);
+    else if (d.carried) { changed(); SFX.soft(); }
+    else { const [cx, cy] = cell(e); if (inCanvas(cx, cy)) openPalette(...w2(cx, cy), { id: d.n.id, pin: d.pin.n, side: d.side, k: d.pin.k }); }
+  } else if (d.mode === 'move' || d.mode === 'pan') { if (d.moved) changed(); }
+}
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, endDrag);
+addEventListener('contextmenu', e => {
+  const [x, y] = cell(e); if (!inCanvas(x, y)) return;
+  e.preventDefault(); if (ask) return; openPalette(...w2(x, y));
+});
+addEventListener('wheel', e => {
+  if (ask || palette || !inCanvas(...cell(e))) return;
+  e.preventDefault();
+  const k = e.deltaMode === 1 ? fs : 1, dx = (e.shiftKey ? e.deltaY : e.deltaX) * k, dy = (e.shiftKey ? 0 : e.deltaY) * k;
+  wheel.x += dx / (fs * CW); wheel.y += dy / fs;
+  const rx = Math.trunc(wheel.x), ry = Math.trunc(wheel.y);
+  if (rx || ry) { wheel.x -= rx; wheel.y -= ry; view.x += rx; view.y += ry; dirty = true; changed(); }
+}, { passive: false });
+const wheel = { x: 0, y: 0 };
+
+// ---------- keys ----------
+addEventListener('keydown', e => {
+  if (edit || ask || typing(e)) return;
+  const mod = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
+  if (mod && key === 'z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); }
+  else if (mod && key === 'y') { e.preventDefault(); doRedo(); }
+  else if (mod && key === 'a') { e.preventDefault(); selN = new Set(nodes.map(n => n.id)); dirty = true; }
+  else if (mod && key === 'd') { e.preventDefault(); duplicate(); }
+  else if (mod || e.altKey) return;
+  else if (key === 'delete' || key === 'backspace') {
+    e.preventDefault();
+    if (selW) { pushHist(); wires = wires.filter(w => w !== selW); selW = null; changed(); SFX.soft(); }
+    else removeNodes(new Set(selN));
+  } else if (key === 'escape') { if (palette) closePalette(); else if (drag) { drag = null; grab = null; dirty = true; } else { selN = new Set(); selW = null; dirty = true; } }
+  else if (key === 'tab') { e.preventDefault(); if (palette) closePalette(); else { const m = mouse && inCanvas(...mouse) ? mouse : [Math.floor(COLS / 2), Math.floor((CY0 + CY1) / 2)]; openPalette(...w2(...m)); } }
+  else if (key === 'home' || key === 'f') { frameAll(); }
+  else if (key.startsWith('arrow')) { e.preventDefault(); const s = e.shiftKey ? 12 : 4; view.x += key === 'arrowright' ? s : key === 'arrowleft' ? -s : 0; view.y += key === 'arrowdown' ? s : key === 'arrowup' ? -s : 0; dirty = true; changed(); }
+});
+
+// ===== START =====
+addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
+let fresh = true;
+try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; nodes = g.nodes.filter(n => T[n.type]); wires = g.wires.filter(w => byId(w.f[0]) && byId(w.t[0])); nextId = g.nextId || nodes.length + 1; view = g.view || view; } else demo(); } catch { demo(); }
+layout(); setColours(schemeObj(0), true); readURL(); syncURL();
+if (fresh) frameAll();
+paint();
+addEventListener('hashchange', () => { dirty = true; });
+let prev = performance.now(), drawn = prev;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
+  const busy = pageFrame(0, now);
+  if (dirty || busy || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
+}
+requestAnimationFrame(frame);
+</script>
+<script type="text/plain" id="runtime">
+// built by the oSzoukaua page editor. SPEC is the page; everything below it is the small interpreter that lays it out,
+// draws it with the engine's widgets and runs its events. edit SPEC by hand if you like, or re-import this file in the editor
+const SPEC = __SPEC__;
+SELKEY = 'page_selection';
+const NAV = ['', () => {
+  if (!SPEC.theme) return;
+  try { sessionStorage.setItem('themeReturn', location.href); } catch {}
+  location.href = SPEC.theme + location.hash;
+}];
+const pageState = () => [], pageRead = () => {}, pageColours = () => {}, pageResize = () => {};
+const pageOwns = () => false, pageHit = () => false, pageLit = () => false, pageReset = () => {}, pagePoint = () => {}, pageDown = () => false, pageMove = () => {}, pageTap = () => {}, pageFrame = () => false;
+const pageReadouts = () => [`page ${SPEC.title}`, ...Object.keys(V).slice(0, 4).map(k => `${k} ${V[k]}`)];
+
+// ---------- values: variables, and the little expressions the data nodes make ----------
+const V = {};
+const asNum = v => typeof v === 'number' ? v : (v !== '' && v != null && isFinite(+v)) ? +v : NaN;
+const asVal = v => { const n = asNum(v); return isNaN(n) ? v : n; };
+function ev(x) {
+  if (x == null) return '';
+  if ('lit' in x) return x.lit;
+  if ('var' in x) return x.var in V ? V[x.var] : 0;
+  if ('join' in x) return x.join.map(ev).join('');
+  if ('rnd' in x) { const a = asNum(ev(x.rnd[0])) || 0, b = asNum(ev(x.rnd[1])) || 0, lo = Math.min(a, b), hi = Math.max(a, b); return lo + Math.floor(Math.random() * (hi - lo + 1)); }
+  if ('math' in x) {
+    const a = asNum(ev(x.math[0])) || 0, b = asNum(ev(x.math[1])) || 0, op = x.math[2];
+    const r = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : op === '/' ? (b ? a / b : 0) : (b ? a % b : 0);
+    return Math.round(r * 1e6) / 1e6;
+  }
+  return '';
+}
+const str = x => String(ev(x)).replace(/\\n/g, '\n');
+const cmp = (a, op, b) => {
+  const x = asVal(a), y = asVal(b), n = typeof x === 'number' && typeof y === 'number';
+  const c = n ? x - y : String(x) < String(y) ? -1 : String(x) > String(y) ? 1 : 0;
+  return op === '==' ? c === 0 : op === '!=' ? c !== 0 : op === '>' ? c > 0 : op === '<' ? c < 0 : op === '>=' ? c >= 0 : c <= 0;
+};
+
+// ---------- events: a list of steps, run in order ----------
+function run(steps) {
+  for (const s of steps || []) {
+    if (s.do === 'set') {
+      const v = ev(s.value);
+      if (s.op === 'add') V[s.name] = (asNum(V[s.name]) || 0) + (asNum(v) || 0);
+      else if (s.op === 'toggle') V[s.name] = V[s.name] ? 0 : 1;
+      else V[s.name] = asVal(v);
+    } else if (s.do === 'link') {
+      const url = String(ev(s.url)); SFX.select();
+      if (s.tab) window.open(url, '_blank', 'noopener');
+      else setTimeout(() => { location.href = url; }, muted ? 0 : 140);
+    } else if (s.do === 'popup') {
+      openPopup(String(ev(s.q)).slice(0, 60), [['yes', () => { run(s.yes); relayout(); }], ['no', () => { run(s.no); relayout(); }]]);
+      return; // the answer carries on from here
+    } else if (s.do === 'if') {
+      run(cmp(ev(s.l), s.op, ev(s.r)) ? s.yes : s.no);
+    } else if (s.do === 'sound') toggleSound();
+    else if (s.do === 'copy') copyString(String(ev(s.text)).replace(/\\n/g, '\n'));
+  }
+}
+function relayout() { layout(); dirty = true; }
+
+// ---------- layout: every element is measured, then placed. text wraps, rows wrap, boxes hold a stack ----------
+const TONE = { normal: '', dim: 'd', accent: 'l', alert: 'r', bright: 'w' };
+const wrapText = (s, W) => {
+  const out = [];
+  for (const line of s.split('\n')) {
+    let cur = '';
+    for (const word of line.split(' ')) {
+      if (word.length > W) { if (cur) out.push(cur); cur = ''; for (let i = 0; i < word.length; i += W) out.push(word.slice(i, i + W)); continue; }
+      if ((cur ? cur.length + 1 : 0) + word.length > W) { out.push(cur); cur = word; } else cur = cur ? cur + ' ' + word : word;
+    }
+    out.push(cur);
+  }
+  return out;
+};
+let CW_ = 60, X0 = 0; // content width and left edge, in cells
+const GAP = () => Math.max(0, SPEC.gap | 0);
+// the natural width of an element: what it would take if nothing limited it
+function nat(n, W) {
+  if (n.t === 'text') return Math.min(W, Math.max(0, ...str(n.text).split('\n').map(l => l.length)));
+  if (n.t === 'button') return str(n.label).length + 4;
+  if (n.t === 'slider') return n.label.length + 1 + 20 + 5;
+  if (n.t === 'box') return n.w > 0 ? Math.min(W, n.w) : Math.min(W, Math.max(n.title.length + 6, ...(n.kids.length ? n.kids.map(k => nat(k, W - 4) + 4) : [8])));
+  if (n.t === 'row') return Math.min(W, n.kids.reduce((a, k) => a + nat(k, W) + (a ? n.gap : 0), 0));
+  return W; // rules and spacers fill the line
+}
+// returns [width, height]; draws too when `go` is set
+function lay(n, x, y, W, go) {
+  if (n.t === 'space') return [W, Math.max(0, n.rows | 0)];
+  if (n.t === 'rule') { if (go) put(x, y, (n.ch || '─').repeat(W).slice(0, W), 'd'); return [W, 1]; }
+  if (n.t === 'text') {
+    const lines = wrapText(str(n.text), W), w = Math.max(...lines.map(l => l.length)), al = n.align === 'page' ? SPEC.align : n.align;
+    if (go) lines.forEach((l, i) => put(x + (al === 'center' ? Math.floor((W - l.length) / 2) : al === 'right' ? W - l.length : 0), y + i, l, TONE[n.tone] || ''));
+    return [w, lines.length];
+  }
+  if (n.t === 'button') {
+    const label = `[ ${str(n.label)} ]`, bx = SPEC.align === 'center' && W < 1e4 ? x + Math.floor((W - label.length) / 2) : x;
+    if (go) button(bx, y, label, { tap: () => { SFX.select(); run(n.run); relayout(); } });
+    return [label.length, 1];
+  }
+  if (n.t === 'slider') {
+    const val = asNum(V[n.name]) || 0, span = n.max - n.min || 1;
+    if (go) slider({
+      x, y, label: n.label, labelW: n.label.length + 1, n: 20, frac: (val - n.min) / span, display: Math.round(val),
+      track: t => mixHex(U.bg, U.acc, t), set: f => { V[n.name] = Math.round(n.min + f * span); },
+      step: d => { V[n.name] = Math.max(n.min, Math.min(n.max, (asNum(V[n.name]) || 0) + d)); }
+    });
+    return [nat(n, W), 1];
+  }
+  if (n.t === 'box') {
+    const w = nat(n, W), inner = stack(n.kids, x + 2, y + 1, w - 4, false), h = inner + 2;
+    if (go) { box({ x, y, w, h }, n.title); stack(n.kids, x + 2, y + 1, w - 4, true); }
+    return [w, h];
+  }
+  if (n.t === 'row') {
+    let cx = x, cy = y, rowH = 0, total = 0;
+    for (const k of n.kids) {
+      const kw = nat(k, W);
+      if (cx > x && cx - x + kw > W) { cy += rowH + 1; cx = x; rowH = 0; }
+      const [, h] = lay(k, cx, cy, kw, go); rowH = Math.max(rowH, h); cx += kw + n.gap; total = Math.max(total, cx - n.gap - x);
+    }
+    return [total, cy - y + rowH];
+  }
+  return [0, 0];
+}
+function stack(kids, x, y, W, go) {
+  let cy = y;
+  kids.forEach((k, i) => { const [, h] = lay(k, x, cy, W, go); cy += h + (i < kids.length - 1 ? GAP() : 0); });
+  return cy - y;
+}
+
+let top0 = 6;
+function pageLayout(vw) {
+  const wide = vw >= 620;
+  fs = wide ? Math.max(8, Math.min(14, vw / (84 * CW))) : Math.min(14, vw / (44 * CW));
+  fs = Math.floor(fs * 10) / 10;
+  COLS = Math.max(wide ? 84 : 44, Math.ceil(vw / (fs * CW))); COLS += COLS % 2;
+  const seen = Math.floor(vw / (fs * CW)), tall = Math.floor(innerHeight / fs + 0.01);
+  CW_ = Math.max(10, Math.min(SPEC.width | 0 || 60, seen - 4));
+  X0 = Math.floor((seen - CW_) / 2);
+  top0 = X0 >= 26 ? 6 : 10; // the faint readouts sit in the corners: on a narrow window the content starts below them
+  pad = 0;
+  ROWS = Math.max(tall, top0 + stack(SPEC.kids, X0, top0, CW_, false) + 17);
+}
+function pageDraw() {
+  mid(1, SPEC.title, 'w');
+  if (SPEC.sub) mid(2, SPEC.sub, 'r');
+  stack(SPEC.kids, X0, top0, CW_, true);
+}
+
+// ===== START =====
+{
+  const n = Math.max(0, Math.min(9, SPEC.preset | 0)), [f, t, l] = EXTRA[n];
+  FILL = f; VT = t; VL = l; applyVary(); setColours(schemeObj(n), true);
+  if (SPEC.fill) FILL = [...SPEC.fill][0];
+  if (!location.hash && SPEC.hash) { try { history.replaceState(null, '', SPEC.hash); } catch {} }
+}
+addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
+run(SPEC.load);
+layout(); readURL(); syncURL(); paint();
+let prev = performance.now(), drawn = prev;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
+  const busy = pageFrame(0, now);
+  if (dirty || busy || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
+}
+requestAnimationFrame(frame);
+</script>
+<script type="text/plain" id="tpl-home">
+// ===== PAGE =====
+let cards, logoAt, spin = 0, hover = -1, logoLit = false, w = [0, 0, 0];
+const TXT = __TXT__;
+// name, link ('' until the page exists), 5-line logo
+const D = __D__;
+
+// orientation is a quaternion [w, x, y, z]; turns are rotation vectors (axis * angle) in screen space
+const qmul = ([a, b, c, d], [e, f, g, h]) => [a*e - b*f - c*g - d*h, a*f + b*e + c*h - d*g, a*g - b*h + c*e + d*f, a*h + b*g - c*f + d*e];
+const qexp = ([x, y, z]) => {
+  const a = Math.hypot(x, y, z), k = a ? Math.sin(a / 2) / a : 0;
+  return [Math.cos(a / 2), x * k, y * k, z * k];
+};
+const turn = (v) => { turned += Math.hypot(...v); q = qmul(qexp(v), q); const n = Math.hypot(...q); q = q.map(c => c / n); };
+const facing = (yaw, pitch) => qmul(qexp([-pitch, 0, 0]), qexp([0, yaw, 0]));
+// the shortest rotation vector from where we are to where we want to be
+const errorTo = target => {
+  let [a, x, y, z] = qmul(target, [q[0], -q[1], -q[2], -q[3]]);
+  if (a < 0) { a = -a; x = -x; y = -y; z = -z; }
+  const n = Math.hypot(x, y, z), k = n ? 2 * Math.atan2(n, a) / n : 0;
+  return [x * k, y * k, z * k];
+};
+const matrix = ([a, b, c, d]) => [
+  [1 - 2*(c*c + d*d), 2*(b*c - a*d), 2*(b*d + a*c)],
+  [2*(b*c + a*d), 1 - 2*(b*b + d*d), 2*(c*d - a*b)],
+  [2*(b*d - a*c), 2*(c*d + a*b), 1 - 2*(b*b + c*c)]];
+let q = [1, 0, 0, 0];
+
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+// is a point inside the outline? (even-odd rule)
+const within = (poly, x, y) => {
+  let odd = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[j], b = poly[i];
+    if ((a[1] > y) !== (b[1] > y) && x < a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])) odd = !odd;
+  }
+  return odd;
+};
+// a random greenyellow for each spoke, picked once per visit, never the same as its neighbour
+const SHADES = [];
+for (let i = 0; i < 28; i++) {
+  let c;
+  do c = 'y' + Math.floor(Math.random() * 6); while (c === SHADES[i - 1] || (i === 27 && c === SHADES[0]));
+  SHADES.push(c);
+}
+// triple click or tap swaps the spokes for this emblem and back
+// the coin's mark as [x, y] points, traced in image pixels: centre (927, 521), rim radius 418
+const coin = pts => pts.map(([x, y]) => [(x - 927) * 12.5 / 418, (y - 521) * 12.5 / 418]);
+const EMBLEM = coin([[560, 690], [860, 270], [885, 248], [975, 248], [1000, 270], [1292, 682], [1135, 682], [935, 392], [902, 418], [1095, 685], [932, 685], [830, 535], [718, 690]]);
+let emblem = false;
+function setEmblem(v) { emblem = v; dirty = true; syncURL(); }
+function logo() {
+  const tick = Math.floor(performance.now() / 45); // one clock reading per frame
+  const W = 44, H = 26, R = 12.5, z = [], M = matrix(q), f = 1, front = M[2][2] >= 0;
+  const project = (r, a, depth) => {
+    const x = r * Math.cos(a), y = r * Math.sin(a);
+    const [side, up, d] = M.map(m => m[0] * x + m[1] * y + m[2] * depth), k = 60 / (60 - d);
+    return [W / 2 + side * k / CW, H / 2 + up * k, d];
+  };
+  const line = (p, q, c, echo) => {
+    const dx = q[0] - p[0], dy = q[1] - p[1], deg = (Math.atan2(dy, dx * CW) * 180 / Math.PI + 180) % 180;
+    const ch = deg < 22 || deg > 158 ? '-' : deg < 68 ? '\\' : deg < 112 ? '|' : '/';
+    const n = Math.ceil(Math.max(Math.abs(dx), Math.abs(dy))) || 1;
+    for (let i = 0; i <= n; i++) {
+      const x = Math.floor(p[0] + dx * i / n), y = Math.floor(p[1] + dy * i / n), d = p[2] + (q[2] - p[2]) * i / n, k = y * 1000 + x;
+      // echoes are dithered to 5 cells in 16, may leave the logo's area, and never cover text
+      const gx = logoAt.x + x, gy = logoAt.y + y + pad;
+      if (echo && (BAYER[(y & 3) * 4 + (x & 3)] >= 5 * (1 - fade) || !['', 'bg', 'k', 'k ic'].includes(K[gy]?.[gx]))) continue;
+      // seen from the front, the whole circle is solid: echoes only show past its edge
+      if (echo && front && within(outer, x + 0.5, y + 0.5)) continue;
+      // the rainbow dithers in and out, with diagonal bands that drift across the ring
+      const lit = BAYER[(y & 3) * 4 + (x & 3)] < heat * 16;
+      const colour = lit ? 'z' + (((x + y * 2 - tick) % 12) + 12) % 12 : c;
+      if (!(z[k] > d)) { z[k] = d; put(logoAt.x + x, logoAt.y + y, ch, colour + ' an ic'); }
+    }
+  };
+  for (let i = 0; i < 84; i++) {
+    const a = i / 84 * TAU, b = (i + 1) / 84 * TAU;
+    const near = emblem && !front ? -f : f;
+    line(project(R, a, near), project(R, b, near), logoLit ? (emblem ? 'lit' : 'w') : emblem ? 'au' : 'l');
+    line(project(R, a, -near), project(R, b, -near), logoLit ? (emblem ? 'lit' : 'r') : emblem ? 'au3' : 'g');
+  }
+  const outline = r => Array.from({ length: 56 }, (_, i) => project(r, i / 56 * TAU, f));
+  const outer = outline(R + 0.5);
+  // dithered echo rings set back behind the logo: [radius, depth, colour]
+  // they thin out as the spin nears shimmer speed
+  for (const [r, depth, c] of emblem ? [] : [[7, -7, 'f1'], [4.8, -14, 'f2'], [2.8, -21, 'f3']])
+    for (let i = 0; i < 56; i++) line(project(r, i / 56 * TAU, depth), project(r, (i + 1) / 56 * TAU, depth), logoLit ? c.replace('f', 'h') : c, true);
+  if (!emblem) {
+    for (let i = 0; i < 28; i++) { const a = i / 28 * TAU + spin; line(project(8, a, f), project(11.3, a, f), logoLit ? 'w' : SHADES[i]); }
+  } else {
+    const side = front ? 1 : -1, relief = side * Math.abs(M[2][2]);
+    const at = ([x, y], depth) => project(Math.hypot(x, y), Math.atan2(y, side * x), depth);
+    const path = (pts, depth, c) => pts.forEach((p, i) => line(at(p, depth), at(pts[(i + 1) % pts.length], depth), c));
+    // concentric rings, sunk behind the mark
+    for (const r of [9.4, 7.4, 5.4, 3.4, 1.4])
+      for (let i = 0; i < 56; i++) line(project(r, i / 56 * TAU, -0.5 * relief), project(r, (i + 1) / 56 * TAU, -0.5 * relief), r % 4 > 2 ? 'au3' : 'au2');
+    // fourteen stars round the rim
+    for (let i = 0; i < 14; i++) { const p = project(11.1, i / 14 * TAU - TAU / 4, f * side); line(p, p, 'au1'); put(logoAt.x + Math.floor(p[0]), logoAt.y + Math.floor(p[1]), '*', (logoLit ? 'lit' : 'au1') + ' an ic'); }
+    // the solid face of the mark, then its edge
+    const face = EMBLEM.map(p => at(p, (f + 1) * relief));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
+      if (within(face, x + 0.5, y + 0.5)) { z[y * 1000 + x] = (f + 1) * Math.abs(relief); put(logoAt.x + x, logoAt.y + y, ':', 'au2 an ic'); }
+    path(EMBLEM, (f + 2) * relief, logoLit ? 'lit' : 'au1');
+  }
+}
+// lines joining each box to the next; the boxes are drawn on top, so only the gaps show
+function links() {
+  cards.forEach((a, i) => {
+    const b = cards[(i + 1) % cards.length], dx = b.x - a.x, dy = b.y - a.y;
+    const deg = (Math.atan2(dy, dx * CW) * 180 / Math.PI + 180) % 180;
+    const ch = deg < 22 || deg > 158 ? '-' : deg < 68 ? '\\' : deg < 112 ? '|' : '/';
+    const n = Math.max(Math.abs(dx), Math.abs(dy));
+    for (let k = 0; k <= n; k += 2) put(Math.round(a.x + 5.5 + dx * k / n), Math.round(a.y + 3 + dy * k / n), ch, 'ln br');
+  });
+}
+// a 12 x 7 box with its name set into the top and bottom edges
+function card(i) {
+  const [name, , art] = D[i], { x, y } = cards[i], lit = i === hover;
+  const e = edges(), rule = (t, a, b) => { const l = Math.floor((10 - t.length) / 2); return a + e.h.repeat(l) + t + e.h.repeat(10 - t.length - l) + b; };
+  const TOP = TXT.top, left = t => 1 + Math.floor((10 - t.length) / 2);
+  for (let r = 0; r < 7; r++) {
+    const end = r === 0 || r === 6;
+    put(x, y + r, end ? (r ? rule(name, e.bl, e.br) : rule(TOP, e.tl, e.tr)) : e.v + ' '.repeat(10) + e.v, (lit ? 'hv' : 'g') + ' an br');
+    if (end) {
+      const t = r ? name : TOP, ca = r ? e.bl : e.tl, cb = r ? e.br : e.tr;
+      if (!lit) { put(x, y + r, ca, 'g an br'); put(x + 11, y + r, cb, 'g an br'); }
+      put(x + left(t), y + r, t, (lit ? 'hv' : 'w') + ' an t'); // t marks box text, which selects in red
+    }
+  }
+  const aw = Math.max(...art.map(a => a.length));
+  art.forEach((a, k) => put(x + Math.floor((12 - aw) / 2), y + 2 + k, a.padEnd(aw), (lit ? 'hw' : 'l') + ' an ic'));
+}
+
+// turn the ring to face a point on screen
+let aimYaw = 0, aimPitch = 0;
+function aim(e) {
+  const b = el.getBoundingClientRect(), cw = b.width / COLS, ch = b.height / ROWS;
+  const dx = e.clientX - b.left - (logoAt.x + 22) * cw, dy = e.clientY - b.top - (logoAt.y + pad + 13 - vtop) * ch;
+  aimYaw = 1.3 * Math.atan(dx / 550); aimPitch = 1.3 * Math.atan(dy / 550);
+}
+// a random spot to face is always stored, so the moment the cursor is gone there is somewhere to turn
+const spot = () => [(Math.random() * 2 - 1) * 0.9, (Math.random() * 2 - 1) * 0.5];
+let idle = spot(), idleUntil = 0, twitch = [0, 0], twitchAt = 0;
+const IDLE_SPIN = 0.9; // the coin's idle turn in radians per second, about 7 seconds a turn
+function wander(dt) {
+  const now = Date.now();
+  if (now > idleUntil) {
+    // mostly small glances nearby, sometimes a big look elsewhere or back to the middle
+    const roll = Math.random(), clamp = (v, m) => Math.max(-m, Math.min(m, v));
+    // now and then a hard look: 45 to 55 degrees to one side, sometimes up or down too
+    const side = () => Math.random() < 0.5 ? -1 : 1;
+    idle = roll < 0.15 ? [0, 0] : roll < 0.3 ? [side() * (0.79 + Math.random() * 0.17), (Math.random() - 0.5) * 1.2] : roll < 0.55 ? spot() :
+      [clamp(idle[0] + (Math.random() - 0.5) * 0.5, 0.9), clamp(idle[1] + (Math.random() - 0.5) * 0.3, 0.5)];
+    // usually it lingers; now and then it darts again almost at once
+    idleUntil = now + (Math.random() < 0.25 ? 700 + Math.random() * 500 : 1800 + Math.random() * 2400);
+  }
+  if (now > twitchAt) { twitch = [(Math.random() - 0.5) * 0.025, (Math.random() - 0.5) * 0.02]; twitchAt = now + 600 + Math.random() * 1200; }
+  if (mouse || down) return;
+  if (emblem) {
+    // the coin levels out and turns about its vertical axis; the angle stays within one turn
+    const a = aimYaw + IDLE_SPIN * dt;
+    aimYaw = Math.atan2(Math.sin(a), Math.cos(a)); aimPitch *= Math.exp(-2.5 * dt);
+    return;
+  }
+  // the aim eases over, and the logo eases after it: a soft start and a soft stop
+  const k = 1 - Math.exp(-dt / 0.16);
+  aimYaw += (idle[0] + twitch[0] - aimYaw) * k; aimPitch += (idle[1] + twitch[1] - aimPitch) * k;
+}
+
+// each fling in the same direction adds to the last
+const TURN = 0.012, MAX = 200, PULL = 14, ASSIST = 0.4, DRAG = 0.6;
+// PULL: strength of the tug. ASSIST: share of it that helps when heading toward the cursor. DRAG: friction.
+let free = false, flung = [0, 0, 0]; // the last fling's direction
+const RAINBOW_ON = 130, RAINBOW_OFF = 85, FADE_FROM = 40, FADE_TO = 115;
+
+// without dragging: 28 taps in a row on the logo bring up the coin, and a double tap brings the spokes back
+let taps = 0, lastTap = 0;
+const TAP_GAP = 220; // ms for a double; it waits this long in case a third is coming
+const RUN_GAP = 600; // ms allowed between later taps on the way to 28
+function release(e) {
+  down = false;
+  if (!grab || e.pointerId !== grab.id) return;
+  if (e.type === 'pointerup') {
+    const still = Math.hypot(e.clientX - grab.x0, e.clientY - grab.y0) < 8 && !grab.far;
+    taps = !still ? 0 : grab.chain ? taps + 1 : 1;
+    // with the coin showing, a double click puts the spokes back without changing colour
+    if (emblem && taps === 2) { setEmblem(false); taps = 0; SFX.select(); }
+    lastTap = e.timeStamp;
+    if (taps === 28) { taps = 0; setEmblem(!emblem); SFX.select(); }
+  }
+  const recent = grab.trail.filter(p => e.timeStamp - p[0] < 100);
+  if (recent.length) {
+    const secs = Math.max(0.03, (e.timeStamp - recent[0][0]) / 1000);
+    let v = [-recent.reduce((a, p) => a + p[2], 0) / secs, recent.reduce((a, p) => a + p[1], 0) / secs, 0];
+    // a fling the same way as the last one, or as the current spin, adds all the speed still left
+    const along = u => v.reduce((a, c, i) => a + c * u[i], 0), size = Math.hypot(...v);
+    if (size && (along(flung) > 0 || along(grab.w) > 0)) { const boost = 1 + Math.hypot(...grab.w) / size; v = v.map(c => c * boost); }
+    flung = v;
+    const speed = Math.hypot(...v);
+    w = speed > MAX ? v.map(c => c * MAX / speed) : v;
+    free = speed > 0.6;
+    if (speed > 4) SFX.fling(Math.min(speed, 90));
+  }
+  grab = null; dirty = true;
+  if (e.pointerType !== 'mouse') fadeTouch(); else point(...cell(e));
+  cursor();
+}
+addEventListener('pointerup', release);
+addEventListener('pointercancel', release);
+
+// ===== the home page's side of the engine =====
+const boxAt = (x, y) => cards.findIndex(c => x >= c.x && x < c.x + 12 && y >= c.y && y < c.y + 7);
+const onLogo = (x, y) => Math.hypot((x + 0.5 - logoAt.x - 22) * CW, y + 0.5 - logoAt.y - 13) <= 13.5;
+const OVERSTEER_K = 25, OVERSTEER_ZETA = 0.38; // spring stiffness, and damping (1 = no overshoot, lower swings further)
+const NAV = ['', () => openEditor()]; // shift+t opens the editor; there is no button for it
+PAGE_KEYS = ['logo'];
+const pageState = () => ['logo:' + (emblem ? 'emblem' : 'spokes')];
+const pageRead = kv => { if (kv.logo) emblem = kv.logo === 'emblem'; };
+const pageColours = () => {};
+const pageResize = () => {};
+const pageReset = () => { hover = -1; logoLit = false; };
+const pageReadouts = () => [`speed ${speed.toFixed(1)} rad/s`, `quat ${q[0].toFixed(2)} ${q[1].toFixed(2)}`, `     ${q[2].toFixed(2)} ${q[3].toFixed(2)}`];
+const pageOwns = (x, y) => onLogo(x, y) && boxAt(x, y) < 0;
+const pageHit = (x, y) => boxAt(x, y) >= 0 || onLogo(x, y);
+const pageLit = () => hover >= 0 || logoLit;
+// shift+t: open theme.html, which remembers this address, state and all, to come back to
+function openEditor() {
+  syncURL(); flushURL();
+  try { sessionStorage.setItem('themeReturn', location.href); } catch {}
+  location.href = TXT.theme + location.hash;
+}
+function pageLayout(vw) {
+  // the text fills the whole window: every blank area is real spaces
+  const ring = vw >= 620;
+  fs = ring ? Math.max(8, Math.min(14, vw / (84 * CW), innerHeight / 68)) : Math.min(14, vw / (44 * CW));
+  fs = Math.floor(fs * 10) / 10; // round down so rounding never adds a scrollbar
+  COLS = Math.max(ring ? 84 : 44, Math.ceil(vw / (fs * CW)));
+  COLS += COLS % 2;
+  const tall = Math.floor(innerHeight / fs + 0.01), mx = COLS / 2;
+  if (ring) {
+    // boxes sit on a true circle: a character is CW as wide as it is tall, so columns need 1/CW the radius
+    let ry = Math.max(20, Math.min(26, Math.floor((tall - 23) / 2)));
+    const rx = Math.min(Math.round(ry / CW), mx - 9);
+    ry = Math.min(ry, rx * CW);
+    // a whole row: the logo is placed from this, and can't be drawn between rows
+    const cy = Math.ceil(Math.max(ry + 8, Math.floor(tall / 2) - 4));
+    pad = 0; ROWS = Math.ceil(Math.max(tall, cy + ry + 15)); // ry can be fractional
+    logoAt = { x: mx - 22, y: cy - 13 };
+    cards = D.map((_, i) => {
+      const a = i / D.length * TAU - Math.PI / 2;
+      return { x: Math.round(mx + rx * Math.cos(a)) - 6, y: Math.round(cy + ry * Math.sin(a) - 3.5) };
+    });
+  } else {
+    // too narrow for a ring of boxes: stack them under the logo
+    ROWS = Math.max(77, tall); pad = Math.floor((ROWS - 77) / 2);
+    logoAt = { x: mx - 22, y: 9 };
+    const at = (dx, y) => ({ x: mx + dx - 6, y });
+    cards = [at(-14,37), at(0,37), at(14,37), at(-7,45), at(7,45), at(-14,53), at(0,53), at(14,53)];
+  }
+}
+function pageDraw() {
+  links();
+  mid(1, TXT.brand, 'w');
+  mid(2, TXT.sub, 'r');
+  logo();
+  cards.forEach((_, i) => card(i));
+}
+function pagePoint(x, y) {
+  const lit = !!grab || onLogo(x, y), h = grab ? -1 : boxAt(x, y);
+  if (h >= 0 && h !== hover) SFX.hover();
+  if (lit !== logoLit || h !== hover) { logoLit = lit; hover = h; dirty = true; }
+}
+function pageTap(e, x, y) {
+  const i = boxAt(x, y);
+  if (i >= 0 && D[i][1]) { SFX.select(); setTimeout(() => location.href = D[i][1], muted ? 0 : 140); }
+}
+// grab the logo and fling it
+function pageDown(e, x, y) {
+  if (!frozen && !ask && onLogo(x, y) && boxAt(x, y) < 0) {
+    e.preventDefault();
+    // catching it stops it, but remembers its speed for the next fling
+    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, w: w, trail: [] };
+    SFX.grab();
+    grab.chain = e.timeStamp - lastTap < (taps > 2 ? RUN_GAP : TAP_GAP);
+    w = [0, 0, 0]; logoLit = true; hover = -1; dirty = true;
+    mouse = [x, y]; cursor();
+    return true;
+  }
+  aim(e);
+  return false;
+}
+function pageMove(e) {
+  if (grab) {
+    const dx = (e.clientX - grab.x) * TURN, dy = (e.clientY - grab.y) * TURN, t = e.timeStamp;
+    turn([-dy, dx, 0]); grab.x = e.clientX; grab.y = e.clientY;
+    grab.trail.push([t, dx, dy]);
+    if (Math.hypot(e.clientX - grab.x0, e.clientY - grab.y0) >= 8) grab.far = true;
+    while (t - grab.trail[0][0] > 100) grab.trail.shift();
+    if (Math.abs(dx) + Math.abs(dy) > 0) dirty = dragged = true;
+  }
+  aim(e);
+}
+// per frame: spin, wander, the rainbow. true while it is moving
+function pageFrame(dt, now) {
+  spin += 0.4 * dt;
+  wander(dt);
+  const spinning = !grab && free;
+  if (spinning) {
+    // a constant tug toward the cursor, fighting the momentum all the way
+    const err = errorTo(facing(aimYaw, aimPitch));
+    const share = err.reduce((a, c, i) => a + c * w[i], 0) < 0 ? 1 : ASSIST;
+    const drag = DRAG + 2 * Math.max(0, 1 - Math.hypot(...w) / 8); // extra friction once slow, so it can't circle the target
+    // the tug fades as the spin gets quick, so a fling keeps its momentum wherever the cursor is
+    const pull = PULL * (1 - 0.92 * Math.min(1, Math.hypot(...w) / 10));
+    w = w.map((v, i) => v + (pull * err[i] * share - drag * v) * dt);
+    turn(w.map(v => v * dt));
+    // settled on the cursor: hand back to the ordinary following
+    if (emblem && !mouse && !down ? Math.hypot(...w) < 1.5 : Math.hypot(...w) < 0.5 && Math.hypot(...err) < 0.1) { free = false; w = [0, 0, 0]; }
+  } else if (!grab) {
+    // following the cursor (or looking around): a spring with momentum, damped just under critical,
+    // so it always over-steers past the target and swings back, however slowly it was moved
+    const darting = !mouse && !down && !emblem;
+    const err = errorTo(facing(aimYaw, aimPitch));
+    const k = darting ? 18 : OVERSTEER_K, c = 2 * OVERSTEER_ZETA * Math.sqrt(k);
+    w = w.map((v, i) => v + (k * err[i] - c * v) * dt);
+    turn(w.map(v => v * dt));
+    if (Math.hypot(...w) > 0.01 || Math.hypot(...err) > 0.01) dirty = true; // draw every frame while moving
+    else w = [0, 0, 0];
+  }
+  // how fast the logo is really turning, smoothed, in radians per second
+  if (dt > 0) speed += ((grab || free ? turned / dt : 0) - speed) * Math.min(1, dt * 10);
+  if (grab || free) {
+    ticked += turned;
+    if (!hot && ticked > 2.5 && speed > 3 && now - tickAt > 55) { SFX.tick(Math.min(speed, 90)); ticked = 0; tickAt = now; }
+  }
+  turned = 0;
+  // easter egg: rainbow above RAINBOW_ON, and it lingers until the spin drops below RAINBOW_OFF
+  if (!hot && speed > RAINBOW_ON) { hot = true; SFX.rainbow(); }
+  else if (hot && speed < RAINBOW_OFF) hot = false;
+  const was = heat;
+  heat = Math.max(0, Math.min(1, heat + (hot ? dt * 4 : -dt * 1.5)));
+  if (heat || was) dirty = true;
+  // the echo rings dissolve between FADE_FROM and FADE_TO; while any rainbow shows they are fully gone
+  const goal = Math.max(0, Math.min(1, (speed - FADE_FROM) / (FADE_TO - FADE_FROM)));
+  fade = heat > 0 ? 1 : fade + (goal - fade) * Math.min(1, dt * 2.5);
+  shimmer(heat);
+  return spinning || Math.hypot(...w) > 0.01;
+}
+
+// ===== START =====
+addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
+
+layout(); setColours(schemeObj(0), true); readURL(); syncURL(); paint();
+let prev = performance.now(), drawn = prev;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now;
+  if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
+  const busy = pageFrame(dt, now); // true while the page is animating
+  // full frame rate while something is happening, 20 fps at rest
+  if (dirty || busy || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
+}
+requestAnimationFrame(frame);
+</script>
+<script type="text/plain" id="tpl-div">
+// ===== PAGE =====
+// BUNPIT: the division page. everything you would want to edit is in the DATA block just below.
+// nothing here is final: the product names, specs, ledger figures and every line of copy are first drafts.
+
+// ---------- DATA ----------
+__DATA__
+// ---------- helpers ----------
+const SEC = {}; // where each numbered section starts, for the menu
+let goal = null, dry = false, Y = 0, X0 = 0, W = 76, wide = true, PC = false, BIG = false, open = 0, led = -1, tinHot = false;
+const P = (x, y, t, c) => { if (!dry) put(x, y, t, c); };
+const cen = (t, c, y = Y) => P(Math.floor((COLS - t.length) / 2), y, t, c);
+const hh = (a, b, c = 0) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }; // fixed "random": the same wear every visit
+const wrap = (t, w) => { const out = []; let line = ''; for (const word of t.split(' ')) { if (line && line.length + 1 + word.length > w) { out.push(line); line = word; } else line = line ? line + ' ' + word : word; } if (line) out.push(line); return out; };
+// a hover/click area; true while the pointer is over it. nothing happens in the measuring pass
+function zone(x, y, w, h, tap) { if (dry) return false; return region(x, y, w, h, { tap }).hot; }
+const go = (url) => () => { SFX.select(); setTimeout(() => { location.href = url; }, muted ? 0 : 140); };
+const goHome = () => { syncURL(); flushURL(); location.href = TXT.home + location.hash; };
+function link(x, y, label, tap, cls = 'bt') { const on = zone(x, y, label.length, 1, tap); P(x, y, label, (on ? 'hv ' : 'd ') + cls); }
+// a plain rule
+function scuff(y, x = X0, w = W, c = 'k') { P(x, y, '-'.repeat(w), c); }
+function head(n, title, cap = '') {
+  SEC[n] = Y;
+  P(X0, Y, '// ' + n, 'r'); P(X0 + 6, Y, title.toUpperCase(), 'w');
+  if (cap && wide) P(X0 + W - cap.length, Y, cap, 'k');
+  scuff(Y + 1);
+  Y += 3;
+}
+function para(t, x, w, c = '', centre = false) { for (const l of wrap(t, w)) { P(centre ? Math.floor((COLS - l.length) / 2) : x, Y, l, c); Y++; } }
+function cols(n, gap, items, fn) {
+  const cw = Math.floor((W - (n - 1) * gap) / n);
+  if (n === 1) { items.forEach((it, i) => { fn(it, X0, cw, i); Y++; }); return; }
+  for (let r = 0; r < items.length; r += n) { // a row at a time, n across
+    const top = Y; let max = 0;
+    items.slice(r, r + n).forEach((it, i) => { Y = top; fn(it, X0 + i * (cw + gap), cw, r + i); max = Math.max(max, Y - top); });
+    Y = top + max + (r + n < items.length ? 2 : 0);
+  }
+}
+
+// ---------- the wordmark, worn like a stencil that has been used ----------
+const FONT = {
+  B: ['#### ', '#   #', '#### ', '#   #', '#### '], U: ['#   #', '#   #', '#   #', '#   #', ' ### '], N: ['#   #', '##  #', '# # #', '#  ##', '#   #'],
+  P: ['#### ', '#   #', '#### ', '#    ', '#    '], I: ['#####', '  #  ', '  #  ', '  #  ', '#####'], T: ['#####', '  #  ', '  #  ', '  #  ', '  #  ']
+};
+function wordmark(y) {
+  // a desktop screen gets it three cells wide and two rows tall per stroke
+  const kx = BIG ? 3 : wide ? 2 : 1, ky = BIG ? 2 : 1, gap = BIG ? 4 : wide ? 3 : 2, H = 5 * ky;
+  const rows = [...Array(H).keys()].map(r => [...'BUNPIT'].map(ch => [...FONT[ch][Math.floor(r / ky)]].map(c => c.repeat(kx)).join('')).join(' '.repeat(gap)));
+  const w = rows[0].length, x = Math.floor((COLS - w) / 2), on = (cx, cy) => rows[cy]?.[cx] === '#';
+  // specks of dirt around it
+  for (let cy = -2; cy < H + 3; cy++) for (let cx = -4; cx < w + 4; cx++) if (!on(cx, cy) && hh(cx, cy, 3) < 0.02) P(x + cx, y + cy, hh(cx, cy, 4) < 0.5 ? '.' : ',', 'bg');
+  for (let cy = 0; cy < H + 1; cy++) for (let cx = 0; cx < w + 1; cx++) {
+    if (on(cx, cy)) {
+      const r = hh(cx, cy, 1), low = cy / (H - 1); // wears out toward the bottom edge
+      const ch = r < 0.012 + 0.02 * low ? ' ' : r < 0.04 + 0.1 * low ? '▒' : r < 0.1 + 0.2 * low ? '▓' : '█';
+      P(x + cx, y + cy, ch, 'w');
+    } else if (on(cx - 1, cy - 1)) P(x + cx, y + cy, hh(cx, cy, 2) < 0.7 ? '░' : '▒', 'k'); // the shadow it casts
+  }
+  return H + 1;
+}
+
+// ---------- sections ----------
+function product(i, x, y, w, h) {
+  const p = PRODUCTS[i], on = zone(x, y, w, h, () => { SFX.select(); open = i; dirty = true; }), cur = i === open;
+  // the chosen card gets a double line in the main colour, so it can't be missed
+  const e = cur ? (BORD ? { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' } : { tl: '#', tr: '#', bl: '#', br: '#', h: '=', v: '#' }) : edges();
+  const c = on ? 'hv br' : cur ? 'l' : 'g br', fill = e.v + ' '.repeat(w - 2) + e.v;
+  for (let r = 1; r < h - 1; r++) P(x, y + r, fill, c);
+  const tag = ' ' + p.id + ' ';
+  P(x, y, e.tl + e.h + tag + e.h.repeat(w - 3 - tag.length) + e.tr, c);
+  P(x + 1 + 1, y, tag, (on ? 'hv' : cur ? 'l' : 'd') + ' t');
+  P(x, y + h - 1, e.bl + e.h.repeat(w - 2) + e.br, c);
+  const aw = Math.max(...p.art.map(a => a.length));
+  p.art.forEach((a, k) => P(x + Math.floor((w - aw) / 2), y + 2 + k, a.padEnd(aw), (on ? 'hw' : 'l') + ' ic'));
+  P(x + Math.floor((w - p.name.length) / 2), y + 8, p.name, (on ? 'hv' : 'w') + ' t');
+  P(x + Math.floor((w - p.kind.length) / 2), y + 9, p.kind, on ? 'hv' : 'd');
+  const sel = cur ? '[ viewing ]' : '[ view ]';
+  P(x + Math.floor((w - sel.length) / 2), y + h - 2, sel, (on ? 'hv' : cur ? 'r' : 'k') + ' bt');
+}
+function detail(y) {
+  const p = PRODUCTS[open], e = edges(), h = wide ? 11 : 16, seam = X0 + (PC ? 48 : 43);
+  P(X0, y, e.tl + e.h.repeat(W - 2) + e.tr, 'g br'); P(X0, y + h - 1, e.bl + e.h.repeat(W - 2) + e.br, 'g br');
+  for (let r = 1; r < h - 1; r++) { P(X0, y + r, e.v, 'g br'); P(X0 + W - 1, y + r, e.v, 'g br'); }
+  P(X0 + 2, y, ' ' + p.id + '  ' + p.name + ' ', 'w');
+  p.specs.forEach(([k, v, ref], i) => {
+    P(X0 + 3, y + 2 + i, k.padEnd(7), 'd');
+    if (wide && ref) link(X0 + 11, y + 2 + i, '[' + ref + ']', () => { SFX.select(); matFlash = { ref, until: performance.now() + 1900 }; scrollTo(SEC['03']); });
+    P(X0 + (wide ? 18 : 12), y + 2 + i, v, '');
+  });
+  const nx = wide ? seam + 3 : X0 + 3, ny = wide ? y + 2 : y + 8;
+  let nw = wide ? X0 + W - 3 - nx : W - 6;
+  if (PC) { // the drawing sits at the right of the panel
+    const aw = Math.max(...p.art.map(a => a.length)), ax = X0 + W - 4 - aw;
+    p.art.forEach((a, k) => P(ax, y + 2 + k, a, 'l ic')); nw = ax - nx - 4;
+  }
+  wrap(p.note, nw).forEach((l, i) => P(nx, ny + i, l, 'd'));
+  if (wide) for (let r = 2; r < h - 2; r++) P(seam, y + r, '|', 'ln br'); // a seam between specs and note
+  { const t = '[ view in the store ]'; link(X0 + W - 3 - t.length, y + h - 2, t, go(STORE)); }
+  return h;
+}
+function loop(y) {
+  const labels = ['[ pack ]', '[ yours ]', '[ bin ]', '[ melt ]'], g = BIG ? 22 : wide ? 12 : 2, total = labels.reduce((a, l) => a + l.length, 0) + 3 * g;
+  let x = Math.floor((COLS - total) / 2); const starts = [];
+  labels.forEach((l, i) => {
+    starts.push(x); P(x, y, l, 'w'); x += l.length;
+    if (i < 3) { P(x, y, '-'.repeat(g - 1) + '>', 'g'); x += g; }
+  });
+  const a = starts[0] + 3, b = starts[3] + 3;
+  P(a, y + 1, '^', 'g'); P(b, y + 1, '|', 'g');
+  P(a, y + 2, "'" + '-'.repeat(b - a - 1) + "'", 'g');
+  return 3;
+}
+function ledger() {
+  const lw = wide ? 26 : 19, bw = BIG ? 50 : wide ? 30 : 14, bx = X0 + lw + 1, scale = bw / 40, all = [...LEDGER, SODA, ...ZEROS];
+  const side = BIG, sx = bx + bw + 10, top = Y, rw = side ? sx - X0 - 4 : W; // on a big screen the explanation sits in a panel at the right
+  // one line of the table. a label too long for its column gets a line to itself
+  const row = (j, name, bar, pct, pc) => {
+    const on = zone(X0, Y, rw, 1, () => { led = j; dirty = true; }), lit = on || led === j;
+    if (name.length > lw) { P(X0, Y, name, lit ? 'w' : 'd'); Y++; }
+    else P(X0, Y, name, lit ? 'w' : 'd');
+    if (name.length > lw) zone(X0, Y, rw, 1, () => { led = j; dirty = true; });
+    for (let c = 0; c < bw; c++) {
+      if (c < bar) { const r = hh(c, j, 9); P(bx + c, Y, c === bar - 1 && r < 0.6 && bar > 3 ? '▓' : r < 0.04 ? '▒' : '█', lit ? 'l' : 'd'); }
+      else P(bx + c, Y, '.', 'bg');
+    }
+    P(bx + bw + 2, Y, pct.padStart(3), pc || (lit ? 'w' : 'd'));
+    Y++;
+  };
+  LEDGER.forEach(([name, pct], i) => row(i, name, Math.max(1, Math.round(pct * scale)), pct + '%'));
+  row(LEDGER.length, SODA[0], 1, '>0%', 'l'); // more than nothing, less than anything else
+  Y++;
+  ZEROS.forEach(([name], i) => row(LEDGER.length + 1 + i, name, 0, '0%', 'r'));
+  Y++;
+  const line = led >= 0 ? all[led][led < LEDGER.length ? 2 : 1] : 'Tap or hover any line.';
+  if (side) {
+    const e = edges(), pw = X0 + W - sx, ph = 9;
+    P(sx, top, e.tl + e.h.repeat(pw - 2) + e.tr, 'g br'); P(sx, top + ph - 1, e.bl + e.h.repeat(pw - 2) + e.br, 'g br');
+    for (let r = 1; r < ph - 1; r++) { P(sx, top + r, e.v, 'g br'); P(sx + pw - 1, top + r, e.v, 'g br'); }
+    if (led >= 0) P(sx + 2, top, ' ' + all[led][0] + ' ', 'w');
+    wrap(line, pw - 6).forEach((l, i) => P(sx + 3, top + 2 + i, l, led >= 0 ? '' : 'k'));
+    Y = Math.max(Y, top + ph) + 1;
+  } else {
+    P(X0, Y, '> ', 'r'); wrap(line, W - 2).forEach((l, i) => P(X0 + 2, Y + i, l, led >= 0 ? '' : 'k'));
+    Y += 2;
+  }
+}
+
+// the menu stays at the top of the window: drawn last, on whatever row is at the top, over the page
+// ---------- the live bits: clock, typed status, activity log, visit counter, session timer ----------
+const T0 = Date.now(), PT0 = performance.now(), pad2 = n => String(n).padStart(2, '0'), hms = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+const SALES = []; let logK = 0, VIS = 1, matSeen = null, matHot = -1, matSel = -1, matFlash = null;
+// a made-up feed of orders, to be swapped for real ones: product, quantity, town, total cost
+const TOWNS = ['Leeds', 'Oslo', 'Austin', 'Osaka', 'Lyon', 'Gdansk', 'Perth', 'Turin', 'Malmo', 'Cork', 'Denver', 'Porto'];
+const rndOf = a => a[Math.floor(Math.random() * a.length)];
+function saleAdd(off) {
+  const p = rndOf(PRODUCTS), q = Math.random() < 0.75 ? 1 : Math.random() < 0.7 ? 2 : 3;
+  SALES.push({ t: hms(new Date(Date.now() - off * 1000)), name: p.name, q, town: rndOf(TOWNS), total: p.price * q });
+  while (SALES.length > 4) SALES.shift(); dirty = true;
+}
+saleAdd(38); saleAdd(21); saleAdd(9); saleAdd(0);
+(function next() { setTimeout(() => { if (!frozen) saleAdd(0); next(); }, 3000 + Math.random() * 5000); })(); // no new order while frozen
+try { // visits, in this browser only
+  const seen = sessionStorage.getItem('bp-seen'); let v = +localStorage.getItem('bp-visits') || 0;
+  if (!seen) { v++; localStorage.setItem('bp-visits', v); sessionStorage.setItem('bp-seen', '1'); }
+  VIS = Math.max(1, v);
+} catch {}
+const baseTitle = document.title;
+document.addEventListener('visibilitychange', () => { document.title = document.hidden ? 'bunpit: still here…' : baseTitle; });
+// one reading of the clocks per freeze: while Space is held, nothing that ticks (clock, timer, blinking dots) moves, even when the cursor redraws the page
+let fz = null;
+const clock = () => { if (!frozen) { fz = null; return { p: performance.now(), d: Date.now() }; } return fz ||= { p: performance.now(), d: Date.now() }; };
+const blinkOn = (ms = 550) => Math.floor(clock().p / ms) % 2 === 0;
+
+const MENU = [['01', 'short version', 'intro'], ['02', 'things', 'things'], ['03', 'materials', 'mats'], ['04', 'packaging', 'pack'], ['05', 'money', 'money'], ['06', 'faq', 'faq']];
+function scrollTo(y) { goal = Math.max(0, Math.min(ROWS - VIEW, (y || 0) - 2)); dirty = true; }
+function navbar() {
+  if (dry) return;
+  const y = vtop, full = PC && W >= 100; // long names only where they fit
+  P(0, y, ' '.repeat(COLS), ''); // the header spans the whole window; the scrollbar starts below it
+  if (y > 0) { // under the menu: a rule that fills as you read down the page
+    const edge = COLS - (BAR ? 3 : 0);
+    P(0, y + 1, ' '.repeat(COLS), ''); P(0, y + 1, '-'.repeat(edge), 'k');
+    P(0, y + 1, '='.repeat(Math.round(edge * Math.min(1, vtop / Math.max(1, ROWS - VIEW)))), 'l');
+  }
+  const roomy = wide && X0 >= 11; // on a mid-width window there is no room left of the menu: [HOME] takes its place
+  { const hx = roomy ? 4 : X0, on = zone(hx, y, 6, 1, goHome); P(hx, y, '[HOME]', on ? 'hv bt' : 'w bt'); } // top left: back to the home page, always bright
+  if (roomy) link(X0, y, 'BUNPIT', () => { SFX.select(); scrollTo(0); }, 'ic');
+  const now = MENU.reduce((a, [n], i) => SEC[n] - 3 <= vtop + 1 ? i : a, -1);
+  let x = X0 + (roomy ? 10 : 8);
+  MENU.forEach(([n, long, short], i) => {
+    if (!roomy && i === 0) return;
+    const t = full ? long : short, on = zone(x, y, t.length, 1, () => { SFX.select(); scrollTo(SEC[n]); });
+    P(x, y, t, on ? 'hv' : i === now ? 'w' : 'd'); x += t.length + (full ? 3 : 2);
+  });
+  if (wide) link(X0 + W - 9, y, '[ store ]', go(STORE));
+}
+// ---------- materials: a table with usage bars, filled in as it scrolls into view ----------
+function materials() {
+  const t = clock().p, anim = 1, ease = 1;
+  const cRef = X0, cName = X0 + (wide ? 7 : 6), nameW = 24, cCls = cName + nameW + 2, cDen = PC ? cCls + 9 : cName + nameW + 1;
+  const cMeter = PC ? cDen + 8 : wide ? cDen + 7 : X0 + 30, mw = BIG ? 30 : PC ? 18 : wide ? 16 : 9, cUse = cMeter + mw + 3;
+  P(cRef, Y, 'ref', 'd'); P(cName, Y, 'material', 'd'); if (PC) P(cCls, Y, 'class', 'd'); if (wide) P(cDen, Y, 'g/cm3', 'd'); P(cMeter, Y, 'usage', 'd'); if (PC) P(cUse, Y, 'used for', 'd');
+  scuff(Y + 1, X0, W, 'k'); Y += 2;
+  matHot = -1;
+  MATERIALS.forEach(([ref, name, cls, den, use, what], i) => {
+    const on = zone(X0, Y, W, 1, () => { matSel = i; dirty = true; }), flash = matFlash && matFlash.ref === ref && t < matFlash.until && Math.floor(t / 170) % 2 === 0;
+    if (on) matHot = i;
+    const lit = on || matSel === i, c = flash ? 'hv' : lit ? 'w' : '';
+    P(cRef, Y, ref, flash ? 'hv' : 'r'); P(cName, Y, name.slice(0, nameW), c);
+    if (PC) P(cCls, Y, cls, flash ? 'hv' : 'd'); if (wide) P(cDen, Y, den, flash ? 'hv' : 'd');
+    const n = Math.max(1, Math.round(use / 100 * mw * ease));
+    for (let k = 0; k < mw; k++) P(cMeter + k, Y, k < n && anim > 0 ? '█' : '.', k < n && anim > 0 ? (lit || flash ? 'l' : 'd') : 'bg');
+    if (PC) P(cUse, Y, what.slice(0, X0 + W - cUse), flash ? 'hv' : lit ? 'w' : 'd');
+    Y++;
+  });
+  if (matFlash && t >= matFlash.until) matFlash = null;
+  Y++;
+  const k = matHot >= 0 ? matHot : matSel;
+  P(X0, Y, '> ', 'r'); wrap(k >= 0 ? MATERIALS[k][1] + ': ' + MATERIALS[k][5] + '.' : 'Tap or hover any line.', W - 2).forEach((l, i) => P(X0 + 2, Y + i, l, k >= 0 ? '' : 'k'));
+  Y += 2;
+}
+// ---------- package markings ----------
+function marks() {
+  P(X0, Y, 'package markings', 'd'); Y += 2;
+  cols(wide ? 4 : 2, 2, PKMARKS, ([art, a, b], x, w) => {
+    const on = zone(x, Y, w, 9, () => SFX.soft()), aw = Math.max(...art.map(l => l.length)), ax = x + Math.floor((w - aw) / 2);
+    art.forEach((l, k) => P(ax, Y + k, l, on ? 'hv' : 'l ic'));
+    P(x + Math.floor((w - a.length) / 2), Y + 6, a, on ? 'hv' : 'w'); P(x + Math.floor((w - b.length) / 2), Y + 7, b, on ? 'hv' : 'd');
+    Y += 8;
+  });
+  Y += 1; P(X0, Y, 'Marks are layout elements. Printed only where they apply.', 'k'); Y += 2;
+}
+// ---------- faq ----------
+function faq() {
+  const n = wide ? 2 : 1, gap = PC ? 6 : 2, cw = Math.floor((W - (n - 1) * gap) / n);
+  cen('<<<  FAQ  >>>', 'w'); Y += 2;
+  for (let r = 0; r < FAQ.length; r += n) {
+    const row = FAQ.slice(r, r + n).map(([q, a]) => [q, wrap(a, cw - 4)]), h = Math.max(...row.map(([, l]) => l.length)) + 2;
+    row.forEach(([q, lines], i) => {
+      const x = X0 + i * (cw + gap), on = zone(x, Y, cw, h, () => SFX.soft()), c = on ? 'hv br' : 'g br', t = on ? 'hv' : '';
+      P(x, Y, '.-[ ', c); P(x + 4, Y, q, on ? 'hv' : 'w'); P(x + 4 + q.length, Y, ' ]' + '-'.repeat(Math.max(0, cw - 7 - q.length)) + '.', c);
+      for (let k = 1; k < h - 1; k++) { P(x, Y + k, '|', c); P(x + cw - 1, Y + k, '|', c); if (on) P(x + 1, Y + k, ' '.repeat(cw - 2), 'hv'); }
+      lines.forEach((l, k) => P(x + 2, Y + 1 + k, l, t));
+      P(x, Y + h - 1, "'" + '-'.repeat(cw - 2) + "'", c);
+    });
+    Y += h + 1;
+  }
+}
+// ---------- the foot: the page's own paperwork ----------
+function leader(x, w, k, v) {
+  P(x, Y, k, 'd'); P(x + k.length + 1, Y, '.'.repeat(Math.max(1, w - k.length - v.length - 2)), 'bg'); P(x + w - v.length, Y, v, ''); Y++;
+}
+function foot() {
+  const n = PC ? 2 : 1, gap = 10;
+  cols(n, gap, [0, 2], (c, x, w) => {
+    if (c === 0) {
+      P(x, Y, TXT.foot, 'w'); Y += 2;
+      P(x, Y, 'license', 'd'); Y++; link(x, Y, '[ cc by-nc-sa 4.0 ]', () => { SFX.select(); open_(LICENSE); }); Y += 2;
+      P(x, Y, 'contact', 'd'); Y++; link(x, Y, '[ ' + CONTACT + ' ]', () => { SFX.select(); location.href = 'mailto:' + CONTACT; }); Y++;
+    } else {
+      const s = Math.floor((clock().d - T0) / 1000);
+      leader(x, w, 'doc', DOC); leader(x, w, 'rev', REV); leader(x, w, 'page', '1 / 1'); leader(x, w, 'your visits', String(VIS).padStart(4, '0')); leader(x, w, 'session', pad2(Math.floor(s / 60)) + ':' + pad2(s % 60));
+    }
+  });
+}
+const open_ = url => window.open(url, '_blank', 'noopener');
+
+function build() {
+  Y = 0;
+  cen(TXT.brand, 'w', 1); cen(TXT.tag, 'r', 2);
+  Y = 10; Y += wordmark(Y) + 3;
+  cen(SAY.line1, 'w'); Y += 2;
+  for (const l of wrap(SAY.line2, W)) { cen(l, ''); Y++; }
+  Y++;
+  { // a dimension line, with the third line set into it
+    const Wd = Math.min(W, BIG ? 96 : 76), t = ' ' + SAY.line3 + ' ', l = Math.floor((Wd - 2 - t.length) / 2), x = Math.floor((COLS - Wd) / 2);
+    P(x, Y, '|' + '-'.repeat(l), 'k'); P(x + 1 + l, Y, t, 'd'); P(x + 1 + l + t.length, Y, '-'.repeat(Wd - 2 - l - t.length) + '|', 'k'); Y += 3;
+  }
+  { // the status strip: document, revision, a live clock
+    const a = '', b = ' ONLINE ' + (() => { const d = new Date(clock().d); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + hms(d); })();
+    const x = Math.floor((COLS - (a.length + 1 + b.length)) / 2);
+    P(x, Y, a, 'd'); P(x + a.length, Y, '*', blinkOn(900) ? 'l' : 'k'); P(x + a.length + 1, Y, b, 'd'); Y += 2;
+    // a live feed of orders: when, what, how many, where, and what it cost
+    const lx = Math.floor((COLS - 38) / 2);
+    P(lx, Y, 'LIVE SALES', 'w'); P(lx + 34, Y, 'cost', 'd'); Y += 2;
+    SALES.forEach((s, i) => P(lx, Y + i, '[' + s.t + '] ' + s.name.padEnd(7) + ' x' + s.q + '  ' + s.town.padEnd(8) + s.total.toFixed(2).padStart(7), i === SALES.length - 1 ? '' : 'd')); Y += 4;
+  }
+  Y += 4;
+
+  head('01', 'the short version');
+  cols(wide ? 3 : 1, PC ? 6 : 2, STATEMENTS, ([t, b], x, w) => { P(x, Y, t, 'w'); Y += 2; para(b, x, w, 'd'); });
+  Y += 3;
+
+  head('02', 'the things', 'refs link to materials in 03');
+  const gp = PC ? 4 : 2, cw = wide ? Math.floor((W - 2 * gp) / 3) : W, ch = 12;
+  if (wide) { PRODUCTS.forEach((_, i) => product(i, X0 + i * (cw + gp), Y, cw, ch)); Y += ch + 1; }
+  else PRODUCTS.forEach((_, i) => { product(i, X0, Y, cw, ch); Y += ch + 1; });
+  Y += detail(Y) + 3;
+
+  head('03', 'materials', 'grades named on the box');
+  materials();
+  Y += 2;
+
+  head('04', 'the packaging', '100% recyclable');
+  const PK1 = TXT.pk1;
+  const PK2 = TXT.pk2;
+  P(X0, Y, TXT.pkhead, 'w'); Y += 2;
+  para(PK1, X0, Math.min(W, 72), ''); Y++; para(PK2, X0, Math.min(W, 72), 'd');
+  Y += 3;
+  Y += loop(Y) + 3;
+  marks();
+  Y += 2;
+
+  head('05', 'where the money goes', 'draft figures');
+  para(TXT.ledger, X0, W, 'd'); Y++;
+  ledger();
+  Y += 2;
+
+  head('06', 'questions');
+  faq();
+  Y += 2;
+
+  scuff(Y); Y += 4;
+  for (const l of wrap(TXT.close, Math.min(W, 44))) { cen(l, ''); Y += 1; }
+  Y += 3;
+  Y += 2;
+  scuff(Y); Y += 3;
+  foot();
+  Y += 3;
+  navbar();
+}
+
+// ---------- the page's side of the engine ----------
+const NAV = ['', () => openEditor()]; // shift+t opens the editor; the button for home is drawn by the page
+PAGE_KEYS = [];
+const pageState = () => [];
+const pageRead = () => {};
+const pageColours = () => {};
+const pageResize = () => {};
+const pageReset = () => {};
+const pageReadouts = () => [`product ${PRODUCTS[open].id}`];
+const pageOwns = () => false, pageHit = () => false, pageLit = () => false, pagePoint = () => {}, pageDown = () => false, pageMove = () => {}, pageTap = () => {}, pageFrame = () => false;
+function openEditor() {
+  syncURL(); flushURL();
+  try { sessionStorage.setItem('themeReturn', location.href); } catch {}
+  location.href = TXT.theme + location.hash;
+}
+function pageLayout(vw) {
+  HEAD = 2; // the menu and the rule under it
+  wide = vw >= 620;
+  fs = wide ? Math.max(8, Math.min(14, vw / (84 * CW))) : Math.min(14, vw / (44 * CW));
+  fs = Math.floor(fs * 10) / 10;
+  COLS = Math.max(wide ? 84 : 44, Math.ceil(vw / (fs * CW))); COLS += COLS % 2;
+  // a desktop screen uses its width: the content grows with the window (up to 136 cells), and two blocks sit side by side
+  PC = wide && COLS >= 112; BIG = PC && COLS >= 132;
+  W = !wide ? 40 : PC ? Math.min(136, COLS - 16) : 76; W -= W % 2; X0 = Math.floor((COLS - W) / 2); pad = 0;
+  dry = true; build(); dry = false; // measure first: how tall is the page?
+  ROWS = Math.max(Math.floor(innerHeight / fs + 0.01), Y + (wide ? 11 : 16));
+}
+function pageDraw() { build(); }
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || ask || typing(e)) return;
+  if (/^[1-3]$/.test(e.key) && PRODUCTS[+e.key - 1]) { open = +e.key - 1; dirty = true; SFX.select(); }
+}, true);
+
+// ===== START =====
+addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
+
+layout(); setColours(schemeObj(0), true); readURL(); syncURL(); paint();
+let prev = performance.now(), drawn = prev;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
+  if (goal !== null) { // glide to a section
+    const d = goal - vtop;
+    vtop = Math.abs(d) < 2 ? goal : vtop + Math.sign(d) * Math.max(1, Math.round(Math.abs(d) * 0.18));
+    if (vtop === goal) goal = null;
+    dirty = true;
+  }
+  if (dirty || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
+}
+addEventListener('wheel', () => { goal = null; }, { passive: true });
+addEventListener('touchstart', () => { goal = null; }, { passive: true });
+requestAnimationFrame(frame);
+</script>
+<script type="text/plain" id="tpl-theme">
+// ===== PAGE =====
+// ===== the theme editor: its colour model, layout and drawing. every control on it is an engine widget =====
+// every element of the page has its own colour (and opacity): pick one, then set it with the colour square, the hue strip,
+// the RGB / HSV / A sliders (one character is one step; the [-] [+] buttons move one number at a time) or a typed hex.
+// shift+t, esc or [ Back to previous page ] keep the theme and go back; [ cancel ] goes back unchanged; keys 1-9 and 0 pick a preset
+SELKEY = 'theme_selection'; // the home page's own selection is carried along untouched
+const NAV = ['', () => leave(true)]; // shift+t still goes back; the button for it is at the bottom, beside cancel
+const pageState = () => [];
+const pageRead = () => {};
+const pageResize = () => {};
+// nothing on this page is grabbed or hovered by the page itself: the engine's widgets do all of it
+const pageOwns = () => false, pageHit = () => false, pageLit = () => false, pageReset = () => {}, pagePoint = () => {}, pageDown = () => false, pageMove = () => {}, pageTap = () => {}, pageFrame = () => false;
+const origHash = location.hash;
+let returnTo = '';
+try { returnTo = sessionStorage.getItem('themeReturn') || ''; } catch {}
+if (!returnTo) returnTo = document.referrer || 'index.html';
+function leave(keep) {
+  syncURL(); flushURL();
+  const base = returnTo.split('#')[0];
+  location.href = keep ? base + location.hash : returnTo.includes('#') ? returnTo : base + origHash;
+}
+
+// ---------- the picker's model: the chosen element's colour as hue, saturation, value and opacity ----------
+let sel = 0, H = 0, S = 0, V = 0, A = 1, selfSet = false;
+const hist = [];
+const pushHist = () => { hist.push({ c: { ...COL }, f: FILL, t: VT, l: VL }); if (hist.length > 30) hist.shift(); };
+function loadPicker() {
+  const k = KEYS[sel], c = COL[k] || (k === 'text' ? 'd6d6d6' : k === 'dots' ? '262626' : '000000');
+  [H, S, V] = rgb2hsv(...hexRGB(c));
+  A = c.length === 8 ? parseInt(c.slice(6), 16) / 255 : 1;
+  dirty = true;
+}
+let presetOn = -1; // the preset last chosen, lit until the colours stop matching it
+const sameAs = n => KEYS.every((k, i) => (COL[k] || '').toLowerCase() === SCHEMES[n][i].toLowerCase());
+// on load (and when the address changes) the preset that matches the current theme is lit
+const findPreset = () => { presetOn = -1; for (let n = 0; n < SCHEMES.length; n++) if (sameAs(n) && FILL === EXTRA[n][0] && VT === EXTRA[n][1] && VL === EXTRA[n][2]) { presetOn = n; break; } };
+const pageColours = () => {
+  if (presetOn >= 0 && !sameAs(presetOn)) presetOn = -1;
+  if (!selfSet) loadPicker();
+}; // presets, undo and the address all land here
+const choose = i => { sel = i; endEdit(); loadPicker(); };
+const alphaHex = () => A < 1 ? Math.round(A * 255).toString(16).padStart(2, '0') : '';
+function commit() { selfSet = true; setColours({ ...COL, [KEYS[sel]]: hsvHex(H, S, V) + alphaHex() }); selfSet = false; }
+function setRGB(r, g, b) {
+  const [h, s, v] = rgb2hsv(r, g, b);
+  if (s > 0 && v > 0) H = h;
+  if (v > 0) S = s;
+  V = v; commit();
+}
+// [-] and [+]: one number at a time
+function stepVal(k, d) {
+  const [r, g, b] = hsv2rgb(H, S, V), cl = (v, a, z) => Math.max(a, Math.min(z, v));
+  if (k === 'R') return setRGB(cl(r + d, 0, 255), g, b);
+  if (k === 'G') return setRGB(r, cl(g + d, 0, 255), b);
+  if (k === 'B') return setRGB(r, g, cl(b + d, 0, 255));
+  if (k === 'H') H = (Math.round(H) + d + 360) % 360;
+  else if (k === 'S') S = cl(Math.round(S * 100) + d, 0, 100) / 100;
+  else if (k === 'V') V = cl(Math.round(V * 100) + d, 0, 100) / 100;
+  else A = cl(Math.round(A * 100) + d, 0, 100) / 100;
+  commit();
+}
+// dragging a slider: f is 0 to 1 along the bar
+function dragVal(k, f) {
+  const [r, g, bl] = hsv2rgb(H, S, V);
+  if (k === 'R') return setRGB(Math.round(f * 255), g, bl);
+  if (k === 'G') return setRGB(r, Math.round(f * 255), bl);
+  if (k === 'B') return setRGB(r, g, Math.round(f * 255));
+  if (k === 'H') H = Math.round(f * 359); else if (k === 'S') S = f; else if (k === 'V') V = f; else A = f;
+  commit();
+}
+function applyHex(h) {
+  if (h.length < 5) h = [...h].map(d => d + d).join('');
+  A = h.length === 8 ? parseInt(h.slice(6), 16) / 255 : 1;
+  setRGB(...hexRGB(h));
+}
+const stepVary = (k, d) => { const c = v => Math.max(0, Math.min(100, v + d)); if (k === 'grain') setVary(c(VT), VL); else setVary(VT, c(VL)); };
+
+// ---------- randomise ----------
+const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+const oneOf = a => a[Math.floor(Math.random() * a.length)];
+function randomAll() { // anything at all
+  pushHist(); const c = {};
+  KEYS.forEach(k => c[k] = hex(rnd(0, 255), rnd(0, 255), rnd(0, 255)));
+  setColours(c); SFX.scheme();
+}
+// a palette from one random hue and a harmony: dark (mostly) or light background, a tinted text, accents spaced around
+// the hue wheel, saturations and brightnesses kept in ranges that look good, and contrast checked against the background
+const mix2 = mixHex;
+function niceRandom() {
+  pushHist();
+  const dark = Math.random() < 0.8, h0 = rnd(0, 360);
+  const [a, b, c2] = oneOf([[0, 30, -30], [0, 180, 150], [0, 120, 240], [0, 150, 210], [0, 0, 0], [0, 60, 180], [0, 25, 200]]);
+  const hh = o => (h0 + o + 360) % 360, c = {};
+  c.bg = dark ? hsvHex(hh(rnd(-15, 15)), rnd(0.25, 0.75), rnd(0.02, 0.13)) : hsvHex(hh(rnd(-15, 15)), rnd(0.03, 0.14), rnd(0.93, 0.99));
+  const bright = dark ? [0.82, 1] : [0.38, 0.62], mid = dark ? [0.55, 0.85] : [0.45, 0.75];
+  c.main = legible(hsvHex(hh(a), rnd(0.6, 1), rnd(...bright)), c.bg, 6);
+  c.hover = legible(hsvHex(hh(b), rnd(0.5, 0.95), rnd(...bright)), c.bg, 4.5);
+  c.cursor = legible(hsvHex(hh(c2), rnd(0.55, 1), rnd(...bright)), c.bg, 4.5);
+  c.mix = legible(hsvHex(hh(a + rnd(-20, 20)), rnd(0.6, 1), rnd(...mid)), c.bg, 3);
+  c.text = Math.random() < 0.8 ? legible(hsvHex(hh(a), rnd(0.04, 0.3), dark ? rnd(0.86, 1) : rnd(0.1, 0.3)), c.bg, 9) : '';
+  c.border = mix2(c.text || (dark ? 'd6d6d6' : '202020'), c.bg, 0.42); c.dots = '';
+  c.highlight = legible(hsvHex(hh(b), rnd(0.55, 1), rnd(...bright)), c.bg, 3.5);
+  c.border_highlight = legible(hsvHex(hh(c2), rnd(0.2, 0.5), dark ? rnd(0.88, 1) : rnd(0.3, 0.5)), c.bg, 3.5);
+  c.button_highlight = legible(hsvHex(hh(c2 + rnd(-25, 25)), rnd(0.6, 1), rnd(...bright)), c.bg, 3.5);
+  c.dots_highlight = hsvHex(hh(b), rnd(0.5, 0.9), dark ? rnd(0.12, 0.3) : rnd(0.55, 0.8));
+  c.logo_highlight = c.main;
+  setColours(c); SFX.scheme();
+}
+function undo() { const h = hist.pop(); if (h) { FILL = h.f; VT = h.t; VL = h.l; applyVary(); setColours(h.c); SFX.scheme(); } }
+
+// ---------- layout: only where each box goes (the controls inside place themselves where they are drawn) ----------
+const FILLS = ['·', '.', ':', '░', '▒', '▓', '+', '-', ' '];
+const SLIDERS = 'RGBHSVA';
+const NONE = { text: '[ none: plain greys ]', dots: '[ none: faint default ]' }; // elements that may be left unset
+
+let L = {};
+function pageLayout(vw) {
+  const wide = vw >= 620;
+  fs = wide ? Math.max(8, Math.min(14, vw / (84 * CW), innerHeight / 82)) : Math.min(14, vw / (44 * CW));
+  fs = Math.floor(fs * 10) / 10;
+  COLS = Math.max(wide ? 84 : 44, Math.ceil(vw / (fs * CW))); COLS += COLS % 2;
+  const tall = Math.floor(innerHeight / fs + 0.01), y0 = 10;
+  pad = 0;
+  if (wide) { // the lists on the left, the picker on the right, the previews across the bottom
+    const x0 = Math.floor((COLS - 80) / 2);
+    L = {
+      wide, pres: { x: x0, y: y0, w: 38, h: 4 }, list: { x: x0, y: y0 + 5, w: 38, h: 16 }, rand: { x: x0, y: y0 + 22, w: 38, h: 4 },
+      fill: { x: x0, y: y0 + 27, w: 38, h: 4 }, vary: { x: x0, y: y0 + 32, w: 38, h: 5 }, opts: { x: x0, y: y0 + 38, w: 38, h: 4 }, pick: { x: x0 + 40, y: y0, w: 40, h: 36 }, opts2: { x: x0 + 40, y: y0 + 38, w: 40, h: 5 }, prev: { x: x0, y: y0 + 44, w: 80, h: 17 }, cancel: { x: x0, y: y0 + 62 }
+    };
+  } else { // one column
+    const x0 = Math.floor((COLS - 40) / 2), x1 = x0 + 1;
+    L = {
+      wide, pres: { x: x1, y: y0, w: 38, h: 4 }, list: { x: x1, y: y0 + 5, w: 38, h: 16 }, pick: { x: x0, y: y0 + 22, w: 40, h: 36 },
+      rand: { x: x1, y: y0 + 59, w: 38, h: 4 }, fill: { x: x1, y: y0 + 64, w: 38, h: 4 }, vary: { x: x1, y: y0 + 69, w: 38, h: 5 }, opts: { x: x1, y: y0 + 75, w: 38, h: 4 }, opts2: { x: x1, y: y0 + 80, w: 38, h: 5 }, prev: { x: x1, y: y0 + 86, w: 38, h: 29 }, cancel: { x: x1, y: y0 + 117 }
+    };
+  }
+  ROWS = Math.max(tall, L.cancel.y + 13);
+}
+
+const blink = () => Math.floor(performance.now() / 500) % 2 === 0; // the flashing text caret
+function pageDraw() {
+  if (presetOn >= 0 && (FILL !== EXTRA[presetOn][0] || VT !== EXTRA[presetOn][1] || VL !== EXTRA[presetOn][2])) presetOn = -1;
+  ui(Math.floor((COLS - 12) / 2), 1, "oSzoukaua's:", 'n'); ui(Math.floor((COLS - 16) / 2), 2, '{ theme editor }', 'd');
+  const cur = hsvHex(H, S, V), [r, g, b] = hsv2rgb(H, S, V);
+  // presets
+  box(L.pres, 'presets');
+  for (let i = 0; i < 10; i++) button(L.pres.x + 2 + (i % 5) * 7, L.pres.y + 1 + Math.floor(i / 5), `[${(i + 1) % 10}]`, { on: presetOn === i, tap: () => { pushHist(); setScheme(i); presetOn = i; } });
+  // the elements
+  box(L.list, 'elements');
+  KEYS.forEach((k, i) => {
+    const y = L.list.y + 2 + i, on = i === sel, c = COL[k], x = L.list.x;
+    const z = region(x + 1, y, L.list.w - 2, 1, { tap: () => choose(i) });
+    ui(x + 2, y, on ? '>' : ' ', 'n');
+    if (c) put(x + 4, y, '██', px(c)); else ui(x + 4, y, '░░', 'd');
+    ui(x + 7, y, k.padEnd(17), z.hot ? 'i' : on ? 'n' : 'd');
+    ui(x + 25, y, c ? '#' + c : 'none', 'd');
+  });
+  // randomise
+  box(L.rand, 'randomise');
+  button(L.rand.x + 2, L.rand.y + 1, '[ true random ]', { tap: randomAll });
+  button(L.rand.x + 19, L.rand.y + 1, '[ undo ]', { tap: undo });
+  button(L.rand.x + 2, L.rand.y + 2, '[ pretty biased random ]', { tap: niceRandom });
+  // the background fill character
+  box(L.fill, 'background fill');
+  FILLS.forEach((ch, i) => button(L.fill.x + 2 + i * 4, L.fill.y + 1, `[${ch}]`, { on: FILL === ch, tap: () => { SFX.select(); setFill(ch); } }));
+  button(L.fill.x + 2, L.fill.y + 2, `[ custom: ${FILL}${edit === 'fill' && blink() ? '|' : ' '} ]`, { on: edit === 'fill', keeps: true, tap: () => startEdit('fill', { filter: v => { const c = [...v]; return c.length ? c[c.length - 1] : ''; }, change: ch => { if (ch) setFill(ch); } }) });
+  ui(L.fill.x + 17, L.fill.y + 2, 'click, then type', 'd');
+  // random colour variety: how far each character's shade strays (text) and how far the logo's spokes do (graphics)
+  box(L.vary, 'colour variety');
+  const vbg = (COL.bg || '000000').slice(0, 6), vfg = (COL.main || 'ffffff').slice(0, 6);
+  [['text', 'grain', VT], ['graphics', 'shades', VL]].forEach(([name, key, now], n) => slider({
+    x: L.vary.x + 2, y: L.vary.y + 2 + n, label: name, labelW: 9, n: 15, frac: now / 100, display: now, track: t => mixHex(vbg, vfg, t),
+    set: f => { const v = Math.round(f * 100); key === 'grain' ? setVary(v, VL) : setVary(VT, v); }, step: d => stepVary(key, d)
+  }));
+  // display options: the blur behind popups, and the border style
+  box(L.opts, 'display');
+  ui(L.opts.x + 2, L.opts.y + 1, 'popup blur', 'd'); ui(L.opts.x + 2, L.opts.y + 2, 'borders', 'd');
+  button(L.opts.x + 13, L.opts.y + 1, '[ on ]', { on: BLUR, tap: () => { SFX.select(); setBlur(true); } }); button(L.opts.x + 20, L.opts.y + 1, '[ off ]', { on: !BLUR, tap: () => { SFX.select(); setBlur(false); } });
+  button(L.opts.x + 13, L.opts.y + 2, '[ ┌─│ ]', { on: BORD, tap: () => { SFX.select(); setBord(true); } }); button(L.opts.x + 21, L.opts.y + 2, '[ text ]', { on: !BORD, tap: () => { SFX.select(); setBord(false); } });
+  // the highlight box (drag to select): its size numbers, the lines around it, and the prompt after copying
+  const O = L.opts2;
+  box(O, 'selection box');
+  [['size numbers', 'num'], ['size lines', 'lines'], ['copy prompt', 'ask']].forEach(([name, k], n) => {
+    ui(O.x + 2, O.y + 1 + n, name, 'd');
+    button(O.x + 16, O.y + 1 + n, '[ on ]', { on: SELO[k], tap: () => { SFX.select(); setSel(k, true); } });
+    button(O.x + 23, O.y + 1 + n, '[ off ]', { on: !SELO[k], tap: () => { SFX.select(); setSel(k, false); } });
+  });
+  // the picker for the chosen element
+  const P = L.pick, X = P.x + 2;
+  box(P, 'editing: ' + KEYS[sel]);
+  xyPad({ x: X, y: P.y + 2, w: 36, h: 14, colour: (i, j) => hsvHex(H, i / 35, 1 - j / 13), at: [Math.round(S * 35), Math.round((1 - V) * 13)], mark: cur, set: (i, j) => { S = i / 35; V = 1 - j / 13; commit(); } });
+  strip({ x: X, y: P.y + 16, n: 36, colour: i => hsvHex(i * 10, 1, 1), at: Math.min(35, Math.floor(H / 10)), set: i => { H = i * 10; commit(); } });
+  const val = { R: r, G: g, B: b, H: Math.round(H) % 360, S: Math.round(S * 100), V: Math.round(V * 100), A: Math.round(A * 100) };
+  const frac = { R: r / 255, G: g / 255, B: b / 255, H: Math.min(1, H / 359), S, V, A };
+  const bgc = (COL.bg || '000000').slice(0, 6);
+  [...SLIDERS].forEach((k, n) => slider({
+    x: X, y: P.y + 19 + n * 2, label: k, labelW: 2, brackets: true, n: 20, frac: frac[k], display: val[k],
+    track: t => ({ R: () => hex(t * 255, g, b), G: () => hex(r, t * 255, b), B: () => hex(r, g, t * 255), H: () => hsvHex(t * 359, 1, 1), S: () => hsvHex(H, t, V), V: () => hsvHex(H, S, t), A: () => mixHex(bgc, cur, t) }[k]()),
+    set: f => dragVal(k, f), step: d => stepVal(k, d)
+  }));
+  ui(X, P.y + 33, 'hex', 'd');
+  const shown = edit === 'hex' ? [...buf.padEnd(8, '_')].map((c, i) => i === buf.length && blink() ? '|' : c).join('') : cur + alphaHex().padEnd(2, ' ');
+  button(X + 4, P.y + 33, `[ #${shown.slice(0, 8).padEnd(8, ' ')} ]`, { on: edit === 'hex', keeps: true, tap: () => startEdit('hex', { filter: v => v.replace(/[^0-9a-f]/gi, '').slice(0, 8).toLowerCase(), change: s => { if ([3, 4, 6, 8].includes(s.length)) applyHex(s); } }) });
+  if (NONE[KEYS[sel]]) button(X, P.y + 34, NONE[KEYS[sel]], { tap: () => { pushHist(); setColours({ ...COL, [KEYS[sel]]: '' }); } });
+  // the preview: a different frame, so it is never taken for part of the editor. nothing inside it is a control
+  box(L.prev, 'preview display only', { display: true });
+  const ax = L.prev.x + 2, ay = L.prev.y + 2;
+  sampleA(ax, ay);
+  if (L.wide) sampleB(L.prev.x + 41, ay); else sampleB(ax, ay + 13);
+  button(L.cancel.x, L.cancel.y, '[ cancel ]', { tap: () => leave(false) });
+  button(L.cancel.x + 12, L.cancel.y, '[ Back to previous page ]', { tap: () => leave(true) });
+}
+// the home page in miniature: title, cards, buttons, the fill, readouts, greys, scrollbar and cursors
+// the samples react to hover like the real thing, but a click does nothing
+const noop = () => {};
+const ph = (x, y, w, h) => region(x, y, w, h, { tap: noop }).hot;
+function sampleA(x, y) {
+  const e = edges(), A = (dx, dy, t, c) => put(x + dx, y + dy, t, c), card = (dx, demo, t) => {
+    const on = demo || ph(x + dx, y + 3, 12, 3), c = on ? 'hv br' : 'g br';
+    A(dx, 3, e.tl + e.h.repeat(10) + e.tr, c); A(dx, 4, e.v, c); A(dx + 1, 4, t, on ? 'hv' : 'w'); A(dx + 11, 4, e.v, c); A(dx, 5, e.bl + e.h.repeat(10) + e.br, c);
+  };
+  A(12, 0, "oSzoukaua's:", 'w'); A(8, 1, '{ pick a division }', 'r');
+  card(1, false, '  normal  '); card(15, true, '  hover   ');
+  A(1, 7, '[ sound: true ]', ph(x + 1, y + 7, 15, 1) ? 'hv bt' : 'd bt'); A(18, 7, '[ hovered ]', 'hv bt'); ph(x + 18, y + 7, 11, 1);
+  A(0, 8, FILL.repeat(36), 'o');
+  A(1, 9, 'speed 0.0 rad/s   page 61.9 kb', 'bg');
+  A(1, 10, 'grey', 'd'); A(6, 10, 'dimmer', 'k'); A(13, 10, 'dimmest', 'bg'); A(21, 10, 'text', 'w');
+  A(1, 11, '/^\\', 'w'); A(5, 11, '[#]', 'l'); A(9, 11, '|.|', 'd'); A(13, 11, '\\v/', 'w'); A(18, 11, '[#]', 'sbh'); A(23, 11, '*', 'm'); A(25, 11, 'O', 'm'); A(27, 11, 'X', 'm');
+  A(1, 12, 'shades', 'd'); for (let i = 0; i < 6; i++) A(8 + i * 3, 12, '///', 'y' + i);
+}
+// selection colours, colour ramps from each colour into the background, and a popup
+function sampleB(x, y) {
+  const B = (dx, dy, t, c) => put(x + dx, y + dy, t, c), bgc = (COL.bg || '000000').slice(0, 6);
+  B(1, 0, ' highlight ', 'sel'); B(13, 0, ' selected text ', 'sel');
+  B(1, 1, ' border ', 'br sel'); B(10, 1, ' button ', 'bt sel'); B(19, 1, ' logo ', 'ic sel'); B(26, 1, FILL.repeat(5), 'o sel');
+  [['main', 'l'], ['hover', 'r'], ['select', 'sel'], ['text', 'w']].forEach(([name, cls], n) => {
+    const key = { main: 'main', hover: 'hover', select: 'highlight', text: 'text' }[name], c = (COL[key] || 'd6d6d6').slice(0, 6);
+    B(0, 3 + n, name.padEnd(7), cls === 'sel' ? 'sel' : cls);
+    for (let i = 0; i < 28; i++) B(8 + i, 3 + n, '█', px(mixHex(c, bgc, i / 27)));
+  });
+  const e = edges();
+  B(1, 8, e.tl + e.h.repeat(22) + e.tr, 'r br'); B(1, 9, e.v, 'r br'); B(24, 9, e.v, 'r br');
+  B(3, 9, 'ok?', 'w'); B(7, 9, '[ yes ]', 'hv bt'); ph(x + 7, y + 9, 7, 1); B(15, 9, '[ no ]', ph(x + 15, y + 9, 6, 1) ? 'hv bt' : 'd bt'); B(1, 10, e.bl + e.h.repeat(22) + e.br, 'r br');
+  B(1, 11, 'popups, ramps and selections', 'g');
+}
+function pageReadouts() {
+  const [r, g, b] = hsv2rgb(H, S, V);
+  return [`element ${KEYS[sel]}`, `hex #${hsvHex(H, S, V)}${alphaHex()}`, `rgb ${r} ${g} ${b}`, `hsv ${Math.round(H)} ${Math.round(S * 100)} ${Math.round(V * 100)}`, `opacity ${Math.round(A * 100)}%`];
+}
+
+// ---------- keys (selection, copy, popups, scrolling and the controls themselves are the engine's) ----------
+// esc goes back keeping the theme (a capture listener, so an open popup's own esc does not also leave); tab moves between elements
+addEventListener('keydown', e => {
+  if (edit || e.ctrlKey || e.metaKey || e.altKey || ask) return;
+  if (e.key === 'Escape') leave(true);
+  else if (/^[0-9]$/.test(e.key) && !typing(e)) { pushHist(); const n = (+e.key + 9) % 10; setScheme(n); presetOn = n; }
+  else if (e.key === 'Tab') { e.preventDefault(); choose((sel + (e.shiftKey ? KEYS.length - 1 : 1)) % KEYS.length); }
+}, true);
+
+// ===== START =====
+addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
+
+layout(); setColours(schemeObj(0), true); readURL(); findPreset(); syncURL(); paint();
+addEventListener('hashchange', () => { findPreset(); dirty = true; });
+let prev = performance.now(), drawn = prev;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now;
+  if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
+  const busy = pageFrame(dt, now); // true while the page is animating
+  // full frame rate while something is happening, 20 fps at rest
+  if (dirty || busy || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
