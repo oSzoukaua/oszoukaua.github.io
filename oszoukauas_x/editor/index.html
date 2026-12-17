@@ -86,6 +86,12 @@ const el = document.getElementById('screen'), TAU = Math.PI * 2, CW = 0.6;
 // pageOwns, pageDown, pageMove, pageTap, pageFrame, pageColours, pageState, pageRead, NAV, and may set SELKEY / PAGE_KEYS
 let vtop = 0, VIEW = 0, BAR = false, BX = 0, pad = 0, COLS, ROWS, G = [], K = [], fs, down = false, mouse = null, lines = [], grab = null, dragged = false, last = null;
 let SELKEY = 'selection', PAGE_KEYS = [];
+// shift+t belongs to the engine: on every page it opens the theme editor (a page can aim it elsewhere by setting THEME_URL, or change what it does by assigning NAV[1])
+let THEME_URL = 'theme/index.html', NAV = ['', () => openTheme()];
+function openTheme() {
+  try { sessionStorage.setItem('themeReturn', location.href); } catch {}
+  location.href = THEME_URL + location.hash;
+}
 let HEAD = 0; // rows a page pins at the top as a header: the scrollbar starts just below them
 let FILL = '·'; // the character every blank cell is filled with (saved in the address as its hex code)
 function setFill(c) { FILL = c; dirty = true; syncURL(); }
@@ -248,7 +254,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V3';
+const VERSION = 'V4';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -734,7 +740,7 @@ function readURL() {
 }
 addEventListener('hashchange', readURL);
 
-// hold Space to freeze the page. shift+s toggles sound; shift+t is the page's own button (the home page opens the theme editor)
+// hold Space to freeze the page. shift+s toggles sound; shift+t opens the theme editor (NAV[1], which defaults to openTheme)
 let frozen = false;
 addEventListener('keydown', e => {
   if (typing(e)) return;
@@ -1170,7 +1176,7 @@ function box(b, title, o = {}) {
 // [ import ] reads one back. the interpreter is the block in #runtime at the bottom of this file
 SELKEY = 'editor_selection';
 const STORE = 'oszoukaua.page-editor.v1';
-const NAV = ['', () => {
+NAV = ['', () => {
   save(true);
   try { sessionStorage.setItem('themeReturn', location.href); } catch {}
   location.href = 'theme/index.html' + location.hash;
@@ -1310,8 +1316,6 @@ function shape(type, n) {
   return d.g[key] = { rows, ins, outs, LW, RW, PW, w, h: rows.length + 2, tied };
 }
 
-const EX = {"home": {"D": [["BunPit", "bunpit/index.html", [" ____", "|____|", "  ||"]], ["Animation", "https://example.com", [" ____", "| |> |", " ----"]], ["Sound", "https://example.com", ["  ___", " |  |", "()  ()"]], ["SlugYard", "https://example.com", [" ______", "| + oo |", " \\/  \\/"]], ["Yummers", "https://example.com", ["_/\\/\\_", "\\    /", " |__|"]], ["Store", "https://example.com", ["  __", " |__|", "[____]"]], ["SheathLine", "https://example.com", [" _n__", "| () |", "'----'"]], ["x", "https://example.com", ["  /\\", " /  \\", "/____\\"]]], "TXT": {"brand": "oSzoukaua's:", "sub": "{ pick a division }", "top": "oSzu's:", "theme": "theme/index.html"}}, "div": {"DATA": {"STORE": "https://example.com", "SAY": {"line1": "Fuck the good old days.", "line2": "We make things how they are supposed to be made, not how they used to be made.", "line3": "No shareholders. No Evil."}, "STATEMENTS": [["It says what it is.", "The box names every material and its grade. Nothing vague, nothing called \"premium\"."], ["It lasts.", "Parts that wear can be swapped. Things that break get fixed, not binned."], ["Nobody's skimming.", "Our margin fits on one line, and it is printed below. Nobody takes a bonus for making this worse."]], "PRODUCTS": [{"id": "BP-01", "name": "SCRIBE", "price": 48, "kind": "pen", "art": ["", "  ______________", " [____|========>", "", ""], "specs": [["body", "6061-T6 aluminium", "M-01"], ["clip", "solid brass", "M-04"], ["refill", "standard, replaceable"], ["finish", "hard anodised, no paint"], ["packed", "formed aluminium", "M-05"]], "note": "A pen is a small thing, so it should be a very good small thing. Machined from bar, assembled by hand, and refillable for as long as you like."}, {"id": "BP-02", "name": "CARRY", "price": 36, "kind": "flask", "art": ["  [==]", " /    \\", " |    |", " |    |", " '----'"], "specs": [["body", "18/8 stainless steel", "M-03"], ["seal", "welded, not glued"], ["liner", "none: steel all through"], ["size", "500 ml"], ["packed", "formed aluminium", "M-05"]], "note": "Steel inside and out. No plastic liner to flake, no coating to wear off. It will outlive the bag you carry it in."}, {"id": "BP-03", "name": "LEDGER", "price": 29, "kind": "card case", "art": ["", ".---------.", "| BUNPIT  |", "'---------'", ""], "specs": [["plate", "7075 aluminium, 1 mm", "M-02"], ["holds", "six cards, folded notes"], ["hinge", "none: it is a sleeve"], ["finish", "bead blasted"], ["packed", "formed aluminium", "M-05"]], "note": "One plate of metal, folded once. Nothing to snap, nothing to stitch, nothing that wears out before the thing inside it does."}], "MATERIALS": [["M-01", "6061-T6 aluminium", "metal", "2.70", 32, "Pen bodies"], ["M-02", "7075-T6 aluminium", "metal", "2.81", 22, "Card case plate"], ["M-03", "18/8 stainless steel", "metal", "8.00", 30, "Flask bodies, welded"], ["M-04", "Brass CW614N", "metal", "8.50", 14, "Pen clips and threads"], ["M-05", "1050A aluminium, 99.5%", "metal", "2.71", 100, "All packaging: case, foil and pressed sheets"]], "FAQ": [["SHIPPING?", "At cost. We show you the number before you pay for anything."], ["WARRANTY?", "No small print. If it breaks, send it back and we fix it. We replace it only when we cannot."], ["REPAIRS?", "Every part is sold on its own. Ask and we send it."], ["PLASTIC?", "Never in the packaging. Inside a product only if metal cannot do the job properly, and the box will say so."], ["RECYCLING?", "Put the whole pack in with your aluminium. One piece, nothing to pull apart."], ["WHO MAKES THIS?", "Bunpit is a division of oSzoukaua's. Nobody else owns a piece of it."]], "PKMARKS": [[["   /\\", "  /  \\", " / ALU \\", "/__41___\\"], "ALU 41", "aluminium"], [[" ,--->--.", " |      |", " `---<--'"], "loop", "recyclable pack"], [["^   ^", "|   |", "|   |"], "this way up", ""], [[".-------.", "|  ONE  |", "| PIECE |", "'-------'"], "one piece", "nothing to separate"]], "DOC": "oSzu-Bunpit-0001", "REV": "0001", "LICENSE": "https://creativecommons.org/licenses/by-nc-sa/4.0/", "CONTACT": "contact.oszoukaua@gmail.com", "LEDGER": [["materials", 38, "Metal, wood and leather, bought by grade and named on the box."], ["workshop wages", 24, "The people who make it, paid to make it well rather than quickly."], ["shipping", 8, "At cost."], ["tax", 8, "Paid, in full, where it is owed."], ["packaging", 6, "Formed aluminium, all one grade. It costs more than plastic, on purpose."], ["repair fund", 6, "Set aside to fix things, not to replace them."], ["what we keep", 10, "The whole margin. It pays for the next thing, not for a yacht."]], "ZEROS": [["advertising", "We do not buy attention. The product is the advert."], ["influencers", "Nobody is paid to like it."], ["investor dividends", "There are no investors to pay."], ["executive bonuses", "There is no executive floor."], ["lobbying", "Nobody is paid to lean on anybody."], ["human trafficking", "No. Obviously no."]], "SODA": ["bubbly pop pop soda juice", "Strictly speaking, this one is not zero."]}, "TXT": {"brand": "oSzoukaua's:", "tag": "{ Bunpit }", "pk1": "Each product gets packaging formed to fit it. The case, the foil and the pressed, folded sheets that hold it still are all one grade of pure aluminium. No plastic, no foam, no glue.", "pk2": "So it goes in the recycling in one piece, with nothing to pull apart. Recycled aluminium takes about 95% less energy to make than new, and it can be recycled again and again.", "pkhead": "One metal. One piece.", "close": "If it breaks, tell us. If we got something wrong, also tell us.", "ledger": "Per unit sold. Draft figures; the real ones will be printed here.", "home": "oszoukauas_x/index.html", "theme": "theme/index.html", "foot": "oSzoukaua's: Bunpit"}}};
-
 
 // ---------- the graph ----------
 let nodes = [], wires = [], nextId = 1, view = { x: 0, y: 0 }, ZOOM = 1, ZA = 1;
@@ -1345,7 +1349,9 @@ const pinOf = (n, side, name) => {
   const k = RKIND[n.p.kind] || 'val'; return RPIN[side + k + name] ??= { ...p, k };  // a reroute takes the kind of what it carries; one object per kind so hover tests can compare them
 };
 const pinPos = (n, side, name) => {
-  const g = shape(n.type, n), p = pinOf(n, side, name), idx = (side === 'out' ? g.outs : g.ins).indexOf(p);
+  const g = shape(n.type, n), p = pinOf(n, side, name);
+  if (g.mini) return p ? [side === 'out' ? n.x + g.w - 1 : n.x, n.y] : null; // a reroute's pins are its two ends (its pin objects are per kind, so they are not in the shape's lists)
+  const idx = (side === 'out' ? g.outs : g.ins).indexOf(p);
   return idx < 0 ? null : [side === 'out' ? n.x + g.w - 1 : n.x, n.y + (g.mini ? 0 : 1 + idx)];
 };
 const wired = (id, pin, side) => wires.some(w => { const e = side === 'out' ? w.f : w.t; return e[0] === id && e[1] === pin; });
@@ -1381,27 +1387,8 @@ function duplicate() {
   selN = new Set(map.values()); changed();
 }
 
-// ---------- a starting graph: a counter with a reset question ----------
-function demo() {
-  nodes = []; wires = []; nextId = 1;
-  const A = (t, x, y, p = {}) => { const n = addNode(t, x, y); Object.assign(n.p, p); return n; };
-  const W = (a, ap, b, bp) => wires.push({ f: [a.id, ap], t: [b.id, bp] });
-  const page = A('page', 0, 0, { title: 'Hello, editor', sub: '{ this page was wired together in the node editor }' });
-  const t2 = A('text', 58, 0, { tone: 'accent' });
-  const vr = A('variable', 0, 18, { name: 'clicks' });
-  const join = A('join', 27, 18, { a: 'You have clicked ', b: '' });
-  const b1 = A('button', 89, 0, { label: '+1' });
-  const b2 = A('button', 89, 15, { label: 'reset' });
-  const set1 = A('setvar', 124, 0, { name: 'clicks', op: 'add', value: '1' });
-  const pop = A('popup', 124, 15, { q: 'Reset the counter?' });
-  const set0 = A('setvar', 158, 15, { name: 'clicks', op: 'set', value: '0' });
-  const st = A('start', 89, 26, {});
-  const init = A('setvar', 118, 26, { name: 'clicks', op: 'set', value: '0' });
-  W(page, 'content', t2, 'in'); W(t2, 'next', b1, 'in'); W(b1, 'next', b2, 'in');
-  W(vr, 'value', join, 'b'); W(join, 'out', t2, 'text');
-  W(b1, 'onClick', set1, 'in'); W(b2, 'onClick', pop, 'in'); W(pop, 'yes', set0, 'in'); W(st, 'then', init, 'in');
-  view = { x: -3, y: -2 };
-}
+// a new graph is just a Page node
+function blank() { nodes = []; wires = []; nextId = 1; addNode('page', 0, 0); view = { x: -3, y: -2 }; }
 
 // ---------- the full-page layouts: the nodes fill in the data the page template needs ----------
 const rows_ = t => String(t ?? '').split('\\n'), unrows = a => a.join('\\n'), pnum = (v, d = 0) => { const x = parseFloat(v); return isNaN(x) ? d : x; };
@@ -1436,83 +1423,6 @@ function tplData(spec) {
     DOC: g('doc'), REV: g('rev'), LICENSE: g('license'), CONTACT: g('contact'),
     LEDGER: of('split').map(m => [m.name, pnum(m.pct), m.note]), ZEROS: of('zero').map(z => [z.name, z.note]), SODA: [g('soda1'), g('soda2')]
   }, TXT: { brand: spec.brand, tag: spec.sub, pk1: g('pk1'), pk2: g('pk2'), pkhead: g('pkhead'), close: g('close'), ledger: g('ledger'), home: g('home'), theme: spec.theme, foot: g('foot') } };
-}
-
-// ---------- examples: the pages of this site, as graphs ----------
-// every example lays its chain out in rows, one row per kind of node, so the wires between neighbours run straight
-function chainRows(page, list, startPin = 'content', y0 = 0) {
-  const A = (t, x, y, p) => { const n = addNode(t, x, y); Object.assign(n.p, p); return n; };
-  let y = y0, prev = page, pin = startPin, first = y0 === 0;
-  const groups = []; list.forEach(([t, p]) => { const g = groups[groups.length - 1]; if (g && g.t === t) g.items.push(p); else groups.push({ t, items: [p] }); });
-  for (const g of groups) {
-    let x = first ? shape('page').w + 4 : 0, rowH = 0;
-    if (!first && y > y0) y += 2; first = false;
-    for (const p of g.items) {
-      const n = A(g.t, x, y, p), sh = shape(g.t);
-      wires.push({ f: [prev.id, pin], t: [n.id, 'in'] }); prev = n; pin = 'next';
-      x += sh.w + 4; rowH = Math.max(rowH, sh.h);
-    }
-    y += rowH;
-  }
-}
-function exStart(p) {
-  nodes = []; wires = []; nextId = 1; selN = new Set(); selW = null; view = { x: -3, y: -2 };
-  const page = addNode('page', 0, 0); Object.assign(page.p, p); return page;
-}
-function exHome() {
-  const e = EX.home, page = exStart({ layout: 'stack', title: "oSzoukaua's: Home page", brand: e.TXT.brand, sub: e.TXT.sub, theme: e.TXT.theme, bake: false, ver: 'V49', head: 'brand', fit: 'window', margin: 8 });
-  const A = (t, x, y, p = {}) => { const n = addNode(t, x, y); Object.assign(n.p, p); return n; }, Wr = (a, ap, b, bp) => wires.push({ f: [a.id, ap], t: [b.id, bp] });
-  const L = k => e.D.map(c => k === 0 ? c[0] : k === 1 ? c[1] : c[2][k - 2]).join('\\n');
-  const gap = 4, X = [0]; // columns, left to right
-  for (const t of ['page', 'model', 'repeat', 'line', 'card']) X.push(X[X.length - 1] + shape(t).w + gap);
-  // page -> 3D model -> repeat -> (line, card): the model sits at the middle of the window; the repeat draws eight cards on a ring and a line to the next one
-  const model = A('model', X[1], 0, { place: 'absolute', from: 'window', anchor: 'centre' }), sh = A('shape', X[1], shape('model', { p: { place: 'absolute' } }).h + 1, { kind: 'ring', spokes: 28, echo: true });
-  const rep = A('repeat', X[2], 0, { count: String(e.D.length) });
-  const line = A('line', X[3], 0, { from: 'window', next: true, snap: 'card centres', layer: 'back' });
-  const card = A('card', X[4], 0, { place: 'absolute', from: 'window', anchor: 'centre', top: e.TXT.top ?? "oSzu's:" });
-  Wr(page, 'content', model, 'in'); Wr(sh, 'model', model, 'model'); Wr(model, 'next', rep, 'in'); Wr(rep, 'children', line, 'in'); Wr(line, 'next', card, 'in');
-  // data nodes, below: the screen, the angle of each card, the ring, and the two layouts (wide: on the ring, narrow: stacked in a column)
-  const y0 = Math.max(shape('page', page).h, shape('card', card).h, shape('shape').h + shape('model', model).h + 1) + 2;
-  const scr = A('screen', 0, y0);
-  const ang = A('math', X[1], y0, { op: '*', b: '45' }), ang2 = A('math', X[1], y0 + shape('math').h + 1, { op: '+', b: '-90' });
-  const pol = A('polar', X[2], y0);
-  Wr(rep, 'index', ang, 'a'); Wr(ang, 'out', ang2, 'a'); Wr(ang2, 'out', pol, 'angle');
-  for (const k of ['rx', 'ry', 'cx', 'cy']) Wr(scr, k, pol, k);
-  const y1 = y0 + Math.max(shape('screen').h, shape('polar').h, 2 * shape('math').h + 1) + 2;
-  const dx = A('listitem', X[1], y1, { items: '-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14' }), ny = A('listitem', X[1], y1 + shape('listitem').h + 1, { items: '37\\n37\\n37\\n45\\n45\\n53\\n53\\n53' });
-  const nx = A('math', X[2], y1, { op: '+' }), nyy = A('math', X[2], y1 + shape('math').h + 1, { op: '+', b: '3.5' });
-  Wr(rep, 'index', dx, 'index'); Wr(rep, 'index', ny, 'index'); Wr(scr, 'cx', nx, 'a'); Wr(dx, 'item', nx, 'b'); Wr(ny, 'item', nyy, 'a');
-  const sx = A('select', X[3], y1, { op: '==', b: '1' }), sy = A('select', X[3], y1 + shape('select').h + 1, { op: '==', b: '1' });
-  Wr(scr, 'wide', sx, 'a'); Wr(pol, 'x', sx, 'then'); Wr(nx, 'out', sx, 'else');
-  Wr(scr, 'wide', sy, 'a'); Wr(pol, 'y', sy, 'then'); Wr(nyy, 'out', sy, 'else');
-  for (const c of [card, line]) { Wr(sx, 'out', c, c === card ? 'x' : 'x1'); Wr(sy, 'out', c, c === card ? 'y' : 'y1'); }
-  // the line ends at the next card, through the same two values (Repeat's join next shifts the index by one)
-  Wr(sx, 'out', line, 'x2'); Wr(sy, 'out', line, 'y2');
-  // card text
-  const names = ['name', 'link', 'a1', 'a2', 'a3'], ty = y1 + 2 * shape('select').h + 2;
-  names.forEach((k, i) => { const li = A('listitem', i * (shape('listitem').w + 2), ty, { items: L(i) }); Wr(rep, 'index', li, 'index'); Wr(li, 'item', card, k); });
-  // the model: centre of the window when wide, a fixed row when narrow
-  const my = A('select', X[4], y1, { op: '==', b: '1', else: '22' });
-  Wr(scr, 'wide', my, 'a'); Wr(scr, 'cy', my, 'then'); Wr(scr, 'cx', model, 'x'); Wr(my, 'out', model, 'y');
-}
-function exDivision() {
-  const e = EX.div, D = e.DATA, X = e.TXT, page = exStart({ layout: 'division', title: 'Bunpit', brand: X.brand, sub: X.tag, theme: X.theme, bake: false, ver: 'V14' });
-  const list = [['info', { say1: D.SAY.line1, say2: D.SAY.line2, say3: D.SAY.line3, store: D.STORE, home: X.home, pkhead: X.pkhead, pk1: X.pk1, pk2: X.pk2, ledger: X.ledger,
-    soda1: D.SODA[0], soda2: D.SODA[1], close: X.close, foot: X.foot, doc: D.DOC, rev: D.REV, license: D.LICENSE, contact: D.CONTACT }]];
-  D.STATEMENTS.forEach(([t, b]) => list.push(['statement', { t, b }]));
-  D.PRODUCTS.forEach(p => list.push(['product', { id: p.id, name: p.name, price: p.price, kind: p.kind, art: unrows(p.art), specs: unrows(p.specs.map(s => s.join(' | '))), note: p.note }]));
-  D.MATERIALS.forEach(([ref, name, cls, den, use, what]) => list.push(['material', { ref, name, cls, den, use, what }]));
-  D.PKMARKS.forEach(([art, a, b]) => list.push(['mark', { art: unrows(art), a, b }]));
-  D.LEDGER.forEach(([name, pct, note]) => list.push(['split', { name, pct, note }]));
-  D.ZEROS.forEach(([name, note]) => list.push(['zero', { name, note }]));
-  D.FAQ.forEach(([q, a]) => list.push(['faq', { q, a }]));
-  chainRows(page, list);
-}
-function exTheme() { exStart({ layout: 'theme', title: "oSzoukaua's: Theme editor", brand: "oSzoukaua's:", sub: '', bake: false, ver: 'V12' }); }
-function loadExample(fn, name) { pushHist(); fn(); frameAll(); changed(); say('loaded the ' + name + ' example'); }
-function examples() {
-  openPopup('Replace the graph with an example?', [['counter', () => loadExample(() => { demo(); }, 'counter')], ['home', () => loadExample(exHome, 'home page')], ['more', () =>
-    openPopup('Which one?', [['bunpit', () => loadExample(exDivision, 'bunpit page')], ['theme', () => loadExample(exTheme, 'theme editor')], ['cancel']])]]);
 }
 
 // ---------- compile: the graph becomes SPEC, the page the interpreter runs ----------
@@ -1670,7 +1580,7 @@ function loadGraph(g) {
   nodes.forEach(n => { if (n.type === 'page' && n.p.layout === 'home') { n.p.layout = 'stack'; legacy = true; } });
   wires = g.wires.filter(w => ok.has(w.f[0]) && ok.has(w.t[0]) && pinOf(byId(w.f[0]), 'out', w.f[1]) && pinOf(byId(w.t[0]), 'in', w.t[1]));
   nextId = Math.max(g.nextId || 1, ...nodes.map(n => n.id + 1), 1); view = g.view || { x: 0, y: 0 }; ZOOM = (g.view && g.view.z) || ZOOM; selN = new Set(); selW = null;
-  changed(); if (legacy) say('this graph used the old home layout: its cards now need Repeat / Place nodes (see the home example)'); return true;
+  changed(); if (legacy) say('this graph used the old home layout: its cards now need Repeat / Place nodes'); return true;
 }
 function readFile(f) {
   const r = new FileReader();
@@ -1694,16 +1604,80 @@ function newGraph() {
 }
 function frameAll() {
   if (!nodes.length) { view = { x: -3, y: -2 }; return; }
-  const x0 = Math.min(...nodes.map(n => n.x)), x1 = Math.max(...nodes.map(n => n.x + shape(n.type, n).w)), y0 = Math.min(...nodes.map(n => n.y)), y1 = Math.max(...nodes.map(n => n.y + shape(n.type, n).h));
+  const box = () => [Math.min(...nodes.map(n => n.x)), Math.max(...nodes.map(n => n.x + shape(n.type, n).w)), Math.min(...nodes.map(n => n.y)), Math.max(...nodes.map(n => n.y + shape(n.type, n).h))];
+  let [x0, x1, y0, y1] = box();
+  // zoom out (never in) until the whole graph fits, down to 50%
+  const z = Math.max(0.5, Math.min(1, ZOOM * COLS / (x1 - x0 + 6), ZOOM * (CY1 - CY0) / (y1 - y0 + 3)));
+  const zq = Math.floor(z * 20 + 1e-6) / 20;
+  if (zq !== ZOOM) { ZOOM = zq; layout(); clearLit(); pageResize(); lines = []; }
   const cw = COLS, ch = CY1 - CY0;
   view = { x: x1 - x0 > cw - 4 ? x0 - 2 : Math.round((x0 + x1 - cw) / 2), y: y1 - y0 > ch - 2 ? y0 - 1 : Math.round((y0 + y1 - ch) / 2) };
   dirty = true;
 }
 
+// arrange: lay the graph out left to right so wires run forward and cross as little as they can.
+// a chain (next / then wires) stands in one column; everything else flows rightwards; value nodes sit just left of what uses them;
+// then each node is nudged to the height of the pins it is wired to, and pushed apart where they would touch
+function autoArrange() {
+  const N = nodes.slice(); if (N.length < 2) return;
+  const idx = new Map(N.map((n, i) => [n.id, i])), G = N.map(n => shape(n.type, n));
+  const E = []; // {a, b, ra, rb, same, wt}
+  for (const w of wires) {
+    if (!idx.has(w.f[0]) || !idx.has(w.t[0])) continue;
+    const a = idx.get(w.f[0]), b = idx.get(w.t[0]), po = pinPos(N[a], 'out', w.f[1]), pi = pinPos(N[b], 'in', w.t[1]);
+    const pk = pinOf(N[a], 'out', w.f[1]).k, same = (w.f[1] === 'next' || w.f[1] === 'then') && (pk === 'el' || pk === 'ex') && N[a].type !== 'reroute';
+    E.push({ a, b, ra: po ? po[1] - N[a].y : 1, rb: pi ? pi[1] - N[b].y : 1, same, wt: same ? 5 : pk === 'val' || pk === 'mdl' ? 1 : 3, data: pk === 'val' || pk === 'mdl' });
+  }
+  // chains
+  const par = N.map((_, i) => i), find = i => par[i] === i ? i : (par[i] = find(par[i]));
+  E.filter(e => e.same).forEach(e => { par[find(e.b)] = find(e.a); });
+  const roots = [...new Set(N.map((_, i) => find(i)))], cid = new Map(roots.map((r, i) => [r, i])), C = N.map((_, i) => cid.get(find(i)));
+  const members = roots.map(() => []); N.forEach((_, i) => members[C[i]].push(i));
+  // order in a chain: follow the next/then wires
+  const nxt = new Map(E.filter(e => e.same).map(e => [e.a, e.b])), chainIdx = new Array(N.length).fill(0);
+  members.forEach(m => { const hasIn = new Set(E.filter(e => e.same && C[e.a] === C[m[0]]).map(e => e.b)); const head = m.find(i => !hasIn.has(i)) ?? m[0]; let i = head, k = 0, seen = new Set(); while (i != null && !seen.has(i)) { seen.add(i); chainIdx[i] = k++; i = nxt.get(i); } });
+  // layers (longest path over chains), data-only chains pulled right up against their users
+  const nc = roots.length, L = new Array(nc).fill(0), CE = E.filter(e => !e.same && C[e.a] !== C[e.b]);
+  for (let r = 0; r < nc + 2; r++) { let ch = false; for (const e of CE) if (L[C[e.b]] < L[C[e.a]] + 1) { L[C[e.b]] = L[C[e.a]] + 1; ch = true; } if (!ch) break; }
+  const dataOnly = members.map(m => m.every(i => !T[N[i].type].outs.some(o => o.k === 'el' || o.k === 'ex')));
+  for (let r = 0; r < 4; r++) for (let c = 0; c < nc; c++) {
+    if (!dataOnly[c]) continue; const outs = CE.filter(e => C[e.a] === c); if (!outs.length) continue;
+    const to = Math.min(...outs.map(e => L[C[e.b]])) - 1; if (to > L[c]) L[c] = to;
+  }
+  const lay = N.map((_, i) => L[C[i]]), nl = Math.max(...lay) + 1;
+  const cols = Array.from({ length: nl }, () => []); N.forEach((_, i) => cols[lay[i]].push(i));
+  const colX = [0]; for (let l = 0; l < nl; l++) colX[l + 1] = colX[l] + Math.max(0, ...cols[l].map(i => G[i].w)) + 7;
+  // heights
+  const Y = new Array(N.length).fill(0); cols.forEach(c => { let y = 0; c.forEach(i => { Y[i] = y; y += G[i].h + 1; }); });
+  const nb = N.map(() => []); E.forEach(e => { nb[e.a].push({ o: e.b, mine: e.ra, theirs: e.rb, wt: e.wt }); nb[e.b].push({ o: e.a, mine: e.rb, theirs: e.ra, wt: e.wt }); });
+  for (let it = 0; it < 12; it++) {
+    const order = it % 2 ? [...cols.keys()].reverse() : [...cols.keys()];
+    for (const l of order) {
+      const c = cols[l], want = new Map();
+      for (const i of c) {
+        let sw = 0, sy = 0;
+        for (const q of nb[i]) { if (lay[q.o] === l) continue; if (it % 2 === 0 ? lay[q.o] > l && it > 0 && false : false) continue; sy += q.wt * (Y[q.o] + q.theirs - q.mine); sw += q.wt; }
+        want.set(i, sw ? sy / sw : Y[i]);
+      }
+      // keep each chain in its own order, otherwise sort by the wanted height
+      c.sort((p, q) => (want.get(p) - want.get(q)) || (chainIdx[p] - chainIdx[q]));
+      const byChain = new Map(); c.forEach((i, pos) => { const k = C[i]; if (!byChain.has(k)) byChain.set(k, []); byChain.get(k).push(pos); });
+      for (const [k, poss] of byChain) { const ms = poss.map(p => c[p]).sort((p, q) => chainIdx[p] - chainIdx[q]); poss.forEach((p, j) => { c[p] = ms[j]; }); }
+      let y = -Infinity;
+      for (const i of c) { Y[i] = Math.max(Math.round(want.get(i)), y); y = Y[i] + G[i].h + 1; }
+      // pull back up what was pushed down more than it needs to be
+      for (let k = c.length - 2; k >= 0; k--) { const i = c[k], nx = c[k + 1]; const w = Math.round(want.get(i)); if (Y[i] < w) Y[i] = Math.min(w, Y[nx] - G[i].h - 1); }
+    }
+  }
+  const ymin = Math.min(...Y);
+  N.forEach((n, i) => { n.x = colX[lay[i]]; n.y = Y[i] - ymin; });
+  dirty = true;
+}
+
 // ---------- layout of the editor itself: a header, a toolbar, the canvas, a status line ----------
 const TB = [
-  ['+ node', () => openPalette(Math.round(view.x + COLS / 2 - 15), Math.round(view.y + (CY1 - CY0) / 2 - 7))], ['undo', () => doUndo()], ['redo', () => doRedo()], ['frame all', () => frameAll()], ['zoom -', () => zoomStep(-1)], ['zoom +', () => zoomStep(1)],
-  ['run ▸', () => runPage()], ['export', () => exportPage()], ['copy', () => copyPage()], ['import', () => importPage()], ['examples', () => examples()], ['new', () => newGraph()]
+  ['+ node', () => openPalette(Math.round(view.x + COLS / 2 - 15), Math.round(view.y + (CY1 - CY0) / 2 - 7))], ['undo', () => doUndo()], ['redo', () => doRedo()], ['frame all', () => frameAll()], ['arrange', () => { pushHist(); autoArrange(); frameAll(); changed(); say('arranged: wires run left to right'); }], ['zoom -', () => zoomStep(-1)], ['zoom +', () => zoomStep(1)],
+  ['run ▸', () => runPage()], ['export', () => exportPage()], ['copy', () => copyPage()], ['import', () => importPage()], ['new', () => newGraph()]
 ];
 function tbRows() { // the buttons wrap onto as many rows as they need
   const rows = [[]]; let w = 0;
@@ -2012,7 +1986,7 @@ function pageDraw() {
   // the toolbar
   tbRows().forEach((row, r) => {
     let x = Math.floor((COLS - (row.reduce((a, b) => a + b[0].length + 5, 0) - 1)) / 2);
-    row.forEach(([label, fn]) => { button(x, 4 + r, `[ ${label} ]`, { tap: () => { SFX.select(); fn(); } }); x += label.length + 5; });
+    row.forEach(([label, fn]) => { const x0 = x; button(x, 4 + r, `[ ${label} ]`, { tap: () => { SFX.select(); fn(x0, 4 + r); } }); x += label.length + 5; });
   });
   const rule = (y, t = '') => { const e = edges(); put(0, y, e.h.repeat(COLS), 'd'); if (t) put(2, y, ' ' + t + ' ', 'd'); };
   rule(CY0 - 1); rule(CY1);
@@ -2063,10 +2037,27 @@ const pageOwns = (x, y) => inCanvas(x, y);
 const pageTap = () => {};
 const pageFrame = () => !!drag;
 let lastWire = null;
+// where a reroute can go: close to the click, clear of every node, and (when there is room) between the two pins it joins, so the wire still runs forward
+function reroutePos(w, wx, wy) {
+  const a = byId(w.f[0]), b = byId(w.t[0]), po = pinPos(a, 'out', w.f[1]), pi = pinPos(b, 'in', w.t[1]);
+  const rects = nodes.map(n => { const g = shape(n.type, n); return [n.x - 1, n.y - 1, n.x + g.w, n.y + g.h]; });
+  const free = (x, y) => !rects.some(r => x - 1 < r[2] + 1 && x + 5 > r[0] - 1 && y >= r[1] && y <= r[3]);
+  const room = po && pi && pi[0] - po[0] > 14, fwd = x => !room || (x >= po[0] + 3 && x + 4 <= pi[0] - 3);
+  const cand = [];
+  for (let dy = -8; dy <= 8; dy++) for (let dx = -14; dx <= 14; dx++) cand.push([wx - 2 + dx, wy + dy, dx * dx * 0.5 + dy * dy * 2]);
+  cand.sort((p, q) => p[2] - q[2]);
+  let pick = cand.find(c => free(c[0], c[1]) && fwd(c[0]));
+  if (!pick && po) { // no room between the pins (the wire loops back): put it just past the source pin instead, so it leaves forward
+    const c2 = []; for (let dy = -8; dy <= 8; dy++) for (let dx = 3; dx <= 24; dx++) c2.push([po[0] + dx, po[1] + dy, dx + dy * dy]);
+    c2.sort((p, q) => p[2] - q[2]); pick = c2.find(c => free(c[0], c[1]));
+  }
+  pick = pick || cand.find(c => free(c[0], c[1]));
+  return pick ? [pick[0], pick[1]] : [wx - 2, wy];
+}
 function addReroute(w, wx, wy) {
   const a = byId(w.f[0]), po = pinOf(a, 'out', w.f[1]); pushHist();
-  const n = addNode('reroute', wx - 2, wy); n.p.kind = { val: 'value', el: 'element', ex: 'event', mdl: 'model' }[po.k] || 'value';
-  wires = wires.filter(x => x !== w); wires.push({ f: w.f, t: [n.id, 'in'] }, { f: [n.id, 'out'], t: w.t });
+  const [x, y] = reroutePos(w, wx, wy), n = addNode('reroute', x, y); n.p.kind = { val: 'value', el: 'element', ex: 'event', mdl: 'model' }[po.k] || 'value';
+  wires = wires.filter(q => q !== w); wires.push({ f: w.f, t: [n.id, 'in'] }, { f: [n.id, 'out'], t: w.t });
   selN = new Set([n.id]); selW = null; changed(); SFX.select(); say('added a reroute: drag it to bend the wire');
 }
 function pageDown(e, x, y) {
@@ -2202,7 +2193,7 @@ addEventListener('keydown', e => {
 // ===== START =====
 addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
 let fresh = true;
-try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; nodes = g.nodes.filter(n => T[n.type]); wires = g.wires.filter(w => byId(w.f[0]) && byId(w.t[0])); nextId = g.nextId || nodes.length + 1; view = g.view || view; ZOOM = (g.view && g.view.z) || 1; } else demo(); } catch { demo(); }
+try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; nodes = g.nodes.filter(n => T[n.type]); wires = g.wires.filter(w => byId(w.f[0]) && byId(w.t[0])); nextId = g.nextId || nodes.length + 1; view = g.view || view; ZOOM = (g.view && g.view.z) || 1; } else blank(); } catch { blank(); }
 layout(); setColours(schemeObj(0), true); readURL(); syncURL();
 if (fresh) frameAll();
 paint();
@@ -2221,11 +2212,7 @@ requestAnimationFrame(frame);
 // draws it with the engine's widgets and runs its events. edit SPEC by hand if you like, or re-import this file in the editor
 const SPEC = __SPEC__;
 SELKEY = 'page_selection';
-const NAV = ['', () => {
-  if (!SPEC.theme) return;
-  try { sessionStorage.setItem('themeReturn', location.href); } catch {}
-  location.href = SPEC.theme + location.hash;
-}];
+if (SPEC.theme) THEME_URL = SPEC.theme; // shift+t (the engine's) opens the theme editor, wherever this page says it is
 const pageColours = () => {}, pageResize = () => {}, pageTap = () => {};
 const LOGO = { x: 0, y: 0 }; let LOGO_AT = false, LAYER = 'normal', ABS = null, ABSB = 0;
 // <model3d> (swapped for the real model code when the page has a 3D Model node)
@@ -3186,7 +3173,7 @@ function build() {
 }
 
 // ---------- the page's side of the engine ----------
-const NAV = ['', () => openEditor()]; // shift+t opens the editor; the button for home is drawn by the page
+NAV = ['', () => openEditor()]; // shift+t opens the editor; the button for home is drawn by the page
 PAGE_KEYS = [];
 const pageState = () => [];
 const pageRead = () => {};
@@ -3245,7 +3232,7 @@ requestAnimationFrame(frame);
 // the RGB / HSV / A sliders (one character is one step; the [-] [+] buttons move one number at a time) or a typed hex.
 // shift+t, esc or [ Back to previous page ] keep the theme and go back; [ cancel ] goes back unchanged; keys 1-9 and 0 pick a preset
 SELKEY = 'theme_selection'; // the home page's own selection is carried along untouched
-const NAV = ['', () => leave(true)]; // shift+t still goes back; the button for it is at the bottom, beside cancel
+NAV = ['', () => leave(true)]; // shift+t still goes back; the button for it is at the bottom, beside cancel
 const pageState = () => [];
 const pageRead = () => {};
 const pageResize = () => {};

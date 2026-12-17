@@ -79,7 +79,7 @@
 <body>
 <pre id="screen"></pre>
 <input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typed value">
-<script type="application/json" id="graph">{"nodes":[{"id":1,"type":"page","x":0,"y":0,"p":{"layout":"theme","title":"oSzoukaua's: Theme editor","brand":"oSzoukaua's:","sub":"","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","bake":false,"ver":"V12","head":"title","margin":17,"fit":"scroll","maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77}}],"wires":[],"nextId":2,"view":{"x":-3,"y":-2,"z":1}}</script>
+<script type="application/json" id="graph">{"nodes":[{"id":1,"type":"page","x":0,"y":0,"p":{"layout":"theme","title":"oSzoukaua's: Theme editor","brand":"oSzoukaua's:","sub":"","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","bake":false,"ver":"V13","head":"title","margin":17,"fit":"scroll","maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77}}],"wires":[],"nextId":2,"view":{"x":-3,"y":-2,"z":1}}</script>
 <script>
 
 // ===== ENGINE: the same on every page of the system. a page is this block plus its own PAGE block =====
@@ -88,6 +88,12 @@ const el = document.getElementById('screen'), TAU = Math.PI * 2, CW = 0.6;
 // pageOwns, pageDown, pageMove, pageTap, pageFrame, pageColours, pageState, pageRead, NAV, and may set SELKEY / PAGE_KEYS
 let vtop = 0, VIEW = 0, BAR = false, BX = 0, pad = 0, COLS, ROWS, G = [], K = [], fs, down = false, mouse = null, lines = [], grab = null, dragged = false, last = null;
 let SELKEY = 'selection', PAGE_KEYS = [];
+// shift+t belongs to the engine: on every page it opens the theme editor (a page can aim it elsewhere by setting THEME_URL, or change what it does by assigning NAV[1])
+let THEME_URL = 'theme/index.html', NAV = ['', () => openTheme()];
+function openTheme() {
+  try { sessionStorage.setItem('themeReturn', location.href); } catch {}
+  location.href = THEME_URL + location.hash;
+}
 let HEAD = 0; // rows a page pins at the top as a header: the scrollbar starts just below them
 let FILL = '·'; // the character every blank cell is filled with (saved in the address as its hex code)
 function setFill(c) { FILL = c; dirty = true; syncURL(); }
@@ -250,7 +256,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V12';
+const VERSION = 'V13';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -736,7 +742,7 @@ function readURL() {
 }
 addEventListener('hashchange', readURL);
 
-// hold Space to freeze the page. shift+s toggles sound; shift+t is the page's own button (the home page opens the theme editor)
+// hold Space to freeze the page. shift+s toggles sound; shift+t opens the theme editor (NAV[1], which defaults to openTheme)
 let frozen = false;
 addEventListener('keydown', e => {
   if (typing(e)) return;
@@ -1172,7 +1178,7 @@ function box(b, title, o = {}) {
 // the RGB / HSV / A sliders (one character is one step; the [-] [+] buttons move one number at a time) or a typed hex.
 // shift+t, esc or [ Back to previous page ] keep the theme and go back; [ cancel ] goes back unchanged; keys 1-9 and 0 pick a preset
 SELKEY = 'theme_selection'; // the home page's own selection is carried along untouched
-const NAV = ['', () => leave(true)]; // shift+t still goes back; the button for it is at the bottom, beside cancel
+NAV = ['', () => leave(true)]; // shift+t still goes back; the button for it is at the bottom, beside cancel
 const pageState = () => [];
 const pageRead = () => {};
 const pageResize = () => {};
