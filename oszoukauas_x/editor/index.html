@@ -254,7 +254,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V11';
+const VERSION = 'V12';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -1181,7 +1181,7 @@ const STORE = 'oszoukaua.page-editor.v1';
 NAV = ['', () => {
   save(true);
   try { sessionStorage.setItem('themeReturn', location.href); } catch {}
-  location.href = 'theme/index.html' + location.hash;
+  location.href = '../theme/index.html' + location.hash;
 }];
 const pageState = () => [], pageRead = () => {}, pageColours = () => {}, pageResize = () => { dirty = true; };
 
@@ -3155,7 +3155,7 @@ function thRandomNice() {
 function thUndo() { const h = TH.hist.pop(); if (h) { FILL = h.f; VT = h.t; VL = h.l; applyVary(); setColours(h.c); SFX.scheme(); } }
 function themeLeave(keep) { // keep the theme and go back, or cancel
   let r = ''; try { r = sessionStorage.getItem('themeReturn') || ''; } catch {}
-  r = r || document.referrer || 'index.html';
+  r = r || document.referrer || '../index.html';
   syncURL(); flushURL();
   const base = r.split('#')[0];
   location.href = keep ? base + location.hash : r.includes('#') ? r : base + origHash;
