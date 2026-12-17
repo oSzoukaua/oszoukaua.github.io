@@ -13,7 +13,7 @@
   html, body { height:100%; overflow:hidden; overscroll-behavior:none; touch-action:none; }
   pre { margin:0; width:max-content; font-family:"Courier New",Courier,monospace; line-height:1; touch-action:none; overflow:hidden; }
   .bg { color:var(--c3c3c3c, #3c3c3c); } .k { color:var(--c4a4a4a, #4a4a4a); }
-  .m { color:var(--cur); font-weight:bold; } .g { color:var(--c6a6a6a, #6A6A6A); } .r { color:var(--a2); } .l { color:var(--a); } .w { color:var(--cf2f2f2, #f2f2f2); font-weight:bold; } .d { color:var(--c6a6a6a, #6a6a6a); }
+  .m { color:var(--cur); font-weight:bold; } .g { color:var(--c6a6a6a, #6A6A6A); } .r { color:var(--a2); } .l { color:var(--a); } .hf { color:var(--sell); } .w { color:var(--cf2f2f2, #f2f2f2); font-weight:bold; } .d { color:var(--c6a6a6a, #6a6a6a); }
   .hv { background:rgba(255,255,255,.14); color:var(--a2); font-weight:bold; }
   .hw { background:rgba(255,255,255,.14); color:#fff; font-weight:bold; }
   pre div { height:1em; }
@@ -103,16 +103,22 @@ const typing = e => e.target && e.target.tagName === 'INPUT'; // keys typed into
 // the page sets fs, COLS, ROWS (and pad); the rest is the same on every page: rows beyond the window are never drawn
 // fonts differ in how wide a character really is, and some phones round it to whole pixels. measure it, and correct it with
 // letter-spacing, so that every cell is exactly 0.6em wide and the columns stay straight whatever the font does
+const advCache = {}; // the measurement forces a reflow, so it is made once for each font size
 function fixAdvance() {
-  el.style.letterSpacing = '0px';
-  const m = document.createElement('span');
-  m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
-  m.textContent = 'M'.repeat(200); el.appendChild(m);
-  const adv = m.getBoundingClientRect().width / 200; m.remove();
-  if (adv > 0) el.style.letterSpacing = (CW * fs - adv) + 'px';
+  const key = fs + '|' + CW;
+  if (advCache[key] === undefined) {
+    el.style.letterSpacing = '0px';
+    const m = document.createElement('span');
+    m.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+    m.textContent = 'M'.repeat(200); el.appendChild(m);
+    const adv = m.getBoundingClientRect().width / 200; m.remove();
+    advCache[key] = adv > 0 ? (CW * fs - adv) + 'px' : '0px';
+  }
+  el.style.letterSpacing = advCache[key];
   el.style.width = COLS * CW * fs + 'px';
 }
-function layout(bar = 0) {
+let NEEDBAR = false; // a page that was too tall for the window last time starts with room for the scrollbar, so it is laid out once, not twice
+function layout(bar = NEEDBAR ? 4 * fs * CW : 0, retry = false) {
   const full = document.documentElement.clientWidth || innerWidth, vw = full - bar;
   pageLayout(vw);
   // the grid always spans the whole window: the text is sized so that exactly COLS cells fill its width
@@ -122,13 +128,14 @@ function layout(bar = 0) {
   VIEW = Math.floor(innerHeight / fs + 0.01);
   if (ROWS < VIEW) ROWS = VIEW;
   // too tall for the window: lay out again, leaving room for our scrollbar
-  if (!bar && ROWS > VIEW) layout(4 * fs * CW);
+  if (!bar && ROWS > VIEW) { NEEDBAR = true; layout(4 * fs * CW, true); }
+  else if (bar && !retry && ROWS <= VIEW) { NEEDBAR = false; layout(0, true); }
   else {
     BAR = !!bar;
     vtop = Math.max(0, Math.min(vtop, ROWS - VIEW));
     el.style.height = Math.min(VIEW, ROWS) * fs + 'px'; // only what fits is ever in the page
     // the last three columns that are fully on screen
-    BX = Math.min(COLS, Math.floor((document.documentElement.clientWidth || innerWidth) / (fs * CW) + 1e-6)) - 3;
+    BX = Math.min(COLS, Math.floor(full / (fs * CW) + 1e-6)) - 3; // (full was read before any style was written: reading it again here forces a reflow)
   }
 }
 const put = (x, y, t, c) => { const g = G[y + pad], k = K[y + pad]; if (g) for (let i = 0; i < t.length; i++) if (x + i >= 0 && x + i < COLS) { g[x + i] = t[i]; k[x + i] = c; } };
@@ -254,7 +261,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V12';
+const VERSION = 'V13';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -1383,7 +1390,7 @@ const undoS = [], redoS = [], byId = id => nodes.find(n => n.id === id) || deepF
 const snap = () => { const r = rootArrays(); return JSON.stringify({ nodes: r.nodes, wires: r.wires, nextId, path: GS.map(f => f.gid) }); };
 function pushHist() { const s = snap(); if (undoS[undoS.length - 1] === s) return; undoS.push(s); if (undoS.length > 80) undoS.shift(); redoS.length = 0; }
 function restore(s) {
-  const g = JSON.parse(s); GS = []; nodes = g.nodes; wires = g.wires; nextId = g.nextId; prepNodes(nodes);
+  const g = JSON.parse(s); GS = []; nodes = g.nodes; wires = g.wires; nextId = g.nextId; prepNodes(nodes); wires = fixTree(nodes, wires);
   for (const gid of g.path || []) if (byId(gid) && byId(gid).inner) enterGroup(gid, true);
   selN = new Set([...selN].filter(id => byId(id))); selW = null; changed();
 }
@@ -1431,6 +1438,12 @@ function prepNodes(list) { // register the groups in a loaded graph (inside ones
     if (!T[n.type]) { list.splice(i, 1); continue; }
     n.p = { ...Object.fromEntries(T[n.type].props.map(p => [p.k, p.d])), ...n.p };
   }
+}
+// wires that meet a pin that is gone (a Group Input deleted inside a group, say) are dropped, at every level
+function fixTree(ns, ws) {
+  ns.forEach(n => { if (n.inner) n.inner.wires = fixTree(n.inner.nodes, n.inner.wires); });
+  const by = new Map(ns.map(n => [n.id, n]));
+  return ws.filter(w => { const f = by.get(w.f[0]), t = by.get(w.t[0]); return f && t && pinOf(f, 'out', w.f[1]) && pinOf(t, 'in', w.t[1]); });
 }
 const maxId = list => list.reduce((a, n) => Math.max(a, n.id, n.inner ? maxId(n.inner.nodes) : 0), 0);
 function flushLevel() { if (GS.length) { const f = GS[GS.length - 1], g = f.nodes.find(n => n.id === f.gid); if (g) g.inner = { ...g.inner, nodes, wires }; } }
@@ -1518,10 +1531,18 @@ function expandGroups(ns, ws) {
   }
   return [N, Wl];
 }
-function cloneInner(inn) { // a copy of a group's graph with fresh ids all the way down
-  const map = new Map(), ns = inn.nodes.map(o => { const n = { ...o, id: nextId++, p: { ...o.p } }; map.set(o.id, n.id); if (o.inner) { n.inner = cloneInner(o.inner); n.type = 'grp' + n.id; regGroup(n); } return n; });
-  return { nodes: ns, wires: inn.wires.map(w => ({ f: [map.get(w.f[0]), w.f[1]], t: [map.get(w.t[0]), w.t[1]] })) };
+function cloneInner(inn, ids = new Map()) { // a copy of a group's graph with fresh ids all the way down (ids: old id -> new id, shared with the caller)
+  const olds = new Map(inn.nodes.map(o => [o.id, o])), ns = inn.nodes.map(o => {
+    const n = { ...o, id: nextId++, p: { ...o.p } }; ids.set(o.id, n.id);
+    if (o.inner) { n.inner = cloneInner(o.inner, ids); n.type = ''; }
+    return n;
+  });
+  ns.forEach(n => { if (n.inner) { n.p = rekeyGroup(n.p, ids); regGroup(n); } });
+  return { nodes: ns, wires: inn.wires.map(w => ({ f: [ids.get(w.f[0]), rePin(olds.get(w.f[0]), w.f[1], ids)], t: [ids.get(w.t[0]), rePin(olds.get(w.t[0]), w.t[1], ids)] })) };
 }
+// a copied group has new inner ids, and its pins and its value fields are named after them
+const rePin = (old, pin, ids) => { const m = old && old.inner && /^([io])(\d+)$/.exec(pin); return m && ids.has(+m[2]) ? m[1] + ids.get(+m[2]) : pin; };
+const rekeyGroup = (p, ids) => Object.fromEntries(Object.entries(p).map(([k, v]) => { const m = /^v(\d+)$/.exec(k); return [m && ids.has(+m[1]) ? 'v' + ids.get(+m[1]) : k, v]; }));
 // functions: ready-made groups. a spec lists its nodes by key, the wires between them, and which of them the pins on the outside reach
 const FN = {};
 function defFn(key, title, tip, spec) {
@@ -1593,8 +1614,9 @@ function removeNodes(ids) {
 function duplicate() {
   const ids = [...selN].filter(id => byId(id) && !T[byId(id).type].one); if (!ids.length) return;
   pushHist(); const map = new Map();
-  ids.forEach(id => { const o = byId(id); let n; if (o.inner) { n = { id: nextId++, type: '', x: o.x + 2, y: o.y + 2, p: { ...o.p }, inner: cloneInner(o.inner) }; regGroup(n); nodes.push(n); } else { n = addNode(o.type, o.x + 2, o.y + 2); n.p = { ...o.p }; } map.set(id, n.id); });
-  wires.slice().forEach(w => { if (map.has(w.f[0]) && map.has(w.t[0])) wires.push({ f: [map.get(w.f[0]), w.f[1]], t: [map.get(w.t[0]), w.t[1]] }); });
+  const inner = new Map(); // old inner ids -> new, for the pins of copied groups
+  ids.forEach(id => { const o = byId(id); let n; if (o.inner) { n = { id: nextId++, type: '', x: o.x + 2, y: o.y + 2, p: rekeyGroup({ ...o.p }, inner), inner: null }; n.inner = cloneInner(o.inner, inner); n.p = rekeyGroup({ ...o.p }, inner); regGroup(n); nodes.push(n); } else { n = addNode(o.type, o.x + 2, o.y + 2); n.p = { ...o.p }; } map.set(id, n.id); });
+  wires.slice().forEach(w => { if (map.has(w.f[0]) && map.has(w.t[0])) wires.push({ f: [map.get(w.f[0]), rePin(byId(w.f[0]), w.f[1], inner)], t: [map.get(w.t[0]), rePin(byId(w.t[0]), w.t[1], inner)] }); });
   selN = new Set(map.values()); changed();
 }
 
@@ -1608,15 +1630,16 @@ function addPageChrome() {
   const line = (label, what, tone = 'faint', align = 'left') => { const t = A('text', { text: '', tone, align }), v = val(what); if (label) { const j = A('join', { a: label, b: '' }); Wr(v, 'value', j, 'b'); Wr(j, 'out', t, 'text'); } else Wr(v, 'value', t, 'text'); return t; };
   const col = (kids, p = {}) => { const c = A('column', { gap: 0, ...p }); let prev = null; kids.forEach(k => { prev ? Wr(prev, 'next', k, 'in') : Wr(c, 'children', k, 'in'); prev = k; }); return c; };
   const at = (kid, p) => { const a = A('at', { x: '0', y: '0', from: 'window', anchor: 'top-left', layer: 'back', ...p }); Wr(a, 'children', kid, 'in'); return a; };
+  const scr = A('screen'); // a wide window has one row of marks, a narrow one two, and only a wide one has room for the corner figures
+  const wideOnly = kid => { const s = A('showif', { op: '==', b: '1' }); Wr(scr, 'wide', s, 'a'); Wr(s, 'children', kid, 'in'); return s; };
   const els = [
-    at(col([line('viewport ', 'viewport'), line('pixel ratio ', 'pixel ratio'), line('grid ', 'grid'), line('chars ', 'chars'), line('type ', 'type size')]), { x: '1', y: '4' }),
-    at(col([line('page ', 'page size', 'faint', 'right'), line('ready ', 'load time', 'faint', 'right'), line('time ', 'clock', 'faint', 'right'), line('', 'name and variables', 'faint', 'right')]), { x: '-4', y: '4', from: 'window-top-right', anchor: 'top-right' }),
+    at(wideOnly(col([line('viewport ', 'viewport'), line('pixel ratio ', 'pixel ratio'), line('grid ', 'grid'), line('chars ', 'chars'), line('type ', 'type size')])), { x: '1', y: '4' }),
+    at(wideOnly(col([line('page ', 'page size', 'faint', 'right'), line('ready ', 'load time', 'faint', 'right'), line('time ', 'clock', 'faint', 'right'), line('', 'name and variables', 'faint', 'right')])), { x: '-4', y: '4', from: 'window-top-right', anchor: 'top-right' }),
     at(A('art', { art: '', tone: 'faint', align: 'left' }), { x: '1', y: '0', from: 'page-left', anchor: 'left' })
   ];
   { const art = nodes[nodes.length - 2]; Wr(val('page code column'), 'value', art, 'art'); }
   const MARKS = [['HTML5', [' \\=====/ ', '  \\ 5 /  ', '   \\_/   ']], ['UTF-8', ['  [01]   ', ' [10][11]', '  [01]   ']], ['NO COOKIES', ['  .-/-.  ', ' ( /   ) ', "  /-'-'  "]], ['NO TRACKERS', ['  _\\__   ', ' <_(\\)_> ', '      \\  ']], ['NO ID', ['  +--/+  ', '  | / |  ', '  +/--+  ']]];
   const marksRow = (list, p = {}) => { const r = A('row', { gap: 3, rowgap: 1, ...p }); let prev = null; list.forEach(([label, art]) => { const c = col([A('art', { art: art.join(NL), tone: 'quiet', align: 'center' }), A('text', { text: label, tone: 'quiet', align: 'center' })], { sw: 11 }); prev ? Wr(prev, 'next', c, 'in') : Wr(r, 'children', c, 'in'); prev = c; }); return r; };
-  const scr = A('screen'); // a wide window has one row of marks, a narrow one two
   const showIf = (op, b, kid) => { const s = A('showif', { op, b }); Wr(scr, 'cols', s, 'a'); Wr(s, 'children', kid, 'in'); return s; };
   const wide = showIf('>=', '84', marksRow(MARKS, { sw: 67 })), narrow = showIf('<', '84', col([marksRow(MARKS.slice(0, 3)), marksRow(MARKS.slice(3))]));
   const foot = col([wide, narrow, A('space', { rows: 1 }), A('text', { text: 'no third-party files are loaded.', tone: 'quiet', align: 'center' }), A('text', { text: '(c) 2026 oSzoukaua', tone: 'quiet', align: 'center' })]);
@@ -1831,6 +1854,7 @@ function loadGraph(g) {
   if (!g || !Array.isArray(g.nodes) || !Array.isArray(g.wires)) return false;
   pushHist(); GS = []; prepNodes(g.nodes); nodes = g.nodes; const ok = new Set(nodes.map(n => n.id));
   wires = g.wires.filter(w => ok.has(w.f[0]) && ok.has(w.t[0]) && pinOf(byId(w.f[0]), 'out', w.f[1]) && pinOf(byId(w.t[0]), 'in', w.t[1]));
+  wires = fixTree(nodes, wires);
   nextId = Math.max(g.nextId || 1, maxId(nodes) + 1, 1); view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : { x: 0, y: 0 }; ZOOM = 1; selN = new Set(); selW = null;
   changed(); return true;
 }
@@ -2983,7 +3007,7 @@ function dsWheel(e) {
 // ===== START =====
 addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
 let fresh = true;
-try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; prepNodes(g.nodes); nodes = g.nodes; wires = g.wires.filter(w => byId(w.f[0]) && byId(w.t[0])); nextId = Math.max(g.nextId || 1, maxId(nodes) + 1); view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : view; ZOOM = 1; } else blank(); } catch { blank(); }
+try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; prepNodes(g.nodes); nodes = g.nodes; wires = fixTree(nodes, g.wires); nextId = Math.max(g.nextId || 1, maxId(nodes) + 1); view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : view; ZOOM = 1; } else blank(); } catch { blank(); }
 layout(); setColours(schemeObj(0), true); readURL(); syncURL();
 if (fresh) frameAll(false);
 paint();
@@ -3522,9 +3546,9 @@ function lay_(n, x, y, W, go) {
       for (let cy = 0; cy < H + 1; cy++) for (let cx = 0; cx < w + 1; cx++) {
         if (ink(cx, cy)) { const r = hh(cx, cy, 1), low = H > 1 ? cy / (H - 1) : 0; put(ax + cx, y + cy, r < (0.012 + 0.02 * low) * k ? ' ' : r < (0.04 + 0.1 * low) * k ? '▒' : r < (0.1 + 0.2 * low) * k ? '▓' : '█', TONE[n.tone] || ''); }
         else if (n.worn.shadow && ink(cx - 1, cy - 1)) put(ax + cx, y + cy, hh(cx, cy, 2) < 0.7 ? '░' : '▒', 'k');
-        else if (rows[cy] && rows[cy][cx] && rows[cy][cx] !== ' ') put(ax + cx, y + cy, rows[cy][cx], (TONE[n.tone] || '') + ' ic');
+        else if (rows[cy] && rows[cy][cx] && rows[cy][cx] !== ' ') put(ax + cx, y + cy, rows[cy][cx], (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic');
       }
-    } else if (mine) rows.forEach((l, i) => put(alignX(n.align, x, W, w), y + i, l, (TONE[n.tone] || '') + ' ic'));
+    } else if (mine) rows.forEach((l, i) => put(alignX(n.align, x, W, w), y + i, l, (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic'));
     return [w, n.worn ? rows.length + 1 : rows.length];
   }
   if (n.t === 'at') { // out of the flow: drawn at an exact spot, takes no room
