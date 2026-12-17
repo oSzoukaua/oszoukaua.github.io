@@ -254,7 +254,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V7';
+const VERSION = 'V8';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -1194,6 +1194,7 @@ const VTYPES = ['text', 'integer', 'float', 'boolean', 'vector2'];
 const W_ = (p, when) => (p.when = when, p); // shows only while the node is set that way (see shape)
 const THVALS = ['element names', 'element swatches', 'element details', 'element count', 'preset', 'fill', 'grain', 'shades', 'popup blur', 'borders', 'size numbers', 'size lines', 'copy prompt', 'can undo'];
 const THACTS = ['true random', 'pretty random', 'undo', 'keep and go back', 'cancel and go back', 'set colour', 'clear colour', 'set fill', 'set grain', 'set shades', 'set popup blur', 'set borders', 'set size numbers', 'set size lines', 'set copy prompt'];
+const TONES = ['normal', 'dim', 'accent', 'alert', 'bright', 'highlight'];
 const T = {
   page: { cat: 'page', title: 'Page', one: true, tip: 'the root of the page. one only. layout: stack = the nodes below, division = a full page that the nodes feed', ins: [], outs: [O('content', 'el')], props: [
     P('layout', 'layout', 'pick', 'stack', ['stack', 'division']), P('title', 'title', 'text', 'My page'), P('brand', 'brand line', 'text', "oSzoukaua's:"), P('sub', 'subtitle', 'text', '{ built in the editor }'), P('width', 'width', 'num', 60), P('gap', 'gap', 'num', 1),
@@ -1204,7 +1205,7 @@ const T = {
     W_(P('maxfont', 'biggest font', 'num', 14), 'fit'), W_(P('gw', 'grid cols', 'num', 84), 'fit'), W_(P('gh', 'grid rows', 'num', 68), 'fit'),
     W_(P('wideAt', 'wide from (px)', 'num', 620), 'fit'), W_(P('ngw', 'narrow cols', 'num', 44), 'fit'), W_(P('ngh', 'narrow rows', 'num', 77), 'fit')] },
   text: { cat: 'page', title: 'Text', tip: 'a line of text. \\n makes a new line', ins: [I('in', 'el'), I('text', 'val', 'text', 'text')], outs: [O('next', 'el')], props: [
-    P('text', 'text', 'text', 'Hello'), P('tone', 'tone', 'pick', 'normal', ['normal', 'dim', 'accent', 'alert', 'bright']), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right'])] },
+    P('text', 'text', 'text', 'Hello'), P('tone', 'tone', 'pick', 'normal', TONES), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right'])] },
   button: { cat: 'page', title: 'Button', tip: 'a button. onClick runs what is wired to it', ins: [I('in', 'el'), I('label', 'val', 'label', 'label')], outs: [O('next', 'el'), O('onClick', 'ex')], props: [P('label', 'label', 'text', 'Click me')] },
   box: { cat: 'page', title: 'Box', tip: 'a bordered box with its own chain inside. display frame is the double line frame for things that only show what something looks like. gap inside: -1 is the page gap', ins: [I('in', 'el'), I('title', 'val', 'title', 'title')], outs: [O('next', 'el'), O('children', 'el')], props: [P('title', 'title', 'text', 'box'), P('width', 'width (0 auto)', 'num', 0), P('display', 'display frame', 'bool', false), P('gap', 'gap inside', 'num', -1)] },
   column: { cat: 'page', title: 'Column', tip: 'stacks its chain top to bottom with no frame. put two Columns in a Row for a two column page that folds to one on a narrow window. gap: -1 is the page gap', ins: [I('in', 'el')], outs: [O('next', 'el'), O('children', 'el')], props: [P('gap', 'gap', 'num', -1)] },
@@ -1234,9 +1235,9 @@ const T = {
   progress: { cat: 'page', title: 'Progress Bar', tip: 'a bar that fills from a value (0 to max)', ins: [I('in', 'el'), I('value', 'val', 'value', 'value')], outs: [O('next', 'el')], props: [
     P('label', 'label', 'text', 'loaded'), P('value', 'value', 'text', '50'), P('max', 'max', 'num', 100), P('width', 'width', 'num', 20)] },
   list: { cat: 'page', title: 'List', tip: 'bullet points. \\n between items', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
-    P('items', 'items', 'text', 'first\\nsecond\\nthird'), P('mark', 'marker', 'text', '*'), P('tone', 'tone', 'pick', 'normal', ['normal', 'dim', 'accent', 'alert', 'bright'])] },
+    P('items', 'items', 'text', 'first\\nsecond\\nthird'), P('mark', 'marker', 'text', '*'), P('tone', 'tone', 'pick', 'normal', TONES)] },
   art: { cat: 'page', title: 'Ascii Art', tip: 'text drawn exactly as typed, never wrapped. \\n between rows', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
-    P('art', 'art', 'text', ' /|_/|\\n( o.o )\\n > ^ <'), P('tone', 'tone', 'pick', 'accent', ['normal', 'dim', 'accent', 'alert', 'bright']), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right'])] },
+    P('art', 'art', 'text', ' /|_/|\\n( o.o )\\n > ^ <'), P('tone', 'tone', 'pick', 'accent', TONES), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right'])] },
   showif: { cat: 'page', title: 'Show If', tip: 'shows its own chain only while a comparison is true', ins: [I('in', 'el'), I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('next', 'el'), O('children', 'el')], props: [
     P('a', 'a', 'text', '0'), P('op', 'op', 'pick', '>', ['==', '!=', '>', '<', '>=', '<=']), P('b', 'b', 'text', '0')] },
   reroute: { cat: 'flow', title: 'Reroute', tip: 'a knot on a wire: it passes whatever comes in straight out. double-click a wire to add one, and drag it to bend the wire', ins: [I('in', 'val', '')], outs: [O('out', 'val', '')], props: [P('kind', 'kind', 'pick', 'value', ['value', 'element', 'event', 'model'])] },
@@ -1325,7 +1326,6 @@ const T = {
   event: { cat: 'flow', title: 'Custom Event', tip: 'a named chain of steps that other chains run with Call Event, so one set of steps can be shared', ins: [], outs: [O('then', 'ex')], props: [P('name', 'name', 'text', 'event')] },
   callevent: { cat: 'flow', title: 'Call Event', tip: 'runs a Custom Event, then carries on', ins: [I('in', 'ex')], outs: [O('then', 'ex')], props: [P('name', 'event', 'pick', '', [''])] },
   onkey: { cat: 'flow', title: 'On Key', tip: 'runs when a key is pressed: Escape, Tab, Enter, a letter or a digit. not while typing in a field or with a popup open', ins: [], outs: [O('then', 'ex')], props: [P('key', 'key', 'text', 'Escape'), P('shift', 'shift', 'pick', 'any', ['any', 'no', 'yes'])] },
-  thsample: { cat: 'draw', title: 'Theme Preview', tip: 'a small picture of the theme: the home page in miniature, or the selection colours, ramps and a popup. look but no touch', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('which', 'shows', 'pick', 'page', ['page', 'colours'])] },
   random: { cat: 'data', title: 'Random', tip: 'a whole number between two values', ins: [I('a', 'val', 'min', 'a'), I('b', 'val', 'max', 'b')], outs: [O('out', 'val', 'value')], props: [P('a', 'min', 'text', '1'), P('b', 'max', 'text', '6')] },
 };
 // every element can be placed at an exact spot: place = absolute adds x and y (typed or wired), what they are measured from, and which corner or edge of the element they name
@@ -1333,8 +1333,8 @@ const hid = p => (p.hid = true, p);
 const ANCHORS = ['top-left', 'top', 'top-right', 'left', 'centre', 'right', 'bottom-left', 'bottom', 'bottom-right'], FROMS = ['page', 'centre', 'window', 'window-top', 'window-top-right', 'window-left', 'window-middle', 'window-right', 'window-bottom-left', 'window-bottom', 'window-bottom-right'];
 T.showif.props.unshift(P('wid', 'widget', 'text', '')); T.at.props.unshift(P('wid', 'widget', 'text', ''));
 T.slider.ins.forEach(q => { if (q.n === 'c0' || q.n === 'c1') q.when = 'p:track=gradient'; });
-T.button.ins.push(W_(I('lit', 'val', 'highlighted', 'lit'), 'wired')); T.button.props.push(hid(P('lit', 'highlighted', 'text', '0')));
-for (const t of ['text', 'button', 'box', 'column', 'row', 'slider', 'heading', 'linktext', 'check', 'input', 'progress', 'list', 'art', 'card', 'model', 'selector', 'pad', 'listpick', 'choices', 'thsample']) {
+T.button.ins.push(W_(I('lit', 'val', 'highlighted', 'lit'), 'wired')); T.button.props.push(P('lit', 'highlighted (1 is lit)', 'text', '0'));
+for (const t of ['text', 'button', 'box', 'column', 'row', 'slider', 'heading', 'linktext', 'check', 'input', 'progress', 'list', 'art', 'card', 'model', 'selector', 'pad', 'listpick', 'choices']) {
   const d = T[t];
   d.ins.push(I('x', 'val', 'x', 'px'), I('y', 'val', 'y', 'py'));
   // where a widget goes is the Designer's job: these live on the node but are not shown in the graph. x and y show only while something is wired to them; Set Position overrides them while the page runs
@@ -1386,7 +1386,7 @@ let saveT = 0;
 function changed() { dirty = true; specDirty = true; gver++; clearTimeout(saveT); saveT = setTimeout(() => save(), 400); }
 function save(now) {
   clearTimeout(saveT);
-  try { localStorage.setItem(STORE, JSON.stringify({ nodes, wires, nextId, view: { ...view, z: ZOOM } })); } catch {}
+  try { localStorage.setItem(STORE, JSON.stringify({ nodes, wires, nextId, view: { x: view.x, y: view.y } })); } catch {}
 }
 function addNode(type, x, y, quiet) {
   const d = T[type]; if (d.one && nodes.some(n => n.type === type)) { say('there is only one Page node'); return null; }
@@ -1553,7 +1553,7 @@ function compile() {
     while (cur && !seen.has(cur.id)) {
       seen.add(cur.id); used.add(cur.id); const p = cur.p, before = out.length;
       if (cur.type === 'text') out.push({ t: 'text', text: expr(cur, 'text', 'text'), tone: p.tone, align: p.align });
-      else if (cur.type === 'button') out.push({ t: 'button', label: expr(cur, 'label', 'label'), lit: from(cur, 'lit') ? expr(cur, 'lit', 'lit') : null, run: steps(cur, 'onClick') });
+      else if (cur.type === 'button') out.push({ t: 'button', label: expr(cur, 'label', 'label'), lit: from(cur, 'lit') || (p.lit && String(p.lit) !== '0') ? expr(cur, 'lit', 'lit') : null, run: steps(cur, 'onClick') });
       else if (cur.type === 'box') out.push({ t: 'box', title: expr(cur, 'title', 'title'), w: num(p.width, 0), display: !!p.display, gap: num(p.gap, -1), kids: chain(cur, 'children') });
       else if (cur.type === 'column') out.push({ t: 'column', gap: num(p.gap, -1), kids: chain(cur, 'children') });
       else if (cur.type === 'row') out.push({ t: 'row', gap: Math.max(0, num(p.gap, 2)), rowgap: Math.max(0, num(p.rowgap, 1)), kids: chain(cur, 'children') });
@@ -1564,7 +1564,6 @@ function compile() {
       else if (cur.type === 'listpick') out.push({ t: 'listpick', name: String(p.name || 'choice'), items: expr(cur, 'items', 'items'), swatches: from(cur, 'swatches') || String(p.swatches || '') ? expr(cur, 'swatches', 'swatches') : null, details: from(cur, 'details') || String(p.details || '') ? expr(cur, 'details', 'details') : null,
         namew: Math.max(1, num(p.namew, 17)), w: Math.max(8, num(p.w, 34)), mark: String(p.mark || '>').slice(0, 1), run: steps(cur, 'onChange') });
       else if (cur.type === 'choices') out.push({ t: 'choices', label: String(p.label ?? ''), lw: Math.max(0, num(p.lw, 0)), name: String(p.name || 'choice'), items: String(p.items ?? ''), selected: from(cur, 'selected') || String(p.selected || '') ? expr(cur, 'selected', 'selected') : null, style: p.style, gap: Math.max(0, num(p.gap, 2)), rowgap: Math.max(0, num(p.rowgap, 0)), run: steps(cur, 'onPick') });
-      else if (cur.type === 'thsample') out.push({ t: 'thsample', which: p.which });
       else if (cur.type === 'rule') out.push({ t: 'rule', ch: [...String(p.ch || '─')][0] || '─' });
       else if (cur.type === 'space') out.push({ t: 'space', rows: num(p.rows, 1) });
       else if (cur.type === 'heading') out.push({ t: 'heading', text: expr(cur, 'text', 'text'), style: p.style, align: p.align });
@@ -1591,7 +1590,7 @@ function compile() {
     title: String(p.title || 'page'), sub: String(p.sub || ''), width: num(p.width, 60), gap: num(p.gap, 1), align: p.align, preset: num(p.preset, 0), fill: String(p.fill || ''),
     theme: String(p.theme || ''), ver: String(p.ver || 'V1'), hash: p.bake ? location.hash.replace(/[,#]?editor_selection:[^,]*/g, '').replace(/^#?,/, '#') : '',
     kids: chain(page, 'content'), load: [], layout: p.layout === 'division' ? 'division' : 'stack', brand: String(p.brand ?? ''), tpl: null,
-    head: p.head, margin: num(p.margin, 17), fit: p.fit, th: nodes.some(n => ['themeval', 'themeact', 'themeelem', 'ontheme', 'thsample'].includes(n.type)), back: p.shiftT === 'go back', top: num(p.top, 0), maxfont: num(p.maxfont, 14), gw: num(p.gw, 84), gh: num(p.gh, 68), wideAt: num(p.wideAt, 620), ngw: num(p.ngw, 44), ngh: num(p.ngh, 77)
+    head: p.head, margin: num(p.margin, 17), fit: p.fit, th: nodes.some(n => ['themeval', 'themeact', 'themeelem', 'ontheme'].includes(n.type)), back: p.shiftT === 'go back', top: num(p.top, 0), maxfont: num(p.maxfont, 14), gw: num(p.gw, 84), gh: num(p.gh, 68), wideAt: num(p.wideAt, 620), ngw: num(p.ngw, 44), ngh: num(p.ngh, 77)
   };
   if (spec.layout !== 'stack') { // a full page: the nodes below are its data, not elements to stack
     const mine = spec.layout === 'division' ? 'div' : '';
@@ -1637,7 +1636,7 @@ function buildHTML(design) {
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const head = document.querySelector('link[rel=icon]').outerHTML + `\n<title>${esc(c.spec.title)}</title>\n<style>${document.querySelector('style').textContent}</style>`;
   const html = `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${head}\n</head>\n<body>\n<pre id="screen"></pre>\n<input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typed value">\n` +
-    (design ? '' : `<script type="application/json" id="graph">${json({ nodes, wires, nextId, view: { ...view, z: ZOOM } })}<` + `/script>\n`) + `<script>\n${engine}// ===== PAGE =====\n${runtime}\n<` + `/script>\n</body>\n</html>\n`;
+    (design ? '' : `<script type="application/json" id="graph">${json({ nodes, wires, nextId, view: { x: view.x, y: view.y } })}<` + `/script>\n`) + `<script>\n${engine}// ===== PAGE =====\n${runtime}\n<` + `/script>\n</body>\n</html>\n`;
   return { html, spec: c.spec, warn: c.warn };
 }
 const kb_ = n => (n / 1024).toFixed(1) + ' kb';
@@ -1658,7 +1657,7 @@ function loadGraph(g) {
   pushHist(); nodes = g.nodes.filter(n => T[n.type]); const ok = new Set(nodes.map(n => n.id));
   nodes.forEach(n => { n.p = { ...Object.fromEntries(T[n.type].props.map(p => [p.k, p.d])), ...n.p }; });
   wires = g.wires.filter(w => ok.has(w.f[0]) && ok.has(w.t[0]) && pinOf(byId(w.f[0]), 'out', w.f[1]) && pinOf(byId(w.t[0]), 'in', w.t[1]));
-  nextId = Math.max(g.nextId || 1, ...nodes.map(n => n.id + 1), 1); view = g.view || { x: 0, y: 0 }; ZOOM = (g.view && g.view.z) || ZOOM; selN = new Set(); selW = null;
+  nextId = Math.max(g.nextId || 1, ...nodes.map(n => n.id + 1), 1); view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : { x: 0, y: 0 }; ZOOM = 1; selN = new Set(); selW = null;
   changed(); return true;
 }
 function readFile(f) {
@@ -1668,7 +1667,7 @@ function readFile(f) {
     const m = /<script type="application\/json" id="graph">([\s\S]*?)<\/script>/.exec(text);
     try { g = JSON.parse(m ? m[1] : text); } catch {}
     if (!g || !Array.isArray(g.nodes)) return say('that file has no editor graph in it');
-    openPopup('Replace the graph with ' + f.name.slice(0, 24) + '?', [['yes', () => { if (loadGraph(g)) { frameAll(); say('imported ' + f.name); } }], ['no']]);
+    openPopup('Replace the graph with ' + f.name.slice(0, 24) + '?', [['yes', () => { if (loadGraph(g)) { frameAll(false); say('imported ' + f.name); } }], ['no']]);
   };
   r.readAsText(f);
 }
@@ -1681,12 +1680,13 @@ addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files[0]
 function newGraph() {
   openPopup('Start a new, empty page?', [['yes', () => { pushHist(); nodes = []; wires = []; selN = new Set(); addNode('page', 0, 0); view = { x: -3, y: -2 }; changed(); say('new page'); }], ['no']]);
 }
-function frameAll() {
+function frameAll(fit = true) { // 'Frame all' may zoom out to fit; every other arrival (opening, switching modes, importing) is at 100%
+  if (!fit && ZOOM !== 1) { ZOOM = 1; layout(); clearLit(); pageResize(); lines = []; }
   if (!nodes.length) { view = { x: -3, y: -2 }; return; }
   const box = () => [Math.min(...nodes.map(n => n.x)), Math.max(...nodes.map(n => n.x + shape(n.type, n).w)), Math.min(...nodes.map(n => n.y)), Math.max(...nodes.map(n => n.y + shape(n.type, n).h))];
   let [x0, x1, y0, y1] = box();
   // zoom out (never in) until the whole graph fits, down to 50%
-  const z = Math.max(0.5, Math.min(1, ZOOM * COLS / (x1 - x0 + 6), ZOOM * (CY1 - CY0) / (y1 - y0 + 3)));
+  const z = !fit ? 1 : Math.max(0.5, Math.min(1, ZOOM * COLS / (x1 - x0 + 6), ZOOM * (CY1 - CY0) / (y1 - y0 + 3)));
   const zq = Math.floor(z * 20 + 1e-6) / 20;
   if (zq !== ZOOM) { ZOOM = zq; layout(); clearLit(); pageResize(); lines = []; }
   const cw = COLS, ch = CY1 - CY0;
@@ -1761,7 +1761,7 @@ const MENUS = () => {
   return [
     ['File', [['New page', '', () => newGraph()], ['Import...', '', () => importPage()], null, ['Export page', '', () => exportPage()], ['Copy page code', '', () => copyPage()], null, ['Run in a new tab', '', () => runPage()]]],
     ['Edit', [['Undo', 'Ctrl+Z', () => doUndo()], ['Redo', 'Ctrl+Y', () => doRedo()], null,
-      ['Add node...', 'Tab', () => openPalette(Math.round(view.x + COLS / 2 - 15), Math.round(view.y + (CY1 - CY0) / 2 - 7)), g], ['Select all', 'Ctrl+A', () => { selN = new Set(nodes.map(n => n.id)); dirty = true; }, g],
+      ['Add node...', 'Tab', () => openPalette(Math.round(view.x + COLS / 2 - 15), Math.round(view.y + (CY1 - CY0) / 2 - 7)), g], ['Find node...', 'Ctrl+F', () => openFinder(), g], ['Select all', 'Ctrl+A', () => { selN = new Set(nodes.map(n => n.id)); dirty = true; }, g],
       ['Duplicate', 'Ctrl+D', () => duplicate(), g && !!selN.size], ['Delete', 'Del', () => { if (selW) { pushHist(); wires = wires.filter(w => w !== selW); selW = null; changed(); } else removeNodes(new Set(selN)); }, g && has],
       ['Collapse / expand', 'C', () => toggleCollapse(selN), g && !!selN.size], null,
       ['Auto arrange', '', () => { pushHist(); autoArrange(); frameAll(); changed(); say('arranged: wires run left to right'); }, g]]],
@@ -2002,7 +2002,7 @@ function openPalette(wx, wy, pend) {
   if (pend) tab = (CATS.find(([c]) => Object.keys(T).some(t => T[t].cat === c && fits(t))) || [tab])[0];
   const [sx, sy] = s2(wx, wy);
   palette = { wx, wy, tab, pend, q: '', sel: 0, scroll: 0, x: Math.max(0, Math.min(COLS - PALW, sx)), y: Math.max(CY0, Math.min(CY1 - palH(), sy)), fits };
-  SFX.soft(); dirty = true; searchEdit();
+  closeFinder(); SFX.soft(); dirty = true; searchEdit();
 }
 const PALW = 44, palH = () => Math.max(15, Math.min(25, CY1 - CY0 - 1));
 // the search box takes whatever is typed while the palette is open
@@ -2063,6 +2063,61 @@ function drawPalette(C) {
   ui(x + 2, y + h - 2, (t0 || '').slice(0, w - 4).padEnd(w - 4), 'd');
 }
 
+// ---------- find a node you have placed (Edit > Find node, Ctrl+F or /) ----------
+let finder = null;
+const FW = 50, fH = () => Math.max(12, Math.min(24, CY1 - CY0 - 1));
+function openFinder() {
+  if (MODE === 'design') return;
+  if (palette) closePalette(); closeMB(); closeCM(); closeDD();
+  finder = { q: '', sel: 0, scroll: 0, x: Math.max(0, Math.min(COLS - FW, 2)), y: CY0 + 1 };
+  SFX.soft(); dirty = true; finderEdit();
+}
+function finderEdit() {
+  if (!finder) return;
+  startEdit('field', { filter: v => v.replace(/[\r\n]/g, '').slice(0, 40), change: q => { if (finder) { finder.q = q; finder.sel = 0; finder.scroll = 0; dirty = true; } } });
+  kb.value = buf = finder.q; dirty = true;
+}
+const closeFinder = () => { if (finder) { finder = null; dirty = true; if (edit) endEdit(); } };
+const inFinder = (x, y) => finder && x >= finder.x && x < finder.x + FW && y >= finder.y && y < finder.y + fH();
+function nodeBlurb(n) { for (const k of ['text', 'label', 'title', 'name', 'wid', 'items', 'art', 'what', 'op', 'key']) if (n.p && n.p[k] != null && String(n.p[k]).trim()) return String(n.p[k]).replace(/\\n|\n/g, ' ').trim(); return ''; }
+function findList(q) { // every node, or the ones whose title, type, notes, id or any of its settings match every word typed
+  q = q.trim().toLowerCase(); const words = q.split(/\s+/).filter(Boolean);
+  const rows = nodes.map(n => {
+    const d = T[n.type], title = d.title.toLowerCase(), blurb = nodeBlurb(n).toLowerCase();
+    if (!words.length) return [4, n];
+    const hay = `${title} ${n.type} ${d.cat} #${n.id} ${blurb} ${Object.values(n.p || {}).filter(v => typeof v === 'string' || typeof v === 'number').join(' ').toLowerCase()} ${(n.note || '').toLowerCase()}`;
+    if (!words.every(w => hay.includes(w))) return null;
+    return [title.startsWith(q) || blurb.startsWith(q) || ('#' + n.id) === q ? 0 : title.includes(q) ? 1 : blurb.includes(q) ? 2 : 3, n];
+  }).filter(Boolean);
+  return rows.sort((a, b) => a[0] - b[0] || a[1].y - b[1].y || a[1].x - b[1].x).map(r => r[1]);
+}
+function goToNode(n) { // centre the graph on a node and select it
+  const g = shape(n.type, n);
+  view = { x: Math.round(n.x + g.w / 2 - COLS / 2), y: Math.round(n.y + g.h / 2 - (CY1 - CY0) / 2) };
+  selN = new Set([n.id]); selW = null; closeFinder(); dirty = true; changed(); SFX.select(); say('found: ' + T[n.type].title + (nodeBlurb(n) ? ' ' + nodeBlurb(n).slice(0, 20) : ''));
+}
+function drawFinder(C) {
+  if (!finder) return;
+  const f = finder, x = f.x, y = f.y, w = FW, h = fH();
+  for (let r = 0; r < h; r++) ui(x, y + r, ' '.repeat(w), 'n');
+  box({ x, y, w, h }, 'find a node');
+  button(x + w - 6, y, '[x]', { tap: closeFinder });
+  const live = !!edit, qs = f.q.slice(-(w - 14));
+  region(x + 2, y + 1, w - 4, 1, { keeps: true, tap: () => finderEdit() });
+  ui(x + 2, y + 1, 'find ', 'd'); ui(x + 7, y + 1, '[' + (qs + (live && blinkOn() ? '|' : '')).padEnd(w - 13) + ']', live ? 'l' : 'n');
+  const list = findList(f.q), rows = h - 5;
+  f.sel = Math.max(0, Math.min(list.length - 1, f.sel)); f.scroll = Math.max(0, Math.min(Math.max(0, list.length - rows), f.scroll));
+  if (f.sel < f.scroll) f.scroll = f.sel; if (f.sel >= f.scroll + rows) f.scroll = f.sel - rows + 1;
+  list.slice(f.scroll, f.scroll + rows).forEach((n, k) => {
+    const i = k + f.scroll, d = T[n.type], yy = y + 3 + k, id = '#' + n.id, bl = nodeBlurb(n), room = w - 10 - id.length;
+    put(x + 2, yy, '█', cl(C.bg, C[CATCOL[d.cat]]));
+    const lab = `${i === f.sel ? '>' : ' '} ${d.title}${bl ? '  ' + bl : ''}`.slice(0, room).padEnd(room) + ' ' + id;
+    button(x + 4, yy, `[${lab}]`, { on: i === f.sel, tap: () => goToNode(n) });
+  });
+  if (!list.length) ui(x + 3, y + 4, f.q ? 'nothing placed matches that' : 'the graph is empty', 'd');
+  ui(x + 2, y + h - 2, (list.length ? `${list.length} node${list.length === 1 ? '' : 's'}  enter: centre on it` : '').padEnd(w - 12) + (list.length > rows ? `${f.scroll + 1}-${Math.min(list.length, f.scroll + rows)}/${list.length}`.padStart(10) : ''), 'd');
+}
+
 // ---------- the right-click menu ----------
 let cm = null;
 const closeCM = () => { if (cm) { cm = null; dirty = true; } };
@@ -2114,7 +2169,7 @@ function pageDraw() {
   put(Math.max(left.length + 6, COLS - 2 - msg.length), CY1 + 1, msg.slice(0, COLS - left.length - 8), now < toastT ? 'l' : 'd');
   drawDD(C);
   drawCM();
-  drawPalette(C);
+  drawPalette(C); drawFinder(C);
   drawMB();
   dsPlace();
 }
@@ -2140,14 +2195,14 @@ function hitAt(wx, wy) {
 const same = (a, b) => (!a && !b) || (a && b && a.t === b.t && a.n === b.n && a.pin === b.pin && a.w === b.w);
 function pagePoint(x, y) {
   if (MODE === 'design') { const rr = treeRowAt(x, y), hv = rr ? rr.n.id : null; if (hv !== dsHov) { dsHov = hv; dirty = true; } const nh = inCanvas(x, y) ? (rr ? 'drag to move or parent it   right-click for rename, wrap, delete...' :  'click a widget to pick it   drag to move or reorder   arrows nudge   Delete removes   Ctrl+Z undoes') : ''; if (nh !== hint) { hint = nh; dirty = true; } return; }
-  let h = inCanvas(x, y) && !inPalette(x, y) && !zoneAt(x, y) ? hitAt(...w2(x, y)) : null;
+  let h = inCanvas(x, y) && !inPalette(x, y) && !inFinder(x, y) && !zoneAt(x, y) ? hitAt(...w2(x, y)) : null;
   if (!same(h, hov)) { hov = h; dirty = true; }
   const nh = !h ? (inCanvas(x, y) ? 'drag to pan   ctrl+scroll or + - to zoom   Tab to add a node, then type to search   right-click a node or wire for more   shift+drag to select' : '')
     : h.t === 'pin' ? (h.side === 'out' ? 'drag from here to a ' + (h.pin.k === 'el' ? 'square' : h.pin.k === 'ex' ? 'triangle' : 'round') + ' input' : 'drag from here to an output, or drag a wire off')
     : h.t === 'wire' ? 'click to select, double-click to add a reroute, Delete removes it' : (T[h.n.type].tip || '');
   if (nh !== hint) { hint = nh; dirty = true; }
 }
-const pageHit = (x, y) => MODE !== 'design' && inCanvas(x, y) && !!hitAt(...w2(x, y)), pageLit = () => !!hov || !!drag || !!palette;
+const pageHit = (x, y) => MODE !== 'design' && inCanvas(x, y) && !!hitAt(...w2(x, y)), pageLit = () => !!hov || !!drag || !!palette || !!finder;
 const pageReset = () => { if (hov) { hov = null; dirty = true; } };
 const pageOwns = (x, y) => inCanvas(x, y);
 const pageTap = () => {};
@@ -2183,6 +2238,7 @@ function pageDown(e, x, y) {
   if (dd && !inDD(x, y)) { closeDD(); if (!zoneAt(x, y)) return true; }
   if (zoneAt(x, y)) return false;
   if (cm && !inCM(x, y)) { closeCM(); if (!zoneAt(x, y)) return true; }
+  if (finder) { if (inFinder(x, y)) return false; return true; } // (a dialog stays until it is closed: [x], esc, or picking a node)
   if (palette) { if (inPalette(x, y)) return false; return true; } // a dialog stays until it is closed: [x], esc, or placing the node
   if (!inCanvas(x, y)) return false;
   const [wx, wy] = w2(x, y), h = hitAt(wx, wy);
@@ -2255,15 +2311,16 @@ addEventListener('contextmenu', e => {
   const [x, y] = cell(e); if (!inCanvas(x, y)) return;
   if (MODE === 'design') { e.preventDefault(); dsContext(x, y); return; }
   e.preventDefault(); if (ask) return; closeCM();
-  const [wx, wy] = w2(x, y), h = inPalette(x, y) ? null : hitAt(wx, wy);
+  const [wx, wy] = w2(x, y), h = inPalette(x, y) || inFinder(x, y) ? null : hitAt(wx, wy);
   if (h && (h.t === 'node' || h.t === 'pin')) nodeMenu(h, x, y);
   else if (h && h.t === 'wire') { selW = h.w; selN = new Set(); dirty = true; openCM(x, y, [['add reroute', () => addReroute(h.w, wx, wy)], ['delete wire', () => { pushHist(); wires = wires.filter(w => w !== h.w); selW = null; changed(); SFX.soft(); }]]); }
   else openPalette(wx, wy);
 });
 addEventListener('wheel', e => {
   if (MODE === 'design') { dsWheel(e); return; }
+  if (finder && inFinder(...cell(e))) { e.preventDefault(); finder.scroll += Math.sign(e.deltaY) * 2; dirty = true; return; }
   if (palette && inPalette(...cell(e))) { e.preventDefault(); palette.scroll += Math.sign(e.deltaY) * 2; dirty = true; return; }
-  if (ask || palette || !inCanvas(...cell(e))) return;
+  if (ask || palette || finder || !inCanvas(...cell(e))) return;
   e.preventDefault();
   if (e.ctrlKey || e.metaKey) { // ctrl + scroll, or a pinch on a trackpad
     zt = (zt && Math.abs(zt / ZOOM - 1) < 0.5 ? zt : ZOOM) * Math.exp(Math.max(-0.08, Math.min(0.08, -e.deltaY * (e.deltaMode === 1 ? 0.02 : 0.002)))); zoomTo(zt, e.clientX, e.clientY); return;
@@ -2288,6 +2345,16 @@ addEventListener('keyup', e => {
   else if (e.key === 'Enter') { const t = palList(palette)[palette.sel]; if (t) { if (T[t].one && nodes.some(n => n.type === t)) say('there is only one Page node'); else placeNew(t); } }
 });
 addEventListener('keydown', e => {
+  if (!finder) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); finder.sel += e.key === 'ArrowDown' ? 1 : -1; dirty = true; }
+  else if (e.key === 'Tab' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f')) { e.preventDefault(); closeFinder(); }
+});
+addEventListener('keyup', e => {
+  if (!finder) return;
+  if (e.key === 'Escape') closeFinder();
+  else if (e.key === 'Enter') { const n = findList(finder.q)[finder.sel]; if (n) goToNode(n); }
+});
+addEventListener('keydown', e => {
   if (edit || ask || typing(e)) return;
   if (MODE === 'design') { if (e.key.length > 1 || e.ctrlKey || e.metaKey) { const k = e.key.toLowerCase(); if (['delete', 'backspace', 'escape', 'f2'].includes(k) || k.startsWith('arrow') || ((e.ctrlKey || e.metaKey) && ['z', 'y', 'd'].includes(k))) { e.preventDefault(); dsKey_({ key: e.key, ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, alt: e.altKey }); } } return; }
   const mod = e.ctrlKey || e.metaKey, key = e.key.toLowerCase();
@@ -2296,6 +2363,7 @@ addEventListener('keydown', e => {
   else if (mod && (key === '=' || key === '+')) { e.preventDefault(); zoomStep(1); }
   else if (mod && key === '-') { e.preventDefault(); zoomStep(-1); }
   else if (mod && key === '0') { e.preventDefault(); zoomTo(1); }
+  else if (mod && key === 'f') { e.preventDefault(); openFinder(); }
   else if (mod && key === 'a') { e.preventDefault(); selN = new Set(nodes.map(n => n.id)); dirty = true; }
   else if (mod && key === 'd') { e.preventDefault(); duplicate(); }
   else if (mod || e.altKey) return;
@@ -2304,11 +2372,12 @@ addEventListener('keydown', e => {
     if (selW) { pushHist(); wires = wires.filter(w => w !== selW); selW = null; changed(); SFX.soft(); }
     else removeNodes(new Set(selN));
   } else if (key === 'c') { toggleCollapse(selN); }
-  else if (key === 'escape') { if (mb) closeMB(); else if (cm) closeCM(); else if (dd) closeDD(); else if (palette) closePalette(); else if (drag) { drag = null; grab = null; dirty = true; } else { selN = new Set(); selW = null; dirty = true; } }
+  else if (key === 'escape') { if (finder) closeFinder(); else if (mb) closeMB(); else if (cm) closeCM(); else if (dd) closeDD(); else if (palette) closePalette(); else if (drag) { drag = null; grab = null; dirty = true; } else { selN = new Set(); selW = null; dirty = true; } }
   else if (key === 'tab') { e.preventDefault(); if (palette) closePalette(); else { const m = mouse && inCanvas(...mouse) ? mouse : [Math.floor(COLS / 2), Math.floor((CY0 + CY1) / 2)]; openPalette(...w2(...m)); } }
   else if (key === '+' || key === '=') zoomStep(1);
   else if (key === '-' || key === '_') zoomStep(-1);
   else if (key === '0') zoomTo(1);
+  else if (key === '/') { e.preventDefault(); openFinder(); }
   else if (key === 'home' || key === 'f') { frameAll(); }
   else if (key.startsWith('arrow')) { e.preventDefault(); const s = e.shiftKey ? 12 : 4; view.x += key === 'arrowright' ? s : key === 'arrowleft' ? -s : 0; view.y += key === 'arrowdown' ? s : key === 'arrowup' ? -s : 0; dirty = true; changed(); }
 });
@@ -2318,7 +2387,7 @@ addEventListener('keydown', e => {
 let MODE = 'graph', dsView = 'view', dsDev = 'fit', dsAdd = false, dsFold = new Set(), dsScroll = { t: 0, d: 0, a: 0 }, dsFrame = null, dsRects = new Map(), dsInfo = { cols: 0, rows: 0, ox: 0, oy: 0 };
 let dsRows = [], dsTreeBox = null, dsHov = null;
 let dsReady = false, dsKey = '', dsLastPush = 0, specDirty = true, dsLastSel = null, dsDrag = null, dsNoticed = '';
-const DSW = { L: 28, R: 40 }, ELTYPES = ['text', 'heading', 'button', 'linktext', 'box', 'row', 'column', 'showif', 'at', 'slider', 'check', 'selector', 'input', 'progress', 'list', 'art', 'rule', 'space', 'card', 'model', 'pad', 'listpick', 'choices', 'thsample'];
+const DSW = { L: 28, R: 40 }, ELTYPES = ['text', 'heading', 'button', 'linktext', 'box', 'row', 'column', 'showif', 'at', 'slider', 'check', 'selector', 'input', 'progress', 'list', 'art', 'rule', 'space', 'card', 'model', 'pad', 'listpick', 'choices'];
 const FROMW = ['window', 'window-top', 'window-top-right', 'window-left', 'window-middle', 'window-right', 'window-bottom-left', 'window-bottom', 'window-bottom-right'];
 const kidsPin = n => n.type === 'page' ? 'content' : T[n.type].outs.some(o => o.n === 'children') ? 'children' : null;
 const selOne = () => selN.size === 1 ? byId([...selN][0]) : null;
@@ -2473,9 +2542,10 @@ addEventListener('message', e => {
   }
 });
 function setMode(m) {
-  if (m === MODE) return; MODE = m; closeMB(); closeDD(); closeCM(); if (palette) closePalette(); dirty = true; lines = [];
+  if (m === MODE) return; MODE = m; closeMB(); closeDD(); closeCM(); if (palette) closePalette(); closeFinder(); dirty = true; lines = [];
+  if (ZOOM !== 1) { ZOOM = 1; layout(); clearLit(); pageResize(); lines = []; } // the designer is always at 100%, whatever the graph was zoomed to
   if (m === 'design') { if (!selN.size) { const p = nodes.find(n => n.type === 'page'); if (p) selN = new Set([p.id]); } specDirty = true; dsLastSel = null; }
-  else { const f = document.getElementById('dsv'); if (f) f.style.display = 'none'; frameAll(); }
+  else { const f = document.getElementById('dsv'); if (f) f.style.display = 'none'; frameAll(false); }
 }
 // ---- drawing ----
 const elTitle = n => T[n.type].title;
@@ -2632,7 +2702,7 @@ function dsMenu(n, x, y) {
     items.push(['wrap in Box', () => wrapWidget(n, 'box')], ['wrap in Row', () => wrapWidget(n, 'row')]);
     if (kidsPin(n)) items.push([dsFold.has(n.id) ? 'expand' : 'collapse', () => { dsFold.has(n.id) ? dsFold.delete(n.id) : dsFold.add(n.id); dirty = true; }]);
     if ('place' in n.p) items.push([n.p.place === 'absolute' ? 'back to flow' : 'place at an exact spot', () => n.p.place === 'absolute' ? setProp(n, 'place', 'flow') : dsPlaceHere(n)]);
-    items.push(['show in graph', () => { setMode('graph'); view = { x: n.x - 4, y: n.y - 3 }; selN = new Set([n.id]); dirty = true; }]);
+    items.push(['show in graph', () => { setMode('graph'); goToNode(n); }]);
   }
   openCM(x, y, items);
 }
@@ -2653,9 +2723,9 @@ function dsWheel(e) {
 // ===== START =====
 addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
 let fresh = true;
-try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; nodes = g.nodes.filter(n => T[n.type]); wires = g.wires.filter(w => byId(w.f[0]) && byId(w.t[0])); nextId = g.nextId || nodes.length + 1; view = g.view || view; ZOOM = (g.view && g.view.z) || 1; } else blank(); } catch { blank(); }
+try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; nodes = g.nodes.filter(n => T[n.type]); wires = g.wires.filter(w => byId(w.f[0]) && byId(w.t[0])); nextId = g.nextId || nodes.length + 1; view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : view; ZOOM = 1; } else blank(); } catch { blank(); }
 layout(); setColours(schemeObj(0), true); readURL(); syncURL();
-if (fresh) frameAll();
+if (fresh) frameAll(false);
 paint();
 addEventListener('hashchange', () => { dirty = true; });
 let prev = performance.now(), drawn = prev;
@@ -2860,37 +2930,6 @@ function thElem(i, pin) { // one element of the theme, by number
   return '';
 }
 const thReadouts = () => [`preset ${TH.preset < 0 ? 'none' : TH.preset}`, `fill ${FILL}`, `grain ${VT} shades ${VL}`, `blur ${BLUR ? 'on' : 'off'}`, `borders ${BORD ? 'on' : 'off'}`];
-// the previews: the home page in miniature, and the selection colours, ramps and a popup. the samples react to hover like the real thing, but a click does nothing
-const thNoop = () => {};
-const thPh = (x, y, w, h) => region(x, y, w, h, { tap: thNoop }).hot;
-function thSampleA(x, y) {
-  const e = edges(), A = (dx, dy, t, c) => put(x + dx, y + dy, t, c), card = (dx, demo, t) => {
-    const on = demo || thPh(x + dx, y + 3, 12, 3), c = on ? 'hv br' : 'g br';
-    A(dx, 3, e.tl + e.h.repeat(10) + e.tr, c); A(dx, 4, e.v, c); A(dx + 1, 4, t, on ? 'hv' : 'w'); A(dx + 11, 4, e.v, c); A(dx, 5, e.bl + e.h.repeat(10) + e.br, c);
-  };
-  A(12, 0, "oSzoukaua's:", 'w'); A(8, 1, '{ pick a division }', 'r');
-  card(1, false, '  normal  '); card(15, true, '  hover   ');
-  A(1, 7, '[ sound: true ]', thPh(x + 1, y + 7, 15, 1) ? 'hv bt' : 'd bt'); A(18, 7, '[ hovered ]', 'hv bt'); thPh(x + 18, y + 7, 11, 1);
-  A(0, 8, FILL.repeat(36), 'o');
-  A(1, 9, 'speed 0.0 rad/s   page 61.9 kb', 'bg');
-  A(1, 10, 'grey', 'd'); A(6, 10, 'dimmer', 'k'); A(13, 10, 'dimmest', 'bg'); A(21, 10, 'text', 'w');
-  A(1, 11, '/^\\', 'w'); A(5, 11, '[#]', 'l'); A(9, 11, '|.|', 'd'); A(13, 11, '\\v/', 'w'); A(18, 11, '[#]', 'sbh'); A(23, 11, '*', 'm'); A(25, 11, 'O', 'm'); A(27, 11, 'X', 'm');
-  A(1, 12, 'shades', 'd'); for (let i = 0; i < 6; i++) A(8 + i * 3, 12, '///', 'y' + i);
-}
-function thSampleB(x, y) {
-  const B = (dx, dy, t, c) => put(x + dx, y + dy, t, c), bgc = (COL.bg || '000000').slice(0, 6);
-  B(1, 0, ' highlight ', 'sel'); B(13, 0, ' selected text ', 'sel');
-  B(1, 1, ' border ', 'br sel'); B(10, 1, ' button ', 'bt sel'); B(19, 1, ' logo ', 'ic sel'); B(26, 1, FILL.repeat(5), 'o sel');
-  [['main', 'l'], ['hover', 'r'], ['select', 'sel'], ['text', 'w']].forEach(([name, cls], n) => {
-    const key = { main: 'main', hover: 'hover', select: 'highlight', text: 'text' }[name], c = (COL[key] || 'd6d6d6').slice(0, 6);
-    B(0, 3 + n, name.padEnd(7), cls === 'sel' ? 'sel' : cls);
-    for (let i = 0; i < 28; i++) B(8 + i, 3 + n, '█', px(mixHex(c, bgc, i / 27)));
-  });
-  const e = edges();
-  B(1, 8, e.tl + e.h.repeat(22) + e.tr, 'r br'); B(1, 9, e.v, 'r br'); B(24, 9, e.v, 'r br');
-  B(3, 9, 'ok?', 'w'); B(7, 9, '[ yes ]', 'hv bt'); thPh(x + 7, y + 9, 7, 1); B(15, 9, '[ no ]', thPh(x + 15, y + 9, 6, 1) ? 'hv bt' : 'd bt'); B(1, 10, e.bl + e.h.repeat(22) + e.br, 'r br');
-  B(1, 11, 'popups, ramps and selections', 'g');
-}
 // On Key nodes: a key (Escape, Tab, a letter or digit) runs its chain. nothing runs while a field is being typed in or a popup is open
 if ((SPEC.keys || []).length && !SPEC.design) addEventListener('keydown', e => {
   if (edit || e.ctrlKey || e.metaKey || e.altKey || ask) return;
@@ -2937,7 +2976,7 @@ function run(steps, keep) {
 function relayout() { layout(); dirty = true; }
 
 // ---------- layout: every element is measured, then placed. text wraps, rows wrap, boxes hold a stack ----------
-const TONE = { normal: '', dim: 'd', accent: 'l', alert: 'r', bright: 'w' };
+const TONE = { normal: '', dim: 'd', accent: 'l', alert: 'r', bright: 'w', highlight: 'sel' };
 const wrapText = (s, W) => {
   const out = [];
   for (const line of s.split('\n')) {
@@ -2988,7 +3027,6 @@ function nat(n, W) {
   if (n.t === 'pad') return n.w;
   if (n.t === 'listpick') return n.w;
   if (n.t === 'choices') return Math.min(W, choiceW(n));
-  if (n.t === 'thsample') return 36;
   if (n.t === 'heading') return Math.min(W, headText(n).length + (n.style === 'brackets' ? 12 : 0));
   if (n.t === 'linktext') return Math.min(W, str(n.text).length + (n.br ? 4 : 0));
   if (n.t === 'selector') return Math.min(W, n.label.length + 1 + Math.max(...listItems(n).map(l => l.length)) + 6);
@@ -3103,10 +3141,6 @@ function lay(n, x, y, W, go) {
   if (n.t === 'pad') return drawPad(n, x, y, mine);
   if (n.t === 'listpick') return drawListPick(n, x, y, mine);
   if (n.t === 'choices') return drawChoices(n, x, y, W, mine);
-  if (n.t === 'thsample') {
-    if (mine) n.which === 'page' ? thSampleA(x, y + 1) : thSampleB(x, y + 1);
-    return [36, n.which === 'page' ? 14 : 13];
-  }
   if (n.t === 'heading') {
     const t = headText(n), st = n.style;
     if (st === 'brackets') { const l = '<<<  ' + t + '  >>>'; if (mine) put(alignX(n.align, x, W, l.length), y, l, 'w'); return [l.length, 1]; }
