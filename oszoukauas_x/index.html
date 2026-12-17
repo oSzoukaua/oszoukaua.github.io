@@ -79,7 +79,7 @@
 <body>
 <pre id="screen"></pre>
 <input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typed value">
-<script type="application/json" id="graph">{"nodes":[{"id":1,"type":"page","x":0,"y":0,"p":{"layout":"stack","title":"oSzoukaua's: Home page","brand":"oSzoukaua's:","sub":"{ pick a division }","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","bake":false,"ver":"V50","head":"brand","margin":8,"fit":"window","maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77}},{"id":2,"type":"model","x":33,"y":0,"p":{"rainbow":true,"drag":true,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"}},{"id":3,"type":"shape","x":33,"y":13,"p":{"kind":"ring","spokes":28,"echo":true,"points":"1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1","edges":"0-1, 0-2, 0-3, 1-2, 1-3, 2-3"}},{"id":4,"type":"repeat","x":68,"y":0,"p":{"count":"8"}},{"id":5,"type":"line","x":103,"y":0,"p":{"x1":"0","y1":"0","x2":"10","y2":"5","from":"window","next":true,"style":"every 2nd","snap":"card centres","layer":"back"}},{"id":6,"type":"card","x":133,"y":0,"p":{"name":"Name","top":"oSzu's:","link":"https://example.com","a1":" ____","a2":"|____|","a3":"  ||","place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"}},{"id":7,"type":"screen","x":0,"y":26,"p":{}},{"id":8,"type":"math","x":33,"y":26,"p":{"a":"0","op":"*","b":"45"}},{"id":9,"type":"math","x":33,"y":32,"p":{"a":"0","op":"+","b":"-90"}},{"id":10,"type":"polar","x":68,"y":26,"p":{"angle":"0","rx":"10","ry":"5","cx":"0","cy":"0"}},{"id":11,"type":"listitem","x":33,"y":39,"p":{"index":"0","items":"-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14"}},{"id":12,"type":"listitem","x":33,"y":44,"p":{"index":"0","items":"37\\n37\\n37\\n45\\n45\\n53\\n53\\n53"}},{"id":13,"type":"math","x":68,"y":39,"p":{"a":"0","op":"+","b":"1"}},{"id":14,"type":"math","x":68,"y":45,"p":{"a":"0","op":"+","b":"3.5"}},{"id":15,"type":"select","x":103,"y":39,"p":{"a":"0","op":"==","b":"1","then":"1","else":"0"}},{"id":16,"type":"select","x":103,"y":47,"p":{"a":"0","op":"==","b":"1","then":"1","else":"0"}},{"id":17,"type":"listitem","x":0,"y":55,"p":{"index":"0","items":"BunPit\\nAnimation\\nSound\\nSlugYard\\nYummers\\nStore\\nSheathLine\\nx"}},{"id":18,"type":"listitem","x":29,"y":55,"p":{"index":"0","items":"bunpit/index.html\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com"}},{"id":19,"type":"listitem","x":58,"y":55,"p":{"index":"0","items":" ____\\n ____\\n  ___\\n ______\\n_/\\/\\_\\n  __\\n _n__\\n  /\\"}},{"id":20,"type":"listitem","x":87,"y":55,"p":{"index":"0","items":"|____|\\n| |> |\\n |  |\\n| + oo |\\n\\    /\\n |__|\\n| () |\\n /  \\"}},{"id":21,"type":"listitem","x":116,"y":55,"p":{"index":"0","items":"  ||\\n ----\\n()  ()\\n \\/  \\/\\n |__|\\n[____]\\n'----'\\n/____\\"}},{"id":22,"type":"select","x":133,"y":39,"p":{"a":"0","op":"==","b":"1","then":"1","else":"22"}}],"wires":[{"f":[1,"content"],"t":[2,"in"]},{"f":[3,"model"],"t":[2,"model"]},{"f":[2,"next"],"t":[4,"in"]},{"f":[4,"children"],"t":[5,"in"]},{"f":[5,"next"],"t":[6,"in"]},{"f":[4,"index"],"t":[8,"a"]},{"f":[8,"out"],"t":[9,"a"]},{"f":[9,"out"],"t":[10,"angle"]},{"f":[7,"rx"],"t":[10,"rx"]},{"f":[7,"ry"],"t":[10,"ry"]},{"f":[7,"cx"],"t":[10,"cx"]},{"f":[7,"cy"],"t":[10,"cy"]},{"f":[4,"index"],"t":[11,"index"]},{"f":[4,"index"],"t":[12,"index"]},{"f":[7,"cx"],"t":[13,"a"]},{"f":[11,"item"],"t":[13,"b"]},{"f":[12,"item"],"t":[14,"a"]},{"f":[7,"wide"],"t":[15,"a"]},{"f":[10,"x"],"t":[15,"then"]},{"f":[13,"out"],"t":[15,"else"]},{"f":[7,"wide"],"t":[16,"a"]},{"f":[10,"y"],"t":[16,"then"]},{"f":[14,"out"],"t":[16,"else"]},{"f":[15,"out"],"t":[6,"x"]},{"f":[16,"out"],"t":[6,"y"]},{"f":[15,"out"],"t":[5,"x1"]},{"f":[16,"out"],"t":[5,"y1"]},{"f":[15,"out"],"t":[5,"x2"]},{"f":[16,"out"],"t":[5,"y2"]},{"f":[4,"index"],"t":[17,"index"]},{"f":[17,"item"],"t":[6,"name"]},{"f":[4,"index"],"t":[18,"index"]},{"f":[18,"item"],"t":[6,"link"]},{"f":[4,"index"],"t":[19,"index"]},{"f":[19,"item"],"t":[6,"a1"]},{"f":[4,"index"],"t":[20,"index"]},{"f":[20,"item"],"t":[6,"a2"]},{"f":[4,"index"],"t":[21,"index"]},{"f":[21,"item"],"t":[6,"a3"]},{"f":[7,"wide"],"t":[22,"a"]},{"f":[7,"cy"],"t":[22,"then"]},{"f":[7,"cx"],"t":[2,"x"]},{"f":[22,"out"],"t":[2,"y"]}],"nextId":23,"view":{"x":-3,"y":-2,"z":1}}</script>
+<script type="application/json" id="graph">{"nodes":[{"id":1,"type":"page","x":0,"y":0,"p":{"layout":"stack","title":"oSzoukaua's: Home page","brand":"oSzoukaua's:","sub":"{ pick a division }","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","shiftT":"theme editor","top":0,"bake":false,"ver":"V51","head":"brand","margin":8,"fit":"window","maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77,"tkeys":false}},{"id":2,"type":"model","x":77,"y":0,"p":{"wid":"3DModel_0","rainbow":true,"drag":true,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"}},{"id":3,"type":"shape","x":38,"y":1,"p":{"kind":"ring","spokes":28,"echo":true,"points":"1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1","edges":"0-1, 0-2, 0-3, 1-2, 1-3, 2-3"}},{"id":4,"type":"repeat","x":77,"y":43,"p":{"count":"8"}},{"id":5,"type":"line","x":249,"y":32,"p":{"x1":"0","y1":"0","x2":"10","y2":"5","from":"window","next":true,"style":"every 2nd","snap":"card centres","layer":"back"}},{"id":6,"type":"card","x":249,"y":45,"p":{"wid":"Card_0","name":"Name","top":"oSzu's:","link":"https://example.com","a1":" ____","a2":"|____|","a3":"  ||","place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"}},{"id":7,"type":"screen","x":0,"y":25,"p":{}},{"id":8,"type":"math","x":115,"y":32,"p":{"a":"0","op":"*","b":"45"}},{"id":9,"type":"math","x":147,"y":27,"p":{"a":"0","op":"+","b":"-90"}},{"id":10,"type":"polar","x":181,"y":25,"p":{"angle":"0","rx":"10","ry":"5","cx":"0","cy":"0"}},{"id":11,"type":"listitem","x":147,"y":36,"p":{"index":"0","items":"-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14"}},{"id":12,"type":"listitem","x":147,"y":41,"p":{"index":"0","items":"37\\n37\\n37\\n45\\n45\\n53\\n53\\n53"}},{"id":13,"type":"math","x":181,"y":33,"p":{"a":"0","op":"+","b":"1"}},{"id":14,"type":"math","x":181,"y":40,"p":{"a":"0","op":"+","b":"3.5"}},{"id":15,"type":"select","x":215,"y":32,"p":{"a":"0","op":"==","b":"1","then":"1","else":"0"}},{"id":16,"type":"select","x":215,"y":40,"p":{"a":"0","op":"==","b":"1","then":"1","else":"0"}},{"id":17,"type":"listitem","x":215,"y":48,"p":{"index":"0","items":"BunPit\\nAnimation\\nSound\\nSlugYard\\nYummers\\nStore\\nSheathLine\\nx"}},{"id":18,"type":"listitem","x":215,"y":53,"p":{"index":"0","items":"bunpit/index.html\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com"}},{"id":19,"type":"listitem","x":215,"y":58,"p":{"index":"0","items":" ____\\n ____\\n  ___\\n ______\\n_/\\/\\_\\n  __\\n _n__\\n  /\\"}},{"id":20,"type":"listitem","x":215,"y":63,"p":{"index":"0","items":"|____|\\n| |> |\\n |  |\\n| + oo |\\n\\    /\\n |__|\\n| () |\\n /  \\"}},{"id":21,"type":"listitem","x":215,"y":68,"p":{"index":"0","items":"  ||\\n ----\\n()  ()\\n \\/  \\/\\n |__|\\n[____]\\n'----'\\n/____\\"}},{"id":22,"type":"select","x":38,"y":15,"p":{"a":"0","op":"==","b":"1","then":"1","else":"22"}}],"wires":[{"f":[1,"content"],"t":[2,"in"]},{"f":[3,"model"],"t":[2,"model"]},{"f":[2,"next"],"t":[4,"in"]},{"f":[4,"children"],"t":[5,"in"]},{"f":[5,"next"],"t":[6,"in"]},{"f":[4,"index"],"t":[8,"a"]},{"f":[8,"out"],"t":[9,"a"]},{"f":[9,"out"],"t":[10,"angle"]},{"f":[7,"rx"],"t":[10,"rx"]},{"f":[7,"ry"],"t":[10,"ry"]},{"f":[7,"cx"],"t":[10,"cx"]},{"f":[7,"cy"],"t":[10,"cy"]},{"f":[4,"index"],"t":[11,"index"]},{"f":[4,"index"],"t":[12,"index"]},{"f":[7,"cx"],"t":[13,"a"]},{"f":[11,"item"],"t":[13,"b"]},{"f":[12,"item"],"t":[14,"a"]},{"f":[7,"wide"],"t":[15,"a"]},{"f":[10,"x"],"t":[15,"then"]},{"f":[13,"out"],"t":[15,"else"]},{"f":[7,"wide"],"t":[16,"a"]},{"f":[10,"y"],"t":[16,"then"]},{"f":[14,"out"],"t":[16,"else"]},{"f":[15,"out"],"t":[6,"x"]},{"f":[16,"out"],"t":[6,"y"]},{"f":[15,"out"],"t":[5,"x1"]},{"f":[16,"out"],"t":[5,"y1"]},{"f":[15,"out"],"t":[5,"x2"]},{"f":[16,"out"],"t":[5,"y2"]},{"f":[4,"index"],"t":[17,"index"]},{"f":[17,"item"],"t":[6,"name"]},{"f":[4,"index"],"t":[18,"index"]},{"f":[18,"item"],"t":[6,"link"]},{"f":[4,"index"],"t":[19,"index"]},{"f":[19,"item"],"t":[6,"a1"]},{"f":[4,"index"],"t":[20,"index"]},{"f":[20,"item"],"t":[6,"a2"]},{"f":[4,"index"],"t":[21,"index"]},{"f":[21,"item"],"t":[6,"a3"]},{"f":[7,"wide"],"t":[22,"a"]},{"f":[7,"cy"],"t":[22,"then"]},{"f":[7,"cx"],"t":[2,"x"]},{"f":[22,"out"],"t":[2,"y"]}],"nextId":23,"view":{"x":-14,"y":-20,"z":0.5}}</script>
 <script>
 
 // ===== ENGINE: the same on every page of the system. a page is this block plus its own PAGE block =====
@@ -256,7 +256,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V50';
+const VERSION = 'V51';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -753,8 +753,8 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); setFrozen(false); } });
 addEventListener('blur', () => setFrozen(false));
-// leaving the window or tab closes an open popup (answering no), so it is not still waiting on return
-const dropAsk = () => { if (ask) closePopup(-1); };
+// leaving the window or tab closes a copy popup (answering no); every other popup waits
+const dropAsk = () => { if (ask && ask.dismiss) closePopup(-1); };
 addEventListener('blur', dropAsk);
 document.addEventListener('visibilitychange', () => { if (document.hidden) dropAsk(); });
 function setFrozen(on) {
@@ -803,7 +803,7 @@ function pickedText() {
   return lines.join('\n');
 }
 // already copied; answering yes copies it again without the dots. this takes the place of any popup already open
-const afterCopy = text => SELO.ask && openPopup('replace background with blank space?', [['yes', () => copyString(FILL === ' ' ? text : text.split(FILL).join(' '))], ['no']]);
+const afterCopy = text => SELO.ask && openPopup('replace background with blank space?', [['yes', () => copyString(FILL === ' ' ? text : text.split(FILL).join(' '))], ['no']], true);
 addEventListener('copy', e => {
   if (writing) return;
   e.preventDefault();
@@ -855,8 +855,9 @@ function blur() {
 
 // popups are written into the grid like everything else, so the page stays one string
 let ask = null, askAt = -1; // the open popup, and which of its buttons the cursor is on
-function openPopup(question, buttons) {
-  ask = { question, buttons }; askAt = -1;
+// a popup stays until it is answered (or esc): clicking off it, or leaving the window, does not close it. only the copy popups ask for dismiss: true, and those go away when clicked off
+function openPopup(question, buttons, dismiss) {
+  ask = { question, buttons, dismiss: !!dismiss }; askAt = -1;
   picked = null; extra = []; touchSel = false; syncURL(); // the text is already taken, so the highlight goes
   marquee = null; clearLit(); overCode = false; dirty = true;
   SFX.soft();
@@ -993,9 +994,9 @@ for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => {
 function tapAt(e) {
   const [x, y] = cell(e);
   if (ask) {
-    // a press on a button answers, and one outside the box cancels
+    // a press on a button answers; one outside the box cancels a copy popup and does nothing to any other
     const i = popupButton(e), box = popupShape();
-    if (i >= 0 || x < box.x || x >= box.x + box.w || y + pad < box.y || y + pad >= box.y + box.h) {
+    if (i >= 0 || (ask.dismiss && (x < box.x || x >= box.x + box.w || y + pad < box.y || y + pad >= box.y + box.h))) {
       if (i < 0) { picked = null; extra = []; syncURL(); }
       closePopup(i);
     }
@@ -1174,10 +1175,10 @@ function box(b, title, o = {}) {
 
 // built by the oSzoukaua page editor. SPEC is the page; everything below it is the small interpreter that lays it out,
 // draws it with the engine's widgets and runs its events. edit SPEC by hand if you like, or re-import this file in the editor
-const SPEC = {"title":"oSzoukaua's: Home page","sub":"{ pick a division }","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","ver":"V50","hash":"","kids":[{"t":"model","p":{"rainbow":true,"drag":true,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"},"shape":{"kind":"ring","spokes":28,"echo":true,"points":"1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1","edges":"0-1, 0-2, 0-3, 1-2, 1-3, 2-3"},"abs":{"x":{"scr":"cx"},"y":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"scr":"cy"},{"lit":"22"}]},"from":"window","anchor":"centre"}},{"t":"repeat","id":4,"n":{"lit":"8"},"kids":[{"t":"line","x1":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":["-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14",{"idx":4}]},"+"]}]},"y1":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":["37\\n37\\n37\\n45\\n45\\n53\\n53\\n53",{"idx":4}]},{"lit":"3.5"},"+"]}]},"x2":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":["-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14",{"idx":4}]},"+"]}]},"y2":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":["37\\n37\\n37\\n45\\n45\\n53\\n53\\n53",{"idx":4}]},{"lit":"3.5"},"+"]}]},"from":"window","next":true,"step":2,"snap":"card centres","layer":"back"},{"t":"card","name":{"li":["BunPit\\nAnimation\\nSound\\nSlugYard\\nYummers\\nStore\\nSheathLine\\nx",{"idx":4}]},"link":{"li":["bunpit/index.html\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com",{"idx":4}]},"top":"oSzu's:","art":[{"li":[" ____\\n ____\\n  ___\\n ______\\n_/\\/\\_\\n  __\\n _n__\\n  /\\",{"idx":4}]},{"li":["|____|\\n| |> |\\n |  |\\n| + oo |\\n\\    /\\n |__|\\n| () |\\n /  \\",{"idx":4}]},{"li":["  ||\\n ----\\n()  ()\\n \\/  \\/\\n |__|\\n[____]\\n'----'\\n/____\\",{"idx":4}]}],"abs":{"x":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":["-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14",{"idx":4}]},"+"]}]},"y":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":["37\\n37\\n37\\n45\\n45\\n53\\n53\\n53",{"idx":4}]},{"lit":"3.5"},"+"]}]},"from":"window","anchor":"centre"}}]}],"load":[],"layout":"stack","brand":"oSzoukaua's:","tpl":null,"head":"brand","margin":8,"fit":"window","maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77,"model":{"kind":"ring","spokes":28,"echo":true,"rainbow":true,"drag":true,"wire":null},"layers":["back","normal"],"vars":{},"timers":[]};
-SELKEY = 'page_selection';
+let SPEC = {"title":"oSzoukaua's: Home page","sub":"{ pick a division }","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","ver":"V51","hash":"","kids":[{"t":"model","p":{"wid":"3DModel_0","rainbow":true,"drag":true,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"},"shape":{"kind":"ring","spokes":28,"echo":true,"points":"1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1","edges":"0-1, 0-2, 0-3, 1-2, 1-3, 2-3"},"id":2,"wn":"3DModel_0","abs":{"x":{"scr":"cx"},"y":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"scr":"cy"},{"lit":"22"}]},"from":"window","anchor":"centre"}},{"t":"repeat","id":4,"n":{"lit":"8"},"kids":[{"t":"line","x1":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":["-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14",{"idx":4}]},"+"]}]},"y1":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":["37\\n37\\n37\\n45\\n45\\n53\\n53\\n53",{"idx":4}]},{"lit":"3.5"},"+"]}]},"x2":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":["-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14",{"idx":4}]},"+"]}]},"y2":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":["37\\n37\\n37\\n45\\n45\\n53\\n53\\n53",{"idx":4}]},{"lit":"3.5"},"+"]}]},"from":"window","next":true,"step":2,"snap":"card centres","layer":"back","id":5},{"t":"card","name":{"li":["BunPit\\nAnimation\\nSound\\nSlugYard\\nYummers\\nStore\\nSheathLine\\nx",{"idx":4}]},"link":{"li":["bunpit/index.html\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com",{"idx":4}]},"top":"oSzu's:","art":[{"li":[" ____\\n ____\\n  ___\\n ______\\n_/\\/\\_\\n  __\\n _n__\\n  /\\",{"idx":4}]},{"li":["|____|\\n| |> |\\n |  |\\n| + oo |\\n\\    /\\n |__|\\n| () |\\n /  \\",{"idx":4}]},{"li":["  ||\\n ----\\n()  ()\\n \\/  \\/\\n |__|\\n[____]\\n'----'\\n/____\\",{"idx":4}]}],"id":6,"wn":"Card_0","abs":{"x":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":["-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14",{"idx":4}]},"+"]}]},"y":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":["37\\n37\\n37\\n45\\n45\\n53\\n53\\n53",{"idx":4}]},{"lit":"3.5"},"+"]}]},"from":"window","anchor":"centre"}}]}],"load":[],"layout":"stack","brand":"oSzoukaua's:","tpl":null,"head":"brand","margin":8,"fit":"window","th":false,"back":false,"top":0,"maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77,"model":{"kind":"ring","spokes":28,"echo":true,"rainbow":true,"drag":true,"wire":null},"layers":["back","normal"],"vars":{},"events":{},"onTheme":null,"keys":[],"timers":[]};
+SELKEY = SPEC.back ? 'theme_selection' : 'page_selection'; // a page that goes back keeps the page it came from's own selection
 if (SPEC.theme) THEME_URL = SPEC.theme; // shift+t (the engine's) opens the theme editor, wherever this page says it is
-const pageColours = () => {}, pageResize = () => {}, pageTap = () => {};
+const pageColours = () => { if (SPEC.th) thColours(); }, pageResize = () => {}, pageTap = () => {};
 const LOGO = { x: 0, y: 0 }; let LOGO_AT = false, LAYER = 'normal', ABS = null, ABSB = 0;
 
 // ===== the 3D Model node: a wireframe you can grab and fling, ported from the home page =====
@@ -1500,12 +1501,25 @@ function ev(x) {
   if ('rnd' in x) return (RC[x.id + JSON.stringify(LOOP)] ??= rndv(x)); if (0) { const a = asNum(ev(x.rnd[0])) || 0, b = asNum(ev(x.rnd[1])) || 0, lo = Math.min(a, b), hi = Math.max(a, b); return lo + Math.floor(Math.random() * (hi - lo + 1)); }
   if ('math' in x) return mathop(x.math[2], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0);
   if ('scr' in x) return SCR()[x.scr] ?? 0;
+  if ('cmpv' in x) return cmp(ev(x.cmpv[0]), x.cmpv[1], ev(x.cmpv[2])) ? 1 : 0;
+  if ('lg' in x) { const a = truthy(ev(x.lg[0])), b = truthy(ev(x.lg[1])), o = x.lg[2]; return (o === 'and' ? a && b : o === 'or' ? a || b : o === 'xor' ? a !== b : o === 'nand' ? !(a && b) : o === 'nor' ? !(a || b) : !a) ? 1 : 0; }
+  if ('clamp' in x) { const [v, lo, hi] = x.clamp.map(q => asNum(ev(q)) || 0); return Math.max(Math.min(lo, hi), Math.min(Math.max(lo, hi), v)); }
+  if ('remap' in x) { const [v, a1, a2, b1, b2] = x.remap.map(q => asNum(ev(q)) || 0); return a2 === a1 ? b1 : Math.round((b1 + (v - a1) / (a2 - a1) * (b2 - b1)) * 1e6) / 1e6; }
+  if ('fmt' in x) { const v = asNum(ev(x.fmt[0])) || 0, s = v.toFixed(x.fmt[1]); return x.fmt[2] ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s; }
+  if ('tt' in x) { const a = String(ev(x.tt[0])).toLowerCase(), b = String(ev(x.tt[1])).toLowerCase(), o = x.tt[2]; return (o === 'contains' ? a.includes(b) : o === 'starts with' ? a.startsWith(b) : o === 'ends with' ? a.endsWith(b) : a === b) ? 1 : 0; }
+  if ('th' in x) return thGet(x.th);
+  if ('thel' in x) return thElem(ev(x.thel[0]), x.thel[1]);
+  if ('bcol' in x) return colBreak(ev(x.bcol[0]), x.bcol[1], ev(x.bcol[2]), ev(x.bcol[3]));
+  if ('rgbc' in x) return colRGB(...x.rgbc.map(ev));
+  if ('hsvc' in x) return colHSV(...x.hsvc.map(ev));
+  if ('mixc' in x) return colMix(...x.mixc.map(ev));
   if ('pol' in x) {
     const [an, rx, ry, cx, cy] = x.pol.map(q => asNum(ev(q)) || 0), t = an * Math.PI / 180;
     return x.o === 'x' ? cx + rx * Math.cos(t) : cy + ry * Math.sin(t);
   }
   return '';
 }
+const truthy = v => { const n = asNum(v); return isNaN(n) ? String(v).length > 0 && String(v).toLowerCase() !== 'false' : n !== 0; };
 const str = x => String(ev(x)).replace(/\\n/g, '\n');
 const cmp = (a, op, b) => {
   const x = asVal(a), y = asVal(b), n = typeof x === 'number' && typeof y === 'number';
@@ -1513,13 +1527,165 @@ const cmp = (a, op, b) => {
   return op === '==' ? c === 0 : op === '!=' ? c !== 0 : op === '>' ? c > 0 : op === '<' ? c < 0 : op === '>=' ? c >= 0 : c <= 0;
 };
 
+// ---------- colours: the nodes that take a colour apart and put it together (hex text, like 'c6ff00' or 'c6ff0080'; rgb 0-255, hue 0-359, saturation, value and alpha 0-100) ----------
+const colNorm = v => { let h = String(v ?? '').trim().replace(/^#/, '').toLowerCase(); if (!/^([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.test(h)) return ''; if (h.length < 5) h = [...h].map(d => d + d).join(''); return h; };
+const alphaHexOf = a => a < 100 ? Math.round(Math.max(0, a) / 100 * 255).toString(16).padStart(2, '0') : '';
+const cl255 = v => Math.max(0, Math.min(255, Math.round(asNum(v) || 0)));
+function colBreak(src, pin, kh, ks) {
+  const h6 = colNorm(src), ok = !!h6 && h6.length >= 6, [r, g, b] = ok ? hexRGB(h6) : [0, 0, 0], [h, s, v] = rgb2hsv(r, g, b);
+  const a = ok && h6.length === 8 ? parseInt(h6.slice(6), 16) / 255 : 1;
+  const keepH = asNum(kh), keepS = asNum(ks);
+  const H = s > 0 && v > 0 || isNaN(keepH) ? h : keepH, S = v > 0 || isNaN(keepS) ? s : keepS / 100;
+  switch (pin) {
+    case 'r': return r; case 'g': return g; case 'b': return b; case 'h': return Math.round(H) % 360; case 's': return Math.round(S * 100); case 'v': return Math.round(v * 100);
+    case 'a': return Math.round(a * 100); case 'valid': return ok ? 1 : 0;
+  }
+  return '';
+}
+const colRGB = (r, g, b, a) => hex(cl255(r), cl255(g), cl255(b)) + alphaHexOf(asNum(a) ?? 100);
+const colHSV = (h, s, v, a) => hsvHex(((asNum(h) || 0) % 360 + 360) % 360, Math.max(0, Math.min(1, (asNum(s) || 0) / 100)), Math.max(0, Math.min(1, (asNum(v) || 0) / 100))) + alphaHexOf(asNum(a) ?? 100);
+const colMix = (a, b, t) => { const x = colNorm(a).slice(0, 6) || '000000', y = colNorm(b).slice(0, 6) || '000000'; return mixHex(x, y, Math.max(0, Math.min(1, (asNum(t) || 0) / 100))); };
+const six = c => (colNorm(c) || '000000').slice(0, 6);
+
+// ---------- the theme: the engine's own colours, background fill, variety and display options ----------
+const origHash = location.hash;
+const TH = { self: false, busy: false, hist: [], preset: -1 };
+const TH_NONE = { text: 'none: plain greys', dots: 'none: faint default' }; // elements that may be left unset
+const thDefault = k => k === 'text' ? 'd6d6d6' : k === 'dots' ? '262626' : '000000';
+const thKey = i => KEYS[(((Math.floor(asNum(i)) || 0) % KEYS.length) + KEYS.length) % KEYS.length];
+const thHist = () => { TH.hist.push({ c: { ...COL }, f: FILL, t: VT, l: VL }); if (TH.hist.length > 30) TH.hist.shift(); };
+const thSame = n => KEYS.every((k, i) => (COL[k] || '').toLowerCase() === SCHEMES[n][i].toLowerCase());
+function thFind() { TH.preset = -1; for (let n = 0; n < SCHEMES.length; n++) if (thSame(n) && FILL === EXTRA[n][0] && VT === EXTRA[n][1] && VL === EXTRA[n][2]) { TH.preset = n; break; } }
+function thColours() { // presets, undo, random and the address all land here: On Theme Change runs (a colour set by Set Colour does not run it)
+  if (TH.preset >= 0 && !thSame(TH.preset)) TH.preset = -1;
+  if (!TH.self && !TH.busy && SPEC.onTheme) { TH.busy = true; try { run(SPEC.onTheme, true); } finally { TH.busy = false; } dirty = true; }
+}
+const thRnd = (a = 0, b = 1) => a + Math.random() * (b - a), thOne = a => a[Math.floor(Math.random() * a.length)];
+function thRandomAll() { thHist(); const c = {}; KEYS.forEach(k => c[k] = hex(thRnd(0, 255), thRnd(0, 255), thRnd(0, 255))); setColours(c); SFX.scheme(); }
+// a palette from one random hue and a harmony: dark (mostly) or light background, a tinted text, accents spaced around the hue wheel, contrast checked against the background
+function thRandomNice() {
+  thHist();
+  const dark = Math.random() < 0.8, h0 = thRnd(0, 360);
+  const [a, b, c2] = thOne([[0, 30, -30], [0, 180, 150], [0, 120, 240], [0, 150, 210], [0, 0, 0], [0, 60, 180], [0, 25, 200]]);
+  const hh = o => (h0 + o + 360) % 360, c = {};
+  c.bg = dark ? hsvHex(hh(thRnd(-15, 15)), thRnd(0.25, 0.75), thRnd(0.02, 0.13)) : hsvHex(hh(thRnd(-15, 15)), thRnd(0.03, 0.14), thRnd(0.93, 0.99));
+  const bright = dark ? [0.82, 1] : [0.38, 0.62], mid = dark ? [0.55, 0.85] : [0.45, 0.75];
+  c.main = legible(hsvHex(hh(a), thRnd(0.6, 1), thRnd(...bright)), c.bg, 6);
+  c.hover = legible(hsvHex(hh(b), thRnd(0.5, 0.95), thRnd(...bright)), c.bg, 4.5);
+  c.cursor = legible(hsvHex(hh(c2), thRnd(0.55, 1), thRnd(...bright)), c.bg, 4.5);
+  c.mix = legible(hsvHex(hh(a + thRnd(-20, 20)), thRnd(0.6, 1), thRnd(...mid)), c.bg, 3);
+  c.text = Math.random() < 0.8 ? legible(hsvHex(hh(a), thRnd(0.04, 0.3), dark ? thRnd(0.86, 1) : thRnd(0.1, 0.3)), c.bg, 9) : '';
+  c.border = mixHex(c.text || (dark ? 'd6d6d6' : '202020'), c.bg, 0.42); c.dots = '';
+  c.highlight = legible(hsvHex(hh(b), thRnd(0.55, 1), thRnd(...bright)), c.bg, 3.5);
+  c.border_highlight = legible(hsvHex(hh(c2), thRnd(0.2, 0.5), dark ? thRnd(0.88, 1) : thRnd(0.3, 0.5)), c.bg, 3.5);
+  c.button_highlight = legible(hsvHex(hh(c2 + thRnd(-25, 25)), thRnd(0.6, 1), thRnd(...bright)), c.bg, 3.5);
+  c.dots_highlight = hsvHex(hh(b), thRnd(0.5, 0.9), dark ? thRnd(0.12, 0.3) : thRnd(0.55, 0.8));
+  c.logo_highlight = c.main;
+  setColours(c); SFX.scheme();
+}
+function thUndo() { const h = TH.hist.pop(); if (h) { FILL = h.f; VT = h.t; VL = h.l; applyVary(); setColours(h.c); SFX.scheme(); } }
+function themeLeave(keep) { // keep the theme and go back, or cancel
+  let r = ''; try { r = sessionStorage.getItem('themeReturn') || ''; } catch {}
+  r = r || document.referrer || 'index.html';
+  syncURL(); flushURL();
+  const base = r.split('#')[0];
+  location.href = keep ? base + location.hash : r.includes('#') ? r : base + origHash;
+}
+const thClamp = (v, a, z) => Math.max(a, Math.min(z, v));
+function thAct(op, idx, v) {
+  const on = truthy(v);
+  if (op === 'true random') thRandomAll();
+  else if (op === 'pretty random') thRandomNice();
+  else if (op === 'undo') thUndo();
+  else if (op === 'keep and go back') themeLeave(true);
+  else if (op === 'cancel and go back') themeLeave(false);
+  else if (op === 'set colour') { const h = colNorm(v); if (h) { TH.self = true; try { setColours({ ...COL, [thKey(idx)]: h }); } finally { TH.self = false; } } }
+  else if (op === 'clear colour') { thHist(); setColours({ ...COL, [thKey(idx)]: '' }); }
+  else if (op === 'set fill') { const c = [...String(v)][0]; if (c) setFill(c); }
+  else if (op === 'set grain') setVary(thClamp(Math.round(asNum(v) || 0), 0, 100), VL);
+  else if (op === 'set shades') setVary(VT, thClamp(Math.round(asNum(v) || 0), 0, 100));
+  else if (op === 'set popup blur') setBlur(on);
+  else if (op === 'set borders') setBord(on);
+  else if (op === 'set size numbers') setSel('num', on);
+  else if (op === 'set size lines') setSel('lines', on);
+  else if (op === 'set copy prompt') setSel('ask', on);
+}
+function thGet(w) {
+  switch (w) {
+    case 'element names': return KEYS.join('\n');
+    case 'element swatches': return KEYS.map(k => COL[k] || '').join('\n');
+    case 'element details': return KEYS.map(k => COL[k] ? '#' + COL[k] : 'none').join('\n');
+    case 'element count': return KEYS.length;
+    case 'preset': return TH.preset; case 'fill': return FILL; case 'grain': return VT; case 'shades': return VL;
+    case 'popup blur': return BLUR ? 1 : 0; case 'borders': return BORD ? 1 : 0;
+    case 'size numbers': return SELO.num ? 1 : 0; case 'size lines': return SELO.lines ? 1 : 0; case 'copy prompt': return SELO.ask ? 1 : 0;
+    case 'can undo': return TH.hist.length ? 1 : 0;
+  }
+  return '';
+}
+function thElem(i, pin) { // one element of the theme, by number
+  const k = thKey(i);
+  switch (pin) {
+    case 'name': return k; case 'colour': return COL[k] || thDefault(k); case 'is set': return COL[k] ? 1 : 0;
+    case 'optional': return TH_NONE[k] ? 1 : 0; case 'none label': return TH_NONE[k] || '';
+  }
+  return '';
+}
+const thReadouts = () => [`preset ${TH.preset < 0 ? 'none' : TH.preset}`, `fill ${FILL}`, `grain ${VT} shades ${VL}`, `blur ${BLUR ? 'on' : 'off'}`, `borders ${BORD ? 'on' : 'off'}`];
+// the previews: the home page in miniature, and the selection colours, ramps and a popup. the samples react to hover like the real thing, but a click does nothing
+const thNoop = () => {};
+const thPh = (x, y, w, h) => region(x, y, w, h, { tap: thNoop }).hot;
+function thSampleA(x, y) {
+  const e = edges(), A = (dx, dy, t, c) => put(x + dx, y + dy, t, c), card = (dx, demo, t) => {
+    const on = demo || thPh(x + dx, y + 3, 12, 3), c = on ? 'hv br' : 'g br';
+    A(dx, 3, e.tl + e.h.repeat(10) + e.tr, c); A(dx, 4, e.v, c); A(dx + 1, 4, t, on ? 'hv' : 'w'); A(dx + 11, 4, e.v, c); A(dx, 5, e.bl + e.h.repeat(10) + e.br, c);
+  };
+  A(12, 0, "oSzoukaua's:", 'w'); A(8, 1, '{ pick a division }', 'r');
+  card(1, false, '  normal  '); card(15, true, '  hover   ');
+  A(1, 7, '[ sound: true ]', thPh(x + 1, y + 7, 15, 1) ? 'hv bt' : 'd bt'); A(18, 7, '[ hovered ]', 'hv bt'); thPh(x + 18, y + 7, 11, 1);
+  A(0, 8, FILL.repeat(36), 'o');
+  A(1, 9, 'speed 0.0 rad/s   page 61.9 kb', 'bg');
+  A(1, 10, 'grey', 'd'); A(6, 10, 'dimmer', 'k'); A(13, 10, 'dimmest', 'bg'); A(21, 10, 'text', 'w');
+  A(1, 11, '/^\\', 'w'); A(5, 11, '[#]', 'l'); A(9, 11, '|.|', 'd'); A(13, 11, '\\v/', 'w'); A(18, 11, '[#]', 'sbh'); A(23, 11, '*', 'm'); A(25, 11, 'O', 'm'); A(27, 11, 'X', 'm');
+  A(1, 12, 'shades', 'd'); for (let i = 0; i < 6; i++) A(8 + i * 3, 12, '///', 'y' + i);
+}
+function thSampleB(x, y) {
+  const B = (dx, dy, t, c) => put(x + dx, y + dy, t, c), bgc = (COL.bg || '000000').slice(0, 6);
+  B(1, 0, ' highlight ', 'sel'); B(13, 0, ' selected text ', 'sel');
+  B(1, 1, ' border ', 'br sel'); B(10, 1, ' button ', 'bt sel'); B(19, 1, ' logo ', 'ic sel'); B(26, 1, FILL.repeat(5), 'o sel');
+  [['main', 'l'], ['hover', 'r'], ['select', 'sel'], ['text', 'w']].forEach(([name, cls], n) => {
+    const key = { main: 'main', hover: 'hover', select: 'highlight', text: 'text' }[name], c = (COL[key] || 'd6d6d6').slice(0, 6);
+    B(0, 3 + n, name.padEnd(7), cls === 'sel' ? 'sel' : cls);
+    for (let i = 0; i < 28; i++) B(8 + i, 3 + n, '█', px(mixHex(c, bgc, i / 27)));
+  });
+  const e = edges();
+  B(1, 8, e.tl + e.h.repeat(22) + e.tr, 'r br'); B(1, 9, e.v, 'r br'); B(24, 9, e.v, 'r br');
+  B(3, 9, 'ok?', 'w'); B(7, 9, '[ yes ]', 'hv bt'); thPh(x + 7, y + 9, 7, 1); B(15, 9, '[ no ]', thPh(x + 15, y + 9, 6, 1) ? 'hv bt' : 'd bt'); B(1, 10, e.bl + e.h.repeat(22) + e.br, 'r br');
+  B(1, 11, 'popups, ramps and selections', 'g');
+}
+// On Key nodes: a key (Escape, Tab, a letter or digit) runs its chain. nothing runs while a field is being typed in or a popup is open
+if ((SPEC.keys || []).length && !SPEC.design) addEventListener('keydown', e => {
+  if (edit || e.ctrlKey || e.metaKey || e.altKey || ask) return;
+  const k = SPEC.keys.find(q => q.key.toLowerCase() === e.key.toLowerCase() && (q.shift === 'any' || (q.shift === 'yes') === e.shiftKey));
+  if (!k || (e.key.length === 1 && typing(e))) return;
+  if (e.key === 'Tab') e.preventDefault();
+  run(k.run); relayout();
+}, true);
+if (SPEC.back && !SPEC.design) NAV = ['', () => themeLeave(true)];
+
 // ---------- events: a list of steps, run in order ----------
+let CALLD = 0; // how deep Call Event nodes are nested (an event that calls itself stops at 40)
 function run(steps, keep) {
   if (!keep) for (const k in RC) delete RC[k]; // a click rolls the dice again
   for (let i = 0; i < (steps || []).length; i++) {
     const s = steps[i];
     if (s.do === 'delay') { setTimeout(() => { run(steps.slice(i + 1), true); relayout(); }, s.ms); return; }
-    if (s.do === 'preset') { const [f, t, l] = EXTRA[s.n]; FILL = f; VT = t; VL = l; applyVary(); setColours(schemeObj(s.n), true); lines = []; dirty = true; }
+    if (s.do === 'preset') {
+      const pn = Math.max(0, Math.min(9, Math.floor(asNum(ev(s.n)) || 0)));
+      if (SPEC.th) { thHist(); setScheme(pn); TH.preset = pn; }
+      else { const [f, t, l] = EXTRA[pn]; FILL = f; VT = t; VL = l; applyVary(); setColours(schemeObj(pn), true); lines = []; dirty = true; }
+    } else if (s.do === 'theme') thAct(s.op, ev(s.index), ev(s.value))
+    else if (s.do === 'call') { if ((CALLD += 1) < 40) run(SPEC.events[s.name] || [], true); CALLD -= 1; }
     else if (s.do === 'set') {
       const v = ev(s.value), ty = (SPEC.vars && SPEC.vars[s.name] || {}).t || 'text';
       if (s.op === 'add') V[s.name] = ty === 'vector2' ? vfmt(vparse(V[s.name])[0] + vparse(v)[0], vparse(V[s.name])[1] + vparse(v)[1]) : coerceT(ty === 'text' ? 'float' : ty, (asNum(V[s.name]) || 0) + (asNum(v) || 0));
@@ -1535,6 +1701,8 @@ function run(steps, keep) {
     } else if (s.do === 'if') {
       run(cmp(ev(s.l), s.op, ev(s.r)) ? s.yes : s.no, true);
     } else if (s.do === 'sound') toggleSound();
+    else if (s.do === 'pos') { if (s.reset) delete OVR[s.w]; else OVR[s.w] = { x: asNum(ev(s.x)) || 0, y: asNum(ev(s.y)) || 0 }; }
+    else if (s.do === 'alert') { openPopup(String(ev(s.q)).slice(0, 60), [['ok', () => { run(steps.slice(i + 1), true); relayout(); }]]); return; }
     else if (s.do === 'copy') copyString(String(ev(s.text)).replace(/\\n/g, '\n'));
   }
 }
@@ -1555,14 +1723,18 @@ const wrapText = (s, W) => {
   return out;
 };
 let CW_ = 60, X0 = 0; // content width and left edge, in cells
-const GAP = () => Math.max(0, SPEC.gap | 0);
+let GAPO = null; // a Box or Column may set its own gap between its children
+const GAP = () => GAPO ?? Math.max(0, SPEC.gap | 0);
+const withGap = (g, f) => { const o = GAPO; GAPO = g >= 0 ? g : null; try { return f(); } finally { GAPO = o; } };
+const tstr = t => String(ev(t));
 const headText = n => str(n.text);
 const listItems = n => String(n.items).split('\\n').filter(Boolean);
 const shown = n => cmp(ev(n.l), n.op, ev(n.r));
 const alignX = (al, x, W, w) => { const a = al === 'page' ? SPEC.align : al; return a === 'center' ? x + Math.floor((W - w) / 2) : a === 'right' ? x + W - w : x; };
 const LOOP = {}, LOOPN = {}; // Repeat nodes: where each loop is now, and how long it is
 const ANCH = { 'top-left': [0, 0], top: [0.5, 0], 'top-right': [1, 0], left: [0, 0.5], centre: [0.5, 0.5], right: [1, 0.5], 'bottom-left': [0, 1], bottom: [0.5, 1], 'bottom-right': [1, 1] };
-const origin = f => f === 'window' ? [0, 0] : f === 'centre' ? [SCR().cx, SCR().cy] : [X0, top0];
+const WANCH = { window: 'top-left', 'window-top': 'top', 'window-top-right': 'top-right', 'window-left': 'left', 'window-middle': 'centre', 'window-right': 'right', 'window-bottom-left': 'bottom-left', 'window-bottom': 'bottom', 'window-bottom-right': 'bottom-right' };
+const origin = f => { if (WANCH[f]) { const [a, b] = ANCH[WANCH[f]], s = SCR(); return [Math.round(a * s.cols), Math.round(b * s.rows)]; } return f === 'centre' ? [SCR().cx, SCR().cy] : [X0, top0]; };
 // run fn with every loop moved on one step (wrapping), to read "the next copy" of a Repeat
 function withNext(fn) { const s = { ...LOOP }; for (const k in LOOP) LOOP[k] = (LOOP[k] + 1) % (LOOPN[k] || 1); try { return fn(); } finally { Object.assign(LOOP, s); } }
 const bindLoop = f => { const s = { ...LOOP }; return (...a) => { const o = { ...LOOP }; Object.assign(LOOP, s); try { return f(...a); } finally { for (const k in LOOP) delete LOOP[k]; Object.assign(LOOP, o); } }; };
@@ -1582,10 +1754,16 @@ let editNode = null; // the Text Input being typed into
 function nat(n, W) {
   if (n.t === 'text') return Math.min(W, Math.max(0, ...str(n.text).split('\n').map(l => l.length)));
   if (n.t === 'button') return str(n.label).length + 4;
-  if (n.t === 'slider') return n.label.length + 1 + 20 + 5;
-  if (n.t === 'box') return n.w > 0 ? Math.min(W, n.w) : Math.min(W, Math.max(n.title.length + 6, ...(n.kids.length ? n.kids.map(k => nat(k, W - 4) + 4) : [8])));
+  if (n.t === 'slider') return sliderW(n);
+  if (n.t === 'box') return n.w > 0 ? Math.min(W, n.w) : Math.min(W, Math.max(tstr(n.title).length + 6, ...(n.kids.length ? n.kids.map(k => nat(k, W - 4) + 4) : [8])));
+  if (n.t === 'column') return Math.min(W, Math.max(0, ...n.kids.map(k => nat(k, W))));
+  if (n.t === 'pad') return n.w;
+  if (n.t === 'listpick') return n.w;
+  if (n.t === 'choices') return Math.min(W, choiceW(n));
+  if (n.t === 'thsample') return 36;
   if (n.t === 'heading') return Math.min(W, headText(n).length + (n.style === 'brackets' ? 12 : 0));
   if (n.t === 'linktext') return Math.min(W, str(n.text).length + (n.br ? 4 : 0));
+  if (n.t === 'selector') return Math.min(W, n.label.length + 1 + Math.max(...listItems(n).map(l => l.length)) + 6);
   if (n.t === 'check') return Math.min(W, n.label.length + 4);
   if (n.t === 'input') return Math.min(W, n.label.length + 1 + n.w + 2);
   if (n.t === 'progress') return Math.min(W, (n.label ? n.label.length + 1 : 0) + n.w + 7);
@@ -1600,7 +1778,78 @@ function nat(n, W) {
   return W; // rules and spacers fill the line
 }
 // returns [width, height]; draws too when `go` is set
+// ---------- the generic widgets: a slider (with a coloured or rainbow track), a 2D pad, a list to pick from, a group of choice buttons ----------
+const setVar = (name, v) => { V[name] = coerceT((SPEC.vars && SPEC.vars[name] || {}).t || 'text', v); };
+const lines_ = v => String(v ?? '').split(/\\n|\n/);
+const clampi = (v, a, z) => Math.max(a, Math.min(z, v));
+const sliderLW = n => n.lw >= 0 ? n.lw : n.label ? n.label.length + 1 : 0;
+const sliderW = n => n.marker === 'caret' ? n.len : sliderLW(n) + (n.br ? 1 : 0) + n.len + (n.br ? 2 : 1) + (n.steppers ? 10 : n.val ? 3 : 0);
+function trackOf(n) { // the colour of the bar at 0 to 1
+  if (n.track === 'rainbow') return t => hsvHex(t * 359, 1, 1);
+  if (n.track === 'gradient') { const a = six(n.from ? ev(n.from) : '000000'), b = six(n.to ? ev(n.to) : 'ffffff'); return t => mixHex(a, b, t); }
+  return t => mixHex(U.bg, U.acc, t);
+}
+function drawSlider(n, x, y, mine) {
+  const st = n.step > 0 ? n.step : 1, val = asNum(V[n.name]) || 0, span = n.max - n.min || 1, lo = Math.min(n.min, n.max), hi = Math.max(n.min, n.max), frac = (val - n.min) / span;
+  const to = v => { v = clampi(Math.round(v / st) * st, lo, hi); setVar(n.name, Math.round(v * 1e6) / 1e6); run(n.run, true); };
+  if (mine) {
+    const col = trackOf(n);
+    if (n.marker === 'caret') { // a bar of colour with a ^ under the chosen cell (a hue strip)
+      const at = clampi(Math.round(frac * (n.len - 1)), 0, n.len - 1);
+      region(x, y, n.len, 2, { hold: true, drag: c => to(n.min + c / (n.len - 1) * span) });
+      for (let i = 0; i < n.len; i++) put(x + i, y, '█', px(col(i / (n.len - 1))));
+      ui(x + at, y + 1, '^', 'n');
+    } else slider({ x, y, label: n.label, labelW: sliderLW(n), brackets: n.br, n: n.len, frac, display: n.val ? (st < 1 ? val.toFixed(2) : Math.round(val)) : undefined, track: col, set: f => to(n.min + f * span), step: n.steppers ? d => to(val + d * st) : undefined });
+  }
+  return [sliderW(n), n.marker === 'caret' ? 2 : 1];
+}
+function drawPad(n, x, y, mine) {
+  const w = n.w, h = n.h;
+  if (mine) {
+    const C = ['tl', 'tr', 'bl', 'br'].map(k => hexRGB(six(n[k] ? ev(n[k]) : '000000'))), lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+    const colour = (i, j) => { const u = i / Math.max(1, w - 1), v = j / Math.max(1, h - 1); return hex(...lerp(lerp(C[0], C[1], u), lerp(C[2], C[3], u), v)); };
+    const fx = ((asNum(V[n.xn]) || 0) - n.x0) / (n.x1 - n.x0 || 1), fy = ((asNum(V[n.yn]) || 0) - n.y0) / (n.y1 - n.y0 || 1), st = n.step > 0 ? n.step : 1;
+    const q = (f, a, b) => Math.round(Math.round((a + (b - a) * f) / st) * st * 1e6) / 1e6;
+    xyPad({ x, y, w, h, colour, at: [clampi(Math.round(fx * (w - 1)), 0, w - 1), clampi(Math.round(fy * (h - 1)), 0, h - 1)], mark: n.mark ? six(ev(n.mark)) : 'ffffff',
+      set: (i, j) => { setVar(n.xn, q(i / Math.max(1, w - 1), n.x0, n.x1)); setVar(n.yn, q(j / Math.max(1, h - 1), n.y0, n.y1)); run(n.run, true); } });
+  }
+  return [w, h];
+}
+function drawListPick(n, x, y, mine) {
+  const names = lines_(n.items ? ev(n.items) : ''), sw = n.swatches ? lines_(ev(n.swatches)) : null, dt = n.details ? lines_(ev(n.details)) : null, sel = Math.floor(asNum(V[n.name]) || 0);
+  if (mine) names.forEach((nm, i) => {
+    const yy = y + i, on = i === sel, z = region(x, yy, n.w, 1, { tap: bindLoop(() => { setVar(n.name, i); run(n.run, true); relayout(); }) });
+    let cx = x + 2; ui(x, yy, on ? n.mark : ' ', 'n');
+    if (sw) { const c = sw[i]; if (c) put(cx, yy, '██', px(c)); else ui(cx, yy, '░░', 'd'); cx += 3; }
+    ui(cx, yy, nm.padEnd(n.namew), z.hot ? 'i' : on ? 'n' : 'd'); cx += n.namew + 1;
+    if (dt) ui(cx, yy, dt[i] ?? '', 'd');
+  });
+  return [n.w, names.length];
+}
+// choice buttons: items are lines of 'value|label' (or just a label). the button whose value matches `selected` (or the variable) is lit; a click puts its value in the variable and runs onPick
+const choiceItems = n => lines_(n.items).filter(l => l !== '').map(l => { const i = l.indexOf('|'); return i > 0 ? { v: l.slice(0, i), t: l.slice(i + 1) } : { v: l, t: l }; });
+const choiceLabel = (n, it) => n.style === 'tight' ? `[${it.t}]` : `[ ${it.t} ]`;
+const choiceW = n => (n.label ? n.lw : 0) + choiceItems(n).reduce((a, it, i) => a + choiceLabel(n, it).length + (i ? n.gap : 0), 0);
+function drawChoices(n, x, y, W, mine) {
+  const items = choiceItems(n), sel = String(n.selected ? ev(n.selected) : (V[n.name] ?? '')), lx = n.label ? n.lw : 0;
+  if (mine && n.label) ui(x, y, n.label, 'd');
+  let cx = x + lx, cy = y, maxw = lx;
+  items.forEach(it => {
+    const lab = choiceLabel(n, it); // (W + 1 below: a box leaves one blank cell inside its right edge)
+    if (cx > x + lx && cx - x + lab.length > W + 1) { cy += 1 + n.rowgap; cx = x + lx; }
+    if (mine) button(cx, cy, lab, { on: String(it.v) === sel, tap: bindLoop(() => { SFX.select(); setVar(n.name, it.v); run(n.run, true); relayout(); }) });
+    maxw = Math.max(maxw, cx - x + lab.length); cx += lab.length + n.gap;
+  });
+  return [maxw, cy - y + 1];
+}
+const inputFilter = (n, t) => {
+  t = t.replace(/[\r\n]/g, ''); if (n.allow === 'hex') t = t.replace(/[^0-9a-f#]/gi, '').toLowerCase(); else if (n.allow === 'digits') t = t.replace(/[^0-9.\-]/g, '');
+  return n.maxlen === 1 ? [...t].slice(-1).join('') : n.maxlen > 0 ? t.slice(0, n.maxlen) : t.slice(0, 200);
+};
+const OVR = {}; // Set Position nodes: where a named widget has been sent, over the spot the Designer gave it
 function lay(n, x, y, W, go) {
+  const ov = n.wn && OVR[n.wn];
+  if (ov && ABS !== n) { const k = ov.x + ',' + ov.y; if (!n._ov || n._ovk !== k) { n._ovk = k; n._ov = { ...n, abs: { from: n.abs ? n.abs.from : 'page', anchor: n.abs ? n.abs.anchor : 'top-left', x: { lit: String(ov.x) }, y: { lit: String(ov.y) } } }; } return placeAbs(n._ov, go); }
   if (n.abs && ABS !== n) return placeAbs(n, go);
   const mine = go && (n.layer || 'normal') === LAYER;
   if (n.t === 'space') return [W, Math.max(0, n.rows | 0)];
@@ -1612,23 +1861,23 @@ function lay(n, x, y, W, go) {
   }
   if (n.t === 'button') {
     const label = `[ ${str(n.label)} ]`, bx = SPEC.align === 'center' && W < 1e4 ? x + Math.floor((W - label.length) / 2) : x;
-    if (mine) button(bx, y, label, { tap: bindLoop(() => { SFX.select(); run(n.run); relayout(); }) });
+    if (mine) button(bx, y, label, { on: n.lit ? truthy(ev(n.lit)) : false, tap: bindLoop(() => { SFX.select(); run(n.run); relayout(); }) });
     return [label.length, 1];
   }
-  if (n.t === 'slider') {
-    const val = asNum(V[n.name]) || 0, span = n.max - n.min || 1;
-    if (mine) slider({
-      x, y, label: n.label, labelW: n.label.length + 1, n: 20, frac: (val - n.min) / span, display: Math.round(val),
-      track: t => mixHex(U.bg, U.acc, t), set: f => { V[n.name] = Math.round(n.min + f * span); },
-      step: d => { V[n.name] = Math.max(n.min, Math.min(n.max, (asNum(V[n.name]) || 0) + d)); }
-    });
-    return [nat(n, W), 1];
-  }
+  if (n.t === 'slider') return drawSlider(n, x, y, mine);
   if (n.t === 'box') {
-    const w = nat(n, W), inner = stack(n.kids, x + 2, y + 1, w - 4, false), h = inner + 2;
-    if (mine) box({ x, y, w, h }, n.title);
-    if (go) stack(n.kids, x + 2, y + 1, w - 4, true);
+    const w = nat(n, W), inner = withGap(n.gap, () => stack(n.kids, x + 2, y + 1, w - 4, false)), h = inner + 2;
+    if (mine) box({ x, y, w, h }, tstr(n.title), { display: !!n.display });
+    if (go) withGap(n.gap, () => stack(n.kids, x + 2, y + 1, w - 4, true));
     return [w, h];
+  }
+  if (n.t === 'column') { const w = nat(n, W); return [w, withGap(n.gap, () => stack(n.kids, x, y, w, go))]; }
+  if (n.t === 'pad') return drawPad(n, x, y, mine);
+  if (n.t === 'listpick') return drawListPick(n, x, y, mine);
+  if (n.t === 'choices') return drawChoices(n, x, y, W, mine);
+  if (n.t === 'thsample') {
+    if (mine) n.which === 'page' ? thSampleA(x, y + 1) : thSampleB(x, y + 1);
+    return [36, n.which === 'page' ? 14 : 13];
   }
   if (n.t === 'heading') {
     const t = headText(n), st = n.style;
@@ -1640,6 +1889,11 @@ function lay(n, x, y, W, go) {
   if (n.t === 'linktext') {
     const t = (n.br ? '[ ' : '') + str(n.text) + (n.br ? ' ]' : '');
     if (mine) { const on = region(x, y, t.length, 1, { tap: bindLoop(() => { SFX.select(); run(n.run); relayout(); }) }).hot; put(x, y, t, (on ? 'hv' : 'd') + ' bt'); }
+    return [t.length, 1];
+  }
+  if (n.t === 'selector') {
+    const L = listItems(n), i = Math.max(0, L.indexOf(String(V[n.name]))), cur = L[i] ?? '', t = (n.label ? n.label + ' ' : '') + '[ ' + cur + ' ▸]', lw = n.label ? n.label.length + 1 : 0;
+    if (mine) { const on = region(x + lw, y, t.length - lw, 1, { tap: bindLoop(() => { SFX.select(); if (L.length) V[n.name] = L[(i + 1) % L.length]; run(n.run, true); relayout(); }) }).hot; put(x, y, t, ''); put(x + lw, y, t.slice(lw), on ? 'hv' : 'd bt'); }
     return [t.length, 1];
   }
   if (n.t === 'check') {
@@ -1654,7 +1908,7 @@ function lay(n, x, y, W, go) {
       if (n.label) put(x, y, n.label, 'd');
       const inner = live ? v.slice(-(room - 1)) + (Math.floor(performance.now() / 500) % 2 ? '|' : ' ') : v.slice(0, room);
       const on = region(x + lx, y, room + 2, 1, { keeps: true, tap: () => {
-        editNode = n; startEdit('field', { filter: t => t.replace(/[\r\n]/g, '').slice(0, 200), change: t => { V[n.name] = t; run(n.run, true); } });
+        editNode = n; startEdit('field', { filter: t => inputFilter(n, t), change: t => { V[n.name] = t; run(n.run, true); } });
         kb.value = buf = v; dirty = true;
       } }).hot;
       put(x + lx, y, '[' + inner.padEnd(room) + ']', live || on ? 'hv' : '');
@@ -1737,7 +1991,7 @@ function lay(n, x, y, W, go) {
     let cx = x, cy = y, rowH = 0, total = 0;
     for (const k of n.kids) {
       const kw = nat(k, W);
-      if (cx > x && cx - x + kw > W) { cy += rowH + 1; cx = x; rowH = 0; }
+      if (cx > x && cx - x + kw > W) { cy += rowH + (n.rowgap ?? 1); cx = x; rowH = 0; }
       const [, h] = lay(k, cx, cy, kw, go); rowH = Math.max(rowH, h); cx += kw + n.gap; total = Math.max(total, cx - n.gap - x);
     }
     return [total, cy - y + rowH];
@@ -1762,7 +2016,7 @@ function pageLayout(vw) {
   const seen = Math.floor(vw / (fs * CW)), tall = Math.floor(innerHeight / fs + 0.01);
   CW_ = Math.max(10, Math.min(SPEC.width | 0 || 60, seen - 4));
   X0 = Math.floor((seen - CW_) / 2);
-  top0 = X0 >= 26 ? 6 : 10; // the faint readouts sit in the corners: on a narrow window the content starts below them
+  top0 = SPEC.top > 0 ? SPEC.top : X0 >= 26 ? 6 : 10; // the faint readouts sit in the corners: on a narrow window the content starts below them
   pad = 0; ROWS = tall; ABSB = 0; LOGO_AT = false; SNAP = null; SNAP = scrNow(); SNAP.rows = ROWS;
   const m = SPEC.margin ?? 17, flow = stack(SPEC.kids, X0, top0, CW_, false);
   ROWS = Math.max(tall, fit && !WIDE ? SPEC.ngh : 0, (flow ? top0 + flow + m : 0), ABSB ? ABSB + m : 0);
@@ -1788,7 +2042,9 @@ for (const k in SPEC.vars || {}) V[k] = coerceT(SPEC.vars[k].t, SPEC.vars[k].d);
 run(SPEC.load);
 (SPEC.timers || []).forEach(t => setInterval(() => { if (!frozen) { run(t.run); relayout(); } }, t.secs * 1000));
 addEventListener('keydown', () => { if (!edit) editNode = null; }, true);
-layout(); readURL(); syncURL(); paint();
+layout(); readURL();
+if (SPEC.th) { thFind(); if (SPEC.onTheme) run(SPEC.onTheme, true); addEventListener('hashchange', () => { thFind(); if (SPEC.onTheme) run(SPEC.onTheme, true); dirty = true; }); }
+syncURL(); paint();
 let prev = performance.now(), drawn = prev;
 function frame(now) {
   requestAnimationFrame(frame);
