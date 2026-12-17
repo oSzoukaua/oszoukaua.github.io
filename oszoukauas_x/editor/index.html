@@ -254,7 +254,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V9';
+const VERSION = 'V11';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -263,6 +263,7 @@ const CODE = `${VERSION}-${session}-${code()}`;
 // live, real readouts in dark grey behind everything else
 const BYTES = (document.documentElement.outerHTML || '').length;
 let ready = '--', frozenAt = null;
+let CHROME_OFF = false;
 function backdrop() {
   // version-session-random, one character per row down the left edge
   const top = Math.floor((ROWS - CODE.length) / 2) - pad;
@@ -478,7 +479,7 @@ function paint() {
   }
   for (let y = 0; y < ROWS; y++) { G[y].fill(' '); K[y].fill(''); }
   zones = []; uiColours(); // the controls are registered again as the page draws them
-  backdrop(); footer();
+  if (!CHROME_OFF) { backdrop(); footer(); } // a page may draw its own corner readouts and footer from nodes
   mid(3, soundLabel(), soundLit ? 'hv bt' : 'd bt');
   if (NAV[0]) mid(4, NAV[0], navLit ? 'hv bt' : 'd bt');
   // on hover the words turn white, and the brackets and colon stay red
@@ -747,7 +748,7 @@ addEventListener('keydown', e => {
   const key = (e.key || '').toLowerCase();
   if (key === 't' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !ask) { e.preventDefault(); NAV[1](); return; }
   if (key === 's' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleSound(); return; }
-  if (e.code === 'Space') { e.preventDefault(); setFrozen(true); } // no page jump
+  if (e.code === 'Space') { e.preventDefault(); if (!(typeof SPEC !== 'undefined' && (SPEC.keys || []).some(q => q.key === ' '))) setFrozen(true); } // no page jump. a page that listens for Space keeps it
 });
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); setFrozen(false); } });
 addEventListener('blur', () => setFrozen(false));
@@ -1188,26 +1189,28 @@ const pageState = () => [], pageRead = () => {}, pageColours = () => {}, pageRes
 // pins: I(name, kind, label, prop) and O(name, kind, label). kinds: el (page element chain), ex (events), val (values).
 // a pin with a prop shows that prop as a field beside it until a wire takes its place
 const P = (k, l, t, d, o) => ({ k, l, t, d, o });
+const PVALS = ['viewport', 'pixel ratio', 'grid', 'chars', 'type size', 'page size', 'load time', 'clock', 'page code', 'page code column', 'version', 'page name', 'name and variables'], PKEY = { 'pixel ratio': 'ratio', 'type size': 'type', 'page size': 'size', 'load time': 'ready', 'clock': 'time', 'page code': 'code', 'page code column': 'codecol', 'page name': 'page', 'name and variables': 'more' };
 const I = (n, k, l, prop) => ({ n, k, l: l ?? n, prop });
 const O = (n, k, l) => ({ n, k, l: l ?? n });
 const VTYPES = ['text', 'integer', 'float', 'boolean', 'vector2'];
 const W_ = (p, when) => (p.when = when, p); // shows only while the node is set that way (see shape)
 const THVALS = ['element names', 'element swatches', 'element details', 'element count', 'preset', 'fill', 'grain', 'shades', 'popup blur', 'borders', 'size numbers', 'size lines', 'copy prompt', 'can undo'];
 const THACTS = ['true random', 'pretty random', 'undo', 'keep and go back', 'cancel and go back', 'set colour', 'clear colour', 'set fill', 'set grain', 'set shades', 'set popup blur', 'set borders', 'set size numbers', 'set size lines', 'set copy prompt'];
-const TONES = ['normal', 'dim', 'accent', 'alert', 'bright', 'highlight'];
+const LOOKS = ['plain', 'underline', '<<< >>>', '// upper', '[ link ]'];
+const TONES = ['normal', 'dim', 'accent', 'alert', 'bright', 'highlight', 'faint', 'quiet'];
 const T = {
-  page: { cat: 'page', title: 'Page', one: true, tip: 'the root of the page. one only. layout: stack = the nodes below, division = a full page that the nodes feed', ins: [], outs: [O('content', 'el')], props: [
-    P('layout', 'layout', 'pick', 'stack', ['stack', 'division']), P('title', 'title', 'text', 'My page'), P('brand', 'brand line', 'text', "oSzoukaua's:"), P('sub', 'subtitle', 'text', '{ built in the editor }'), P('width', 'width', 'num', 60), P('gap', 'gap', 'num', 1),
+  page: { cat: 'page', title: 'Page', one: true, tip: 'the root of the page. one only. the elements below it make the page', ins: [], outs: [O('content', 'el')], props: [
+    P('title', 'title', 'text', 'My page'), P('brand', 'brand line', 'text', "oSzoukaua's:"), P('sub', 'subtitle', 'text', '{ built in the editor }'), P('width', 'width', 'num', 60), P('gap', 'gap', 'num', 1),
     P('align', 'align', 'pick', 'center', ['left', 'center']), P('preset', 'preset 0-9', 'num', 0), P('fill', 'fill char', 'text', ''),
     P('theme', 'theme page', 'text', 'theme/index.html'), P('shiftT', 'shift+T', 'pick', 'theme editor', ['theme editor', 'go back']), P('top', 'top space', 'num', 0), P('bake', 'keep theme', 'bool', true), P('ver', 'version', 'text', 'V1'),
     P('head', 'header', 'pick', 'title', ['title', 'brand', 'none']), P('margin', 'bottom space', 'num', 17),
     P('fit', 'fit window', 'pick', 'scroll', ['scroll', 'window']),
     W_(P('maxfont', 'biggest font', 'num', 14), 'fit'), W_(P('gw', 'grid cols', 'num', 84), 'fit'), W_(P('gh', 'grid rows', 'num', 68), 'fit'),
     W_(P('wideAt', 'wide from (px)', 'num', 620), 'fit'), W_(P('ngw', 'narrow cols', 'num', 44), 'fit'), W_(P('ngh', 'narrow rows', 'num', 77), 'fit')] },
-  text: { cat: 'page', title: 'Text', tip: 'a line of text. \\n makes a new line', ins: [I('in', 'el'), I('text', 'val', 'text', 'text')], outs: [O('next', 'el')], props: [
-    P('text', 'text', 'text', 'Hello'), P('tone', 'tone', 'pick', 'normal', TONES), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right'])] },
+  text: { cat: 'page', title: 'Text', tip: 'a line of text. \\n makes a new line. look makes it a heading; wire onClick and it becomes a link', ins: [I('in', 'el'), I('text', 'val', 'text', 'text')], outs: [O('next', 'el'), O('onClick', 'ex')], props: [
+    P('text', 'text', 'text', 'Hello'), P('look', 'look', 'pick', 'plain', LOOKS), P('tone', 'tone', 'pick', 'normal', TONES), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right'])] },
   button: { cat: 'page', title: 'Button', tip: 'a button. onClick runs what is wired to it', ins: [I('in', 'el'), I('label', 'val', 'label', 'label')], outs: [O('next', 'el'), O('onClick', 'ex')], props: [P('label', 'label', 'text', 'Click me')] },
-  box: { cat: 'page', title: 'Box', tip: 'a bordered box with its own chain inside. display frame is the double line frame for things that only show what something looks like. gap inside: -1 is the page gap', ins: [I('in', 'el'), I('title', 'val', 'title', 'title')], outs: [O('next', 'el'), O('children', 'el')], props: [P('title', 'title', 'text', 'box'), P('width', 'width (0 auto)', 'num', 0), P('display', 'display frame', 'bool', false), P('gap', 'gap inside', 'num', -1)] },
+  box: { cat: 'page', title: 'Box', tip: 'a bordered box with its own chain inside. display frame is the double line frame for things that only show what something looks like. gap inside: -1 is the page gap', ins: [I('in', 'el'), I('title', 'val', 'title', 'title'), I('caption', 'val', 'caption', 'caption')], outs: [O('next', 'el'), O('children', 'el'), O('onClick', 'ex')], props: [P('title', 'title', 'text', 'box'), P('caption', 'caption', 'text', ''), P('titleAt', 'title sits', 'pick', 'left', ['left', 'centre']), P('display', 'display frame', 'bool', false), P('gap', 'gap inside', 'num', -1)] },
   column: { cat: 'page', title: 'Column', tip: 'stacks its chain top to bottom with no frame. put two Columns in a Row for a two column page that folds to one on a narrow window. gap: -1 is the page gap', ins: [I('in', 'el')], outs: [O('next', 'el'), O('children', 'el')], props: [P('gap', 'gap', 'num', -1)] },
   row: { cat: 'page', title: 'Row', tip: 'puts its chain side by side, and wraps to a new line when it runs out of room', ins: [I('in', 'el')], outs: [O('next', 'el'), O('children', 'el')], props: [P('gap', 'gap', 'num', 2), P('rowgap', 'row gap', 'num', 1)] },
   slider: { cat: 'page', title: 'Slider', tip: 'a slider that sets a variable (and runs onChange as it moves). step rounds the value. the track can be plain, a gradient from one colour to another (wire colours into from and to to make a colour slider) or a rainbow. caret below makes it a strip with a ^ under the chosen cell', ins: [I('in', 'el'), I('c0', 'val', 'from', 'c0'), I('c1', 'val', 'to', 'c1')], outs: [O('next', 'el'), O('onChange', 'ex')], props: [
@@ -1215,29 +1218,26 @@ const T = {
     P('len', 'bar length', 'num', 20), P('lw', 'label width', 'num', -1), P('br', 'brackets', 'bool', false), P('marker', 'marker', 'pick', 'in the bar', ['in the bar', 'caret below']),
     P('track', 'track', 'pick', 'plain', ['plain', 'gradient', 'rainbow']), W_(P('c0', 'from', 'text', '000000'), 'p:track=gradient'), W_(P('c1', 'to', 'text', 'ffffff'), 'p:track=gradient')] },
   pad: { cat: 'page', title: 'Pad', tip: 'a 2D picker: a grid of colour (blended from the four corners) that sets two variables. x runs across from x at left to x at right, y down from y at top to y at bottom. with the corners white, a hue, black and black it is a saturation and value picker', ins: [I('in', 'el'), I('tl', 'val', 'top left', 'tl'), I('tr', 'val', 'top right', 'tr'), I('bl', 'val', 'bottom left', 'bl'), I('br', 'val', 'bottom right', 'br'), I('mark', 'val', 'marker', 'mark')], outs: [O('next', 'el'), O('onChange', 'ex')], props: [
-    P('xn', 'x variable', 'text', 'x'), P('yn', 'y variable', 'text', 'y'), P('x0', 'x at left', 'num', 0), P('x1', 'x at right', 'num', 100), P('y0', 'y at top', 'num', 100), P('y1', 'y at bottom', 'num', 0), P('step', 'step', 'num', 1), P('w', 'width', 'num', 36), P('h', 'height', 'num', 14),
+    P('xn', 'x variable', 'text', 'x'), P('yn', 'y variable', 'text', 'y'), P('x0', 'x at left', 'num', 0), P('x1', 'x at right', 'num', 100), P('y0', 'y at top', 'num', 100), P('y1', 'y at bottom', 'num', 0), P('step', 'step', 'num', 1),
     P('tl', 'top left', 'text', 'ffffff'), P('tr', 'top right', 'text', 'ff0000'), P('bl', 'bottom left', 'text', '000000'), P('br', 'bottom right', 'text', '000000'), P('mark', 'marker', 'text', 'ffffff')] },
   listpick: { cat: 'page', title: 'List Picker', tip: 'a list to pick one row from. items is one line per row (wire a list in, or type it). the chosen row number goes in the variable. swatches (colours) and details are optional extra columns, one line per row', ins: [I('in', 'el'), I('items', 'val', 'items', 'items'), I('swatches', 'val', 'swatches', 'swatches'), I('details', 'val', 'details', 'details')], outs: [O('next', 'el'), O('onChange', 'ex')], props: [
-    P('name', 'variable', 'text', 'choice'), P('items', 'items', 'text', 'one\ntwo\nthree'), P('swatches', 'swatches', 'text', ''), P('details', 'details', 'text', ''), P('namew', 'name width', 'num', 17), P('w', 'width', 'num', 34), P('mark', 'marker', 'text', '>')] },
+    P('name', 'variable', 'text', 'choice'), P('items', 'items', 'text', 'one\ntwo\nthree'), P('swatches', 'swatches', 'text', ''), P('details', 'details', 'text', ''), P('namew', 'name width', 'num', 17), P('mark', 'marker', 'text', '>')] },
   choices: { cat: 'page', title: 'Choice Buttons', tip: 'a row of buttons, one per line of items (value|label, or just a label). a click puts the value in the variable and runs onPick. the button whose value equals selected (wire one in, or it is the variable) is lit. wraps onto more rows when it runs out of room', ins: [I('in', 'el'), I('selected', 'val', 'selected', 'selected')], outs: [O('next', 'el'), O('onPick', 'ex')], props: [
     P('label', 'label', 'text', ''), P('lw', 'label width', 'num', 0), P('name', 'variable', 'text', 'choice'), P('items', 'items', 'text', 'one\ntwo\nthree'), P('selected', 'selected', 'text', ''), P('style', 'style', 'pick', 'padded', ['padded', 'tight']), P('gap', 'gap', 'num', 2), P('rowgap', 'row gap', 'num', 0)] },
   rule: { cat: 'page', title: 'Divider', tip: 'a line across the page', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('ch', 'char', 'text', '─')] },
   space: { cat: 'page', title: 'Spacer', tip: 'blank rows', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('rows', 'rows', 'num', 2)] },
-  heading: { cat: 'page', title: 'Heading', tip: 'a section heading, three looks', ins: [I('in', 'el'), I('text', 'val', 'text', 'text')], outs: [O('next', 'el')], props: [
-    P('text', 'text', 'text', 'Section'), P('style', 'style', 'pick', 'underline', ['underline', 'brackets', 'slashes']), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right'])] },
-  linktext: { cat: 'page', title: 'Link Text', tip: 'text you can click. onClick runs what is wired to it', ins: [I('in', 'el'), I('text', 'val', 'text', 'text')], outs: [O('next', 'el'), O('onClick', 'ex')], props: [
-    P('text', 'text', 'text', 'read more'), P('brackets', 'brackets', 'bool', true)] },
   check: { cat: 'page', title: 'Checkbox', tip: 'a box that flips a variable between 0 and 1', ins: [I('in', 'el')], outs: [O('next', 'el'), O('onChange', 'ex')], props: [P('label', 'label', 'text', 'sound on'), P('name', 'variable', 'text', 'flag')] },
   input: { cat: 'page', title: 'Text Input', tip: 'a field the visitor types into. the text goes in a variable. allows limits the characters; max length 0 is no limit, and 1 keeps only the newest character', ins: [I('in', 'el')], outs: [O('next', 'el'), O('onChange', 'ex')], props: [
-    P('label', 'label', 'text', 'name'), P('name', 'variable', 'text', 'name'), P('width', 'width', 'num', 20), P('allow', 'allows', 'pick', 'any', ['any', 'hex', 'digits']), P('maxlen', 'max length', 'num', 0)] },
+    P('label', 'label', 'text', 'name'), P('name', 'variable', 'text', 'name'), P('width', 'field width', 'num', 20), P('allow', 'allows', 'pick', 'any', ['any', 'hex', 'digits']), P('maxlen', 'max length', 'num', 0)] },
   selector: { cat: 'page', title: 'Selector', tip: 'a button that steps through a list of choices and keeps the current one in a variable', ins: [I('in', 'el')], outs: [O('next', 'el'), O('onChange', 'ex')], props: [
     P('label', 'label', 'text', 'grind'), P('name', 'variable', 'text', 'choice'), P('items', 'choices', 'text', 'whole bean\\nfilter\\nespresso')] },
   progress: { cat: 'page', title: 'Progress Bar', tip: 'a bar that fills from a value (0 to max)', ins: [I('in', 'el'), I('value', 'val', 'value', 'value')], outs: [O('next', 'el')], props: [
-    P('label', 'label', 'text', 'loaded'), P('value', 'value', 'text', '50'), P('max', 'max', 'num', 100), P('width', 'width', 'num', 20)] },
+    P('label', 'label', 'text', 'loaded'), P('value', 'value', 'text', '50'), P('max', 'max', 'num', 100), P('width', 'bar width', 'num', 20), P('pct', 'show %', 'bool', true)] },
   list: { cat: 'page', title: 'List', tip: 'bullet points. \\n between items', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
     P('items', 'items', 'text', 'first\\nsecond\\nthird'), P('mark', 'marker', 'text', '*'), P('tone', 'tone', 'pick', 'normal', TONES)] },
-  art: { cat: 'page', title: 'Ascii Art', tip: 'text drawn exactly as typed, never wrapped. \\n between rows', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
-    P('art', 'art', 'text', ' /|_/|\\n( o.o )\\n > ^ <'), P('tone', 'tone', 'pick', 'accent', TONES), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right'])] },
+  art: { cat: 'page', title: 'Ascii Art', tip: 'text drawn exactly as typed, never wrapped. \\n between rows. worn finish wears the # and block characters away like a stencil that has been used, with a shadow and specks of dirt', ins: [I('in', 'el'), I('art', 'val', 'art', 'art')], outs: [O('next', 'el')], props: [
+    P('art', 'art', 'text', ' /|_/|\\n( o.o )\\n > ^ <'), P('tone', 'tone', 'pick', 'accent', TONES), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right']),
+    P('finish', 'finish', 'pick', 'clean', ['clean', 'worn']), W_(P('wear', 'wear %', 'num', 30), 'p:finish=worn'), W_(P('shadow', 'shadow', 'bool', true), 'p:finish=worn'), W_(P('specks', 'specks %', 'num', 2), 'p:finish=worn')] },
   showif: { cat: 'page', title: 'Show If', tip: 'shows its own chain only while a comparison is true', ins: [I('in', 'el'), I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('next', 'el'), O('children', 'el')], props: [
     P('a', 'a', 'text', '0'), P('op', 'op', 'pick', '>', ['==', '!=', '>', '<', '>=', '<=']), P('b', 'b', 'text', '0')] },
   reroute: { cat: 'flow', title: 'Reroute', tip: 'a knot on a wire: it passes whatever comes in straight out. double-click a wire to add one, and drag it to bend the wire', ins: [I('in', 'val', '')], outs: [O('out', 'val', '')], props: [P('kind', 'kind', 'pick', 'value', ['value', 'element', 'event', 'model'])] },
@@ -1246,15 +1246,13 @@ const T = {
   screen: { cat: 'data', title: 'Screen', tip: 'the window in cells: width, height, the middle, the radii of a ring that fits it, and whether it is wide (1) or narrow (0). they change as the window does', ins: [], outs: [O('cols', 'val'), O('rows', 'val'), O('cx', 'val', 'centre x'), O('cy', 'val', 'centre y'), O('rx', 'val', 'ring radius x'), O('ry', 'val', 'ring radius y'), O('wide', 'val', 'wide (1 or 0)')], props: [] },
   polar: { cat: 'data', title: 'Point On Circle', tip: 'a point on an ellipse: angle in degrees (0 right, 90 down), the two radii and the centre. the same as cos and sin in Math nodes, in one node', ins: [I('angle', 'val', 'angle', 'angle'), I('rx', 'val', 'radius x', 'rx'), I('ry', 'val', 'radius y', 'ry'), I('cx', 'val', 'centre x', 'cx'), I('cy', 'val', 'centre y', 'cy')], outs: [O('x', 'val'), O('y', 'val')], props: [
     P('angle', 'angle', 'text', '0'), P('rx', 'rx', 'text', '10'), P('ry', 'ry', 'text', '5'), P('cx', 'cx', 'text', '0'), P('cy', 'cy', 'text', '0')] },
-  interval: { cat: 'flow', title: 'On Timer', tip: 'runs again and again, every few seconds', ins: [], outs: [O('then', 'ex')], props: [P('secs', 'every (s)', 'num', 1)] },
+  interval: { cat: 'flow', title: 'On Timer', tip: 'runs again and again, every few seconds', ins: [], outs: [O('then', 'ex')], props: [P('secs', 'every (s)', 'num', 1), P('secs2', 'up to (s), random (0 = exactly)', 'num', 0)] },
   delay: { cat: 'flow', title: 'Wait', tip: 'waits, then carries on', ins: [I('in', 'ex')], outs: [O('then', 'ex')], props: [P('ms', 'milliseconds', 'num', 500)] },
   preset: { cat: 'flow', title: 'Set Colours', tip: 'switches to one of the colour presets, 0 to 9', ins: [I('in', 'ex'), I('n', 'val', 'preset', 'n')], outs: [O('then', 'ex')], props: [P('n', 'preset 0-9', 'num', 1)] },
-  clock: { cat: 'data', title: 'Clock', tip: 'the time or date now, or seconds since the page opened', ins: [], outs: [O('value', 'val')], props: [P('fmt', 'format', 'pick', 'time', ['time', 'date', 'date time', 'seconds open'])] },
-  textop: { cat: 'data', title: 'Text Op', tip: 'upper, lower, length, trim, reverse or first word of a text', ins: [I('in', 'val', 'text', 'text')], outs: [O('out', 'val', 'result')], props: [
-    P('text', 'text', 'text', 'hello'), P('op', 'op', 'pick', 'upper', ['upper', 'lower', 'length', 'trim', 'reverse', 'first word'])] },
+  clock: { cat: 'data', title: 'Clock', tip: 'the time or date now, or seconds since the page opened', ins: [], outs: [O('value', 'val')], props: [P('fmt', 'format', 'pick', 'time', ['time', 'date', 'date time', 'seconds open', 'time open', 'blink'])] },
+  textop: { cat: 'data', title: 'Text Op', tip: 'upper, lower, length, trim, reverse or first word of a text, or pad it to a width (with spaces, dots, zeros...)', ins: [I('in', 'val', 'text', 'text')], outs: [O('out', 'val', 'result')], props: [
+    P('text', 'text', 'text', 'hello'), P('op', 'op', 'pick', 'upper', ['upper', 'lower', 'length', 'trim', 'reverse', 'first word', 'pad right', 'pad left']), W_(P('n', 'width', 'num', 8), 'p:op=pad right'), W_(P('ch', 'fill with', 'text', ' '), 'p:op=pad right')] },
   choice: { cat: 'data', title: 'Pick One', tip: 'one of a list of texts, at random. \\n between items. it re-rolls on every click', ins: [], outs: [O('out', 'val', 'value')], props: [P('items', 'items', 'text', 'red\\ngreen\\nblue')] },
-  card: { cat: 'draw', title: 'Card', tip: 'a 12 x 7 box with a name, a link and a 3 line drawing. it lights on hover and opens its link when clicked', ins: [I('in', 'el'), I('name', 'val', 'name', 'name'), I('link', 'val', 'link', 'link'), I('a1', 'val', 'drawing 1', 'a1'), I('a2', 'val', 'drawing 2', 'a2'), I('a3', 'val', 'drawing 3', 'a3')], outs: [O('next', 'el')], props: [
-    P('name', 'name', 'text', 'Name'), P('top', 'top label', 'text', "oSzu's:"), P('link', 'link', 'text', 'https://example.com'), P('a1', 'drawing 1', 'text', ' ____'), P('a2', 'drawing 2', 'text', '|____|'), P('a3', 'drawing 3', 'text', '  ||')] },
   line: { cat: 'draw', title: 'Line', tip: 'dashes from one point to another (cells). with join next, each copy in a Repeat is joined to the following copy', ins: [I('in', 'el'), I('x1', 'val', 'x1', 'x1'), I('y1', 'val', 'y1', 'y1'), I('x2', 'val', 'x2', 'x2'), I('y2', 'val', 'y2', 'y2')], outs: [O('next', 'el')], props: [
     P('x1', 'x1', 'text', '0'), P('y1', 'y1', 'text', '0'), P('x2', 'x2', 'text', '10'), P('y2', 'y2', 'text', '5'), P('from', 'from', 'pick', 'window', ['page', 'window', 'centre']),
     P('next', 'join next', 'bool', false), P('style', 'dashes', 'pick', 'every 2nd', ['every 2nd', 'solid']), P('snap', 'ends', 'pick', 'exact', ['exact', 'card centres']), P('layer', 'layer', 'pick', 'back', ['back', 'normal', 'front'])] },
@@ -1267,34 +1265,20 @@ const T = {
   shape: { cat: 'draw', title: 'Model Shape', tip: 'the wireframe a 3D Model shows: ring, coin, cube, pyramid, octahedron, sphere, torus, or your own points and edges', ins: [], outs: [O('model', 'mdl')], props: [
     P('kind', 'shape', 'pick', 'ring', ['ring', 'coin', 'cube', 'pyramid', 'octahedron', 'sphere', 'torus', 'custom']), P('spokes', 'spokes (ring)', 'num', 28), P('echo', 'echo (ring)', 'bool', true),
     P('points', 'points (custom)', 'text', '1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1'), P('edges', 'edges (custom)', 'text', '0-1, 0-2, 0-3, 1-2, 1-3, 2-3')] },
-  info: { cat: 'div', title: 'Division Info', tip: 'the words and links of a division page that are not in a list', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
-    P('say1', 'headline', 'text', ''), P('say2', 'intro', 'text', ''), P('say3', 'motto', 'text', ''), P('store', 'store link', 'text', 'https://example.com'), P('home', 'home link', 'text', 'index.html'),
-    P('pkhead', 'packaging title', 'text', ''), P('pk1', 'packaging 1', 'text', ''), P('pk2', 'packaging 2', 'text', ''), P('ledger', 'money intro', 'text', ''), P('soda1', 'odd line', 'text', ''), P('soda2', 'odd line note', 'text', ''),
-    P('close', 'closing line', 'text', ''), P('foot', 'footer name', 'text', ''), P('doc', 'document', 'text', ''), P('rev', 'revision', 'text', ''), P('license', 'license link', 'text', ''), P('contact', 'contact email', 'text', '')] },
-  statement: { cat: 'div', title: 'Statement', tip: 'a heading and a line, in the short version', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('t', 'heading', 'text', 'It says what it is.'), P('b', 'body', 'text', '')] },
-  product: { cat: 'div', title: 'Product', tip: 'a product card. specs: one per line as key | value | ref (ref optional). \\n makes a line', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
-    P('id', 'id', 'text', 'BP-01'), P('name', 'name', 'text', 'NAME'), P('price', 'price', 'num', 10), P('kind', 'kind', 'text', 'thing'), P('art', 'drawing', 'text', ''), P('specs', 'specs', 'text', ''), P('note', 'note', 'text', '')] },
-  material: { cat: 'div', title: 'Material', tip: 'a row of the materials table', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [
-    P('ref', 'ref', 'text', 'M-01'), P('name', 'name', 'text', ''), P('cls', 'class', 'text', 'metal'), P('den', 'g/cm3', 'text', '1.00'), P('use', 'usage %', 'num', 10), P('what', 'used for', 'text', '')] },
-  faq: { cat: 'div', title: 'Question', tip: 'a question and its answer', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('q', 'question', 'text', 'WHY?'), P('a', 'answer', 'text', '')] },
-  mark: { cat: 'div', title: 'Pack Mark', tip: 'a package marking: drawing (\\n between rows), a name, a note', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('art', 'drawing', 'text', ''), P('a', 'name', 'text', ''), P('b', 'note', 'text', '')] },
-  split: { cat: 'div', title: 'Money Line', tip: 'where a share of each sale goes (the shares should add up to 100)', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('name', 'name', 'text', ''), P('pct', 'percent', 'num', 10), P('note', 'note', 'text', '')] },
-  zero: { cat: 'div', title: 'Zero Line', tip: 'a line of the money table that is zero on purpose', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('name', 'name', 'text', ''), P('note', 'note', 'text', '')] },
   start: { cat: 'flow', title: 'On Load', tip: 'runs once when the page opens', ins: [], outs: [O('then', 'ex')], props: [] },
-  setvar: { cat: 'flow', title: 'Set Variable', tip: 'set, add to or flip a variable', ins: [I('in', 'ex'), I('value', 'val', 'value', 'value')], outs: [O('then', 'ex')], props: [
-    P('name', 'variable', 'text', 'count'), P('op', 'op', 'pick', 'add', ['set', 'add', 'toggle']), P('value', 'value', 'text', '1')] },
+  setvar: { cat: 'flow', title: 'Set Variable', tip: 'set, add to or flip a variable, or add a line to a text variable (a feed or a log), keeping the last few. once per visit does it only the first time in each browser session', ins: [I('in', 'ex'), I('value', 'val', 'value', 'value')], outs: [O('then', 'ex')], props: [
+    P('name', 'variable', 'text', 'count'), P('op', 'op', 'pick', 'add', ['set', 'add', 'toggle', 'append line']), P('value', 'value', 'text', '1'), W_(P('keep', 'keep last (lines)', 'num', 4), 'p:op=append line'), P('once', 'once per visit', 'bool', false)] },
   link: { cat: 'flow', title: 'Open Link', tip: 'go to a page or address', ins: [I('in', 'ex'), I('url', 'val', 'url', 'url')], outs: [O('then', 'ex')], props: [
     P('url', 'url', 'text', 'index.html'), P('tab', 'new tab', 'bool', false)] },
-  popup: { cat: 'flow', title: 'Popup', tip: 'asks yes or no, then goes down one of two ways', ins: [I('in', 'ex'), I('q', 'val', 'question', 'q')], outs: [O('yes', 'ex'), O('no', 'ex')], props: [P('q', 'question', 'text', 'Are you sure?')] },
+  popup: { cat: 'flow', title: 'Popup', tip: 'a message. yes / no asks and goes down one of two ways; ok shows a message and carries on after it is dismissed', ins: [I('in', 'ex'), I('q', 'val', 'message', 'q')], outs: [W_(O('yes', 'ex'), 'p:kind=yes / no'), W_(O('no', 'ex'), 'p:kind=yes / no'), W_(O('then', 'ex'), 'p:kind=ok')], props: [P('kind', 'buttons', 'pick', 'yes / no', ['yes / no', 'ok']), P('q', 'message', 'text', 'Are you sure?')] },
   branch: { cat: 'flow', title: 'Branch', tip: 'compares two values and goes one of two ways', ins: [I('in', 'ex'), I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('yes', 'ex', 'true'), O('no', 'ex', 'false')], props: [
     P('a', 'a', 'text', '0'), P('op', 'op', 'pick', '==', ['==', '!=', '>', '<', '>=', '<=']), P('b', 'b', 'text', '0')] },
   setpos: { cat: 'flow', title: 'Set Position', tip: 'sends a named widget to an exact spot, over the one the Designer gave it (like Set Position In Viewport in UMG). x and y are cells from the page. tick back to designed to undo it', ins: [I('in', 'ex'), I('x', 'val', 'x', 'x'), I('y', 'val', 'y', 'y')], outs: [O('then', 'ex')], props: [
     P('widget', 'widget', 'pick', '', ['']), P('x', 'x', 'text', '0'), P('y', 'y', 'text', '0'), P('reset', 'back to designed', 'bool', false)] },
-  alert: { cat: 'flow', title: 'Alert', tip: 'a message with one [ ok ] button; the chain carries on after it is dismissed', ins: [I('in', 'ex'), I('q', 'val', 'message', 'q')], outs: [O('then', 'ex')], props: [P('q', 'message', 'text', 'All done!')] },
   sound: { cat: 'flow', title: 'Toggle Sound', tip: 'the page sound on or off', ins: [I('in', 'ex')], outs: [O('then', 'ex')], props: [] },
   copy: { cat: 'flow', title: 'Copy Text', tip: 'puts text on the clipboard', ins: [I('in', 'ex'), I('text', 'val', 'text', 'text')], outs: [O('then', 'ex')], props: [P('text', 'text', 'text', 'copied!')] },
   variable: { cat: 'data', title: 'Variable', tip: 'declares a variable, with its type and starting value, and gives its value. Set Variable changes it', ins: [], outs: [O('value', 'val')], props: [
-    P('name', 'name', 'text', 'count'), P('type', 'type', 'pick', 'text', VTYPES), P('default', 'starts as', 'text', '0')] },
+    P('name', 'name', 'text', 'count'), P('type', 'type', 'pick', 'text', VTYPES), P('default', 'starts as', 'text', '0'), P('save', 'keep in this browser', 'bool', false)] },
   make2: { cat: 'data', title: 'Make Vector 2D', tip: 'a vector 2D (a pair of numbers, like a point) from x and y', ins: [I('x', 'val', 'x', 'x'), I('y', 'val', 'y', 'y')], outs: [O('v', 'val', 'vector')], props: [P('x', 'x', 'text', '0'), P('y', 'y', 'text', '0')] },
   break2: { cat: 'data', title: 'Break Vector 2D', tip: 'the x and y of a vector 2D', ins: [I('v', 'val', 'vector', 'v')], outs: [O('x', 'val'), O('y', 'val')], props: [P('v', 'vector', 'text', '0,0')] },
   vmath: { cat: 'data', title: 'Vector Math', tip: 'add, subtract, scale or divide vectors; or get the length, dot product, distance or the unit vector. scale and divide take a number in b', ins: [I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('out', 'val', 'result')], props: [
@@ -1326,25 +1310,40 @@ const T = {
   event: { cat: 'flow', title: 'Custom Event', tip: 'a named chain of steps that other chains run with Call Event, so one set of steps can be shared', ins: [], outs: [O('then', 'ex')], props: [P('name', 'name', 'text', 'event')] },
   callevent: { cat: 'flow', title: 'Call Event', tip: 'runs a Custom Event, then carries on', ins: [I('in', 'ex')], outs: [O('then', 'ex')], props: [P('name', 'event', 'pick', '', [''])] },
   onkey: { cat: 'flow', title: 'On Key', tip: 'runs when a key is pressed: Escape, Tab, Enter, a letter or a digit. not while typing in a field or with a popup open', ins: [], outs: [O('then', 'ex')], props: [P('key', 'key', 'text', 'Escape'), P('shift', 'shift', 'pick', 'any', ['any', 'no', 'yes'])] },
+  pageval: { cat: 'data', title: 'Page Value', tip: 'one live figure about the page or the window. pick which: window size, pixel ratio, grid, characters, type size, page size, load time, the clock (held while frozen), the page code, the code one letter a row, the version, the page name, or the name and variables', ins: [], outs: [O('value', 'val')], props: [P('what', 'value', 'pick', 'viewport', PVALS)] },
+  scroll: { cat: 'data', title: 'Scroll & Position', tip: 'how far the page is scrolled (rows, and 0 to 1), and where a named widget is. in view is 1 while the widget is at the top of the window, so a menu can light the section being read. offset is how many rows below the top counts as the top', ins: [], outs: [O('y', 'val', 'scrolled (rows)'), O('frac', 'val', 'scrolled (0-1)'), O('top', 'val', 'widget row'), O('inview', 'val', 'widget in view'), O('passed', 'val', 'scrolled past it')], props: [P('wid', 'widget', 'text', ''), P('off', 'offset (rows)', 'num', 3)] },
+  scrollto: { cat: 'flow', title: 'Scroll To', tip: 'glides the page to a named widget, or to the top when no widget is named. offset is how many rows to leave above it', ins: [I('in', 'ex')], outs: [O('then', 'ex')], props: [P('wid', 'widget', 'text', ''), P('off', 'offset (rows)', 'num', 2)] },
+  ontab: { cat: 'flow', title: 'On Tab Change', tip: 'runs when the browser tab is hidden or shown again', ins: [], outs: [O('hidden', 'ex'), O('shown', 'ex')], props: [] },
+  settitle: { cat: 'flow', title: 'Set Tab Title', tip: 'sets the text of the browser tab. an empty title puts the page title back', ins: [I('in', 'ex'), I('text', 'val', 'title', 'text')], outs: [O('then', 'ex')], props: [P('text', 'title', 'text', '')] },
   random: { cat: 'data', title: 'Random', tip: 'a whole number between two values', ins: [I('a', 'val', 'min', 'a'), I('b', 'val', 'max', 'b')], outs: [O('out', 'val', 'value')], props: [P('a', 'min', 'text', '1'), P('b', 'max', 'text', '6')] },
 };
 // every element can be placed at an exact spot: place = absolute adds x and y (typed or wired), what they are measured from, and which corner or edge of the element they name
 const hid = p => (p.hid = true, p);
-const ANCHORS = ['top-left', 'top', 'top-right', 'left', 'centre', 'right', 'bottom-left', 'bottom', 'bottom-right'], FROMS = ['page', 'centre', 'window', 'window-top', 'window-top-right', 'window-left', 'window-middle', 'window-right', 'window-bottom-left', 'window-bottom', 'window-bottom-right'];
+const ANCHORS = ['top-left', 'top', 'top-right', 'left', 'centre', 'right', 'bottom-left', 'bottom', 'bottom-right'], FROMS = ['page', 'centre', 'window', 'window-top', 'window-top-right', 'window-left', 'window-middle', 'window-right', 'window-bottom-left', 'window-bottom', 'window-bottom-right', 'view-top', 'view-top-left', 'view-bottom', 'page-bottom', 'page-left'];
 T.showif.props.unshift(P('wid', 'widget', 'text', '')); T.at.props.unshift(P('wid', 'widget', 'text', ''));
+T.page.props.push(P('chrome', 'corner readouts and footer', 'pick', 'built in', ['built in', 'nodes']));
+T.page.tip += '. corner readouts and footer: built in draws the usual grey figures and footer marks; nodes leaves them to Page Info and the elements on the page (Edit, Add page readouts and footer)';
+T.at.props.find(q => q.k === 'from').o.push('view-top', 'view-top-left', 'view-bottom', 'page-bottom', 'page-left');
+T.at.props.push(P('fill', 'blank behind it', 'pick', 'none', ['none', 'behind', 'full width']), P('layer', 'layer', 'pick', 'normal', ['back', 'normal', 'front']));
+T.at.tip += '. from view-top, view-top-left or view-bottom it stays put on screen while the page scrolls (a sticky menu: put it on the front layer and blank behind it)';
+for (const t of ['text', 'box', 'row', 'column']) T[t].outs.push(O('onHover', 'ex'));
+for (const t of ['text', 'box']) { T[t].ins.push(W_(I('lit', 'val', 'highlighted', 'lit'), 'wired')); T[t].props.push(P('lit', 'highlighted (1 is lit)', 'text', '0')); }
+T.box.props.push(P('lights', 'lights on hover', 'bool', false));
+T.text.tip += '. onHover runs when the pointer moves onto it; highlighted lights it';
+T.box.tip += '. onHover runs when the pointer moves onto it, lights on hover makes it glow, highlighted lights it';
 T.slider.ins.forEach(q => { if (q.n === 'c0' || q.n === 'c1') q.when = 'p:track=gradient'; });
 T.button.ins.push(W_(I('lit', 'val', 'highlighted', 'lit'), 'wired')); T.button.props.push(P('lit', 'highlighted (1 is lit)', 'text', '0'));
-for (const t of ['text', 'button', 'box', 'column', 'row', 'slider', 'heading', 'linktext', 'check', 'input', 'progress', 'list', 'art', 'card', 'model', 'selector', 'pad', 'listpick', 'choices']) {
+for (const t of ['text', 'button', 'box', 'column', 'row', 'slider', 'check', 'input', 'progress', 'list', 'art', 'model', 'selector', 'pad', 'listpick', 'choices']) {
   const d = T[t];
   d.ins.push(I('x', 'val', 'x', 'px'), I('y', 'val', 'y', 'py'));
   // where a widget goes is the Designer's job: these live on the node but are not shown in the graph. x and y show only while something is wired to them; Set Position overrides them while the page runs
   d.ins.forEach(q => { if (q.n === 'x' || q.n === 'y') q.when = 'wired'; });
   d.props.unshift(P('wid', 'widget', 'text', ''));
-  d.props.push(hid(P('place', 'place', 'pick', 'flow', ['flow', 'absolute'])), hid(P('px', 'x', 'text', '0')), hid(P('py', 'y', 'text', '0')),
-    hid(P('from', 'from', 'pick', 'page', FROMS)), hid(P('anchor', 'anchor', 'pick', t === 'card' || t === 'model' ? 'centre' : 'top-left', ANCHORS)), hid(P('layer', 'layer', 'pick', 'normal', ['back', 'normal', 'front'])));
+  d.props.push(hid(P('sw', 'width (0 auto)', 'num', 0)), hid(P('sh', 'min height (0 auto)', 'num', 0)), hid(P('place', 'place', 'pick', 'flow', ['flow', 'absolute'])), hid(P('px', 'x', 'text', '0')), hid(P('py', 'y', 'text', '0')),
+    hid(P('from', 'from', 'pick', 'page', FROMS)), hid(P('anchor', 'anchor', 'pick', t === 'model' ? 'centre' : 'top-left', ANCHORS)), hid(P('layer', 'layer', 'pick', 'normal', ['back', 'normal', 'front'])));
 }
-const CATS = [['page', 'Page'], ['draw', 'Draw'], ['flow', 'Flow'], ['data', 'Data'], ['div', 'Div']];
-const CATCOL = { page: 'main', draw: 'cur', flow: 'hover', data: 'mix', div: 'hi' };
+const CATS = [['page', 'Page'], ['draw', 'Draw'], ['flow', 'Flow'], ['data', 'Data'], ['func', 'Func']];
+const CATCOL = { page: 'main', draw: 'cur', flow: 'hover', data: 'mix', func: 'cur', group: 'cur' };
 let RG = null;
 // the shape of a node: its rows, and how wide it is. a pin or prop with `when` shows only while the node is set that way
 // ('abs': placed at an exact spot; 'fit': the page fits its grid to the window), so a node grows only when you ask for more
@@ -1371,29 +1370,188 @@ function shape(type, n) {
 
 // ---------- the graph ----------
 let nodes = [], wires = [], nextId = 1, view = { x: 0, y: 0 }, ZOOM = 1, ZA = 1;
+let lastNodeClk = null, spaceDown = false;
+addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && !ask && !palette && !finder && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) { spaceDown = true; if (MODE !== 'design') e.preventDefault(); } });
+addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
+addEventListener('blur', () => { spaceDown = false; });
+let midPan = null; // the engine ignores any button but the left, so the middle-button pan lives here
+addEventListener('pointerdown', e => { if (e.button !== 1 || MODE === 'design' || ask || palette || finder) return; const [x, y] = cell(e); if (!inCanvas(x, y)) return; e.preventDefault(); midPan = { id: e.pointerId, cx: e.clientX, cy: e.clientY, vx: view.x, vy: view.y }; }, true);
+addEventListener('pointermove', e => { if (!midPan || e.pointerId !== midPan.id) return; view.x = midPan.vx - Math.round((e.clientX - midPan.cx) / (CW * fs)); view.y = midPan.vy - Math.round((e.clientY - midPan.cy) / fs); dirty = true; });
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (midPan && e.pointerId === midPan.id) { midPan = null; changed(); } });
 let selN = new Set(), selW = null, drag = null, hov = null, palette = null, editing = null, toast = '', toastT = 0, CY0 = 6, CY1 = 40, tbH = 1, hint = '';
-const undoS = [], redoS = [], byId = id => nodes.find(n => n.id === id);
-const snap = () => JSON.stringify({ nodes, wires, nextId });
+const undoS = [], redoS = [], byId = id => nodes.find(n => n.id === id) || deepFind(id);
+const snap = () => { const r = rootArrays(); return JSON.stringify({ nodes: r.nodes, wires: r.wires, nextId, path: GS.map(f => f.gid) }); };
 function pushHist() { const s = snap(); if (undoS[undoS.length - 1] === s) return; undoS.push(s); if (undoS.length > 80) undoS.shift(); redoS.length = 0; }
 function restore(s) {
-  const g = JSON.parse(s); nodes = g.nodes; wires = g.wires; nextId = g.nextId;
+  const g = JSON.parse(s); GS = []; nodes = g.nodes; wires = g.wires; nextId = g.nextId; prepNodes(nodes);
+  for (const gid of g.path || []) if (byId(gid) && byId(gid).inner) enterGroup(gid, true);
   selN = new Set([...selN].filter(id => byId(id))); selW = null; changed();
 }
 function doUndo() { if (!undoS.length) return say('nothing to undo'); redoS.push(snap()); restore(undoS.pop()); }
 function doRedo() { if (!redoS.length) return say('nothing to redo'); undoS.push(snap()); restore(redoS.pop()); }
 function say(t) { toast = t; toastT = performance.now() + 3500; dirty = true; }
 let saveT = 0;
-function changed() { dirty = true; specDirty = true; gver++; clearTimeout(saveT); saveT = setTimeout(() => save(), 400); }
+function changed() { for (const n of nodes) if (n.inner && T[n.type] && T[n.type].title !== (n.p.gtitle || 'Group')) regGroup(n); dirty = true; specDirty = true; gver++; clearTimeout(saveT); saveT = setTimeout(() => save(), 400); }
 function save(now) {
   clearTimeout(saveT);
-  try { localStorage.setItem(STORE, JSON.stringify({ nodes, wires, nextId, view: { x: view.x, y: view.y } })); } catch {}
+  try { const r = rootArrays(); localStorage.setItem(STORE, JSON.stringify({ nodes: r.nodes, wires: r.wires, nextId, view: GS.length ? GS[0].view : { x: view.x, y: view.y } })); } catch {}
 }
 function addNode(type, x, y, quiet) {
-  const d = T[type]; if (d.one && nodes.some(n => n.type === type)) { say('there is only one Page node'); return null; }
+  const d = T[type]; if (d.fn) return instFn(type, x, y);
+  if (d.one && nodes.some(n => n.type === type)) { say('there is only one Page node'); return null; }
   const n = { id: nextId++, type, x: Math.round(x), y: Math.round(y), p: {} };
   d.props.forEach(p => n.p[p.k] = p.d);
   nodes.push(n); return n;
 }
+
+// ---------- groups: nodes collapsed into one node you can open, and functions (ready-made groups) ----------
+// A group holds its own graph (inner.nodes, inner.wires). Group Input and Group Output nodes inside it are its pins. While you are inside one, `nodes` and
+// `wires` are that inner graph and GS remembers the levels above. Compiling expands every group into plain nodes, so a page never knows about them.
+let GS = []; // the levels above the one on screen: { nodes, wires, view, gid }
+const GKINDS = ['val', 'ex', 'el', 'mdl'];
+for (const k of GKINDS) {
+  T['gin_' + k] = { cat: 'group', hide: true, title: 'Group Input', tip: 'a pin on the outside of the group. name it; a value pin can have a default', ins: [], outs: [O('out', k, '')], props: [P('name', 'name', 'text', 'input')].concat(k === 'val' ? [P('def', 'default', 'text', '')] : []) };
+  T['gout_' + k] = { cat: 'group', hide: true, title: 'Group Output', tip: 'a pin on the outside of the group, carrying what is wired into it', ins: [I('in', k, '')], outs: [], props: [P('name', 'name', 'text', 'output')] };
+}
+T.const = { cat: 'group', hide: true, title: 'Value', tip: 'a fixed value (made when a group is expanded)', ins: [], outs: [O('out', 'val', '')], props: [P('value', 'value', 'text', '')] };
+const gIns = n => n.inner.nodes.filter(m => m.type.startsWith('gin_')).sort((a, b) => a.y - b.y || a.id - b.id);
+const gOuts = n => n.inner.nodes.filter(m => m.type.startsWith('gout_')).sort((a, b) => a.y - b.y || a.id - b.id);
+function regGroup(n) { // (re)make the node type of one group from the pins inside it
+  n.type = 'grp' + n.id; n.p = n.p || {}; if (n.p.gtitle == null) n.p.gtitle = 'Group';
+  const ins = [], outs = [], props = [P('gtitle', 'name', 'text', 'Group')];
+  gIns(n).forEach(m => { const k = m.type.slice(4), nm = String(m.p.name || 'in'); if (k === 'val') { ins.push(I('i' + m.id, 'val', nm, 'v' + m.id)); props.push(P('v' + m.id, nm, 'text', m.p.def ?? '')); } else ins.push(I('i' + m.id, k, nm)); });
+  gOuts(n).forEach(m => outs.push(O('o' + m.id, m.type.slice(5), String(m.p.name || 'out'))));
+  T[n.type] = { cat: 'group', hide: true, grp: true, title: n.p.gtitle || 'Group', tip: 'a group of nodes. Enter or double-click opens it, Ctrl+Shift+G ungroups it', ins, outs, props };
+  props.forEach(q => { if (!(q.k in n.p)) n.p[q.k] = q.d; });
+}
+function prepNodes(list) { // register the groups in a loaded graph (inside ones first), drop unknown nodes, fill in missing props
+  for (let i = list.length - 1; i >= 0; i--) {
+    const n = list[i];
+    if (n.inner) { prepNodes(n.inner.nodes); const ok = new Set(n.inner.nodes.map(m => m.id)); n.inner.wires = n.inner.wires.filter(w => ok.has(w.f[0]) && ok.has(w.t[0])); regGroup(n); }
+    if (!T[n.type]) { list.splice(i, 1); continue; }
+    n.p = { ...Object.fromEntries(T[n.type].props.map(p => [p.k, p.d])), ...n.p };
+  }
+}
+const maxId = list => list.reduce((a, n) => Math.max(a, n.id, n.inner ? maxId(n.inner.nodes) : 0), 0);
+function flushLevel() { if (GS.length) { const f = GS[GS.length - 1], g = f.nodes.find(n => n.id === f.gid); if (g) g.inner = { ...g.inner, nodes, wires }; } }
+function rootArrays() { flushLevel(); return GS.length ? { nodes: GS[0].nodes, wires: GS[0].wires } : { nodes, wires }; }
+function deepFind(id, list) { if (!list) list = rootArrays().nodes; for (const n of list) { if (n.id === id) return n; if (n.inner) { const r = deepFind(id, n.inner.nodes); if (r) return r; } } return undefined; }
+function pathTo(id, list = rootArrays().nodes, path = []) { for (const n of list) { if (n.id === id) return path; if (n.inner) { const r = pathTo(id, n.inner.nodes, [...path, n.id]); if (r) return r; } } return null; }
+function enterGroup(id, quiet) {
+  const g = byId(id); if (!g || !g.inner) return;
+  flushLevel(); GS.push({ nodes, wires, view: { x: view.x, y: view.y }, gid: g.id, sel: selN });
+  nodes = g.inner.nodes; wires = g.inner.wires; selN = new Set(); selW = null; closeFinder && closeFinder();
+  if (!quiet) { view = { x: 0, y: 0 }; frameAll(false); say('inside ' + (g.p.gtitle || 'Group') + ': U or Escape goes back up'); }
+  dirty = true;
+}
+function exitGroup() {
+  if (!GS.length) return false;
+  flushLevel(); const f = GS.pop(), g = f.nodes.find(n => n.id === f.gid);
+  nodes = f.nodes; wires = f.wires; view = f.view; selW = null; selN = new Set(g ? [g.id] : []);
+  if (g) { g.inner.view = undefined; regGroup(g); wires = wires.filter(w => !(w.t[0] === g.id && !pinOf(g, 'in', w.t[1])) && !(w.f[0] === g.id && !pinOf(g, 'out', w.f[1]))); }
+  changed(); return true;
+}
+function exitAll() { while (GS.length) exitGroup(); }
+const crumbs = () => GS.length ? ['Page', ...GS.map(f => (f.nodes.find(n => n.id === f.gid) || { p: {} }).p.gtitle || 'Group')].join(' > ') : '';
+function collapseSel() {
+  const ids = new Set([...selN].filter(id => nodes.some(n => n.id === id) && !T[byId(id).type].one));
+  if (!ids.size) return say('select the nodes to collapse first');
+  pushHist();
+  const inner = nodes.filter(n => ids.has(n.id)), iw = wires.filter(w => ids.has(w.f[0]) && ids.has(w.t[0]));
+  const inW = wires.filter(w => !ids.has(w.f[0]) && ids.has(w.t[0])), outW = wires.filter(w => ids.has(w.f[0]) && !ids.has(w.t[0]));
+  const x0 = Math.min(...inner.map(n => n.x)), x1 = Math.max(...inner.map(n => n.x + shape(n.type, n).w)), y0 = Math.min(...inner.map(n => n.y)), y1 = Math.max(...inner.map(n => n.y));
+  const g = { id: nextId++, type: '', x: Math.round((x0 + x1) / 2 - 8), y: Math.round((y0 + y1) / 2), p: { gtitle: 'Group' }, inner: { nodes: inner, wires: iw } };
+  const ext = [], gi = new Map(), go = new Map(); let iy = y0, oy = y0;
+  const label = (n, side, pin) => { const q = pinOf(n, side, pin); return q ? String(q.l || pin) : pin; };
+  inW.forEach(w => {
+    const src = byId(w.f[0]), tgt = byId(w.t[0]), sp = pinOf(src, 'out', w.f[1]), key = w.f[0] + ':' + w.f[1];
+    if (!gi.has(key)) { const k = sp ? sp.k : 'val', m = { id: nextId++, type: 'gin_' + k, x: x0 - 16, y: iy, p: { name: k === 'el' ? 'in' : label(tgt, 'in', w.t[1]), def: '' } }; iy += 4; inner.push(m); gi.set(key, m); ext.push({ f: w.f, t: [g.id, 'i' + m.id] }); }
+    iw.push({ f: [gi.get(key).id, 'out'], t: w.t });
+  });
+  outW.forEach(w => {
+    const src = byId(w.f[0]), sp = pinOf(src, 'out', w.f[1]), key = w.f[0] + ':' + w.f[1];
+    if (!go.has(key)) { const k = sp ? sp.k : 'val', m = { id: nextId++, type: 'gout_' + k, x: x1 + 4, y: oy, p: { name: label(src, 'out', w.f[1]) } }; oy += 4; inner.push(m); go.set(key, m); iw.push({ f: w.f, t: [m.id, 'in'] }); }
+    ext.push({ f: [g.id, 'o' + go.get(key).id], t: w.t });
+  });
+  nodes = nodes.filter(n => !ids.has(n.id)); wires = wires.filter(w => !ids.has(w.f[0]) && !ids.has(w.t[0]));
+  regGroup(g); nodes.push(g); wires.push(...ext); selN = new Set([g.id]); selW = null; changed(); SFX.select();
+  say(`collapsed ${ids.size} node${ids.size > 1 ? 's' : ''} into a group: Enter opens it`);
+}
+function ungroupSel() {
+  const g = [...selN].map(id => nodes.find(n => n.id === id)).find(n => n && n.inner); if (!g) return say('select a group to ungroup');
+  pushHist(); const inn = g.inner, bd = new Set(inn.nodes.filter(m => /^g(in|out)_/.test(m.type)).map(m => m.id));
+  const ext = wires.filter(w => w.t[0] === g.id || w.f[0] === g.id), add = [];
+  inn.nodes.filter(m => m.type.startsWith('gin_')).forEach(m => {
+    const targets = inn.wires.filter(w => w.f[0] === m.id && !bd.has(w.t[0])), srcs = ext.filter(w => w.t[0] === g.id && w.t[1] === 'i' + m.id);
+    srcs.forEach(s => targets.forEach(t => add.push({ f: s.f, t: t.t })));
+    if (!srcs.length && m.type === 'gin_val') targets.forEach(t => { const tn = inn.nodes.find(q => q.id === t.t[0]), pn = pinOf(tn, 'in', t.t[1]); if (pn && pn.prop) tn.p[pn.prop] = g.p['v' + m.id] ?? m.p.def ?? ''; });
+  });
+  inn.nodes.filter(m => m.type.startsWith('gout_')).forEach(m => {
+    const sources = inn.wires.filter(w => w.t[0] === m.id && !bd.has(w.f[0])), cons = ext.filter(w => w.f[0] === g.id && w.f[1] === 'o' + m.id);
+    sources.forEach(s => cons.forEach(c => add.push({ f: s.f, t: c.t })));
+  });
+  const keep = inn.nodes.filter(m => !bd.has(m.id)), ox = Math.min(...keep.map(m => m.x), 0), oy = Math.min(...keep.map(m => m.y), 0);
+  keep.forEach(m => { m.x += g.x - ox; m.y += g.y - oy; });
+  nodes = nodes.filter(n => n !== g).concat(keep); wires = wires.filter(w => !ext.includes(w)).concat(inn.wires.filter(w => !bd.has(w.f[0]) && !bd.has(w.t[0])), add);
+  selN = new Set(keep.map(m => m.id)); selW = null; changed(); say('ungrouped');
+}
+// compiling sees no groups: each is replaced by the nodes inside it, and the wires that met its pins join up through it
+let XID = 1e9;
+function expandGroups(ns, ws) {
+  let N = ns.slice(), Wl = ws.slice();
+  for (;;) {
+    const g = N.find(n => n.inner); if (!g) break;
+    const [iN, iW] = expandGroups(g.inner.nodes, g.inner.wires);
+    N = N.filter(n => n !== g);
+    const ext = Wl.filter(w => w.t[0] === g.id || w.f[0] === g.id); Wl = Wl.filter(w => !(w.t[0] === g.id || w.f[0] === g.id));
+    const bd = new Set(iN.filter(m => /^g(in|out)_/.test(m.type)).map(m => m.id)), keepN = iN.filter(m => !bd.has(m.id)), add = [];
+    iN.filter(m => m.type.startsWith('gin_')).forEach(m => {
+      const targets = iW.filter(w => w.f[0] === m.id && !bd.has(w.t[0])), srcs = ext.filter(w => w.t[0] === g.id && w.t[1] === 'i' + m.id);
+      if (srcs.length) srcs.forEach(s => targets.forEach(t => add.push({ f: s.f, t: t.t })));
+      else if (m.type === 'gin_val') { const c = { id: XID++, type: 'const', x: 0, y: 0, p: { value: String(g.p['v' + m.id] ?? m.p.def ?? '') } }; keepN.push(c); targets.forEach(t => add.push({ f: [c.id, 'out'], t: t.t })); }
+    });
+    iN.filter(m => m.type.startsWith('gout_')).forEach(m => {
+      const sources = iW.filter(w => w.t[0] === m.id && !bd.has(w.f[0])), cons = ext.filter(w => w.f[0] === g.id && w.f[1] === 'o' + m.id);
+      sources.forEach(s => cons.forEach(c => add.push({ f: s.f, t: c.t })));
+    });
+    N.push(...keepN); Wl.push(...iW.filter(w => !bd.has(w.f[0]) && !bd.has(w.t[0])), ...add);
+  }
+  return [N, Wl];
+}
+function cloneInner(inn) { // a copy of a group's graph with fresh ids all the way down
+  const map = new Map(), ns = inn.nodes.map(o => { const n = { ...o, id: nextId++, p: { ...o.p } }; map.set(o.id, n.id); if (o.inner) { n.inner = cloneInner(o.inner); n.type = 'grp' + n.id; regGroup(n); } return n; });
+  return { nodes: ns, wires: inn.wires.map(w => ({ f: [map.get(w.f[0]), w.f[1]], t: [map.get(w.t[0]), w.t[1]] })) };
+}
+// functions: ready-made groups. a spec lists its nodes by key, the wires between them, and which of them the pins on the outside reach
+const FN = {};
+function defFn(key, title, tip, spec) {
+  FN[key] = spec;
+  T['fn_' + key] = { cat: 'func', fn: key, title, tip, ins: spec.ins.map(i => I(i.name, i.kind, i.name)), outs: spec.outs.map(o => O(o.name, o.kind, o.name)), props: [] };
+}
+function instFn(type, x, y) {
+  const d = T[type], spec = FN[d.fn], ids = {}, inner = { nodes: [], wires: [] };
+  for (const [k, [t, p]] of Object.entries(spec.nodes)) { const n = { id: nextId++, type: t, x: 0, y: 0, p: {} }; T[t].props.forEach(q => n.p[q.k] = q.d); Object.assign(n.p, p); ids[k] = n.id; inner.nodes.push(n); }
+  spec.wires.forEach(([a, ap, b, bp]) => inner.wires.push({ f: [ids[a], ap], t: [ids[b], bp] }));
+  spec.ins.forEach(i => { const m = { id: nextId++, type: 'gin_' + i.kind, x: 0, y: 0, p: { name: i.name, def: i.def ?? '' } }; inner.nodes.push(m); i.to.forEach(([k, pin]) => inner.wires.push({ f: [m.id, 'out'], t: [ids[k], pin] })); });
+  spec.outs.forEach(o => { const m = { id: nextId++, type: 'gout_' + o.kind, x: 0, y: 0, p: { name: o.name } }; inner.nodes.push(m); inner.wires.push({ f: [ids[o.from[0]], o.from[1]], t: [m.id, 'in'] }); });
+  const g = { id: nextId++, type: '', x: Math.round(x), y: Math.round(y), p: { gtitle: d.title }, inner };
+  const sn = nodes, sw = wires, ss = selN; nodes = inner.nodes; wires = inner.wires;
+  try { autoArrange(); } finally { inner.nodes = nodes; inner.wires = wires; nodes = sn; wires = sw; selN = ss; }
+  regGroup(g); nodes.push(g); return g;
+}
+const nl = '\\n';
+defFn('clockline', 'Clock Line', 'a line of text with the time after a label', { nodes: { t: ['text', { tone: 'dim' }], j: ['join', {}], c: ['clock', { fmt: 'time' }] }, wires: [['c', 'value', 'j', 'b'], ['j', 'out', 't', 'text']], ins: [{ name: 'in', kind: 'el', to: [['t', 'in']] }, { name: 'label', kind: 'val', def: 'time ', to: [['j', 'a']] }], outs: [{ name: 'next', kind: 'el', from: ['t', 'next'] }] });
+defFn('labelledbar', 'Labelled Bar', 'a label with a progress bar after it, 0 to 100', { nodes: { r: ['row', { gap: 1, rowgap: 0 }], a: ['text', { sw: 24 }], b: ['progress', { label: '', width: 30, max: 100 }] }, wires: [['r', 'children', 'a', 'in'], ['a', 'next', 'b', 'in']], ins: [{ name: 'in', kind: 'el', to: [['r', 'in']] }, { name: 'label', kind: 'val', def: 'label', to: [['a', 'text']] }, { name: 'value', kind: 'val', def: '50', to: [['b', 'value']] }], outs: [{ name: 'next', kind: 'el', from: ['r', 'next'] }] });
+defFn('linktext', 'Link Text', 'a bracketed link that opens an address', { nodes: { t: ['text', { look: '[ link ]', tone: 'dim' }], l: ['link', {}] }, wires: [['t', 'onClick', 'l', 'in']], ins: [{ name: 'in', kind: 'el', to: [['t', 'in']] }, { name: 'text', kind: 'val', def: 'link', to: [['t', 'text']] }, { name: 'url', kind: 'val', def: 'index.html', to: [['l', 'url']] }], outs: [{ name: 'next', kind: 'el', from: ['t', 'next'] }] });
+defFn('zeropad', 'Zero Pad', 'a number as text with leading zeros, 4 digits', { nodes: { p: ['textop', { op: 'pad left', n: 4, ch: '0' }] }, wires: [], ins: [{ name: 'value', kind: 'val', def: '0', to: [['p', 'in']] }], outs: [{ name: 'text', kind: 'val', from: ['p', 'out'] }] });
+defFn('money', 'Money', 'price times quantity, with two decimals', { nodes: { m: ['math', { op: '*' }], f: ['format', { dec: 2 }] }, wires: [['m', 'out', 'f', 'v']], ins: [{ name: 'price', kind: 'val', def: '0', to: [['m', 'a']] }, { name: 'quantity', kind: 'val', def: '1', to: [['m', 'b']] }], outs: [{ name: 'text', kind: 'val', from: ['f', 'out'] }] });
+defFn('blinkdot', 'Blinking Dot', 'a star that blinks between the accent colour and a dim one', { nodes: { b: ['clock', { fmt: 'blink' }], s1: ['showif', { op: '==', b: '1' }], s2: ['showif', { op: '==', b: '0' }], t1: ['text', { text: '*', tone: 'accent', sw: 2 }], t2: ['text', { text: '*', tone: 'dim', sw: 2 }] }, wires: [['b', 'value', 's1', 'a'], ['b', 'value', 's2', 'a'], ['s1', 'children', 't1', 'in'], ['s2', 'children', 't2', 'in'], ['s1', 'next', 's2', 'in']], ins: [{ name: 'in', kind: 'el', to: [['s1', 'in']] }], outs: [{ name: 'next', kind: 'el', from: ['s2', 'next'] }] });
+defFn('scrollrule', 'Scroll Progress Rule', 'a bar pinned to the top of the window that fills as the page is read', { nodes: { a: ['at', { x: '0', y: '1', from: 'view-top', anchor: 'top', fill: 'full width', layer: 'front' }], sc: ['scroll', {}], s: ['showif', { op: '>', b: '0' }], p: ['progress', { label: '', max: 1, width: 76, pct: false }] }, wires: [['sc', 'y', 's', 'a'], ['sc', 'frac', 'p', 'value'], ['a', 'children', 's', 'in'], ['s', 'children', 'p', 'in']], ins: [{ name: 'in', kind: 'el', to: [['a', 'in']] }], outs: [{ name: 'next', kind: 'el', from: ['a', 'next'] }] });
+defFn('stickybar', 'Sticky Bar', 'a bar pinned to the top of the window with nothing behind it. wire your items into items', { nodes: { a: ['at', { x: '0', y: '0', from: 'view-top', anchor: 'top', fill: 'full width', layer: 'front' }], r: ['row', { gap: 2, rowgap: 0 }] }, wires: [['a', 'children', 'r', 'in']], ins: [{ name: 'in', kind: 'el', to: [['a', 'in']] }], outs: [{ name: 'next', kind: 'el', from: ['a', 'next'] }, { name: 'items', kind: 'el', from: ['r', 'children'] }] });
+defFn('productcard', 'Product Card', 'a clickable card: tag, drawing, name and kind', { nodes: { b: ['box', { sw: 24, sh: 12, titleAt: 'left', gap: 0 }], a: ['art', { tone: 'accent', align: 'center' }], n: ['text', { tone: 'bright', align: 'center' }], k: ['text', { tone: 'dim', align: 'center' }] }, wires: [['b', 'children', 'a', 'in'], ['a', 'next', 'n', 'in'], ['n', 'next', 'k', 'in']], ins: [{ name: 'in', kind: 'el', to: [['b', 'in']] }, { name: 'tag', kind: 'val', def: 'BP-01', to: [['b', 'title']] }, { name: 'art', kind: 'val', def: ' ____' + nl + '|____|', to: [['a', 'art']] }, { name: 'name', kind: 'val', def: 'NAME', to: [['n', 'text']] }, { name: 'kind', kind: 'val', def: 'kind', to: [['k', 'text']] }], outs: [{ name: 'next', kind: 'el', from: ['b', 'next'] }, { name: 'onClick', kind: 'ex', from: ['b', 'onClick'] }] });
+defFn('specrow', 'Spec Row', 'a key, a reference and a value on one line', { nodes: { r: ['row', { gap: 1, rowgap: 0 }], k: ['text', { tone: 'dim', sw: 8 }], f: ['text', { tone: 'accent', sw: 8 }], v: ['text', {}] }, wires: [['r', 'children', 'k', 'in'], ['k', 'next', 'f', 'in'], ['f', 'next', 'v', 'in']], ins: [{ name: 'in', kind: 'el', to: [['r', 'in']] }, { name: 'key', kind: 'val', def: 'body', to: [['k', 'text']] }, { name: 'ref', kind: 'val', def: 'M-01', to: [['f', 'text']] }, { name: 'value', kind: 'val', def: 'aluminium', to: [['v', 'text']] }], outs: [{ name: 'next', kind: 'el', from: ['r', 'next'] }] });
+defFn('section', 'Section', 'a numbered heading with a rule, and a place to wire the section\'s content', { nodes: { c: ['column', { gap: -1 }], h: ['text', { look: '// upper', tone: 'bright' }] }, wires: [['c', 'children', 'h', 'in']], ins: [{ name: 'in', kind: 'el', to: [['c', 'in']] }, { name: 'title', kind: 'val', def: '01 section', to: [['h', 'text']] }], outs: [{ name: 'next', kind: 'el', from: ['c', 'next'] }, { name: 'content', kind: 'el', from: ['h', 'next'] }] });
+defFn('visits', 'Visit Counter', 'counts visits in this browser (once per session) and gives them as four digits. uses a variable called visits', { nodes: { v: ['variable', { name: 'visits', type: 'integer', default: '0', save: true }], s: ['start', {}], sv: ['setvar', { name: 'visits', op: 'add', value: '1', once: true }], p: ['textop', { op: 'pad left', n: 4, ch: '0' }] }, wires: [['s', 'then', 'sv', 'in'], ['v', 'value', 'p', 'in']], ins: [], outs: [{ name: 'count', kind: 'val', from: ['p', 'out'] }] });
 const RKIND = { value: 'val', element: 'el', event: 'ex', model: 'mdl' }, RPIN = {};
 const pinOf = (n, side, name) => {
   const p = T[n.type][side === 'out' ? 'outs' : 'ins'].find(q => q.n === name);
@@ -1435,15 +1593,44 @@ function removeNodes(ids) {
 function duplicate() {
   const ids = [...selN].filter(id => byId(id) && !T[byId(id).type].one); if (!ids.length) return;
   pushHist(); const map = new Map();
-  ids.forEach(id => { const o = byId(id), n = addNode(o.type, o.x + 2, o.y + 2); n.p = { ...o.p }; map.set(id, n.id); });
+  ids.forEach(id => { const o = byId(id); let n; if (o.inner) { n = { id: nextId++, type: '', x: o.x + 2, y: o.y + 2, p: { ...o.p }, inner: cloneInner(o.inner) }; regGroup(n); nodes.push(n); } else { n = addNode(o.type, o.x + 2, o.y + 2); n.p = { ...o.p }; } map.set(id, n.id); });
   wires.slice().forEach(w => { if (map.has(w.f[0]) && map.has(w.t[0])) wires.push({ f: [map.get(w.f[0]), w.f[1]], t: [map.get(w.t[0]), w.t[1]] }); });
   selN = new Set(map.values()); changed();
 }
 
+// the grey figures in the corners, the page code down the left edge and the footer marks are ordinary elements: a Page Info node feeds Text and Ascii Art
+// placed with Place At, so they can be moved, restyled or deleted like anything else
+function addPageChrome() {
+  const pg = nodes.find(n => n.type === 'page'); if (!pg || nodes.some(n => n.type === 'pageval')) return false;
+  const A = (t, p = {}) => { const n = addNode(t, 0, 0); Object.assign(n.p, p); return n; };
+  const Wr = (a, ap, b, bp) => wires.push({ f: [a.id, ap], t: [b.id, bp] });
+  const NL = '\\n', val = what => A('pageval', { what });
+  const line = (label, what, tone = 'faint', align = 'left') => { const t = A('text', { text: '', tone, align }), v = val(what); if (label) { const j = A('join', { a: label, b: '' }); Wr(v, 'value', j, 'b'); Wr(j, 'out', t, 'text'); } else Wr(v, 'value', t, 'text'); return t; };
+  const col = (kids, p = {}) => { const c = A('column', { gap: 0, ...p }); let prev = null; kids.forEach(k => { prev ? Wr(prev, 'next', k, 'in') : Wr(c, 'children', k, 'in'); prev = k; }); return c; };
+  const at = (kid, p) => { const a = A('at', { x: '0', y: '0', from: 'window', anchor: 'top-left', layer: 'back', ...p }); Wr(a, 'children', kid, 'in'); return a; };
+  const els = [
+    at(col([line('viewport ', 'viewport'), line('pixel ratio ', 'pixel ratio'), line('grid ', 'grid'), line('chars ', 'chars'), line('type ', 'type size')]), { x: '1', y: '4' }),
+    at(col([line('page ', 'page size', 'faint', 'right'), line('ready ', 'load time', 'faint', 'right'), line('time ', 'clock', 'faint', 'right'), line('', 'name and variables', 'faint', 'right')]), { x: '-4', y: '4', from: 'window-top-right', anchor: 'top-right' }),
+    at(A('art', { art: '', tone: 'faint', align: 'left' }), { x: '1', y: '0', from: 'page-left', anchor: 'left' })
+  ];
+  { const art = nodes[nodes.length - 2]; Wr(val('page code column'), 'value', art, 'art'); }
+  const MARKS = [['HTML5', [' \\=====/ ', '  \\ 5 /  ', '   \\_/   ']], ['UTF-8', ['  [01]   ', ' [10][11]', '  [01]   ']], ['NO COOKIES', ['  .-/-.  ', ' ( /   ) ', "  /-'-'  "]], ['NO TRACKERS', ['  _\\__   ', ' <_(\\)_> ', '      \\  ']], ['NO ID', ['  +--/+  ', '  | / |  ', '  +/--+  ']]];
+  const marksRow = (list, p = {}) => { const r = A('row', { gap: 3, rowgap: 1, ...p }); let prev = null; list.forEach(([label, art]) => { const c = col([A('art', { art: art.join(NL), tone: 'quiet', align: 'center' }), A('text', { text: label, tone: 'quiet', align: 'center' })], { sw: 11 }); prev ? Wr(prev, 'next', c, 'in') : Wr(r, 'children', c, 'in'); prev = c; }); return r; };
+  const scr = A('screen'); // a wide window has one row of marks, a narrow one two
+  const showIf = (op, b, kid) => { const s = A('showif', { op, b }); Wr(scr, 'cols', s, 'a'); Wr(s, 'children', kid, 'in'); return s; };
+  const wide = showIf('>=', '84', marksRow(MARKS, { sw: 67 })), narrow = showIf('<', '84', col([marksRow(MARKS.slice(0, 3)), marksRow(MARKS.slice(3))]));
+  const foot = col([wide, narrow, A('space', { rows: 1 }), A('text', { text: 'no third-party files are loaded.', tone: 'quiet', align: 'center' }), A('text', { text: '(c) 2026 oSzoukaua', tone: 'quiet', align: 'center' })]);
+  els.push(at(foot, { x: '0', y: '-2', from: 'page-bottom', anchor: 'bottom' }));
+  let last = null, cur = wires.find(w => w.f[0] === pg.id && w.f[1] === 'content'); // the end of the page's own chain
+  while (cur) { last = byId(cur.t[0]); cur = wires.find(w => w.f[0] === last.id && w.f[1] === 'next'); }
+  els.forEach(a => { last ? Wr(last, 'next', a, 'in') : Wr(pg, 'content', a, 'in'); last = a; });
+  pg.p.chrome = 'nodes';
+  return true;
+}
 // a new graph is just a Page node
-function blank() { nodes = []; wires = []; nextId = 1; addNode('page', 0, 0); view = { x: -3, y: -2 }; }
+function blank() { nodes = []; wires = []; nextId = 1; addNode('page', 0, 0); addPageChrome(); view = { x: -3, y: -2 }; }
 
-// ---------- the full-page layouts: the nodes fill in the data the page template needs ----------
+// ---------- the page, and the 3D model wireframes ----------
 const rows_ = t => String(t ?? '').split('\\n'), unrows = a => a.join('\\n'), pnum = (v, d = 0) => { const x = parseFloat(v); return isNaN(x) ? d : x; };
 // wireframes for the 3D Model: points [x, y, z] and edges [a, b], later scaled to fit the ring. ring and coin are built into the page, so they have none
 function wireOf(sh) {
@@ -1462,24 +1649,14 @@ function wireOf(sh) {
   const r = Math.max(1e-6, ...pts.map(p => Math.hypot(...p))), f = 10.5 / r;
   return { points: pts.map(p => p.map(v => Math.round(v * f * 100) / 100)), edges };
 }
-function tplData(spec) {
-  const of = t => spec.kids.filter(k => k.t === t).map(k => k.p);
-  if (spec.layout !== 'division') return {};
-  const i = of('info')[0] || {}, g = k => String(i[k] ?? '');
-  return { DATA: {
-    STORE: g('store'), SAY: { line1: g('say1'), line2: g('say2'), line3: g('say3') },
-    STATEMENTS: of('statement').map(s => [s.t, s.b]),
-    PRODUCTS: of('product').map(p => ({ id: p.id, name: p.name, price: pnum(p.price), kind: p.kind, art: rows_(p.art),
-      specs: rows_(p.specs).filter(Boolean).map(l => l.split(' | ')), note: p.note })),
-    MATERIALS: of('material').map(m => [m.ref, m.name, m.cls, m.den, pnum(m.use), m.what]),
-    FAQ: of('faq').map(f => [f.q, f.a]), PKMARKS: of('mark').map(m => [rows_(m.art), m.a, m.b]),
-    DOC: g('doc'), REV: g('rev'), LICENSE: g('license'), CONTACT: g('contact'),
-    LEDGER: of('split').map(m => [m.name, pnum(m.pct), m.note]), ZEROS: of('zero').map(z => [z.name, z.note]), SODA: [g('soda1'), g('soda2')]
-  }, TXT: { brand: spec.brand, tag: spec.sub, pk1: g('pk1'), pk2: g('pk2'), pkhead: g('pkhead'), close: g('close'), ledger: g('ledger'), home: g('home'), theme: spec.theme, foot: g('foot') } };
-}
 
 // ---------- compile: the graph becomes SPEC, the page the interpreter runs ----------
-function compile() {
+function compile() { // groups are expanded first: compiling only ever sees plain nodes
+  const R = rootArrays(), sn = nodes, sw = wires, [fn, fw] = expandGroups(R.nodes, R.wires);
+  nodes = fn; wires = fw;
+  try { return compile_(); } finally { nodes = sn; wires = sw; }
+}
+function compile_() {
   const page = nodes.find(n => n.type === 'page'), warn = [];
   if (!page) return { error: 'there is no Page node' };
   const used = new Set([page.id]); // reroutes are knots: compiling looks straight through them
@@ -1498,6 +1675,7 @@ function compile() {
     if (!s || depth > 24) return { lit: String(n.p[key] ?? '') };
     const m = s.n; used.add(m.id); const e = (p, k) => expr(m, p, k, depth + 1);
     if (m.type === 'variable') return { var: String(m.p.name || '') };
+    if (m.type === 'const') return { lit: String(m.p.value ?? '') };
     if (m.type === 'join') return { join: [e('a', 'a'), e('b', 'b')] };
     if (m.type === 'math') return { math: [e('a', 'a'), e('b', 'b'), m.p.op] };
     if (m.type === 'screen') return { scr: s.pin };
@@ -1522,7 +1700,9 @@ function compile() {
     if (m.type === 'textest') return { tt: [e('a', 'a'), e('b', 'b'), m.p.op] };
     if (m.type === 'random') return { rnd: [e('a', 'a'), e('b', 'b')], id: m.id };
     if (m.type === 'clock') return { clock: m.p.fmt };
-    if (m.type === 'textop') return { tx: [e('in', 'text'), m.p.op] };
+    if (m.type === 'textop') return { tx: [e('in', 'text'), m.p.op, num(m.p.n, 8), String(m.p.ch ?? ' ') || ' '] };
+    if (m.type === 'pageval') return { pinfo: PKEY[m.p.what] || m.p.what };
+    if (m.type === 'scroll') return { scrl: [String(m.p.wid || ''), num(m.p.off, 3), s.pin] };
     if (m.type === 'choice') return { pick: rows_(m.p.items), id: m.id };
     return { lit: '' };
   };
@@ -1531,10 +1711,12 @@ function compile() {
     while (cur && !seen.has(cur.id)) {
       seen.add(cur.id); used.add(cur.id);
       const p = cur.p;
-      if (cur.type === 'setvar') out.push({ do: 'set', name: String(p.name || ''), op: p.op, value: expr(cur, 'value', 'value') });
+      if (cur.type === 'setvar') out.push({ do: 'set', name: String(p.name || ''), op: p.op, value: expr(cur, 'value', 'value'), keep: Math.max(1, num(p.keep, 4) | 0), once: p.once ? cur.id : 0 });
+      else if (cur.type === 'scrollto') out.push({ do: 'scroll', w: String(p.wid || ''), off: num(p.off, 2) });
+      else if (cur.type === 'settitle') out.push({ do: 'title', text: expr(cur, 'text', 'text') });
       else if (cur.type === 'link') out.push({ do: 'link', url: expr(cur, 'url', 'url'), tab: !!p.tab });
       else if (cur.type === 'sound') out.push({ do: 'sound' });
-      else if (cur.type === 'alert') out.push({ do: 'alert', q: expr(cur, 'q', 'q') });
+      else if (cur.type === 'popup' && p.kind === 'ok') out.push({ do: 'alert', q: expr(cur, 'q', 'q') });
       else if (cur.type === 'setpos') out.push({ do: 'pos', w: String(p.widget || ''), x: expr(cur, 'x', 'x'), y: expr(cur, 'y', 'y'), reset: !!p.reset });
       else if (cur.type === 'delay') out.push({ do: 'delay', ms: Math.max(0, parseFloat(p.ms) || 0) });
       else if (cur.type === 'preset') out.push({ do: 'preset', n: expr(cur, 'n', 'n') });
@@ -1552,36 +1734,38 @@ function compile() {
     const out = [], seen = new Set(); let cur = to(n, pin);
     while (cur && !seen.has(cur.id)) {
       seen.add(cur.id); used.add(cur.id); const p = cur.p, before = out.length;
-      if (cur.type === 'text') out.push({ t: 'text', text: expr(cur, 'text', 'text'), tone: p.tone, align: p.align });
+      if (cur.type === 'text') {
+        const clicks = wires.some(w => w.f[0] === cur.id && w.f[1] === 'onClick'), look = p.look || 'plain';
+        if (clicks) out.push({ t: 'linktext', text: expr(cur, 'text', 'text'), br: look === '[ link ]', run: steps(cur, 'onClick') });
+        else if (look === 'underline' || look === '<<< >>>' || look === '// upper') out.push({ t: 'heading', text: expr(cur, 'text', 'text'), style: look === 'underline' ? 'underline' : look === '<<< >>>' ? 'brackets' : 'slashes', align: p.align });
+        else if (look === '[ link ]') out.push({ t: 'linktext', text: expr(cur, 'text', 'text'), br: true, run: [] });
+        else out.push({ t: 'text', text: expr(cur, 'text', 'text'), tone: p.tone, align: p.align });
+      }
       else if (cur.type === 'button') out.push({ t: 'button', label: expr(cur, 'label', 'label'), lit: from(cur, 'lit') || (p.lit && String(p.lit) !== '0') ? expr(cur, 'lit', 'lit') : null, run: steps(cur, 'onClick') });
-      else if (cur.type === 'box') out.push({ t: 'box', title: expr(cur, 'title', 'title'), w: num(p.width, 0), display: !!p.display, gap: num(p.gap, -1), kids: chain(cur, 'children') });
+      else if (cur.type === 'box') out.push({ t: 'box', title: expr(cur, 'title', 'title'), cap: from(cur, 'caption') || String(p.caption || '') ? expr(cur, 'caption', 'caption') : null, at: p.titleAt, run: steps(cur, 'onClick'), lights: !!p.lights, display: !!p.display, gap: num(p.gap, -1), kids: chain(cur, 'children') });
       else if (cur.type === 'column') out.push({ t: 'column', gap: num(p.gap, -1), kids: chain(cur, 'children') });
       else if (cur.type === 'row') out.push({ t: 'row', gap: Math.max(0, num(p.gap, 2)), rowgap: Math.max(0, num(p.rowgap, 1)), kids: chain(cur, 'children') });
       else if (cur.type === 'slider') out.push({ t: 'slider', label: String(p.label ?? ''), name: String(p.name || 'value'), min: num(p.min, 0), max: num(p.max, 100), step: num(p.step, 1) || 1, steppers: !!p.steppers, val: !!p.val, len: Math.max(4, Math.min(80, num(p.len, 20))), lw: num(p.lw, -1), br: !!p.br, marker: p.marker === 'caret below' ? 'caret' : 'bar',
         track: p.track, from: p.track === 'gradient' ? expr(cur, 'c0', 'c0') : null, to: p.track === 'gradient' ? expr(cur, 'c1', 'c1') : null, run: steps(cur, 'onChange') });
-      else if (cur.type === 'pad') out.push({ t: 'pad', xn: String(p.xn || 'x'), yn: String(p.yn || 'y'), x0: num(p.x0, 0), x1: num(p.x1, 100), y0: num(p.y0, 100), y1: num(p.y1, 0), step: num(p.step, 1) || 1, w: Math.max(4, Math.min(80, num(p.w, 36))), h: Math.max(3, Math.min(40, num(p.h, 14))),
+      else if (cur.type === 'pad') out.push({ t: 'pad', xn: String(p.xn || 'x'), yn: String(p.yn || 'y'), x0: num(p.x0, 0), x1: num(p.x1, 100), y0: num(p.y0, 100), y1: num(p.y1, 0), step: num(p.step, 1) || 1, w: 36, h: 14,
         tl: expr(cur, 'tl', 'tl'), tr: expr(cur, 'tr', 'tr'), bl: expr(cur, 'bl', 'bl'), br: expr(cur, 'br', 'br'), mark: expr(cur, 'mark', 'mark'), run: steps(cur, 'onChange') });
       else if (cur.type === 'listpick') out.push({ t: 'listpick', name: String(p.name || 'choice'), items: expr(cur, 'items', 'items'), swatches: from(cur, 'swatches') || String(p.swatches || '') ? expr(cur, 'swatches', 'swatches') : null, details: from(cur, 'details') || String(p.details || '') ? expr(cur, 'details', 'details') : null,
-        namew: Math.max(1, num(p.namew, 17)), w: Math.max(8, num(p.w, 34)), mark: String(p.mark || '>').slice(0, 1), run: steps(cur, 'onChange') });
+        namew: Math.max(1, num(p.namew, 17)), w: 34, mark: String(p.mark || '>').slice(0, 1), run: steps(cur, 'onChange') });
       else if (cur.type === 'choices') out.push({ t: 'choices', label: String(p.label ?? ''), lw: Math.max(0, num(p.lw, 0)), name: String(p.name || 'choice'), items: String(p.items ?? ''), selected: from(cur, 'selected') || String(p.selected || '') ? expr(cur, 'selected', 'selected') : null, style: p.style, gap: Math.max(0, num(p.gap, 2)), rowgap: Math.max(0, num(p.rowgap, 0)), run: steps(cur, 'onPick') });
       else if (cur.type === 'rule') out.push({ t: 'rule', ch: [...String(p.ch || '─')][0] || '─' });
       else if (cur.type === 'space') out.push({ t: 'space', rows: num(p.rows, 1) });
-      else if (cur.type === 'heading') out.push({ t: 'heading', text: expr(cur, 'text', 'text'), style: p.style, align: p.align });
-      else if (cur.type === 'linktext') out.push({ t: 'linktext', text: expr(cur, 'text', 'text'), br: !!p.brackets, run: steps(cur, 'onClick') });
       else if (cur.type === 'check') out.push({ t: 'check', label: String(p.label || ''), name: String(p.name || 'flag'), run: steps(cur, 'onChange') });
       else if (cur.type === 'input') out.push({ t: 'input', label: String(p.label || ''), name: String(p.name || 'text'), w: Math.max(4, num(p.width, 20)), allow: p.allow, maxlen: Math.max(0, num(p.maxlen, 0)), run: steps(cur, 'onChange') });
       else if (cur.type === 'selector') out.push({ t: 'selector', label: String(p.label || ''), name: String(p.name || 'choice'), items: String(p.items || ''), run: steps(cur, 'onChange') });
-      else if (cur.type === 'progress') out.push({ t: 'progress', label: String(p.label || ''), value: expr(cur, 'value', 'value'), max: num(p.max, 100) || 100, w: Math.max(4, num(p.width, 20)) });
+      else if (cur.type === 'progress') out.push({ t: 'progress', label: String(p.label || ''), value: expr(cur, 'value', 'value'), max: num(p.max, 100) || 100, w: Math.max(4, num(p.width, 20)), pct: p.pct !== false });
       else if (cur.type === 'list') out.push({ t: 'list', items: String(p.items || ''), mark: String(p.mark || '*'), tone: p.tone });
-      else if (cur.type === 'art') out.push({ t: 'art', art: String(p.art || ''), tone: p.tone, align: p.align });
+      else if (cur.type === 'art') out.push({ t: 'art', art: expr(cur, 'art', 'art'), tone: p.tone, align: p.align, ...(p.finish === 'worn' ? { worn: { wear: num(p.wear, 30), shadow: !!p.shadow, specks: num(p.specks, 2) } } : {}) });
       else if (cur.type === 'showif') out.push({ t: 'showif', l: expr(cur, 'a', 'a'), op: p.op, r: expr(cur, 'b', 'b'), kids: chain(cur, 'children') });
-      else if (cur.type === 'at') out.push({ t: 'at', x: expr(cur, 'x', 'x'), y: expr(cur, 'y', 'y'), from: p.from, anchor: p.anchor, kids: chain(cur, 'children') });
-      else if (cur.type === 'card') out.push({ t: 'card', name: expr(cur, 'name', 'name'), link: expr(cur, 'link', 'link'), top: String(p.top ?? ''), art: [expr(cur, 'a1', 'a1'), expr(cur, 'a2', 'a2'), expr(cur, 'a3', 'a3')] });
+      else if (cur.type === 'at') out.push({ t: 'at', x: expr(cur, 'x', 'x'), y: expr(cur, 'y', 'y'), from: p.from, anchor: p.anchor, fill: p.fill, kids: chain(cur, 'children') });
       else if (cur.type === 'line') out.push({ t: 'line', x1: expr(cur, 'x1', 'x1'), y1: expr(cur, 'y1', 'y1'), x2: expr(cur, 'x2', 'x2'), y2: expr(cur, 'y2', 'y2'), from: p.from, next: !!p.next, step: p.style === 'solid' ? 1 : 2, snap: p.snap, layer: p.layer });
       else if (cur.type === 'repeat') out.push({ t: 'repeat', id: cur.id, n: expr(cur, 'count', 'count'), kids: chain(cur, 'children') });
       else if (cur.type === 'model') { const sh = from(cur, 'model'); if (sh) used.add(sh.n.id); out.push({ t: 'model', p: { ...p }, shape: sh ? { ...sh.n.p } : { kind: 'ring', spokes: 28, echo: true } }); }
-      else if (T[cur.type].cat === 'div') out.push({ t: cur.type, p: { ...p } });
-      if (out.length > before) { const it = out[out.length - 1]; it.id = cur.id; if (p.wid) it.wn = String(p.wid); if (p.layer && p.layer !== 'normal' && cur.type !== 'line') it.layer = p.layer; if (p.place === 'absolute' && T[cur.type].props.some(q => q.k === 'place')) it.abs = { x: expr(cur, 'x', 'px'), y: expr(cur, 'y', 'py'), from: p.from, anchor: p.anchor }; }
+      if (out.length > before) { const it = out[out.length - 1]; it.id = cur.id; if (T[cur.type].outs.some(o => o.n === 'onHover')) { const h = steps(cur, 'onHover'); if (h.length) it.hov = h; } if (T[cur.type].ins.some(q => q.n === 'lit') && cur.type !== 'button' && (from(cur, 'lit') || (p.lit && String(p.lit) !== '0'))) it.lit = expr(cur, 'lit', 'lit'); if (p.wid) it.wn = String(p.wid); if (T[cur.type].props.some(q => q.k === 'sw')) { it.sz = 1; if (num(p.sw, 0) > 0) it.sw = num(p.sw, 0); if (num(p.sh, 0) > 0) it.sh = num(p.sh, 0); } if (p.layer && p.layer !== 'normal' && cur.type !== 'line') it.layer = p.layer; if (p.place === 'absolute' && T[cur.type].props.some(q => q.k === 'place')) it.abs = { x: expr(cur, 'x', 'px'), y: expr(cur, 'y', 'py'), from: p.from, anchor: p.anchor }; }
       cur = to(cur, 'next');
     }
     return out;
@@ -1589,16 +1773,10 @@ function compile() {
   const p = page.p, spec = {
     title: String(p.title || 'page'), sub: String(p.sub || ''), width: num(p.width, 60), gap: num(p.gap, 1), align: p.align, preset: num(p.preset, 0), fill: String(p.fill || ''),
     theme: String(p.theme || ''), ver: String(p.ver || 'V1'), hash: p.bake ? location.hash.replace(/[,#]?editor_selection:[^,]*/g, '').replace(/^#?,/, '#') : '',
-    kids: chain(page, 'content'), load: [], layout: p.layout === 'division' ? 'division' : 'stack', brand: String(p.brand ?? ''), tpl: null,
+    kids: chain(page, 'content'), nochrome: p.chrome === 'nodes', load: [], brand: String(p.brand ?? ''),
     head: p.head, margin: num(p.margin, 17), fit: p.fit, th: nodes.some(n => ['themeval', 'themeact', 'themeelem', 'ontheme'].includes(n.type)), back: p.shiftT === 'go back', top: num(p.top, 0), maxfont: num(p.maxfont, 14), gw: num(p.gw, 84), gh: num(p.gh, 68), wideAt: num(p.wideAt, 620), ngw: num(p.ngw, 44), ngh: num(p.ngh, 77)
   };
-  if (spec.layout !== 'stack') { // a full page: the nodes below are its data, not elements to stack
-    const mine = spec.layout === 'division' ? 'div' : '';
-    const stray = spec.kids.filter(k => !(mine && T[k.t].cat === mine)).length;
-    if (stray) warn.push(`${stray} node${stray > 1 ? 's' : ''} below the Page do nothing in a ${spec.layout} layout`);
-    spec.tpl = tplData(spec);
-  } else {
-    if (spec.kids.some(k => T[k.t] && T[k.t].cat === 'div')) warn.push('Division nodes need the division layout');
+  {
     // the model, if any, wherever it sits in the page; and which layers are drawn, back to front
     const all = [], walk = ks => ks.forEach(k => { all.push(k); if (k.kids) walk(k.kids); });
     walk(spec.kids);
@@ -1606,13 +1784,14 @@ function compile() {
     if (m) { const sh = m.shape; spec.model = { kind: sh.kind, spokes: Math.max(3, Math.min(60, pnum(sh.spokes, 28) | 0)), echo: !!sh.echo, rainbow: !!m.p.rainbow, drag: !!m.p.drag, wire: wireOf(sh) }; }
     spec.layers = ['back', 'normal', 'front'].filter(L => L === 'normal' || all.some(k => (k.layer || 'normal') === L));
   }
-  spec.vars = {}; nodes.filter(n => n.type === 'variable' && n.p.name).forEach(n => { used.add(n.id); spec.vars[n.p.name] ??= { t: n.p.type, d: String(n.p.default ?? '') }; }); // declarations need no wire
+  spec.vars = {}; nodes.filter(n => n.type === 'variable' && n.p.name).forEach(n => { used.add(n.id); spec.vars[n.p.name] ??= { t: n.p.type, d: String(n.p.default ?? ''), save: !!n.p.save }; }); // declarations need no wire
   nodes.filter(n => n.type === 'start').forEach(n => { used.add(n.id); spec.load.push(...steps(n, 'then')); });
   spec.events = {}; nodes.filter(n => n.type === 'event').forEach(n => { used.add(n.id); spec.events[String(n.p.name || '')] = steps(n, 'then'); });
   spec.onTheme = []; nodes.filter(n => n.type === 'ontheme').forEach(n => { used.add(n.id); spec.onTheme.push(...steps(n, 'then')); }); if (!spec.onTheme.length) spec.onTheme = null;
+  spec.tab = { hidden: [], shown: [] }; nodes.filter(n => n.type === 'ontab').forEach(n => { used.add(n.id); spec.tab.hidden.push(...steps(n, 'hidden')); spec.tab.shown.push(...steps(n, 'shown')); }); if (!spec.tab.hidden.length && !spec.tab.shown.length) spec.tab = null;
   spec.keys = nodes.filter(n => n.type === 'onkey' && n.p.key).map(n => { used.add(n.id); return { key: String(n.p.key), shift: n.p.shift, run: steps(n, 'then') }; });
-  spec.timers = nodes.filter(n => n.type === 'interval').map(n => { used.add(n.id); return { secs: Math.max(0.05, num(n.p.secs, 1)), run: steps(n, 'then') }; });
-  const loose = nodes.filter(n => !used.has(n.id) && !['start', 'interval', 'event', 'ontheme', 'onkey'].includes(n.type)).length;
+  spec.timers = nodes.filter(n => n.type === 'interval').map(n => { used.add(n.id); return { secs: Math.max(0.05, num(n.p.secs, 1)), max: Math.max(0, num(n.p.secs2, 0)), run: steps(n, 'then') }; });
+  const loose = nodes.filter(n => !used.has(n.id) && !['start', 'interval', 'event', 'ontheme', 'onkey', 'ontab'].includes(n.type)).length;
   if (loose) warn.push(`${loose} node${loose > 1 ? 's' : ''} not connected to the page`);
   return { spec, warn };
 }
@@ -1620,13 +1799,9 @@ function buildHTML(design) {
   const c = compile(); if (c.error) { say(c.error); return null; }
   const src = document.getElementById('src').textContent, engine = src.slice(0, src.indexOf('// ===== PAGE =====')).replace(/const VERSION = '[^']*';/, `const VERSION = '${c.spec.ver.replace(/[^\w.-]/g, '')}';`);
   const json = s => JSON.stringify(s).replace(/</g, '\\u003c');
-  const sp = c.spec, tpl = { division: 'tpl-div' }[sp.layout];
+  const sp = c.spec;
   let runtime;
-  if (tpl) {
-    runtime = document.getElementById(tpl).textContent;
-    const t = sp.tpl, consts = o => Object.entries(o).map(([k, v]) => `const ${k} = ${json(v)};`).join('\n');
-    if (sp.layout === 'division') runtime = runtime.replace('__DATA__', () => consts(t.DATA) + '\nconst TXT = ' + json(t.TXT) + ';');
-  } else {
+  {
     runtime = document.getElementById('runtime').textContent;
     // the 3D model code is only in pages that have a model
     if (sp.model) runtime = runtime.replace(/\/\/ <model3d>[\s\S]*?\/\/ <\/model3d>/, () => document.getElementById('m3d').textContent);
@@ -1636,7 +1811,7 @@ function buildHTML(design) {
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const head = document.querySelector('link[rel=icon]').outerHTML + `\n<title>${esc(c.spec.title)}</title>\n<style>${document.querySelector('style').textContent}</style>`;
   const html = `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${head}\n</head>\n<body>\n<pre id="screen"></pre>\n<input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typed value">\n` +
-    (design ? '' : `<script type="application/json" id="graph">${json({ nodes, wires, nextId, view: { x: view.x, y: view.y } })}<` + `/script>\n`) + `<script>\n${engine}// ===== PAGE =====\n${runtime}\n<` + `/script>\n</body>\n</html>\n`;
+    (design ? '' : `<script type="application/json" id="graph">${json((() => { const r = rootArrays(); return { nodes: r.nodes, wires: r.wires, nextId, view: GS.length ? { x: GS[0].view.x, y: GS[0].view.y } : { x: view.x, y: view.y } }; })())}<` + `/script>\n`) + `<script>\n${engine}// ===== PAGE =====\n${runtime}\n<` + `/script>\n</body>\n</html>\n`;
   return { html, spec: c.spec, warn: c.warn };
 }
 const kb_ = n => (n / 1024).toFixed(1) + ' kb';
@@ -1654,10 +1829,9 @@ function exportPage() {
 function copyPage() { const b = buildHTML(); if (!b) return; toClipboard(b.html).then(ok => say(ok ? `copied the page (${kb_(b.html.length)})` : 'could not copy')); }
 function loadGraph(g) {
   if (!g || !Array.isArray(g.nodes) || !Array.isArray(g.wires)) return false;
-  pushHist(); nodes = g.nodes.filter(n => T[n.type]); const ok = new Set(nodes.map(n => n.id));
-  nodes.forEach(n => { n.p = { ...Object.fromEntries(T[n.type].props.map(p => [p.k, p.d])), ...n.p }; });
+  pushHist(); GS = []; prepNodes(g.nodes); nodes = g.nodes; const ok = new Set(nodes.map(n => n.id));
   wires = g.wires.filter(w => ok.has(w.f[0]) && ok.has(w.t[0]) && pinOf(byId(w.f[0]), 'out', w.f[1]) && pinOf(byId(w.t[0]), 'in', w.t[1]));
-  nextId = Math.max(g.nextId || 1, ...nodes.map(n => n.id + 1), 1); view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : { x: 0, y: 0 }; ZOOM = 1; selN = new Set(); selW = null;
+  nextId = Math.max(g.nextId || 1, maxId(nodes) + 1, 1); view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : { x: 0, y: 0 }; ZOOM = 1; selN = new Set(); selW = null;
   changed(); return true;
 }
 function readFile(f) {
@@ -1715,17 +1889,28 @@ function autoArrange() {
   // order in a chain: follow the next/then wires
   const nxt = new Map(E.filter(e => e.same).map(e => [e.a, e.b])), chainIdx = new Array(N.length).fill(0);
   members.forEach(m => { const hasIn = new Set(E.filter(e => e.same && C[e.a] === C[m[0]]).map(e => e.b)); const head = m.find(i => !hasIn.has(i)) ?? m[0]; let i = head, k = 0, seen = new Set(); while (i != null && !seen.has(i)) { seen.add(i); chainIdx[i] = k++; i = nxt.get(i); } });
-  // layers (longest path over chains), data-only chains pulled right up against their users
-  const nc = roots.length, L = new Array(nc).fill(0), CE = E.filter(e => !e.same && C[e.a] !== C[e.b]);
-  for (let r = 0; r < nc + 2; r++) { let ch = false; for (const e of CE) if (L[C[e.b]] < L[C[e.a]] + 1) { L[C[e.b]] = L[C[e.a]] + 1; ch = true; } if (!ch) break; }
+  // layers. the backbone (elements and events) takes its layer from what leads to it. a data-only chain sits just left of whatever uses it, but never
+  // more than CAP columns away: a long run of data nodes folds into the last few columns and stacks, rather than pushing the whole page to the right
+  const nc = roots.length, L = new Array(nc).fill(0), CE = E.filter(e => !e.same && C[e.a] !== C[e.b]), CAP = 2;
   const dataOnly = members.map(m => m.every(i => !T[N[i].type].outs.some(o => o.k === 'el' || o.k === 'ex')));
-  for (let r = 0; r < 4; r++) for (let c = 0; c < nc; c++) {
-    if (!dataOnly[c]) continue; const outs = CE.filter(e => C[e.a] === c); if (!outs.length) continue;
-    const to = Math.min(...outs.map(e => L[C[e.b]])) - 1; if (to > L[c]) L[c] = to;
+  const BE = CE.filter(e => !dataOnly[C[e.a]]);
+  for (let r = 0; r < nc + 2; r++) { let ch = false; for (const e of BE) if (L[C[e.b]] < L[C[e.a]] + 1) { L[C[e.b]] = L[C[e.a]] + 1; ch = true; } if (!ch) break; }
+  const A = L.slice(); // the backbone column each data chain ends up beside
+  for (let c = 0; c < nc; c++) if (dataOnly[c]) { L[c] = Infinity; A[c] = Infinity; }
+  for (let r = 0; r < nc + 2; r++) {
+    let ch = false;
+    for (let c = 0; c < nc; c++) if (dataOnly[c]) {
+      const outs = CE.filter(e => C[e.a] === c && L[C[e.b]] !== Infinity); if (!outs.length) continue;
+      const l = Math.min(...outs.map(e => L[C[e.b]])) - 1, an = Math.min(...outs.map(e => A[C[e.b]])), v = Math.max(l, an - CAP);
+      if (v !== L[c] || an !== A[c]) { L[c] = v; A[c] = an; ch = true; }
+    }
+    if (!ch) break;
   }
+  for (let c = 0; c < nc; c++) if (L[c] === Infinity) L[c] = 0; // data nobody uses
+  const lmin = Math.min(...L); for (let c = 0; c < nc; c++) L[c] -= lmin;
   const lay = N.map((_, i) => L[C[i]]), nl = Math.max(...lay) + 1;
   const cols = Array.from({ length: nl }, () => []); N.forEach((_, i) => cols[lay[i]].push(i));
-  const colX = [0]; for (let l = 0; l < nl; l++) colX[l + 1] = colX[l] + Math.max(0, ...cols[l].map(i => G[i].w)) + 7;
+  const colX = [0]; for (let l = 0; l < nl; l++) colX[l + 1] = colX[l] + Math.max(0, ...cols[l].map(i => G[i].w)) + 5;
   // heights
   const Y = new Array(N.length).fill(0); cols.forEach(c => { let y = 0; c.forEach(i => { Y[i] = y; y += G[i].h + 1; }); });
   const nb = N.map(() => []); E.forEach(e => { nb[e.a].push({ o: e.b, mine: e.ra, theirs: e.rb, wt: e.wt }); nb[e.b].push({ o: e.a, mine: e.rb, theirs: e.ra, wt: e.wt }); });
@@ -1764,6 +1949,9 @@ const MENUS = () => {
       ['Add node...', 'Tab', () => openPalette(Math.round(view.x + COLS / 2 - 15), Math.round(view.y + (CY1 - CY0) / 2 - 7)), g], ['Find node...', 'Ctrl+F', () => openFinder(), g], ['Select all', 'Ctrl+A', () => { selN = new Set(nodes.map(n => n.id)); dirty = true; }, g],
       ['Duplicate', 'Ctrl+D', () => duplicate(), g && !!selN.size], ['Delete', 'Del', () => { if (selW) { pushHist(); wires = wires.filter(w => w !== selW); selW = null; changed(); } else removeNodes(new Set(selN)); }, g && has],
       ['Collapse / expand', 'C', () => toggleCollapse(selN), g && !!selN.size], null,
+      ['Collapse to group', 'Ctrl+G', () => collapseSel(), g && !!selN.size], ['Open group', 'Enter', () => { const n = [...selN].map(byId).find(m => m && m.inner); if (n) enterGroup(n.id); }, g && [...selN].some(id => byId(id) && byId(id).inner)],
+      ['Ungroup', 'Ctrl+Shift+G', () => ungroupSel(), g && [...selN].some(id => byId(id) && byId(id).inner)], ['Up one level', 'U', () => exitGroup(), g && GS.length > 0], null,
+      ['Add page readouts and footer', '', () => { pushHist(); say(addPageChrome() ? 'added: the corner figures and footer are now elements' : 'this page already has them'); changed(); }, g], null,
       ['Auto arrange', '', () => { pushHist(); autoArrange(); frameAll(); changed(); say('arranged: wires run left to right'); }, g]]],
     ['View', [['Graph', '', () => setMode('graph'), MODE !== 'graph'], ['Designer', '', () => setMode('design'), MODE !== 'design'], null,
       ['Frame all', 'F', () => frameAll(), g], ['Zoom in', '+', () => zoomStep(1), g], ['Zoom out', '-', () => zoomStep(-1), g], ['Actual size', '0', () => zoomTo(1), g], null,
@@ -1834,7 +2022,7 @@ function palette_() {
 // Unreal's own pin colours: exec white, boolean dark red, integer teal, float lime, string magenta, name lilac, object blue, struct deep blue, wildcard grey
 const UE = { vec: 'fbc622', exec: 'ffffff', obj: '00a8f2', int: '1fe3af', float: 'a0fc46', str: 'fb00d4', name: 'cd7ffb', struct: '0058c8', bool: '920101', wild: '808080' };
 // what a value is, as Blueprint would colour it: whole numbers teal, decimals green, text magenta, points gold, anything else grey
-const VALTYPE = { compare: 'bool', logic: 'bool', textest: 'bool', clamp: 'float', remap: 'float', format: 'str', make2: 'vec', break2: 'float', screen: 'int', repeat: 'int', math: 'float', random: 'float', polar: 'float', join: 'str', listitem: 'str', textop: 'str', choice: 'str', clock: 'str' };
+const VALTYPE = { compare: 'bool', logic: 'bool', textest: 'bool', clamp: 'float', remap: 'float', format: 'str', make2: 'vec', break2: 'float', screen: 'int', repeat: 'int', math: 'float', random: 'float', polar: 'float', join: 'str', listitem: 'str', textop: 'str', choice: 'str', clock: 'str', scroll: 'float', pageval: 'str' };
 const PINTYPE = { 'screen.ry': 'float', 'screen.wide': 'bool' };
 const PROPTYPE = { num: 'float', text: 'str', bool: 'bool', pick: 'name' };
 const VT_UE = { text: 'str', integer: 'int', float: 'float', boolean: 'bool', vector2: 'vec' };
@@ -2029,7 +2217,7 @@ function placeNew(type) {
   const n = addNode(type, ...at); closePalette(); if (!n) return;
   selN = new Set([n.id]); selW = null;
   if (pd.pend) {
-    const q = pd.pend, pin = (q.side === 'out' ? T[type].ins : T[type].outs).find(p => p.k === q.k);
+    const q = pd.pend, pin = (q.side === 'out' ? T[n.type].ins : T[n.type].outs).find(p => p.k === q.k);
     if (pin) q.side === 'out' ? connect([q.id, q.pin], [n.id, pin.n]) : connect([n.id, pin.n], [q.id, q.pin]);
   }
   SFX.select(); changed();
@@ -2091,7 +2279,8 @@ function findList(q) { // every node, or the ones whose title, type, notes, id o
   }).filter(Boolean);
   return rows.sort((a, b) => a[0] - b[0] || a[1].y - b[1].y || a[1].x - b[1].x).map(r => r[1]);
 }
-function goToNode(n) { // centre the graph on a node and select it
+function goToNode(n) { // centre the graph on a node and select it (opening the groups it is inside)
+  if (!nodes.includes(n)) { const path = pathTo(n.id); if (path) { exitAll(); path.forEach(gid => enterGroup(gid, true)); } }
   const g = shape(n.type, n);
   view = { x: Math.round(n.x + g.w / 2 - COLS / 2), y: Math.round(n.y + g.h / 2 - (CY1 - CY0) / 2) };
   selN = new Set([n.id]); selW = null; closeFinder(); dirty = true; changed(); SFX.select(); say('found: ' + T[n.type].title + (nodeBlurb(n) ? ' ' + nodeBlurb(n).slice(0, 20) : ''));
@@ -2163,7 +2352,7 @@ function pageDraw() {
   else { drawWires(C); nodes.forEach(n => drawNode(n, C)); if (drag && drag.mode === 'box') drawBoxSel(C); }
   // the status line: what is under the cursor, or the latest message
   const now = performance.now();
-  const left = MODE === 'design' ? `${nodes.length} nodes  designer` : `${nodes.length} nodes  ${wires.length} wires  ${Math.round(ZOOM * 100)}%` + (selN.size ? `  ${selN.size} selected` : selW ? '  1 wire selected' : '');
+  const left = (GS.length && MODE !== 'design' ? crumbs() + '  ' : '') + (MODE === 'design' ? `${nodes.length} nodes  designer` : `${nodes.length} nodes  ${wires.length} wires  ${Math.round(ZOOM * 100)}%` + (selN.size ? `  ${selN.size} selected` : selW ? '  1 wire selected' : ''));
   put(2, CY1 + 1, left, 'bg');
   const msg = now < toastT ? toast : hint;
   put(Math.max(left.length + 6, COLS - 2 - msg.length), CY1 + 1, msg.slice(0, COLS - left.length - 8), now < toastT ? 'l' : 'd');
@@ -2197,7 +2386,7 @@ function pagePoint(x, y) {
   if (MODE === 'design') { const rr = treeRowAt(x, y), hv = rr ? rr.n.id : null; if (hv !== dsHov) { dsHov = hv; dirty = true; } const nh = inCanvas(x, y) ? (rr ? 'drag to move or parent it   right-click for rename, wrap, delete...' :  'click a widget to pick it   drag to move or reorder   arrows nudge   Delete removes   Ctrl+Z undoes') : ''; if (nh !== hint) { hint = nh; dirty = true; } return; }
   let h = inCanvas(x, y) && !inPalette(x, y) && !inFinder(x, y) && !zoneAt(x, y) ? hitAt(...w2(x, y)) : null;
   if (!same(h, hov)) { hov = h; dirty = true; }
-  const nh = !h ? (inCanvas(x, y) ? 'drag to pan   ctrl+scroll or + - to zoom   Tab to add a node, then type to search   right-click a node or wire for more   shift+drag to select' : '')
+  const nh = !h ? (inCanvas(x, y) ? 'drag a node to move it   drag empty space to select   ctrl+drag, middle-drag or space+drag pans   ctrl+scroll or + - to zoom   Tab to add a node   right-click for more' : '')
     : h.t === 'pin' ? (h.side === 'out' ? 'drag from here to a ' + (h.pin.k === 'el' ? 'square' : h.pin.k === 'ex' ? 'triangle' : 'round') + ' input' : 'drag from here to an output, or drag a wire off')
     : h.t === 'wire' ? 'click to select, double-click to add a reroute, Delete removes it' : (T[h.n.type].tip || '');
   if (nh !== hint) { hint = nh; dirty = true; }
@@ -2254,9 +2443,11 @@ function pageDown(e, x, y) {
     } else drag = { ...base, mode: 'wire', n: h.n, side: h.side, pin: h.pin, at: [wx, wy] };
   } else if (h && h.t === 'node') {
     selW = null;
+    { const tn = performance.now(); if (h.n.inner && lastNodeClk && lastNodeClk.id === h.n.id && tn - lastNodeClk.t < 420) { lastNodeClk = null; grab = null; drag = null; enterGroup(h.n.id); return true; } lastNodeClk = { id: h.n.id, t: tn }; }
     if (e.shiftKey) { selN.has(h.n.id) ? selN.delete(h.n.id) : selN.add(h.n.id); selN = new Set(selN); }
     else if (!selN.has(h.n.id)) selN = new Set([h.n.id]);
     nodes.splice(nodes.indexOf(h.n), 1); nodes.push(h.n); // the node you grab comes to the front
+    // dragging a node moves it (and the rest of the selection)
     drag = { ...base, mode: 'move', org: new Map([...selN].map(id => [id, [byId(id).x, byId(id).y]])) };
   } else if (h && h.t === 'wire') {
     const now = performance.now();
@@ -2264,8 +2455,10 @@ function pageDown(e, x, y) {
     lastWire = { w: h.w, t: now }; selW = h.w; selN = new Set(); drag = { ...base, mode: 'none' };
   }
   else {
-    if (e.shiftKey) drag = { ...base, mode: 'box', box: { x0: wx, y0: wy, x1: wx, y1: wy }, keep: new Set(selN) };
-    else { selN = new Set(); selW = null; drag = { ...base, mode: 'pan' }; }
+    if (!base.touch && e.button !== 1 && !spaceDown && !e.ctrlKey && !e.metaKey) { // drag on empty space draws a selection box (shift adds to what is selected)
+      if (!e.shiftKey) { selN = new Set(); selW = null; }
+      drag = { ...base, mode: 'box', box: { x0: wx, y0: wy, x1: wx, y1: wy }, keep: new Set(selN) };
+    } else { if (!e.shiftKey) { selN = new Set(); selW = null; } drag = { ...base, mode: 'pan' }; } // ctrl + drag, middle button, space + drag, or a finger pans
     if (base.touch) drag.lp = setTimeout(() => { if (drag && !drag.moved && drag.mode === 'pan') { const d = drag; drag = null; grab = null; openPalette(wx, wy); } }, 480);
   }
   dirty = true; return true;
@@ -2367,13 +2560,16 @@ addEventListener('keydown', e => {
   else if (mod && key === 'f') { e.preventDefault(); openFinder(); }
   else if (mod && key === 'a') { e.preventDefault(); selN = new Set(nodes.map(n => n.id)); dirty = true; }
   else if (mod && key === 'd') { e.preventDefault(); duplicate(); }
+  else if (mod && key === 'g') { e.preventDefault(); (e.shiftKey || [...selN].some(id => { const m = nodes.find(n => n.id === id); return m && m.inner; })) ? ungroupSel() : collapseSel(); }
   else if (mod || e.altKey) return;
   else if (key === 'delete' || key === 'backspace') {
     e.preventDefault();
     if (selW) { pushHist(); wires = wires.filter(w => w !== selW); selW = null; changed(); SFX.soft(); }
     else removeNodes(new Set(selN));
   } else if (key === 'c') { toggleCollapse(selN); }
-  else if (key === 'escape') { if (finder) closeFinder(); else if (mb) closeMB(); else if (cm) closeCM(); else if (dd) closeDD(); else if (palette) closePalette(); else if (drag) { drag = null; grab = null; dirty = true; } else { selN = new Set(); selW = null; dirty = true; } }
+  else if (key === 'enter') { const n = [...selN].map(byId).find(m => m && m.inner); if (n) { e.preventDefault(); enterGroup(n.id); } }
+  else if (key === 'u') exitGroup();
+  else if (key === 'escape') { if (finder) closeFinder(); else if (mb) closeMB(); else if (cm) closeCM(); else if (dd) closeDD(); else if (palette) closePalette(); else if (drag) { drag = null; grab = null; dirty = true; } else if (!selN.size && !selW && GS.length) exitGroup(); else { selN = new Set(); selW = null; dirty = true; } }
   else if (key === 'tab') { e.preventDefault(); if (palette) closePalette(); else { const m = mouse && inCanvas(...mouse) ? mouse : [Math.floor(COLS / 2), Math.floor((CY0 + CY1) / 2)]; openPalette(...w2(...m)); } }
   else if (key === '+' || key === '=') zoomStep(1);
   else if (key === '-' || key === '_') zoomStep(-1);
@@ -2387,8 +2583,8 @@ addEventListener('keydown', e => {
 // every change here is a change to the graph, so the two tabs always agree: the preview is the page built from the graph, and the iframe only reports clicks and drags
 let MODE = 'graph', dsView = 'view', dsDev = 'fit', dsAdd = false, dsFold = new Set(), dsScroll = { t: 0, d: 0, a: 0 }, dsFrame = null, dsRects = new Map(), dsInfo = { cols: 0, rows: 0, ox: 0, oy: 0 };
 let dsRows = [], dsTreeBox = null, dsHov = null;
-let dsReady = false, dsKey = '', dsLastPush = 0, specDirty = true, dsLastSel = null, dsDrag = null, dsNoticed = '';
-const DSW = { L: 28, R: 40 }, ELTYPES = ['text', 'heading', 'button', 'linktext', 'box', 'row', 'column', 'showif', 'at', 'slider', 'check', 'selector', 'input', 'progress', 'list', 'art', 'rule', 'space', 'card', 'model', 'pad', 'listpick', 'choices'];
+let dsSize = null, dsReady = false, dsKey = '', dsLastPush = 0, specDirty = true, dsLastSel = null, dsDrag = null;
+const DSW = { L: 28, R: 40 }, ELTYPES = ['text', 'button', 'box', 'row', 'column', 'showif', 'at', 'slider', 'check', 'selector', 'input', 'progress', 'list', 'art', 'rule', 'space', 'model', 'pad', 'listpick', 'choices'];
 const FROMW = ['window', 'window-top', 'window-top-right', 'window-left', 'window-middle', 'window-right', 'window-bottom-left', 'window-bottom', 'window-bottom-right'];
 const kidsPin = n => n.type === 'page' ? 'content' : T[n.type].outs.some(o => o.n === 'children') ? 'children' : null;
 const selOne = () => selN.size === 1 ? byId([...selN][0]) : null;
@@ -2468,6 +2664,37 @@ function freeSpot(x, y, w, h) {
   for (let r = 0; r < 60; r++) for (const [dx, dy] of [[0, r * 3], [r * 4, 0], [r * 4, r * 3], [0, -r * 3]]) if (!hit(x + dx, y + dy)) return [x + dx, y + dy];
   return [x, y];
 }
+
+// ---- prefabs: ready-made widget trees you drop into the page in one go (the designer's version of a graph function) ----
+// [type, props, children, via]: children go in the parent's chain; via names an event pin the child hangs off instead (a Button's onClick)
+const PREFABS = [
+  ['Nav Bar', 'a row of links across the top', ['row', { gap: 3, rowgap: 0, wid: 'NavBar' }, [['text', { text: 'HOME', tone: 'bright' }], ['text', { text: 'ABOUT', tone: 'dim' }], ['text', { text: 'CONTACT', tone: 'dim' }]]]],
+  ['Hero', 'a big heading, a line under it and a button', ['column', { gap: 1, wid: 'Hero' }, [['art', { art: '+-----------+\\n|   HELLO   |\\n+-----------+', tone: 'accent', align: 'center' }], ['text', { text: 'a short line about this page', tone: 'dim', align: 'center' }], ['button', { label: 'Get started' }, [['link', { url: 'index.html' }, [], 'onClick']]]]]],
+  ['Card', 'a framed box with a title, text and a button', ['box', { title: 'Card', sw: 32, gap: 1, wid: 'Card' }, [['text', { text: 'what this card is about', tone: 'dim' }], ['button', { label: 'More' }]]]],
+  ['Heading + Text', 'a numbered heading, a rule and a paragraph', ['column', { gap: 0, wid: 'Section' }, [['text', { text: '01 section', look: '// upper' }], ['rule', {}], ['text', { text: 'paragraph text goes here', tone: 'dim' }]]]],
+  ['Labelled Field', 'a label with a text input after it', ['row', { gap: 1, rowgap: 0, wid: 'Field' }, [['text', { text: 'name', tone: 'dim', sw: 10 }], ['input', { label: '' }]]]],
+  ['Form', 'a box with two fields and a submit button', ['box', { title: 'Sign up', sw: 40, gap: 1, wid: 'Form' }, [['row', { gap: 1, rowgap: 0 }, [['text', { text: 'name', tone: 'dim', sw: 10 }], ['input', { label: '' }]]], ['row', { gap: 1, rowgap: 0 }, [['text', { text: 'email', tone: 'dim', sw: 10 }], ['input', { label: '' }]]], ['button', { label: 'Submit' }]]]],
+  ['Two Columns', 'two columns side by side', ['row', { gap: 4, rowgap: 0, wid: 'Columns' }, [['column', { gap: 0, sw: 30 }, [['text', { text: 'left' }]]], ['column', { gap: 0, sw: 30 }, [['text', { text: 'right' }]]]]]],
+  ['Stat', 'a big number with a label under it', ['column', { gap: 0, wid: 'Stat' }, [['text', { text: '1,234', tone: 'accent', align: 'center' }], ['text', { text: 'visitors', tone: 'dim', align: 'center' }]]]],
+  ['Progress Row', 'a label with a progress bar', ['row', { gap: 1, rowgap: 0, wid: 'Meter' }, [['text', { text: 'progress', tone: 'dim', sw: 12 }], ['progress', { label: '', width: 30, max: 100 }]]]],
+  ['Footer', 'a rule and a centred credit line', ['column', { gap: 0, wid: 'Footer' }, [['rule', {}], ['text', { text: '(c) 2026 you', tone: 'quiet', align: 'center' }]]]]
+];
+let dsAddTab = 'widgets';
+function addPrefab(i) {
+  const [title, , spec] = PREFABS[i], page = nodes.find(n => n.type === 'page'); if (!page) return;
+  const sel = selOne(), { info } = tree(); let par = page, pin = 'content', idx = 1e9, near = page;
+  if (sel && sel.type !== 'page') { const kp = kidsPin(sel); if (kp) { par = sel; pin = kp; near = sel; } else { const q = info.get(sel.id); if (q) { par = q.par; pin = q.pin; idx = q.i + 1; near = sel; } } }
+  pushHist(); const g = shape(near.type, near); let [x, y] = freeSpot(near.x + g.w + 5, near.y, 24, 10), made = [];
+  const used = new Set(nodes.map(q => q.p && q.p.wid)), uniq = base => { let k = 0; while (used.has(base + '_' + k)) k++; used.add(base + '_' + k); return base + '_' + k; };
+  const build = ([type, props, kids = [], via]) => {
+    const n = addNode(type, x, y, true); if (!n) return null; y += 3; Object.assign(n.p, props); made.push(n);
+    if ('wid' in n.p) n.p.wid = props.wid ? uniq(props.wid) : uniq(T[type].title.replace(/\s+/g, ''));
+    kids.forEach(k => { const c = build(k); if (!c) return; if (k[3]) wires.push({ f: [n.id, k[3]], t: [c.id, 'in'] }); else attach(c, n, kidsPin(n), 1e9); });
+    return n;
+  };
+  const root = build(spec); if (!root) return;
+  attach(root, par, pin, idx); selN = new Set([root.id]); dsAdd = false; changed(); SFX.select(); say(title + ' added');
+}
 function addWidget(type) {
   const page = nodes.find(n => n.type === 'page'); if (!page) return;
   const sel = selOne(), { info } = tree(); let par = page, pin = 'content', idx = 1e9, near = page;
@@ -2518,10 +2745,10 @@ function dsEnsureFrame() {
 }
 function dsPush(force) {
   const f = dsEnsureFrame(), c = compile(); if (c.error) return;
-  const key = JSON.stringify([c.spec.model, c.spec.layout, c.spec.preset, c.spec.fit, c.spec.gw, c.spec.gh, c.spec.ngw, c.spec.ngh, c.spec.maxfont, c.spec.wideAt, c.spec.timers, c.spec.fill, c.spec.head, c.spec.theme]);
+  const key = JSON.stringify([c.spec.model, c.spec.preset, c.spec.fit, c.spec.gw, c.spec.gh, c.spec.ngw, c.spec.ngh, c.spec.maxfont, c.spec.wideAt, c.spec.timers, c.spec.fill, c.spec.head, c.spec.theme]);
   if (force || key !== dsKey || !dsReady) {
     const b = buildHTML(true); if (!b) return;
-    dsKey = key; dsReady = false; f.srcdoc = b.html; dsNoticed = b.spec.layout !== 'stack' ? b.spec.layout : '';
+    dsKey = key; dsReady = false; f.srcdoc = b.html;
   } else f.contentWindow.postMessage({ t: 'spec', spec: c.spec }, '*');
   specDirty = false; dsLastPush = performance.now();
 }
@@ -2535,6 +2762,24 @@ addEventListener('message', e => {
   else if (m.t === 'key') dsKey_(m);
   else if (m.t === 'ctx') { const b = f.getBoundingClientRect(), [cx, cy] = cell({ clientX: b.left + m.x, clientY: b.top + m.y }), n = m.id && byId(m.id); if (n) dsMenu(n, cx, cy); }
   else if (m.t === 'reorder') reorderTo(m.id, m.target, m.where);
+  else if (m.t === 'size') {
+    const n = byId(m.id); if (!n || !T[n.type].props.some(p => p.k === 'sw')) return;
+    if (m.phase === 'start') {
+      const [kx, ky] = posKeys(n), ai = Math.max(0, ANCHORS.indexOf(n.p.anchor));
+      dsSize = { id: n.id, w0: m.w, h0: m.h, sw: Number(n.p.sw) || 0, sh: Number(n.p.sh) || 0, abs: isAbs(n), fx: (ai % 3) / 2, fy: Math.floor(ai / 3) / 2, o: [Number(n.p[kx]), Number(n.p[ky])],
+        ok: isAbs(n) && numeric(n.p[kx]) && numeric(n.p[ky]) && !wired(n.id, 'x', 'in') && !wired(n.id, 'y', 'in') };
+      pushHist();
+    } else if (m.phase === 'move' && dsSize && dsSize.id === n.id) {
+      const z = dsSize, [kx, ky] = posKeys(n), nw = Math.max(1, z.w0 + Math.round(m.dw)), nh = Math.max(1, z.h0 + Math.round(m.dh)), dW = nw - z.w0, dH = nh - z.h0;
+      if (m.dw !== 0 || m.left) n.p.sw = String(nw);
+      if (m.dh !== 0 || m.top) n.p.sh = String(nh);
+      if (z.ok) { // keep the far edge still: the position moves with the anchor (a widget pivoting on its right grows leftwards by itself)
+        if (m.dw !== 0 || m.left) n.p[kx] = String(z.o[0] + (m.left ? z.fx - 1 : z.fx) * dW);
+        if (m.dh !== 0 || m.top) n.p[ky] = String(z.o[1] + (m.top ? z.fy - 1 : z.fy) * dH);
+      }
+      changed();
+    } else if (m.phase === 'end') dsSize = null;
+  }
   else if (m.t === 'drag') {
     const n = byId(m.id); if (!n) return;
     if (m.phase === 'start') { if (!isAbs(n)) return; const [kx, ky] = posKeys(n); dsDrag = { id: n.id, o: [Number(n.p[kx]), Number(n.p[ky])], ok: numeric(n.p[kx]) && numeric(n.p[ky]) && !wired(n.id, 'x', 'in') && !wired(n.id, 'y', 'in') }; if (dsDrag.ok) pushHist(); else { say('x and y are wired or not plain numbers: change them in the graph or the details'); } }
@@ -2543,7 +2788,7 @@ addEventListener('message', e => {
   }
 });
 function setMode(m) {
-  if (m === MODE) return; MODE = m; closeMB(); closeDD(); closeCM(); if (palette) closePalette(); closeFinder(); dirty = true; lines = [];
+  if (m === MODE) return; if (m === 'design') exitAll(); MODE = m; closeMB(); closeDD(); closeCM(); if (palette) closePalette(); closeFinder(); dirty = true; lines = [];
   if (ZOOM !== 1) { ZOOM = 1; layout(); clearLit(); pageResize(); lines = []; } // the designer is always at 100%, whatever the graph was zoomed to
   if (m === 'design') { if (!selN.size) { const p = nodes.find(n => n.type === 'page'); if (p) selN = new Set([p.id]); } specDirty = true; dsLastSel = null; }
   else { const f = document.getElementById('dsv'); if (f) f.style.display = 'none'; frameAll(false); }
@@ -2568,7 +2813,7 @@ function drawView(x0, x1, y0, y1, C) {
   const hdr = y0; let x = x0 + 2;
   [['fit', 'fit'], ['tablet', 'tablet'], ['phone', 'phone']].forEach(([k, l]) => { button(x, hdr, `[ ${l} ]`, { on: dsDev === k, tap: () => { dsDev = k; dirty = true; } }); x += l.length + 5; });
   const sel = selOne(), r = sel && dsRects.get(sel.id);
-  const t = dsNoticed ? `the ${dsNoticed} layout is built in: preview only` : r ? `${sel.type}  ` + (isAbs(sel) ? `x ${sel.p[posKeys(sel)[0]]}  y ${sel.p[posKeys(sel)[1]]}  ` : '') + `${r.w}x${r.h}` : `${dsInfo.cols} x ${dsInfo.rows} cells`;
+  const t = r ? `${sel.type}  ` + (isAbs(sel) ? `x ${sel.p[posKeys(sel)[0]]}  y ${sel.p[posKeys(sel)[1]]}  ` : '') + `${r.w}x${r.h}` : `${dsInfo.cols} x ${dsInfo.rows} cells`;
   const room = x1 - x - 2; if (room > 8) cput(x1 - 1 - Math.min(room, t.length), hdr, t.slice(0, room), 'd');
   dsFrame = { x: x0, y: hdr + 1, w: x1 - x0, h: y1 - hdr - 1 };
 }
@@ -2577,8 +2822,10 @@ function drawTree(x0, x1, y0, y1, C) {
   put(x0 + 1, y0, dsAdd ? 'ADD WIDGET' : 'HIERARCHY', 'w');
   button(x1 - 8, y0, dsAdd ? '[ done ]' : '[ + add ]', { tap: () => { dsAdd = !dsAdd; dsScroll.a = 0; dirty = true; } });
   if (dsAdd) {
-    const list = ELTYPES, vis = y1 - y0 - 2; dsScroll.a = Math.max(0, Math.min(list.length - vis, dsScroll.a));
-    list.slice(dsScroll.a, dsScroll.a + vis).forEach((t, i) => button(x0 + 1, y0 + 2 + i, ('  ' + T[t].title).padEnd(w - 2).slice(0, w - 2), { tap: () => addWidget(t) }));
+    button(x0 + 1, y0 + 1, '[ widgets ]', { on: dsAddTab === 'widgets', tap: () => { dsAddTab = 'widgets'; dsScroll.a = 0; dirty = true; } });
+    button(x0 + 14, y0 + 1, '[ prefabs ]', { on: dsAddTab === 'prefabs', tap: () => { dsAddTab = 'prefabs'; dsScroll.a = 0; dirty = true; } });
+    const pf = dsAddTab === 'prefabs', list = pf ? PREFABS.map(p => p[0]) : ELTYPES.map(t => T[t].title), vis = y1 - y0 - 3; dsScroll.a = Math.max(0, Math.min(Math.max(0, list.length - vis), dsScroll.a));
+    list.slice(dsScroll.a, dsScroll.a + vis).forEach((t, i) => button(x0 + 1, y0 + 3 + i, ('  ' + t).padEnd(w - 2).slice(0, w - 2), { tap: () => pf ? addPrefab(dsScroll.a + i) : addWidget(ELTYPES[dsScroll.a + i]) }));
     return;
   }
   // the buttons that act on the picked widget
@@ -2626,12 +2873,15 @@ function drawDetails(x0, x1, y0, y1, C) {
       if (n.type !== 'at') items.push({ row: y => { put(x0 + 2, y, 'layer'.padEnd(LBL), 'd'); field(n, d.props.find(p => p.k === 'layer'), x0 + 2 + LBL, y, fw, C); } });
     }
   }
+  if (d.props.some(p => p.k === 'sw')) { // the size the grabbers set
+    if (!abs) items.push({ h: 'LAYOUT' });
+    for (const [k, l] of [['sw', 'width (0 auto)'], ['sh', 'min height (0 auto)']]) items.push({ row: y => { put(x0 + 2, y, l.slice(0, LBL - 1).padEnd(LBL), 'd'); field(n, d.props.find(p => p.k === k), x0 + 2 + LBL, y, fw, C); } });
+  }
   items.push({ h: 'PROPERTIES' });
-  const skip = new Set(['place', 'px', 'py', 'from', 'anchor', 'layer']);
+  const skip = new Set(['place', 'px', 'py', 'from', 'anchor', 'layer', 'sw', 'sh']);
   d.props.filter(p => (!p.when || p.when === 'fit' ? (p.when !== 'fit' || n.p.fit === 'window') : false) && !p.hid && !(abs && (skip.has(p.k) || (n.type === 'at' && (p.k === 'x' || p.k === 'y'))))).forEach(p => {
     items.push({ row: y => { put(x0 + 2, y, p.l.slice(0, LBL - 1).padEnd(LBL), 'd'); if (tied.has(p.k) && wired(n.id, tied.get(p.k).n, 'in')) put(x0 + 2 + LBL, y, '(wired)', 'l'); else field(n, p, x0 + 2 + LBL, y, fw, C); } });
   });
-  if (n.type === 'page' && n.p.layout !== 'stack') items.push({ row: y => put(x0 + 2, y, 'this layout is built in:', 'l') }, { row: y => put(x0 + 2, y, 'edit it in the Graph tab', 'l') });
   const top = y0 + 1, vis = y1 - top; dsScroll.d = Math.max(0, Math.min(Math.max(0, items.length - vis), dsScroll.d));
   items.slice(dsScroll.d, dsScroll.d + vis).forEach((it, i) => { const y = top + i; if (it.h) put(x0 + 1, y, it.h, 'bg'); else it.row(y); });
 }
@@ -2733,7 +2983,7 @@ function dsWheel(e) {
 // ===== START =====
 addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
 let fresh = true;
-try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; nodes = g.nodes.filter(n => T[n.type]); wires = g.wires.filter(w => byId(w.f[0]) && byId(w.t[0])); nextId = g.nextId || nodes.length + 1; view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : view; ZOOM = 1; } else blank(); } catch { blank(); }
+try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; prepNodes(g.nodes); nodes = g.nodes; wires = g.wires.filter(w => byId(w.f[0]) && byId(w.t[0])); nextId = Math.max(g.nextId || 1, maxId(nodes) + 1); view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : view; ZOOM = 1; } else blank(); } catch { blank(); }
 layout(); setColours(schemeObj(0), true); readURL(); syncURL();
 if (fresh) frameAll(false);
 paint();
@@ -2758,13 +3008,16 @@ const LOGO = { x: 0, y: 0 }; let LOGO_AT = false, LAYER = 'normal', ABS = null, 
 // <model3d> (swapped for the real model code when the page has a 3D Model node)
 const MODEL = { on: false };
 const m3dDraw = () => {}, pageState = () => [], pageRead = () => {}, pageOwns = () => false, pageHit = () => false, pageLit = () => false, pageReset = () => {}, pagePoint = () => {}, pageDown = () => false, pageMove = () => {}, pageFrame = () => false;
-const pageReadouts = () => SPEC.th ? thReadouts() : [`page ${SPEC.title}`, ...Object.keys(V).slice(0, 4).map(k => `${k} ${V[k]}`)];
+const pageReadouts = () => SPEC.th ? thReadouts() : [`page ${SPEC.title}`, ...Object.keys(V).filter(k => String(V[k]).length <= 16 && !/\n/.test(String(V[k]))).slice(0, 4).map(k => `${k} ${V[k]}`)];
 // </model3d>
 
 // ---------- values: variables, and the little expressions the data nodes make ----------
 const V = {}, RC = {}; // RC: random values, kept until the next click so a page does not flicker
 const asNum = v => typeof v === 'number' ? v : (v !== '' && v != null && isFinite(+v)) ? +v : NaN;
-const T_OPEN = Date.now();
+CHROME_OFF = !!SPEC.nochrome;
+const T_OPEN = Date.now(), POS = {}, HOVQ = [], BASE_TITLE = document.title; // POS: where each named widget was last laid out [x, y, w, h]
+let GOAL = null; // the row a Scroll To is gliding towards
+let FORCELAY = 0;
 const mathop = (op, a, b) => {
   const d = Math.PI / 180;
   const r = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : op === '/' ? (b ? a / b : 0) : op === '%' ? (b ? a % b : 0) : op === 'min' ? Math.min(a, b) : op === 'max' ? Math.max(a, b) :
@@ -2800,11 +3053,19 @@ function ev(x) {
   if ('lit' in x) return x.lit;
   if ('var' in x) return x.var in V ? V[x.var] : 0;
   if ('join' in x) return x.join.map(ev).join('');
-  if ('clock' in x) { const d = new Date(), p2 = n => String(n).padStart(2, '0'), t = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), dt = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); return x.clock === 'time' ? t : x.clock === 'date' ? dt : x.clock === 'date time' ? dt + ' ' + t : Math.floor((Date.now() - T_OPEN) / 1000); }
+  if ('clock' in x) { const d = new Date(), p2 = n => String(n).padStart(2, '0'), t = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), dt = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); return x.clock === 'time' ? t : x.clock === 'date' ? dt : x.clock === 'date time' ? dt + ' ' + t : x.clock === 'blink' ? (Math.floor(performance.now() / 900) % 2 === 0 ? 1 : 0) : x.clock === 'time open' ? p2(Math.floor((Date.now() - T_OPEN) / 60000)) + ':' + p2(Math.floor((Date.now() - T_OPEN) / 1000) % 60) : Math.floor((Date.now() - T_OPEN) / 1000); }
   if ('idx' in x) return LOOP[x.idx] ?? 0;
   if ('li' in x) { const L = String(x.li[0]).split('\\n'), i = Math.floor(asNum(ev(x.li[1])) || 0); return L[((i % L.length) + L.length) % L.length] ?? ''; }
   if ('sel' in x) return cmp(ev(x.sel[0]), x.sel[1], ev(x.sel[2])) ? ev(x.sel[3]) : ev(x.sel[4]);
-  if ('tx' in x) { const t = String(ev(x.tx[0])), o = x.tx[1]; return o === 'upper' ? t.toUpperCase() : o === 'lower' ? t.toLowerCase() : o === 'length' ? t.length : o === 'trim' ? t.trim() : o === 'reverse' ? [...t].reverse().join('') : t.trim().split(/\s+/)[0] || ''; }
+  if ('tx' in x) { const t = String(ev(x.tx[0])), o = x.tx[1]; return o === 'upper' ? t.toUpperCase() : o === 'lower' ? t.toLowerCase() : o === 'length' ? t.length : o === 'trim' ? t.trim() : o === 'reverse' ? [...t].reverse().join('') : o === 'pad right' ? t.padEnd(x.tx[2], x.tx[3]) : o === 'pad left' ? t.padStart(x.tx[2], x.tx[3]) : t.trim().split(/\s+/)[0] || ''; }
+  if ('pinfo' in x) {
+    const p = x.pinfo;
+    if (ready === '--') { const end = self.performance?.getEntriesByType?.('navigation')[0]?.domContentLoadedEventEnd; if (end) ready = Math.round(end) + ' ms'; }
+    return p === 'viewport' ? innerWidth + 'x' + innerHeight : p === 'ratio' ? String(+(self.devicePixelRatio || 1).toFixed(2)) : p === 'grid' ? COLS + 'x' + ROWS : p === 'chars' ? COLS * ROWS : p === 'type' ? fs.toFixed(1) + 'px mono'
+      : p === 'size' ? (BYTES / 1024).toFixed(1) + ' kb' : p === 'ready' ? ready : p === 'time' ? (frozen ? (frozenAt ||= new Date()) : (frozenAt = null, new Date())).toTimeString().slice(0, 8)
+      : p === 'code' ? CODE : p === 'codecol' ? [...CODE].join('\n') : p === 'version' ? VERSION : p === 'page' ? SPEC.title : pageReadouts().join('\n');
+  }
+  if ('scrl' in x) { const [w, off, pin] = x.scrl, p = POS[w], mx = Math.max(0, ROWS - VIEW), at = vtop + off; return pin === 'y' ? vtop : pin === 'frac' ? (mx ? Math.max(0, Math.min(1, vtop / mx)) : 0) : pin === 'top' ? (p ? p[1] : 0) : pin === 'inview' ? (p && at >= p[1] && at < p[1] + p[3] ? 1 : 0) : (p && at >= p[1] ? 1 : 0); }
   if ('pick' in x) return (RC[x.id + JSON.stringify(LOOP)] ??= x.pick[Math.floor(Math.random() * x.pick.length)] ?? '');
   if ('rnd' in x) return (RC[x.id + JSON.stringify(LOOP)] ??= rndv(x)); if (0) { const a = asNum(ev(x.rnd[0])) || 0, b = asNum(ev(x.rnd[1])) || 0, lo = Math.min(a, b), hi = Math.max(a, b); return lo + Math.floor(Math.random() * (hi - lo + 1)); }
   if ('math' in x) return mathop(x.math[2], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0);
@@ -2945,7 +3206,7 @@ if ((SPEC.keys || []).length && !SPEC.design) addEventListener('keydown', e => {
   if (edit || e.ctrlKey || e.metaKey || e.altKey || ask) return;
   const k = SPEC.keys.find(q => q.key.toLowerCase() === e.key.toLowerCase() && (q.shift === 'any' || (q.shift === 'yes') === e.shiftKey));
   if (!k || (e.key.length === 1 && typing(e))) return;
-  if (e.key === 'Tab') e.preventDefault();
+  if (e.key === 'Tab' || e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault(); // a key a page listens for does not also scroll it
   run(k.run); relayout();
 }, true);
 if (SPEC.back && !SPEC.design) NAV = ['', () => themeLeave(true)];
@@ -2962,12 +3223,18 @@ function run(steps, keep) {
       if (SPEC.th) { thHist(); setScheme(pn); TH.preset = pn; }
       else { const [f, t, l] = EXTRA[pn]; FILL = f; VT = t; VL = l; applyVary(); setColours(schemeObj(pn), true); lines = []; dirty = true; }
     } else if (s.do === 'theme') thAct(s.op, ev(s.index), ev(s.value))
-    else if (s.do === 'call') { if ((CALLD += 1) < 40) run(SPEC.events[s.name] || [], true); CALLD -= 1; }
+    else if (s.do === 'call') { for (const k in RC) delete RC[k]; if ((CALLD += 1) < 40) run(SPEC.events[s.name] || [], true); CALLD -= 1; }
     else if (s.do === 'set') {
       const v = ev(s.value), ty = (SPEC.vars && SPEC.vars[s.name] || {}).t || 'text';
-      if (s.op === 'add') V[s.name] = ty === 'vector2' ? vfmt(vparse(V[s.name])[0] + vparse(v)[0], vparse(V[s.name])[1] + vparse(v)[1]) : coerceT(ty === 'text' ? 'float' : ty, (asNum(V[s.name]) || 0) + (asNum(v) || 0));
+      if (s.once) { let seen = false; try { seen = sessionStorage.getItem('once:' + s.once); sessionStorage.setItem('once:' + s.once, '1'); } catch {} if (seen) continue; }
+      if (s.op === 'append line') V[s.name] = [...String(V[s.name] ?? '').split('\n').filter(Boolean), String(v)].slice(-(s.keep || 4)).join('\n');
+      else if (s.op === 'add') V[s.name] = ty === 'vector2' ? vfmt(vparse(V[s.name])[0] + vparse(v)[0], vparse(V[s.name])[1] + vparse(v)[1]) : coerceT(ty === 'text' ? 'float' : ty, (asNum(V[s.name]) || 0) + (asNum(v) || 0));
       else if (s.op === 'toggle') V[s.name] = V[s.name] ? 0 : 1;
       else V[s.name] = coerceT(ty, v);
+      keepVar(s.name);
+    } else if (s.do === 'scroll') {
+      const p = POS[s.w]; GOAL = s.w ? Math.max(0, (p ? p[1] : 0) - (s.off | 0)) : 0; dirty = true;
+    } else if (s.do === 'title') { document.title = String(ev(s.text)) || BASE_TITLE;
     } else if (s.do === 'link') {
       const url = String(ev(s.url)); SFX.select();
       if (s.tab) window.open(url, '_blank', 'noopener');
@@ -2986,7 +3253,7 @@ function run(steps, keep) {
 function relayout() { layout(); dirty = true; }
 
 // ---------- layout: every element is measured, then placed. text wraps, rows wrap, boxes hold a stack ----------
-const TONE = { normal: '', dim: 'd', accent: 'l', alert: 'r', bright: 'w', highlight: 'sel' };
+const TONE = { normal: '', dim: 'd', accent: 'l', alert: 'r', bright: 'w', highlight: 'sel', faint: 'bg', quiet: 'k' };
 const wrapText = (s, W) => {
   const out = [];
   for (const line of s.split('\n')) {
@@ -3011,7 +3278,8 @@ const alignX = (al, x, W, w) => { const a = al === 'page' ? SPEC.align : al; ret
 const LOOP = {}, LOOPN = {}; // Repeat nodes: where each loop is now, and how long it is
 const ANCH = { 'top-left': [0, 0], top: [0.5, 0], 'top-right': [1, 0], left: [0, 0.5], centre: [0.5, 0.5], right: [1, 0.5], 'bottom-left': [0, 1], bottom: [0.5, 1], 'bottom-right': [1, 1] };
 const WANCH = { window: 'top-left', 'window-top': 'top', 'window-top-right': 'top-right', 'window-left': 'left', 'window-middle': 'centre', 'window-right': 'right', 'window-bottom-left': 'bottom-left', 'window-bottom': 'bottom', 'window-bottom-right': 'bottom-right' };
-const origin = f => { if (WANCH[f]) { const [a, b] = ANCH[WANCH[f]], s = SCR(); return [Math.round(a * s.cols), Math.round(b * s.rows)]; } return f === 'centre' ? [SCR().cx, SCR().cy] : [X0, top0]; };
+const VIEWF = { 'view-top': [0.5, 0], 'view-top-left': [0, 0], 'view-bottom': [0.5, 1] };
+const origin = f => { if (f === 'page-bottom') return [Math.round(COLS / 2), ROWS]; if (f === 'page-left') return [0, Math.round(ROWS / 2)]; if (VIEWF[f]) return [Math.round(VIEWF[f][0] * COLS), vtop + (VIEWF[f][1] ? VIEW - 1 : 0)]; if (WANCH[f]) { const [a, b] = ANCH[WANCH[f]], s = SCR(); return [Math.round(a * s.cols), Math.round(b * s.rows)]; } return f === 'centre' ? [SCR().cx, SCR().cy] : [X0, top0]; };
 // run fn with every loop moved on one step (wrapping), to read "the next copy" of a Repeat
 function withNext(fn) { const s = { ...LOOP }; for (const k in LOOP) LOOP[k] = (LOOP[k] + 1) % (LOOPN[k] || 1); try { return fn(); } finally { Object.assign(LOOP, s); } }
 const bindLoop = f => { const s = { ...LOOP }; return (...a) => { const o = { ...LOOP }; Object.assign(LOOP, s); try { return f(...a); } finally { for (const k in LOOP) delete LOOP[k]; Object.assign(LOOP, o); } }; };
@@ -3019,7 +3287,7 @@ const bindLoop = f => { const s = { ...LOOP }; return (...a) => { const o = { ..
 function placeAbs(n, go) {
   const a = n.abs, [ox, oy] = origin(a.from), [fx, fy] = ANCH[a.anchor] || [0, 0];
   let w, h;
-  if (n.t === 'card') [w, h] = [12, 7]; else if (n.t === 'model') [w, h] = [44, 26]; else if (n.t === 'line') [w, h] = [0, 0];
+  if (n.t === 'model') [w, h] = [n.sw || 44, n.sh || 26]; else if (n.t === 'line') [w, h] = [0, 0];
   else { w = Math.max(1, nat({ ...n, abs: null }, CW_)); const o = ABS; ABS = n; h = lay(n, 0, 0, w, false)[1]; ABS = o; }
   const px = Math.round(ox + (asNum(ev(a.x)) || 0) - fx * w), py = Math.round(oy + (asNum(ev(a.y)) || 0) - fy * h);
   ABSB = Math.max(ABSB, py + h);
@@ -3029,6 +3297,7 @@ function placeAbs(n, go) {
 let editNode = null; // the Text Input being typed into
 // the natural width of an element: what it would take if nothing limited it
 function nat(n, W) {
+  if (n.sw > 0 && n.t !== 'at' && !(n.abs && ABS !== n)) return n.sw; // a width set in the designer
   if (n.t === 'text') return Math.min(W, Math.max(0, ...str(n.text).split('\n').map(l => l.length)));
   if (n.t === 'button') return str(n.label).length + 4;
   if (n.t === 'slider') return sliderW(n);
@@ -3042,20 +3311,34 @@ function nat(n, W) {
   if (n.t === 'selector') return Math.min(W, n.label.length + 1 + Math.max(...listItems(n).map(l => l.length)) + 6);
   if (n.t === 'check') return Math.min(W, n.label.length + 4);
   if (n.t === 'input') return Math.min(W, n.label.length + 1 + n.w + 2);
-  if (n.t === 'progress') return Math.min(W, (n.label ? n.label.length + 1 : 0) + n.w + 7);
+  if (n.t === 'progress') return Math.min(W, (n.label ? n.label.length + 1 : 0) + n.w + (n.pct === false ? 0 : 7));
   if (n.t === 'list') return Math.min(W, Math.max(0, ...listItems(n).map(l => l.length + 2)));
-  if (n.t === 'art') return Math.min(W, Math.max(0, ...str({ lit: n.art }).split('\n').map(l => l.length)));
+  if (n.t === 'art') return Math.min(W, Math.max(0, ...str(n.art).split('\n').map(l => l.length)));
   if (n.t === 'at' || n.abs && ABS !== n) return 0;
-  if (n.t === 'card') return 12;
   if (n.t === 'model') return 44;
   if (n.t === 'line') return 0;
   if (n.t === 'showif') return shown(n) ? Math.min(W, Math.max(0, ...n.kids.map(k => nat(k, W)))) : 0;
   if (n.t === 'row') return Math.min(W, n.kids.reduce((a, k) => a + nat(k, W) + (a ? n.gap : 0), 0));
   return W; // rules and spacers fill the line
 }
+// a box with its title (and caption) set into the edges, which lights when the pointer is over it, and runs its onClick when clicked
+function boxCard(n, x, y, w, h) {
+  const lit = !!(n.lit && truthy(ev(n.lit))), click = n.run && n.run.length, on = click || n.lights ? region(x, y, w, h, { tap: click ? bindLoop(() => { SFX.select(); run(n.run); relayout(); }) : undefined, key: 'b' + x + ',' + y }).hot : false;
+  if (on && !n._hot) SFX.hover(); n._hot = on;
+  const e = lit && !on ? (BORD ? { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' } : { tl: '#', tr: '#', bl: '#', br: '#', h: '=', v: '#' }) : edges(), iw = w - 2, cls = (on ? 'hv' : lit ? 'l' : 'g') + ' an br', title = tstr(n.title).slice(0, iw - 2), cap = n.cap ? str(n.cap).slice(0, iw - 2) : '';
+  const pos = t => n.at === 'centre' ? 1 + Math.floor((iw - t.length) / 2) : 2;
+  const rule = (t, a, b) => { const l = pos(t) - 1; return a + e.h.repeat(l) + t + e.h.repeat(iw - t.length - l) + b; };
+  for (let rw = 0; rw < h; rw++) {
+    const top = rw === 0, bot = rw === h - 1;
+    if (top) put(x, y, rule(title, e.tl, e.tr), cls); else if (bot) put(x, y + rw, rule(cap, e.bl, e.br), cls); else put(x, y + rw, e.v + ' '.repeat(iw) + e.v, cls);
+    const t = top ? title : bot ? cap : '';
+    if (t) { if (!on) { put(x, y + rw, top ? e.tl : e.bl, (lit ? 'l' : 'g') + ' an br'); put(x + w - 1, y + rw, top ? e.tr : e.br, (lit ? 'l' : 'g') + ' an br'); } put(x + pos(t), y + rw, t, (on ? 'hv' : lit ? 'l' : 'w') + ' an t'); }
+  }
+}
 // returns [width, height]; draws too when `go` is set
 // ---------- the generic widgets: a slider (with a coloured or rainbow track), a 2D pad, a list to pick from, a group of choice buttons ----------
-const setVar = (name, v) => { V[name] = coerceT((SPEC.vars && SPEC.vars[name] || {}).t || 'text', v); };
+const keepVar = name => { if (SPEC.vars && SPEC.vars[name] && SPEC.vars[name].save) try { localStorage.setItem('var:' + name, String(V[name])); } catch {} };
+const setVar = (name, v) => { V[name] = coerceT((SPEC.vars && SPEC.vars[name] || {}).t || 'text', v); keepVar(name); };
 const lines_ = v => String(v ?? '').split(/\\n|\n/);
 const clampi = (v, a, z) => Math.max(a, Math.min(z, v));
 const sliderLW = n => n.lw >= 0 ? n.lw : n.label ? n.label.length + 1 : 0;
@@ -3123,16 +3406,42 @@ const inputFilter = (n, t) => {
   return n.maxlen === 1 ? [...t].slice(-1).join('') : n.maxlen > 0 ? t.slice(0, n.maxlen) : t.slice(0, 200);
 };
 const OVR = {}; // Set Position nodes: where a named widget has been sent, over the spot the Designer gave it
+// a width or height set in the designer (the grabbers): the widget is laid out in that width, and takes at least that height
+function laySized(n, x, y, W, go) {
+  const sw = n.sw | 0, sh = n.sh | 0, k = sw + ',' + sh;
+  if (!n._sz || n._szk !== k) {
+    const m = { ...n, sw: 0, sh: 0, abs: null, wn: null, _sz: 1 }; n._szk = k; // (already placed: the copy is laid out in the flow of wherever it is)
+    if (sw > 0) {
+      if (n.t === 'box' || n.t === 'pad' || n.t === 'listpick') m.w = sw;
+      else if (n.t === 'slider') m.len = Math.max(3, n.len + sw - sliderW(n));
+      else if (n.t === 'input' || n.t === 'progress') m.w = Math.max(1, n.w + sw - nat({ ...n, sw: 0 }, 1e4));
+    }
+    if (sh > 0) { if (n.t === 'box') m.hmin = sh; else if (n.t === 'pad') m.h = sh; else if (n.t === 'space') m.rows = sh; }
+    n._sz = m;
+  }
+  const r = lay_(n._sz, x, y, sw > 0 ? sw : W, go);
+  return [sw > 0 ? sw : r[0], sh > 0 ? Math.max(r[1], sh) : r[1]];
+}
 function lay(n, x, y, W, go) {
+  if (go && n.hov && n._hw && !SPEC.design && (n.layer || 'normal') === LAYER) { // the pointer moving onto it runs onHover (once per visit to it)
+    const m = typeof mouse !== 'undefined' && mouse && !frozen ? mouse : null, hot = !!m && m[0] >= x && m[0] < x + n._hw && m[1] + pad >= y && m[1] + pad < y + n._hh;
+    if (hot && !n._hov) HOVQ.push(n.hov); n._hov = hot;
+  }
+  const r = (n.sw > 0 || n.sh > 0) && !(n.abs && ABS !== n) && !(n.wn && OVR[n.wn] && ABS !== n) ? laySized(n, x, y, W, go) : lay_(n, x, y, W, go);
+  if (n.hov && !go) { n._hw = r[0]; n._hh = r[1]; }
+  if (n.wn && !(n.abs && ABS !== n) && n.t !== 'at') POS[n.wn] = [x, y, r[0], r[1]];
+  return r;
+}
+function lay_(n, x, y, W, go) {
   const ov = n.wn && OVR[n.wn];
   if (ov && ABS !== n) { const k = ov.x + ',' + ov.y; if (!n._ov || n._ovk !== k) { n._ovk = k; n._ov = { ...n, abs: { from: n.abs ? n.abs.from : 'page', anchor: n.abs ? n.abs.anchor : 'top-left', x: { lit: String(ov.x) }, y: { lit: String(ov.y) } } }; } return placeAbs(n._ov, go); }
   if (n.abs && ABS !== n) return placeAbs(n, go);
-  const mine = go && (n.layer || 'normal') === LAYER;
+  const mine = go && (FORCELAY || (n.layer || 'normal') === LAYER);
   if (n.t === 'space') return [W, Math.max(0, n.rows | 0)];
   if (n.t === 'rule') { if (mine) put(x, y, (n.ch || '─').repeat(W).slice(0, W), 'd'); return [W, 1]; }
   if (n.t === 'text') {
     const lines = wrapText(str(n.text), W), w = Math.max(...lines.map(l => l.length)), al = n.align === 'page' ? SPEC.align : n.align;
-    if (mine) lines.forEach((l, i) => put(x + (al === 'center' ? Math.floor((W - l.length) / 2) : al === 'right' ? W - l.length : 0), y + i, l, TONE[n.tone] || ''));
+    if (mine) { const tc = (n.lit && truthy(ev(n.lit))) ? 'hv' : TONE[n.tone] || ''; lines.forEach((l, i) => put(x + (al === 'center' ? Math.floor((W - l.length) / 2) : al === 'right' ? W - l.length : 0), y + i, l, tc)); }
     return [w, lines.length];
   }
   if (n.t === 'button') {
@@ -3142,8 +3451,11 @@ function lay(n, x, y, W, go) {
   }
   if (n.t === 'slider') return drawSlider(n, x, y, mine);
   if (n.t === 'box') {
-    const w = nat(n, W), inner = withGap(n.gap, () => stack(n.kids, x + 2, y + 1, w - 4, false)), h = inner + 2;
-    if (mine) box({ x, y, w, h }, tstr(n.title), { display: !!n.display });
+    const w = nat(n, W), inner = withGap(n.gap, () => stack(n.kids, x + 2, y + 1, w - 4, false)), h = Math.max(inner + 2, n.hmin | 0);
+    if (mine) {
+      if ((n.run && n.run.length) || n.cap || n.at === 'centre' || n.lights || (n.lit && truthy(ev(n.lit)))) boxCard(n, x, y, w, h); // a box that is clicked, captioned or has a centred title is drawn the card way
+      else box({ x, y, w, h }, tstr(n.title), { display: !!n.display });
+    }
     if (go) withGap(n.gap, () => stack(n.kids, x + 2, y + 1, w - 4, true));
     return [w, h];
   }
@@ -3153,14 +3465,14 @@ function lay(n, x, y, W, go) {
   if (n.t === 'choices') return drawChoices(n, x, y, W, mine);
   if (n.t === 'heading') {
     const t = headText(n), st = n.style;
-    if (st === 'brackets') { const l = '<<<  ' + t + '  >>>'; if (mine) put(alignX(n.align, x, W, l.length), y, l, 'w'); return [l.length, 1]; }
-    if (st === 'slashes') { if (mine) { const hx = alignX(n.align, x, W, t.length + 3); put(hx, y, '// ', 'r'); put(hx + 3, y, t.toUpperCase(), 'w'); put(x, y + 1, '-'.repeat(W), 'k'); } return [t.length + 3, 2]; }
-    if (mine) { const hx = alignX(n.align, x, W, t.length); put(hx, y, t, 'w'); put(hx, y + 1, '─'.repeat(t.length), 'd'); }
+    if (st === 'brackets') { const l = '<<<  ' + t + '  >>>'; if (mine) put(alignX(n.align, x, W, l.length), y, l, (n.lit && truthy(ev(n.lit))) ? 'hv' : 'w'); return [l.length, 1]; }
+    if (st === 'slashes') { if (mine) { const hx = alignX(n.align, x, W, t.length + 3); put(hx, y, '// ', 'r'); put(hx + 3, y, t.toUpperCase(), (n.lit && truthy(ev(n.lit))) ? 'hv' : 'w'); put(x, y + 1, '-'.repeat(W), 'k'); } return [t.length + 3, 2]; }
+    if (mine) { const hx = alignX(n.align, x, W, t.length); put(hx, y, t, (n.lit && truthy(ev(n.lit))) ? 'hv' : 'w'); put(hx, y + 1, '─'.repeat(t.length), 'd'); }
     return [t.length, 2];
   }
   if (n.t === 'linktext') {
     const t = (n.br ? '[ ' : '') + str(n.text) + (n.br ? ' ]' : '');
-    if (mine) { const on = region(x, y, t.length, 1, { tap: bindLoop(() => { SFX.select(); run(n.run); relayout(); }) }).hot; put(x, y, t, (on ? 'hv' : 'd') + ' bt'); }
+    if (mine) { const on = region(x, y, t.length, 1, { tap: bindLoop(() => { SFX.select(); run(n.run); relayout(); }) }).hot; put(x, y, t, (on || (n.lit && truthy(ev(n.lit))) ? 'hv' : 'd') + ' bt'); }
     return [t.length, 1];
   }
   if (n.t === 'selector') {
@@ -3192,7 +3504,7 @@ function lay(n, x, y, W, go) {
     if (mine) {
       if (n.label) put(x, y, n.label, 'd');
       for (let k = 0; k < n.w; k++) put(x + lx + k, y, k < fill ? '█' : '.', k < fill ? 'l' : 'bg');
-      put(x + lx + n.w + 1, y, Math.round(val / n.max * 100) + '%', 'd');
+      if (n.pct !== false) put(x + lx + n.w + 1, y, Math.round(val / n.max * 100) + '%', 'd');
     }
     return [lx + n.w + 6, 1];
   }
@@ -3202,37 +3514,27 @@ function lay(n, x, y, W, go) {
     return [nat(n, W), r];
   }
   if (n.t === 'art') {
-    const rows = str({ lit: n.art }).split('\n'), w = Math.max(0, ...rows.map(l => l.length));
-    if (mine) rows.forEach((l, i) => put(alignX(n.align, x, W, w), y + i, l, (TONE[n.tone] || '') + ' ic'));
-    return [w, rows.length];
+    const rows = str(n.art).split('\n'), w = Math.max(0, ...rows.map(l => l.length));
+    if (mine && n.worn) { // a stencil that has been used: it wears away toward the bottom edge, throws a shadow and collects specks of dirt (the same every visit)
+      const ax = alignX(n.align, x, W, w), H = rows.length, ink = (cx, cy) => /[#█]/.test(rows[cy]?.[cx] || ' '), k = (n.worn.wear || 0) / 30, sp = (n.worn.specks || 0) / 100;
+      const hh = (a, b, c = 0) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+      if (sp > 0) for (let cy = -2; cy < H + 3; cy++) for (let cx = -4; cx < w + 4; cx++) if (!ink(cx, cy) && hh(cx, cy, 3) < sp) put(ax + cx, y + cy, hh(cx, cy, 4) < 0.5 ? '.' : ',', 'bg');
+      for (let cy = 0; cy < H + 1; cy++) for (let cx = 0; cx < w + 1; cx++) {
+        if (ink(cx, cy)) { const r = hh(cx, cy, 1), low = H > 1 ? cy / (H - 1) : 0; put(ax + cx, y + cy, r < (0.012 + 0.02 * low) * k ? ' ' : r < (0.04 + 0.1 * low) * k ? '▒' : r < (0.1 + 0.2 * low) * k ? '▓' : '█', TONE[n.tone] || ''); }
+        else if (n.worn.shadow && ink(cx - 1, cy - 1)) put(ax + cx, y + cy, hh(cx, cy, 2) < 0.7 ? '░' : '▒', 'k');
+        else if (rows[cy] && rows[cy][cx] && rows[cy][cx] !== ' ') put(ax + cx, y + cy, rows[cy][cx], (TONE[n.tone] || '') + ' ic');
+      }
+    } else if (mine) rows.forEach((l, i) => put(alignX(n.align, x, W, w), y + i, l, (TONE[n.tone] || '') + ' ic'));
+    return [w, n.worn ? rows.length + 1 : rows.length];
   }
   if (n.t === 'at') { // out of the flow: drawn at an exact spot, takes no room
     if (go) {
       const [ox, oy] = origin(n.from), w = Math.max(1, ...n.kids.map(k => nat(k, CW_))), h = stack(n.kids, 0, 0, w, false), [fx, fy] = ANCH[n.anchor] || [0, 0];
-      stack(n.kids, Math.round(ox + (asNum(ev(n.x)) || 0) - fx * w), Math.round(oy + (asNum(ev(n.y)) || 0) - fy * h), w, true);
+      const ax = Math.round(ox + (asNum(ev(n.x)) || 0) - fx * w), ay = Math.round(oy + (asNum(ev(n.y)) || 0) - fy * h), own = (n.layer || 'normal') === LAYER;
+      if (own && n.fill && n.fill !== 'none') for (let r = 0; r < h; r++) put(n.fill === 'full width' ? 0 : ax, ay + r, ' '.repeat(n.fill === 'full width' ? COLS : w), '');
+      if (n.layer && n.layer !== 'normal') { if (own) { FORCELAY++; stack(n.kids, ax, ay, w, true); FORCELAY--; } } else stack(n.kids, ax, ay, w, true);
     }
     return [0, 0];
-  }
-  if (n.t === 'card') { // a 12 x 7 box with its name set into the top and bottom edges
-    const name = String(ev(n.name)).slice(0, 10), top = String(n.top).slice(0, 10), link = String(ev(n.link)), art = n.art.map(a => String(ev(a)));
-    if (mine) {
-      const on = region(x, y, 12, 7, { tap: () => { if (link) { SFX.select(); setTimeout(() => location.href = link, muted ? 0 : 140); } } }).hot;
-      if (on && !n._hot) SFX.hover(); n._hot = on;
-      const e = edges(), rule = (t, a, b) => { const l = Math.floor((10 - t.length) / 2); return a + e.h.repeat(l) + t + e.h.repeat(10 - t.length - l) + b; };
-      const left = t => 1 + Math.floor((10 - t.length) / 2);
-      for (let rw = 0; rw < 7; rw++) {
-        const end = rw === 0 || rw === 6;
-        put(x, y + rw, end ? (rw ? rule(name, e.bl, e.br) : rule(top, e.tl, e.tr)) : e.v + ' '.repeat(10) + e.v, (on ? 'hv' : 'g') + ' an br');
-        if (end) {
-          const t = rw ? name : top, ca = rw ? e.bl : e.tl, cb = rw ? e.br : e.tr;
-          if (!on) { put(x, y + rw, ca, 'g an br'); put(x + 11, y + rw, cb, 'g an br'); }
-          put(x + left(t), y + rw, t, (on ? 'hv' : 'w') + ' an t'); // t marks box text, which selects in red
-        }
-      }
-      const aw = Math.max(0, ...art.map(a => a.length));
-      art.forEach((a, k) => put(x + Math.floor((12 - aw) / 2), y + 2 + k, a.padEnd(aw), (on ? 'hw' : 'l') + ' an ic'));
-    }
-    return [12, 7];
   }
   if (n.t === 'line') { // dashes joining two points; with `next` it joins each copy in a Repeat to the following one
     let a = [ev(n.x1), ev(n.y1)].map(v => asNum(v) || 0), b = [ev(n.x2), ev(n.y2)].map(v => asNum(v) || 0);
@@ -3310,9 +3612,12 @@ function pageDraw() {
   if (!location.hash && SPEC.hash) { try { history.replaceState(null, '', SPEC.hash); } catch {} }
 }
 addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
-for (const k in SPEC.vars || {}) V[k] = coerceT(SPEC.vars[k].t, SPEC.vars[k].d); // declared variables start at their defaults
+for (const k in SPEC.vars || {}) { let d = SPEC.vars[k].d; if (SPEC.vars[k].save) try { const v = localStorage.getItem('var:' + k); if (v !== null) d = v; } catch {} V[k] = coerceT(SPEC.vars[k].t, d); } // declared variables start at their defaults (or as this browser last kept them)
 run(SPEC.load);
-(SPEC.timers || []).forEach(t => setInterval(() => { if (!frozen) { run(t.run); relayout(); } }, t.secs * 1000));
+(SPEC.timers || []).forEach(t => { const go = () => setTimeout(() => { if (!frozen) { run(t.run); relayout(); } go(); }, (t.max > t.secs ? t.secs + Math.random() * (t.max - t.secs) : t.secs) * 1000); go(); });
+if (SPEC.tab) document.addEventListener('visibilitychange', () => { run(document.hidden ? SPEC.tab.hidden : SPEC.tab.shown, true); relayout(); });
+addEventListener('wheel', () => { GOAL = null; }, { passive: true });
+addEventListener('touchstart', () => { GOAL = null; }, { passive: true });
 addEventListener('keydown', () => { if (!edit) editNode = null; }, true);
 layout(); readURL();
 if (SPEC.th) { thFind(); if (SPEC.onTheme) run(SPEC.onTheme, true); addEventListener('hashchange', () => { thFind(); if (SPEC.onTheme) run(SPEC.onTheme, true); dirty = true; }); }
@@ -3322,6 +3627,8 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now;
   if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
+  while (HOVQ.length) { run(HOVQ.shift(), true); relayout(); }
+  if (GOAL !== null) { const g = Math.min(GOAL, Math.max(0, ROWS - VIEW)), d = g - vtop; if (Math.abs(d) < 2) { setTop(g); GOAL = null; } else setTop(vtop + Math.sign(d) * Math.max(1, Math.round(Math.abs(d) * 0.18))); dirty = true; }
   const busy = pageFrame(dt, now);
   if (dirty || busy || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
 }
@@ -3332,26 +3639,35 @@ requestAnimationFrame(frame);
 // landed, outlines the one picked, and turns the pointer into select / move / reorder messages for the editor
 (() => {
   const post = m => { try { parent.postMessage({ oz: 1, ...m }, '*'); } catch {} };
-  const FULL = typeof lay === 'function' && typeof placeAbs === 'function';
   const quiet = f => { try { f(); } catch {} };
-  // the preview is for looking and picking, never for using: nothing the page does on a click may run (in every layout, built-in ones too)
+  // the preview is for looking and picking, never for using: nothing the page does on a click may run 
   quiet(() => { const Z0 = region; region = (x, y, w, h, o = {}) => Z0(x, y, w, h, { ...o, tap: null, hold: false, step: null, drag: null }); });
   quiet(() => { const ALLOWED = () => new Set([SPEC.load, ...(SPEC.timers || []).map(t => t.run)]); const RUN0 = run; run = (steps, keep) => (keep === true || ALLOWED().has(steps)) ? RUN0(steps, keep) : undefined; });
   for (const f of ['tapAt', 'zoneDown', 'openPopup', 'pageDown', 'pageTap', 'pageMove', 'pageHit', 'pageOwns']) quiet(() => { eval(f + ' = () => false'); });
   const stopAll = e => { e.stopImmediatePropagation(); e.preventDefault(); };
-  for (const t of FULL ? ['mousedown', 'mouseup', 'touchend'] : ['pointerdown', 'pointerup', 'pointercancel', 'click', 'dblclick', 'contextmenu', 'touchstart', 'touchend', 'mousedown', 'mouseup']) addEventListener(t, stopAll, true);
-  if (!FULL) addEventListener('keydown', e => { post({ t: 'key', key: e.key, ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, alt: e.altKey }); stopAll(e); }, true);
-  if (!FULL) { post({ t: 'ready' }); return; }
+  for (const t of ['mousedown', 'mouseup', 'touchend']) addEventListener(t, stopAll, true);
+  // the scale grabbers: on the ring around the picked widget. a widget in the flow has the right, bottom and corner; one placed at a spot has all eight
+  const handlesOf = r => {
+    if (!r.sz || r.rep) return [];
+    const L = r.x - 1, R = r.x + r.w, T = r.y - 1, B = r.y + r.h, mx = r.x + Math.floor((r.w - 1) / 2), my = r.y + Math.floor((r.h - 1) / 2);
+    const all = [['br', R, B], ['r', R, my], ['b', mx, B]];
+    if (r.abs) all.push(['tl', L, T], ['t', mx, T], ['tr', R, T], ['l', L, my], ['bl', L, B]);
+    return all.map(([k, x, y]) => ({ k, x, y }));
+  };
   let RECTS = [], selId = null, hovId = null, dr = null, last = '';
   const L0 = lay;
   lay = function (n, x, y, W, go) {
-    const r = L0(n, x, y, W, go);
-    if (go && n.id && !(n.abs && ABS !== n) && (n.layer || 'normal') === LAYER && r[0] > 0 && r[1] > 0) {
+    const i0 = RECTS.length, r = L0(n, x, y, W, go);
+    if (go && n.id && n.t === 'at' && !(n.abs && ABS !== n) && RECTS.length > i0) { // an At takes no room itself: its rectangle is what it drew
+      const k = RECTS.slice(i0), x0 = Math.min(...k.map(q => q.x)), y0 = Math.min(...k.map(q => q.y)), x1 = Math.max(...k.map(q => q.x + q.w)), y1 = Math.max(...k.map(q => q.y + q.h));
+      RECTS.push({ id: n.id, t: 'at', x: x0, y: y0, w: x1 - x0, h: y1 - y0, sz: false, abs: false, box: true });
+    }
+    if (go && n.id && !(n.abs && ABS !== n) && (FORCELAY || (n.layer || 'normal') === LAYER) && r[0] > 0 && r[1] > 0) {
       let rx = x; const w = r[0], al = n.align === 'page' ? SPEC.align : n.align;
       if (n.t === 'text' || n.t === 'art') rx = al === 'center' ? x + Math.floor((W - w) / 2) : al === 'right' ? x + W - w : x;
       else if (n.t === 'heading') rx = alignX(n.align, x, W, w);
       else if (n.t === 'button') rx = SPEC.align === 'center' && W < 1e4 ? x + Math.floor((W - w) / 2) : x;
-      RECTS.push({ id: n.id, t: n.t, x: rx, y, w, h: r[1], abs: !!n.abs, box: ['box', 'row', 'showif', 'repeat', 'at'].includes(n.t) });
+      RECTS.push({ id: n.id, t: n.t, x: rx, y, w, h: r[1], sz: !!n.sz, abs: !!n.abs, box: ['box', 'row', 'showif', 'repeat', 'at'].includes(n.t) });
     }
     return r;
   };
@@ -3366,7 +3682,10 @@ requestAnimationFrame(frame);
     };
     if (dr && dr.mode === 'move' && dr.drop) { const d = dr.drop; put(d.x, d.y, (d.into ? '▒' : '━').repeat(d.w), 'px:ff8a2a:000000'); }
     RECTS.filter(r => r.id === hovId && r.id !== selId).forEach(r => ring(r, 'px:0b3a75:d8ecff'));
-    RECTS.filter(r => r.id === selId).forEach(r => ring(r, 'px:2f7dff:ffffff', r.t + (r.abs ? ' @' : '') + (r.rep ? ' x' : '')));
+    RECTS.filter(r => r.id === selId).forEach(r => {
+      ring(r, 'px:2f7dff:ffffff', r.t + (r.abs ? ' @' : '') + (r.rep ? ' x' : ''));
+      handlesOf(r).forEach(h => put(h.x, h.y, '■', dr && dr.mode === 'size' && dr.h === h.k ? 'px:ff8a2a:000000' : 'px:ffffff:2f7dff'));
+    });
     const s = X0 + ',' + top0 + JSON.stringify(RECTS.map(r => [r.id, r.x, r.y, r.w, r.h, r.abs ? 1 : 0, r.rep ? 1 : 0, r.t]));
     if (s !== last) { last = s; post({ t: 'rects', rects: RECTS.map(r => ({ id: r.id, x: r.x, y: r.y, w: r.w, h: r.h, abs: r.abs, rep: r.rep, type: r.t })), cols: COLS, rows: ROWS, fs, ox: X0, oy: top0 }); }
   };
@@ -3377,7 +3696,9 @@ requestAnimationFrame(frame);
   const stop = e => { e.stopImmediatePropagation(); e.preventDefault(); };
   addEventListener('pointerdown', e => {
     if (e.button) return; stop(e);
-    const [cx, cy] = cell(e), r = hit(cx, cy);
+    const [cx, cy] = cell(e), sr = RECTS.find(q => q.id === selId), gh = sr && handlesOf(sr).find(h => h.x === cx && h.y === cy);
+    if (gh) { dr = { id: e.pointerId, rid: sr.id, r: sr, cx, cy, moved: false, mode: 'size', h: gh.k }; try { el.setPointerCapture(e.pointerId); } catch {} dirty = true; return; }
+    const r = hit(cx, cy);
     selId = r ? r.id : null; dirty = true; post({ t: 'select', id: selId });
     if (r) { dr = { id: e.pointerId, rid: r.id, r, cx, cy, moved: false, abs: r.abs, rep: r.rep, mode: 'move' }; try { el.setPointerCapture(e.pointerId); } catch {} }
   }, true);
@@ -3386,6 +3707,12 @@ requestAnimationFrame(frame);
     if (!dr) { const r = hit(cx, cy), h = r ? r.id : null; if (h !== hovId) { hovId = h; dirty = true; } e.stopImmediatePropagation(); return; }
     if (e.pointerId !== dr.id) return; stop(e);
     const dx = cx - dr.cx, dy = cy - dr.cy;
+    if (dr.mode === 'size') {
+      if (!dr.moved && Math.abs(dx) + Math.abs(dy) < 1) return;
+      if (!dr.moved) { dr.moved = true; post({ t: 'size', id: dr.rid, phase: 'start', w: dr.r.w, h: dr.r.h }); }
+      const hz = dr.h.includes('r') ? 1 : dr.h.includes('l') ? -1 : 0, vt = dr.h.includes('b') ? 1 : dr.h.includes('t') ? -1 : 0;
+      post({ t: 'size', id: dr.rid, phase: 'move', dw: hz * dx, dh: vt * dy, left: hz < 0, top: vt < 0 }); dirty = true; return;
+    }
     if (!dr.moved && Math.abs(dx) + Math.abs(dy) < 1) return;
     if (dr.rep) return;
     if (!dr.moved) { dr.moved = true; if (dr.abs) post({ t: 'drag', id: dr.rid, phase: 'start' }); }
@@ -3404,6 +3731,7 @@ requestAnimationFrame(frame);
   const up = e => {
     if (!dr || e.pointerId !== dr.id) return; stop(e);
     const d = dr; dr = null; dirty = true;
+    if (d.mode === 'size') { if (d.moved) post({ t: 'size', id: d.rid, phase: 'end' }); return; }
     if (d.moved && d.abs) post({ t: 'drag', id: d.rid, phase: 'end' });
     else if (d.moved && d.target) post({ t: 'reorder', id: d.rid, target: d.target.id, where: d.target.where });
   };
@@ -3426,6 +3754,7 @@ requestAnimationFrame(frame);
       run(SPEC.load); layout(); dirty = true;
     }
   });
+  window.__dbg = () => ({ dr, selId, H: (RECTS.find(q => q.id === selId) ? handlesOf(RECTS.find(q => q.id === selId)) : null) });
   post({ t: 'ready' });
 })();
 </script>
@@ -3700,391 +4029,6 @@ const pageLit = () => logoLit;
 function pagePoint(x, y) { const lit = !!grab || onLogo(x, y); if (lit !== logoLit) { logoLit = lit; dirty = true; } }
 const pageDown = (e, x, y) => MODEL.on ? m3dDown(e, x, y) : false, pageMove = e => { if (MODEL.on) m3dMove(e); };
 const pageFrame = (dt, now) => MODEL.on ? m3dFrame(dt, now) : false;
-</script>
-<script type="text/plain" id="tpl-div">
-// ===== PAGE =====
-// BUNPIT: the division page. everything you would want to edit is in the DATA block just below.
-// nothing here is final: the product names, specs, ledger figures and every line of copy are first drafts.
-
-// ---------- DATA ----------
-__DATA__
-// ---------- helpers ----------
-const SEC = {}; // where each numbered section starts, for the menu
-let goal = null, dry = false, Y = 0, X0 = 0, W = 76, wide = true, PC = false, BIG = false, open = 0, led = -1, tinHot = false;
-const P = (x, y, t, c) => { if (!dry) put(x, y, t, c); };
-const cen = (t, c, y = Y) => P(Math.floor((COLS - t.length) / 2), y, t, c);
-const hh = (a, b, c = 0) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }; // fixed "random": the same wear every visit
-const wrap = (t, w) => { const out = []; let line = ''; for (const word of t.split(' ')) { if (line && line.length + 1 + word.length > w) { out.push(line); line = word; } else line = line ? line + ' ' + word : word; } if (line) out.push(line); return out; };
-// a hover/click area; true while the pointer is over it. nothing happens in the measuring pass
-function zone(x, y, w, h, tap) { if (dry) return false; return region(x, y, w, h, { tap }).hot; }
-const go = (url) => () => { SFX.select(); setTimeout(() => { location.href = url; }, muted ? 0 : 140); };
-const goHome = () => { syncURL(); flushURL(); location.href = TXT.home + location.hash; };
-function link(x, y, label, tap, cls = 'bt') { const on = zone(x, y, label.length, 1, tap); P(x, y, label, (on ? 'hv ' : 'd ') + cls); }
-// a plain rule
-function scuff(y, x = X0, w = W, c = 'k') { P(x, y, '-'.repeat(w), c); }
-function head(n, title, cap = '') {
-  SEC[n] = Y;
-  P(X0, Y, '// ' + n, 'r'); P(X0 + 6, Y, title.toUpperCase(), 'w');
-  if (cap && wide) P(X0 + W - cap.length, Y, cap, 'k');
-  scuff(Y + 1);
-  Y += 3;
-}
-function para(t, x, w, c = '', centre = false) { for (const l of wrap(t, w)) { P(centre ? Math.floor((COLS - l.length) / 2) : x, Y, l, c); Y++; } }
-function cols(n, gap, items, fn) {
-  const cw = Math.floor((W - (n - 1) * gap) / n);
-  if (n === 1) { items.forEach((it, i) => { fn(it, X0, cw, i); Y++; }); return; }
-  for (let r = 0; r < items.length; r += n) { // a row at a time, n across
-    const top = Y; let max = 0;
-    items.slice(r, r + n).forEach((it, i) => { Y = top; fn(it, X0 + i * (cw + gap), cw, r + i); max = Math.max(max, Y - top); });
-    Y = top + max + (r + n < items.length ? 2 : 0);
-  }
-}
-
-// ---------- the wordmark, worn like a stencil that has been used ----------
-const FONT = {
-  B: ['#### ', '#   #', '#### ', '#   #', '#### '], U: ['#   #', '#   #', '#   #', '#   #', ' ### '], N: ['#   #', '##  #', '# # #', '#  ##', '#   #'],
-  P: ['#### ', '#   #', '#### ', '#    ', '#    '], I: ['#####', '  #  ', '  #  ', '  #  ', '#####'], T: ['#####', '  #  ', '  #  ', '  #  ', '  #  ']
-};
-function wordmark(y) {
-  // a desktop screen gets it three cells wide and two rows tall per stroke
-  const kx = BIG ? 3 : wide ? 2 : 1, ky = BIG ? 2 : 1, gap = BIG ? 4 : wide ? 3 : 2, H = 5 * ky;
-  const rows = [...Array(H).keys()].map(r => [...'BUNPIT'].map(ch => [...FONT[ch][Math.floor(r / ky)]].map(c => c.repeat(kx)).join('')).join(' '.repeat(gap)));
-  const w = rows[0].length, x = Math.floor((COLS - w) / 2), on = (cx, cy) => rows[cy]?.[cx] === '#';
-  // specks of dirt around it
-  for (let cy = -2; cy < H + 3; cy++) for (let cx = -4; cx < w + 4; cx++) if (!on(cx, cy) && hh(cx, cy, 3) < 0.02) P(x + cx, y + cy, hh(cx, cy, 4) < 0.5 ? '.' : ',', 'bg');
-  for (let cy = 0; cy < H + 1; cy++) for (let cx = 0; cx < w + 1; cx++) {
-    if (on(cx, cy)) {
-      const r = hh(cx, cy, 1), low = cy / (H - 1); // wears out toward the bottom edge
-      const ch = r < 0.012 + 0.02 * low ? ' ' : r < 0.04 + 0.1 * low ? '▒' : r < 0.1 + 0.2 * low ? '▓' : '█';
-      P(x + cx, y + cy, ch, 'w');
-    } else if (on(cx - 1, cy - 1)) P(x + cx, y + cy, hh(cx, cy, 2) < 0.7 ? '░' : '▒', 'k'); // the shadow it casts
-  }
-  return H + 1;
-}
-
-// ---------- sections ----------
-function product(i, x, y, w, h) {
-  const p = PRODUCTS[i], on = zone(x, y, w, h, () => { SFX.select(); open = i; dirty = true; }), cur = i === open;
-  // the chosen card gets a double line in the main colour, so it can't be missed
-  const e = cur ? (BORD ? { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' } : { tl: '#', tr: '#', bl: '#', br: '#', h: '=', v: '#' }) : edges();
-  const c = on ? 'hv br' : cur ? 'l' : 'g br', fill = e.v + ' '.repeat(w - 2) + e.v;
-  for (let r = 1; r < h - 1; r++) P(x, y + r, fill, c);
-  const tag = ' ' + p.id + ' ';
-  P(x, y, e.tl + e.h + tag + e.h.repeat(w - 3 - tag.length) + e.tr, c);
-  P(x + 1 + 1, y, tag, (on ? 'hv' : cur ? 'l' : 'd') + ' t');
-  P(x, y + h - 1, e.bl + e.h.repeat(w - 2) + e.br, c);
-  const aw = Math.max(...p.art.map(a => a.length));
-  p.art.forEach((a, k) => P(x + Math.floor((w - aw) / 2), y + 2 + k, a.padEnd(aw), (on ? 'hw' : 'l') + ' ic'));
-  P(x + Math.floor((w - p.name.length) / 2), y + 8, p.name, (on ? 'hv' : 'w') + ' t');
-  P(x + Math.floor((w - p.kind.length) / 2), y + 9, p.kind, on ? 'hv' : 'd');
-  const sel = cur ? '[ viewing ]' : '[ view ]';
-  P(x + Math.floor((w - sel.length) / 2), y + h - 2, sel, (on ? 'hv' : cur ? 'r' : 'k') + ' bt');
-}
-function detail(y) {
-  const p = PRODUCTS[open], e = edges(), h = wide ? 11 : 16, seam = X0 + (PC ? 48 : 43);
-  P(X0, y, e.tl + e.h.repeat(W - 2) + e.tr, 'g br'); P(X0, y + h - 1, e.bl + e.h.repeat(W - 2) + e.br, 'g br');
-  for (let r = 1; r < h - 1; r++) { P(X0, y + r, e.v, 'g br'); P(X0 + W - 1, y + r, e.v, 'g br'); }
-  P(X0 + 2, y, ' ' + p.id + '  ' + p.name + ' ', 'w');
-  p.specs.forEach(([k, v, ref], i) => {
-    P(X0 + 3, y + 2 + i, k.padEnd(7), 'd');
-    if (wide && ref) link(X0 + 11, y + 2 + i, '[' + ref + ']', () => { SFX.select(); matFlash = { ref, until: performance.now() + 1900 }; scrollTo(SEC['03']); });
-    P(X0 + (wide ? 18 : 12), y + 2 + i, v, '');
-  });
-  const nx = wide ? seam + 3 : X0 + 3, ny = wide ? y + 2 : y + 8;
-  let nw = wide ? X0 + W - 3 - nx : W - 6;
-  if (PC) { // the drawing sits at the right of the panel
-    const aw = Math.max(...p.art.map(a => a.length)), ax = X0 + W - 4 - aw;
-    p.art.forEach((a, k) => P(ax, y + 2 + k, a, 'l ic')); nw = ax - nx - 4;
-  }
-  wrap(p.note, nw).forEach((l, i) => P(nx, ny + i, l, 'd'));
-  if (wide) for (let r = 2; r < h - 2; r++) P(seam, y + r, '|', 'ln br'); // a seam between specs and note
-  { const t = '[ view in the store ]'; link(X0 + W - 3 - t.length, y + h - 2, t, go(STORE)); }
-  return h;
-}
-function loop(y) {
-  const labels = ['[ pack ]', '[ yours ]', '[ bin ]', '[ melt ]'], g = BIG ? 22 : wide ? 12 : 2, total = labels.reduce((a, l) => a + l.length, 0) + 3 * g;
-  let x = Math.floor((COLS - total) / 2); const starts = [];
-  labels.forEach((l, i) => {
-    starts.push(x); P(x, y, l, 'w'); x += l.length;
-    if (i < 3) { P(x, y, '-'.repeat(g - 1) + '>', 'g'); x += g; }
-  });
-  const a = starts[0] + 3, b = starts[3] + 3;
-  P(a, y + 1, '^', 'g'); P(b, y + 1, '|', 'g');
-  P(a, y + 2, "'" + '-'.repeat(b - a - 1) + "'", 'g');
-  return 3;
-}
-function ledger() {
-  const lw = wide ? 26 : 19, bw = BIG ? 50 : wide ? 30 : 14, bx = X0 + lw + 1, scale = bw / 40, all = [...LEDGER, SODA, ...ZEROS];
-  const side = BIG, sx = bx + bw + 10, top = Y, rw = side ? sx - X0 - 4 : W; // on a big screen the explanation sits in a panel at the right
-  // one line of the table. a label too long for its column gets a line to itself
-  const row = (j, name, bar, pct, pc) => {
-    const on = zone(X0, Y, rw, 1, () => { led = j; dirty = true; }), lit = on || led === j;
-    if (name.length > lw) { P(X0, Y, name, lit ? 'w' : 'd'); Y++; }
-    else P(X0, Y, name, lit ? 'w' : 'd');
-    if (name.length > lw) zone(X0, Y, rw, 1, () => { led = j; dirty = true; });
-    for (let c = 0; c < bw; c++) {
-      if (c < bar) { const r = hh(c, j, 9); P(bx + c, Y, c === bar - 1 && r < 0.6 && bar > 3 ? '▓' : r < 0.04 ? '▒' : '█', lit ? 'l' : 'd'); }
-      else P(bx + c, Y, '.', 'bg');
-    }
-    P(bx + bw + 2, Y, pct.padStart(3), pc || (lit ? 'w' : 'd'));
-    Y++;
-  };
-  LEDGER.forEach(([name, pct], i) => row(i, name, Math.max(1, Math.round(pct * scale)), pct + '%'));
-  row(LEDGER.length, SODA[0], 1, '>0%', 'l'); // more than nothing, less than anything else
-  Y++;
-  ZEROS.forEach(([name], i) => row(LEDGER.length + 1 + i, name, 0, '0%', 'r'));
-  Y++;
-  const line = led >= 0 ? all[led][led < LEDGER.length ? 2 : 1] : 'Tap or hover any line.';
-  if (side) {
-    const e = edges(), pw = X0 + W - sx, ph = 9;
-    P(sx, top, e.tl + e.h.repeat(pw - 2) + e.tr, 'g br'); P(sx, top + ph - 1, e.bl + e.h.repeat(pw - 2) + e.br, 'g br');
-    for (let r = 1; r < ph - 1; r++) { P(sx, top + r, e.v, 'g br'); P(sx + pw - 1, top + r, e.v, 'g br'); }
-    if (led >= 0) P(sx + 2, top, ' ' + all[led][0] + ' ', 'w');
-    wrap(line, pw - 6).forEach((l, i) => P(sx + 3, top + 2 + i, l, led >= 0 ? '' : 'k'));
-    Y = Math.max(Y, top + ph) + 1;
-  } else {
-    P(X0, Y, '> ', 'r'); wrap(line, W - 2).forEach((l, i) => P(X0 + 2, Y + i, l, led >= 0 ? '' : 'k'));
-    Y += 2;
-  }
-}
-
-// the menu stays at the top of the window: drawn last, on whatever row is at the top, over the page
-// ---------- the live bits: clock, typed status, activity log, visit counter, session timer ----------
-const T0 = Date.now(), PT0 = performance.now(), pad2 = n => String(n).padStart(2, '0'), hms = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
-const SALES = []; let logK = 0, VIS = 1, matSeen = null, matHot = -1, matSel = -1, matFlash = null;
-// a made-up feed of orders, to be swapped for real ones: product, quantity, town, total cost
-const TOWNS = ['Leeds', 'Oslo', 'Austin', 'Osaka', 'Lyon', 'Gdansk', 'Perth', 'Turin', 'Malmo', 'Cork', 'Denver', 'Porto'];
-const rndOf = a => a[Math.floor(Math.random() * a.length)];
-function saleAdd(off) {
-  const p = rndOf(PRODUCTS), q = Math.random() < 0.75 ? 1 : Math.random() < 0.7 ? 2 : 3;
-  SALES.push({ t: hms(new Date(Date.now() - off * 1000)), name: p.name, q, town: rndOf(TOWNS), total: p.price * q });
-  while (SALES.length > 4) SALES.shift(); dirty = true;
-}
-saleAdd(38); saleAdd(21); saleAdd(9); saleAdd(0);
-(function next() { setTimeout(() => { if (!frozen) saleAdd(0); next(); }, 3000 + Math.random() * 5000); })(); // no new order while frozen
-try { // visits, in this browser only
-  const seen = sessionStorage.getItem('bp-seen'); let v = +localStorage.getItem('bp-visits') || 0;
-  if (!seen) { v++; localStorage.setItem('bp-visits', v); sessionStorage.setItem('bp-seen', '1'); }
-  VIS = Math.max(1, v);
-} catch {}
-const baseTitle = document.title;
-document.addEventListener('visibilitychange', () => { document.title = document.hidden ? 'bunpit: still here…' : baseTitle; });
-// one reading of the clocks per freeze: while Space is held, nothing that ticks (clock, timer, blinking dots) moves, even when the cursor redraws the page
-let fz = null;
-const clock = () => { if (!frozen) { fz = null; return { p: performance.now(), d: Date.now() }; } return fz ||= { p: performance.now(), d: Date.now() }; };
-const blinkOn = (ms = 550) => Math.floor(clock().p / ms) % 2 === 0;
-
-const MENU = [['01', 'short version', 'intro'], ['02', 'things', 'things'], ['03', 'materials', 'mats'], ['04', 'packaging', 'pack'], ['05', 'money', 'money'], ['06', 'faq', 'faq']];
-function scrollTo(y) { goal = Math.max(0, Math.min(ROWS - VIEW, (y || 0) - 2)); dirty = true; }
-function navbar() {
-  if (dry) return;
-  const y = vtop, full = PC && W >= 100; // long names only where they fit
-  P(0, y, ' '.repeat(COLS), ''); // the header spans the whole window; the scrollbar starts below it
-  if (y > 0) { // under the menu: a rule that fills as you read down the page
-    const edge = COLS - (BAR ? 3 : 0);
-    P(0, y + 1, ' '.repeat(COLS), ''); P(0, y + 1, '-'.repeat(edge), 'k');
-    P(0, y + 1, '='.repeat(Math.round(edge * Math.min(1, vtop / Math.max(1, ROWS - VIEW)))), 'l');
-  }
-  const roomy = wide && X0 >= 11; // on a mid-width window there is no room left of the menu: [HOME] takes its place
-  { const hx = roomy ? 4 : X0, on = zone(hx, y, 6, 1, goHome); P(hx, y, '[HOME]', on ? 'hv bt' : 'w bt'); } // top left: back to the home page, always bright
-  if (roomy) link(X0, y, 'BUNPIT', () => { SFX.select(); scrollTo(0); }, 'ic');
-  const now = MENU.reduce((a, [n], i) => SEC[n] - 3 <= vtop + 1 ? i : a, -1);
-  let x = X0 + (roomy ? 10 : 8);
-  MENU.forEach(([n, long, short], i) => {
-    if (!roomy && i === 0) return;
-    const t = full ? long : short, on = zone(x, y, t.length, 1, () => { SFX.select(); scrollTo(SEC[n]); });
-    P(x, y, t, on ? 'hv' : i === now ? 'w' : 'd'); x += t.length + (full ? 3 : 2);
-  });
-  if (wide) link(X0 + W - 9, y, '[ store ]', go(STORE));
-}
-// ---------- materials: a table with usage bars, filled in as it scrolls into view ----------
-function materials() {
-  const t = clock().p, anim = 1, ease = 1;
-  const cRef = X0, cName = X0 + (wide ? 7 : 6), nameW = 24, cCls = cName + nameW + 2, cDen = PC ? cCls + 9 : cName + nameW + 1;
-  const cMeter = PC ? cDen + 8 : wide ? cDen + 7 : X0 + 30, mw = BIG ? 30 : PC ? 18 : wide ? 16 : 9, cUse = cMeter + mw + 3;
-  P(cRef, Y, 'ref', 'd'); P(cName, Y, 'material', 'd'); if (PC) P(cCls, Y, 'class', 'd'); if (wide) P(cDen, Y, 'g/cm3', 'd'); P(cMeter, Y, 'usage', 'd'); if (PC) P(cUse, Y, 'used for', 'd');
-  scuff(Y + 1, X0, W, 'k'); Y += 2;
-  matHot = -1;
-  MATERIALS.forEach(([ref, name, cls, den, use, what], i) => {
-    const on = zone(X0, Y, W, 1, () => { matSel = i; dirty = true; }), flash = matFlash && matFlash.ref === ref && t < matFlash.until && Math.floor(t / 170) % 2 === 0;
-    if (on) matHot = i;
-    const lit = on || matSel === i, c = flash ? 'hv' : lit ? 'w' : '';
-    P(cRef, Y, ref, flash ? 'hv' : 'r'); P(cName, Y, name.slice(0, nameW), c);
-    if (PC) P(cCls, Y, cls, flash ? 'hv' : 'd'); if (wide) P(cDen, Y, den, flash ? 'hv' : 'd');
-    const n = Math.max(1, Math.round(use / 100 * mw * ease));
-    for (let k = 0; k < mw; k++) P(cMeter + k, Y, k < n && anim > 0 ? '█' : '.', k < n && anim > 0 ? (lit || flash ? 'l' : 'd') : 'bg');
-    if (PC) P(cUse, Y, what.slice(0, X0 + W - cUse), flash ? 'hv' : lit ? 'w' : 'd');
-    Y++;
-  });
-  if (matFlash && t >= matFlash.until) matFlash = null;
-  Y++;
-  const k = matHot >= 0 ? matHot : matSel;
-  P(X0, Y, '> ', 'r'); wrap(k >= 0 ? MATERIALS[k][1] + ': ' + MATERIALS[k][5] + '.' : 'Tap or hover any line.', W - 2).forEach((l, i) => P(X0 + 2, Y + i, l, k >= 0 ? '' : 'k'));
-  Y += 2;
-}
-// ---------- package markings ----------
-function marks() {
-  P(X0, Y, 'package markings', 'd'); Y += 2;
-  cols(wide ? 4 : 2, 2, PKMARKS, ([art, a, b], x, w) => {
-    const on = zone(x, Y, w, 9, () => SFX.soft()), aw = Math.max(...art.map(l => l.length)), ax = x + Math.floor((w - aw) / 2);
-    art.forEach((l, k) => P(ax, Y + k, l, on ? 'hv' : 'l ic'));
-    P(x + Math.floor((w - a.length) / 2), Y + 6, a, on ? 'hv' : 'w'); P(x + Math.floor((w - b.length) / 2), Y + 7, b, on ? 'hv' : 'd');
-    Y += 8;
-  });
-  Y += 1; P(X0, Y, 'Marks are layout elements. Printed only where they apply.', 'k'); Y += 2;
-}
-// ---------- faq ----------
-function faq() {
-  const n = wide ? 2 : 1, gap = PC ? 6 : 2, cw = Math.floor((W - (n - 1) * gap) / n);
-  cen('<<<  FAQ  >>>', 'w'); Y += 2;
-  for (let r = 0; r < FAQ.length; r += n) {
-    const row = FAQ.slice(r, r + n).map(([q, a]) => [q, wrap(a, cw - 4)]), h = Math.max(...row.map(([, l]) => l.length)) + 2;
-    row.forEach(([q, lines], i) => {
-      const x = X0 + i * (cw + gap), on = zone(x, Y, cw, h, () => SFX.soft()), c = on ? 'hv br' : 'g br', t = on ? 'hv' : '';
-      P(x, Y, '.-[ ', c); P(x + 4, Y, q, on ? 'hv' : 'w'); P(x + 4 + q.length, Y, ' ]' + '-'.repeat(Math.max(0, cw - 7 - q.length)) + '.', c);
-      for (let k = 1; k < h - 1; k++) { P(x, Y + k, '|', c); P(x + cw - 1, Y + k, '|', c); if (on) P(x + 1, Y + k, ' '.repeat(cw - 2), 'hv'); }
-      lines.forEach((l, k) => P(x + 2, Y + 1 + k, l, t));
-      P(x, Y + h - 1, "'" + '-'.repeat(cw - 2) + "'", c);
-    });
-    Y += h + 1;
-  }
-}
-// ---------- the foot: the page's own paperwork ----------
-function leader(x, w, k, v) {
-  P(x, Y, k, 'd'); P(x + k.length + 1, Y, '.'.repeat(Math.max(1, w - k.length - v.length - 2)), 'bg'); P(x + w - v.length, Y, v, ''); Y++;
-}
-function foot() {
-  const n = PC ? 2 : 1, gap = 10;
-  cols(n, gap, [0, 2], (c, x, w) => {
-    if (c === 0) {
-      P(x, Y, TXT.foot, 'w'); Y += 2;
-      P(x, Y, 'license', 'd'); Y++; link(x, Y, '[ cc by-nc-sa 4.0 ]', () => { SFX.select(); open_(LICENSE); }); Y += 2;
-      P(x, Y, 'contact', 'd'); Y++; link(x, Y, '[ ' + CONTACT + ' ]', () => { SFX.select(); location.href = 'mailto:' + CONTACT; }); Y++;
-    } else {
-      const s = Math.floor((clock().d - T0) / 1000);
-      leader(x, w, 'doc', DOC); leader(x, w, 'rev', REV); leader(x, w, 'page', '1 / 1'); leader(x, w, 'your visits', String(VIS).padStart(4, '0')); leader(x, w, 'session', pad2(Math.floor(s / 60)) + ':' + pad2(s % 60));
-    }
-  });
-}
-const open_ = url => window.open(url, '_blank', 'noopener');
-
-function build() {
-  Y = 0;
-  cen(TXT.brand, 'w', 1); cen(TXT.tag, 'r', 2);
-  Y = 10; Y += wordmark(Y) + 3;
-  cen(SAY.line1, 'w'); Y += 2;
-  for (const l of wrap(SAY.line2, W)) { cen(l, ''); Y++; }
-  Y++;
-  { // a dimension line, with the third line set into it
-    const Wd = Math.min(W, BIG ? 96 : 76), t = ' ' + SAY.line3 + ' ', l = Math.floor((Wd - 2 - t.length) / 2), x = Math.floor((COLS - Wd) / 2);
-    P(x, Y, '|' + '-'.repeat(l), 'k'); P(x + 1 + l, Y, t, 'd'); P(x + 1 + l + t.length, Y, '-'.repeat(Wd - 2 - l - t.length) + '|', 'k'); Y += 3;
-  }
-  { // the status strip: document, revision, a live clock
-    const a = '', b = ' ONLINE ' + (() => { const d = new Date(clock().d); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + hms(d); })();
-    const x = Math.floor((COLS - (a.length + 1 + b.length)) / 2);
-    P(x, Y, a, 'd'); P(x + a.length, Y, '*', blinkOn(900) ? 'l' : 'k'); P(x + a.length + 1, Y, b, 'd'); Y += 2;
-    // a live feed of orders: when, what, how many, where, and what it cost
-    const lx = Math.floor((COLS - 38) / 2);
-    P(lx, Y, 'LIVE SALES', 'w'); P(lx + 34, Y, 'cost', 'd'); Y += 2;
-    SALES.forEach((s, i) => P(lx, Y + i, '[' + s.t + '] ' + s.name.padEnd(7) + ' x' + s.q + '  ' + s.town.padEnd(8) + s.total.toFixed(2).padStart(7), i === SALES.length - 1 ? '' : 'd')); Y += 4;
-  }
-  Y += 4;
-
-  head('01', 'the short version');
-  cols(wide ? 3 : 1, PC ? 6 : 2, STATEMENTS, ([t, b], x, w) => { P(x, Y, t, 'w'); Y += 2; para(b, x, w, 'd'); });
-  Y += 3;
-
-  head('02', 'the things', 'refs link to materials in 03');
-  const gp = PC ? 4 : 2, cw = wide ? Math.floor((W - 2 * gp) / 3) : W, ch = 12;
-  if (wide) { PRODUCTS.forEach((_, i) => product(i, X0 + i * (cw + gp), Y, cw, ch)); Y += ch + 1; }
-  else PRODUCTS.forEach((_, i) => { product(i, X0, Y, cw, ch); Y += ch + 1; });
-  Y += detail(Y) + 3;
-
-  head('03', 'materials', 'grades named on the box');
-  materials();
-  Y += 2;
-
-  head('04', 'the packaging', '100% recyclable');
-  const PK1 = TXT.pk1;
-  const PK2 = TXT.pk2;
-  P(X0, Y, TXT.pkhead, 'w'); Y += 2;
-  para(PK1, X0, Math.min(W, 72), ''); Y++; para(PK2, X0, Math.min(W, 72), 'd');
-  Y += 3;
-  Y += loop(Y) + 3;
-  marks();
-  Y += 2;
-
-  head('05', 'where the money goes', 'draft figures');
-  para(TXT.ledger, X0, W, 'd'); Y++;
-  ledger();
-  Y += 2;
-
-  head('06', 'questions');
-  faq();
-  Y += 2;
-
-  scuff(Y); Y += 4;
-  for (const l of wrap(TXT.close, Math.min(W, 44))) { cen(l, ''); Y += 1; }
-  Y += 3;
-  Y += 2;
-  scuff(Y); Y += 3;
-  foot();
-  Y += 3;
-  navbar();
-}
-
-// ---------- the page's side of the engine ----------
-NAV = ['', () => openEditor()]; // shift+t opens the editor; the button for home is drawn by the page
-PAGE_KEYS = [];
-const pageState = () => [];
-const pageRead = () => {};
-const pageColours = () => {};
-const pageResize = () => {};
-const pageReset = () => {};
-const pageReadouts = () => [`product ${PRODUCTS[open].id}`];
-const pageOwns = () => false, pageHit = () => false, pageLit = () => false, pagePoint = () => {}, pageDown = () => false, pageMove = () => {}, pageTap = () => {}, pageFrame = () => false;
-function openEditor() {
-  syncURL(); flushURL();
-  try { sessionStorage.setItem('themeReturn', location.href); } catch {}
-  location.href = TXT.theme + location.hash;
-}
-function pageLayout(vw) {
-  HEAD = 2; // the menu and the rule under it
-  wide = vw >= 620;
-  fs = wide ? Math.max(8, Math.min(14, vw / (84 * CW))) : Math.min(14, vw / (44 * CW));
-  fs = Math.floor(fs * 10) / 10;
-  COLS = Math.max(wide ? 84 : 44, Math.ceil(vw / (fs * CW))); COLS += COLS % 2;
-  // a desktop screen uses its width: the content grows with the window (up to 136 cells), and two blocks sit side by side
-  PC = wide && COLS >= 112; BIG = PC && COLS >= 132;
-  W = !wide ? 40 : PC ? Math.min(136, COLS - 16) : 76; W -= W % 2; X0 = Math.floor((COLS - W) / 2); pad = 0;
-  dry = true; build(); dry = false; // measure first: how tall is the page?
-  ROWS = Math.max(Math.floor(innerHeight / fs + 0.01), Y + (wide ? 11 : 16));
-}
-function pageDraw() { build(); }
-addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey || ask || typing(e)) return;
-  if (/^[1-3]$/.test(e.key) && PRODUCTS[+e.key - 1]) { open = +e.key - 1; dirty = true; SFX.select(); }
-}, true);
-
-// ===== START =====
-addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
-
-layout(); setColours(schemeObj(0), true); readURL(); syncURL(); paint();
-let prev = performance.now(), drawn = prev;
-function frame(now) {
-  requestAnimationFrame(frame);
-  if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
-  if (goal !== null) { // glide to a section
-    const d = goal - vtop;
-    vtop = Math.abs(d) < 2 ? goal : vtop + Math.sign(d) * Math.max(1, Math.round(Math.abs(d) * 0.18));
-    if (vtop === goal) goal = null;
-    dirty = true;
-  }
-  if (dirty || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
-}
-addEventListener('wheel', () => { goal = null; }, { passive: true });
-addEventListener('touchstart', () => { goal = null; }, { passive: true });
-requestAnimationFrame(frame);
 </script>
 </body>
 </html>
