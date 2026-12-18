@@ -264,7 +264,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V16';
+const VERSION = 'V17';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -1560,9 +1560,11 @@ function shape(type, n) {
 // ---------- the graph ----------
 let nodes = [], wires = [], nextId = 1, view = { x: 0, y: 0 }, ZOOM = 1, ZA = 1;
 let lastNodeClk = null, spaceDown = false;
-addEventListener('keydown', e => { if (e.code === 'Space' && !e.ctrlKey && !e.metaKey && !e.repeat && !ask && !palette && !finder && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) { spaceDown = true; if (MODE !== 'design') e.preventDefault(); } });
+addEventListener('keydown', e => { if (e.code === 'Space' && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.repeat && !ask && !palette && !finder && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '')) { spaceDown = true; if (MODE !== 'design') e.preventDefault(); } });
 addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
 addEventListener('keydown', e => { if (e.code === 'Space' && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.repeat && !e.altKey && !ask && !palette && !finder && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && !(edit && editing)) { e.preventDefault(); spaceDown = false; toggleHier(); } }, true);
+addEventListener('keydown', e => { if (e.code === 'Space' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && !ask && !palette && !finder && !/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') && !(edit && editing)) { e.preventDefault(); e.stopImmediatePropagation(); spaceDown = false; swapMode(); } }, true); // Shift+Space: graph <-> designer
+const swapMode = () => { closeMB(); setMode(MODE === 'graph' ? 'design' : 'graph'); };
 addEventListener('blur', () => { spaceDown = false; });
 let midPan = null; // the engine ignores any button but the left, so the middle-button pan lives here
 let rightPanned = false; // (some systems open the menu when the button goes down, so a drag closes it) a right-drag that moved is a pan, and must not also open the menu when the button comes up
@@ -2208,7 +2210,7 @@ const MENUS = () => {
       ['Ungroup', 'Ctrl+Shift+G', () => ungroupSel(), g && [...selN].some(id => byId(id) && byId(id).inner)], ['Up one level', 'U', () => exitGroup(), g && GS.length > 0], null,
       ['Add page readouts and footer', '', () => { pushHist(); say(addPageChrome() ? (upgradeLive(), 'added: the corner figures and footer are now elements') : 'this page already has them'); changed(); }, g], null,
       ['Auto arrange', '', () => { pushHist(); autoArrange(); frameAll(); changed(); say('arranged: wires run left to right'); }, g]]],
-    ['View', [['Graph', '', () => setMode('graph'), MODE !== 'graph'], ['Designer', '', () => setMode('design'), MODE !== 'design'], null,
+    ['View', [['Graph', 'Shift+Space', () => setMode('graph'), MODE !== 'graph'], ['Designer', 'Shift+Space', () => setMode('design'), MODE !== 'design'], null,
       ['Hierarchy panel', 'Ctrl+Space', () => toggleHier()], null, ['Frame all', 'F', () => frameAll(), g], ['Zoom in', '+', () => zoomStep(1), g], ['Zoom out', '-', () => zoomStep(-1), g], ['Actual size', '0', () => zoomTo(1), g], null,
       [muted ? 'Sound on' : 'Sound off', 'Shift+S', () => toggleSound()], ['Theme editor...', 'Shift+T', () => NAV[1]()]]]
   ];
@@ -3021,7 +3023,7 @@ function setCtrl(v) { if (v === ctrlHeld) return; ctrlHeld = v; if (MODE === 'de
 addEventListener('keydown', e => { if (e.key === 'Control' || e.key === 'Meta') setCtrl(true); else if (e.ctrlKey || e.metaKey) setCtrl(true); }, true);
 addEventListener('keyup', e => { if (e.key === 'Control' || e.key === 'Meta') setCtrl(e.ctrlKey || e.metaKey); }, true);
 addEventListener('blur', () => setCtrl(false));
-let dsSize = null, dsReady = false, dsKey = '', dsLastPush = 0, specDirty = true, dsLastSel = null, dsDrag = null;
+let dsLoadAt = 0, dsShown = false, dsSize = null, dsReady = false, dsKey = '', dsLastPush = 0, specDirty = true, dsLastSel = null, dsDrag = null;
 const DSW = {}, ELTYPES = ['text', 'button', 'box', 'row', 'column', 'showif', 'at', 'repeat', 'line', 'slider', 'check', 'selector', 'input', 'progress', 'list', 'art', 'image', 'rule', 'space', 'model', 'pad', 'listpick', 'choices'];
 const FROMW = ['window', 'window-top', 'window-top-right', 'window-left', 'window-middle', 'window-right', 'window-bottom-left', 'window-bottom', 'window-bottom-right'];
 const kidsPin = n => n.type === 'page' ? 'content' : T[n.type].outs.some(o => o.n === 'children') ? 'children' : null;
@@ -3390,6 +3392,7 @@ function dsKey_(k) {
   if (k.ctrl && key === 'd') return dupWidget(sel);
   if (k.ctrl && key === 'a') return;
   if (k.ctrl && key === ' ') return toggleHier();
+  if (k.shift && !k.ctrl && !k.alt && key === ' ') return swapMode();
   if (key === 'delete' || key === 'backspace') return deleteWidget(sel);
   if (key === 'escape') { selN = new Set(); dirty = true; return; }
   if (key === 'f2') return dsRename(sel);
@@ -3418,9 +3421,11 @@ function dsEnsureFrame() {
 function dsPush(force) {
   const f = dsEnsureFrame(), c = compile(); if (c.error) return;
   const key = JSON.stringify([c.spec.model, c.spec.preset, c.spec.fit, c.spec.gw, c.spec.gh, c.spec.ngw, c.spec.ngh, c.spec.maxfont, c.spec.wideAt, c.spec.timers, c.spec.fill, c.spec.head, c.spec.theme]);
+  const loading = !dsReady && key === dsKey && f.srcdoc && performance.now() - dsLoadAt < 4000; // still starting up: wait for it, do not start over on every edit
+  if (loading && !force) return; // specDirty stays set, so the newest spec goes in as soon as it is ready
   if (force || key !== dsKey || !dsReady) {
     const b = buildHTML(true); if (!b) return;
-    dsKey = key; dsReady = false; f.srcdoc = b.html;
+    dsKey = key; dsReady = false; dsLoadAt = performance.now(); f.srcdoc = b.html;
   } else f.contentWindow.postMessage({ t: 'spec', spec: c.spec }, '*');
   specDirty = false; dsLastPush = performance.now();
 }
@@ -3428,7 +3433,8 @@ const dsPost = m => { const f = document.getElementById('dsv'); if (f && f.conte
 addEventListener('message', e => {
   const f = document.getElementById('dsv'); if (!f || e.source !== f.contentWindow) return;
   const m = e.data; if (!m || m.oz !== 1) return;
-  if (m.t === 'ready') { dsReady = true; dsLastSel = null; dsPostOv(); }
+  if (m.t === 'ready') { dsReady = true; dsLastSel = null; dsPostOv(); specDirty = true; }
+  else if (m.t === 'err') say('preview error: ' + String(m.msg).slice(0, 90));
   else if (m.t === 'rects') { dsRects = new Map(m.rects.map(r => [r.id, r])); dsInfo = { cols: m.cols, rows: m.rows, ox: m.ox, oy: m.oy }; dirty = true; }
   else if (m.t === 'select') { selN = m.id && byId(m.id) ? new Set([m.id]) : new Set(); dsLastSel = m.id || null; dirty = true; }
   else if (m.t === 'ctrl') { if (ctrlHeld !== !!m.on) { ctrlHeld = !!m.on; dirty = true; } }
@@ -3638,7 +3644,7 @@ function dsPlace() {
   const holes = [dd && dd.box, cm && cm.box, mb && mb.box, palette && { x: palette.x, y: palette.y, w: PALW, h: palH() }, finder && { x: finder.x, y: finder.y, w: FW, h: fH() }].filter(Boolean)
     .filter(r => dsFrame && r.x < dsFrame.x + dsFrame.w && r.x + r.w > dsFrame.x && r.y < dsFrame.y + dsFrame.h && r.y + r.h > dsFrame.y);
   const over = !!ask || holes.length > 1;
-  if (MODE !== 'design' || !dsFrame || over) { if (f._css !== 'off') { f._css = 'off'; f.style.display = 'none'; } return; }
+  if (MODE !== 'design' || !dsFrame || over) { if (f._css !== 'off') { f._css = 'off'; f.style.display = 'none'; dsShown = false; } return; }
   const b = el.getBoundingClientRect(), cw = b.width / COLS;
   let px = b.left + dsFrame.x * cw, py = b.top + dsFrame.y * fs, pw = dsFrame.w * cw, ph = dsFrame.h * fs;
   const dev = dsDev === 'tablet' ? 768 : dsDev === 'phone' ? 390 : 0;
@@ -3652,6 +3658,7 @@ function dsPlace() {
   }
   const css = `position:fixed;border:0;z-index:5;display:block;background:#000;left:${px}px;top:${py}px;width:${inW}px;height:${inH}px;transform:scale(${z});transform-origin:0 0;outline:${1 / z}px solid var(--bd,#555)` + clip;
   if (css !== f._css) { f._css = css; f.style.cssText = css; } // only when it moved: styles are not rewritten every frame
+  if (!dsShown) { dsShown = true; if (dsReady) dsPost({ t: 'redraw' }); } // coming back from hidden: the page repaints itself, so it never shows black
   if (specDirty && performance.now() - dsLastPush > 70) dsPush();
   const s = selOne(), sid = s ? s.id : null;
   if (dsReady && sid !== dsLastSel) { dsLastSel = sid; dsPost({ t: 'select', id: sid }); }
@@ -3715,7 +3722,7 @@ function dsWheel(e) {
 // ===== START =====
 addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
 let fresh = true;
-try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; prepNodes(g.nodes); nodes = g.nodes; wires = fixTree(nodes, g.wires); nextId = Math.max(g.nextId || 1, maxId(nodes) + 1); view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : view; ZOOM = 1; if (upgradeLive()) fresh = true; } else if (g && g.nodes) { fresh = false; nodes = []; wires = []; nextId = 1; } else { nodes = []; wires = []; nextId = 1; fresh = false; } } catch (err) { console.error(err); blank(); }
+try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; prepNodes(g.nodes); nodes = g.nodes; wires = fixTree(nodes, g.wires); nextId = Math.max(g.nextId || 1, maxId(nodes) + 1); view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : view; ZOOM = 1; if (upgradeLive()) fresh = true; } else blank(); } catch (err) { console.error(err); blank(); }
 layout(); setColours(schemeObj(0), true); readURL(); syncURL();
 if (fresh) frameAll(false);
 paint();
@@ -4696,14 +4703,17 @@ requestAnimationFrame(frame);
     const m = e.data; if (!m || !m.t) return;
     if (m.t === 'select') { selId = m.id; dirty = true; }
     if (m.t === 'ctrl') setCtrl(!!m.on);
+    if (m.t === 'redraw') { try { dispatchEvent(new Event('resize')); } catch {} dirty = true; }
     if (m.t === 'ov') { OV = { ...OV, ...m.ov }; dr = null; dirty = true; syncCur(); }
     if (m.t === 'spec') {
       SPEC = m.spec; for (const k in OVR) delete OVR[k]; for (const k in V) delete V[k];
       for (const k in SPEC.vars || {}) V[k] = coerceV(SPEC.vars[k], SPEC.vars[k].d);
-      run(SPEC.load); layout(); dirty = true;
+      try { run(SPEC.load); } catch (err) { post({ t: 'err', msg: err && err.message }); } // a load step that fails must not stop the page from drawing
+      layout(); dirty = true;
     }
   });
   window.__dbg = () => ({ dr, selId, H: (RECTS.find(q => q.id === selId) ? handlesOf(RECTS.find(q => q.id === selId)) : null) });
+  addEventListener('error', e => post({ t: 'err', msg: e.message }));
   post({ t: 'ready' });
 })();
 </script>
