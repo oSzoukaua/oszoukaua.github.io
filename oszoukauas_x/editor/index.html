@@ -264,7 +264,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V15';
+const VERSION = 'V16';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -343,7 +343,7 @@ function encodeRow(row, y) {
     for (let x = 0; x < COLS; x++) {
       let c = K[y][x];
       // a blank only shows its colour when highlighted, so otherwise it joins what came before
-      if (row[x] === ' ' && !/\b(hv|hw|sel)\b/.test(c) && !/\b(hv|hw|sel)\b/.test(colour)) c = colour;
+      if (row[x] === ' ' && !/\b(hv|hw|sel|pp)\b/.test(c) && !/\b(hv|hw|sel|pp)\b/.test(colour)) c = colour;
       if (c !== colour || row[x] !== ch) {
         if (n) out += pack(ch, n);
         if (c !== colour) out += `<:${colour = c}>`;
@@ -1249,6 +1249,13 @@ const PVALS = ['viewport', 'pixel ratio', 'grid', 'chars', 'type size', 'page si
 const I = (n, k, l, prop) => ({ n, k, l: l ?? n, prop });
 const O = (n, k, l) => ({ n, k, l: l ?? n });
 const VTYPES = ['text', 'integer', 'float', 'boolean', 'vector2'];
+// a variable holds one value, or a list of them (array), a list found by a key (key array), or rows of lists (double array)
+const BOXES = ['single', 'array', 'key array', 'double array'], KTYPES = ['text', 'integer', 'float'], BOXMARK = { 'array': '[]', 'key array': '{}', 'double array': '[][]' };
+const AOPS = ['make', 'length', 'get', 'first', 'last', 'random item', 'random index', 'contains', 'find index', 'count of', 'join', 'split text', 'sorted', 'reversed', 'shuffled', 'unique', 'slice', 'append', 'sum', 'average', 'min', 'max'];
+const KOPS = ['make', 'get', 'has key', 'keys', 'values', 'length', 'random key', 'random value', 'find key', 'set key', 'remove key'];
+const GOPS = ['make', 'get cell', 'row', 'column', 'rows', 'columns', 'flatten', 'random cell', 'find', 'set cell', 'add row', 'transpose', 'to text'];
+const SETOPS = ['set', 'add', 'toggle', 'append line', 'add item', 'append array', 'insert at', 'set at', 'remove at', 'remove item', 'set key', 'remove key', 'set cell', 'add row', 'remove row', 'sort', 'reverse', 'shuffle', 'clear'];
+const SETIDX = 'p:op=insert at|set at|remove at|set key|remove key|set cell|remove row';
 const W_ = (p, when) => (p.when = when, p); // shows only while the node is set that way (see shape)
 const THVALS = ['element names', 'element swatches', 'element details', 'element count', 'preset', 'fill', 'grain', 'shades', 'popup blur', 'borders', 'size numbers', 'size lines', 'copy prompt', 'scroll step', 'can undo'];
 const THACTS = ['true random', 'pretty random', 'undo', 'keep and go back', 'cancel and go back', 'set colour', 'clear colour', 'set fill', 'set grain', 'set shades', 'set popup blur', 'set borders', 'set size numbers', 'set size lines', 'set copy prompt', 'set scroll step'];
@@ -1294,6 +1301,10 @@ const T = {
   art: { cat: 'page', title: 'Ascii Art', tip: 'text drawn exactly as typed, never wrapped. \\n between rows. worn finish wears the # and block characters away like a stencil that has been used, with a shadow and specks of dirt', ins: [I('in', 'el'), I('art', 'val', 'art', 'art')], outs: [O('next', 'el')], props: [
     P('art', 'art', 'text', ' /|_/|\\n( o.o )\\n > ^ <'), P('tone', 'tone', 'pick', 'accent', TONES), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right']),
     P('finish', 'finish', 'pick', 'clean', ['clean', 'worn']), W_(P('wear', 'wear %', 'num', 30), 'p:finish=worn'), W_(P('shadow', 'shadow', 'bool', true), 'p:finish=worn'), W_(P('specks', 'specks %', 'num', 2), 'p:finish=worn')] },
+  image: { cat: 'page', title: 'Image', tip: 'a picture from a web address (or a file kept inside the page), stretched to a box of cells. width 0 keeps its own size, height 0 keeps its shape. wire onClick to make it a link', ins: [I('in', 'el'), I('src', 'val', 'source', 'src')], outs: [O('next', 'el'), O('onClick', 'ex')], props: [
+    P('src', 'source', 'text', ''), P('alt', 'alt text', 'text', 'image'), P('width', 'width (0 natural)', 'num', 0), P('full', 'fill the column', 'bool', false), P('height', 'height (0 keeps shape)', 'num', 0),
+    P('fit', 'fit', 'pick', 'stretch', ['stretch', 'contain', 'cover', 'none']), P('align', 'align', 'pick', 'page', ['page', 'left', 'center', 'right']), P('opacity', 'opacity %', 'num', 100),
+    P('filter', 'filter', 'pick', 'none', ['none', 'grey', 'sepia', 'invert', 'dim']), P('crisp', 'sharp pixels', 'bool', false), P('frame', 'frame', 'pick', 'none', ['none', 'line'])] },
   showif: { cat: 'page', title: 'Show If', tip: 'shows its own chain only while a comparison is true', ins: [I('in', 'el'), I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('next', 'el'), O('children', 'el')], props: [
     P('a', 'a', 'text', '0'), P('op', 'op', 'pick', '>', ['==', '!=', '>', '<', '>=', '<=']), P('b', 'b', 'text', '0')] },
   reroute: { cat: 'flow', title: 'Reroute', tip: 'a knot on a wire: it passes whatever comes in straight out. double-click a wire to add one, and drag it to bend the wire', ins: [I('in', 'val', '')], outs: [O('out', 'val', '')], props: [P('kind', 'kind', 'pick', 'value', ['value', 'element', 'event', 'model'])] },
@@ -1308,12 +1319,18 @@ const T = {
   clock: { cat: 'data', title: 'Clock', tip: 'the time or date now, or seconds since the page opened', ins: [], outs: [O('value', 'val')], props: [P('fmt', 'format', 'pick', 'time', ['time', 'date', 'date time', 'seconds open', 'time open', 'blink'])] },
   textop: { cat: 'data', title: 'Text Op', tip: 'upper, lower, length, trim, reverse or first word of a text, or pad it to a width (with spaces, dots, zeros...)', ins: [I('in', 'val', 'text', 'text')], outs: [O('out', 'val', 'result')], props: [
     P('text', 'text', 'text', 'hello'), P('op', 'op', 'pick', 'upper', ['upper', 'lower', 'length', 'trim', 'reverse', 'first word', 'pad right', 'pad left']), W_(P('n', 'width', 'num', 8), 'p:op=pad right'), W_(P('ch', 'fill with', 'text', ' '), 'p:op=pad right')] },
-  choice: { cat: 'data', title: 'Pick One', tip: 'one of a list of texts, at random. \\n between items. it re-rolls on every click', ins: [], outs: [O('out', 'val', 'value')], props: [P('items', 'items', 'text', 'red\\ngreen\\nblue')] },
+  choice: { cat: 'data', title: 'Pick One', tip: 'picks one item of an array at random. wire an array in, or type the items (one per line, or \\n between them). value is the item, index is the random whole number it chose (0 is the first), and it re-rolls on every click', ins: [I('array', 'val', 'array', 'items')], outs: [O('out', 'val', 'value'), O('index', 'val', 'index'), O('array', 'val', 'array'), O('length', 'val', 'length')], props: [P('items', 'items', 'text', 'red\\ngreen\\nblue')] },
   line: { cat: 'draw', title: 'Line', tip: 'dashes from one point to another (cells). with join next, each copy in a Repeat is joined to the following copy', ins: [I('in', 'el'), I('x1', 'val', 'x1', 'x1'), I('y1', 'val', 'y1', 'y1'), I('x2', 'val', 'x2', 'x2'), I('y2', 'val', 'y2', 'y2')], outs: [O('next', 'el')], props: [
     P('x1', 'x1', 'text', '0'), P('y1', 'y1', 'text', '0'), P('x2', 'x2', 'text', '10'), P('y2', 'y2', 'text', '5'), P('from', 'from', 'pick', 'window', ['page', 'window', 'centre']),
     P('next', 'join next', 'bool', false), P('style', 'dashes', 'pick', 'every 2nd', ['every 2nd', 'solid']), P('snap', 'ends', 'pick', 'exact', ['exact', 'card centres']), P('layer', 'layer', 'pick', 'back', ['back', 'normal', 'front'])] },
   repeat: { cat: 'page', title: 'Repeat', tip: 'draws its chain again for each number from 0. wire the index pin into Math, List Item and Select nodes to make every copy different', ins: [I('in', 'el'), I('count', 'val', 'count', 'count')], outs: [O('next', 'el'), O('children', 'el'), O('index', 'val')], props: [P('count', 'count', 'text', '3')] },
   listitem: { cat: 'data', title: 'List Item', tip: 'the item of a list at an index (it wraps round). \\n between items', ins: [I('index', 'val', 'index', 'index')], outs: [O('item', 'val')], props: [P('index', 'index', 'text', '0'), P('items', 'items', 'text', 'a\\nb\\nc')] },
+  array: { cat: 'data', title: 'Array', tip: 'works on a list: how many items, the item at an index (0 is the first, -1 the last), a random item or index, whether it holds something, a sorted, reversed or shuffled copy, and more. wire an array in, or type the items (one per line, or \\n between them)', ins: [I('array', 'val', 'array', 'items'), W_(I('index', 'val', 'index', 'index'), 'p:op=get|slice'), W_(I('value', 'val', 'value', 'value'), 'p:op=contains|find index|count of|append|slice|split text')], outs: [O('out', 'val', 'result'), O('length', 'val', 'length')], props: [
+    P('items', 'items', 'text', 'a\\nb\\nc'), P('op', 'op', 'pick', 'get', AOPS), W_(P('index', 'index', 'text', '0'), 'p:op=get|slice'), W_(P('value', 'value', 'text', ''), 'p:op=contains|find index|count of|append|slice|split text'), W_(P('sep', 'separator', 'text', ', '), 'p:op=join|split text')] },
+  kmap: { cat: 'data', title: 'Key Array', tip: 'a list found by a key (a dictionary): get what a key holds, ask if it has one, list its keys or values, pick a random one, or make a copy with a key set or removed. type the items as key=value, one per line', ins: [I('map', 'val', 'key array', 'items'), W_(I('key', 'val', 'key', 'index'), 'p:op=get|has key|set key|remove key'), W_(I('value', 'val', 'value', 'value'), 'p:op=find key|set key')], outs: [O('out', 'val', 'result'), O('length', 'val', 'length')], props: [
+    P('items', 'items', 'text', 'a=1\\nb=2\\nc=3'), P('op', 'op', 'pick', 'get', KOPS), W_(P('index', 'key', 'text', 'a'), 'p:op=get|has key|set key|remove key'), W_(P('value', 'value', 'text', ''), 'p:op=find key|set key')] },
+  grid2: { cat: 'data', title: 'Double Array', tip: 'rows of lists (a grid): one cell, a whole row or column, how many rows and columns, a flat list, a random cell, or a copy with a cell set or a row added. type the items one row per line, with | between the columns', ins: [I('grid', 'val', 'double array', 'items'), W_(I('row', 'val', 'row', 'index'), 'p:op=get cell|row|set cell'), W_(I('col', 'val', 'column', 'col'), 'p:op=get cell|column|set cell'), W_(I('value', 'val', 'value', 'value'), 'p:op=find|set cell|add row')], outs: [O('out', 'val', 'result'), O('rows', 'val', 'rows'), O('columns', 'val', 'columns')], props: [
+    P('items', 'items', 'text', '1|2|3\\n4|5|6'), P('op', 'op', 'pick', 'get cell', GOPS), W_(P('index', 'row', 'text', '0'), 'p:op=get cell|row|set cell'), W_(P('col', 'column', 'text', '0'), 'p:op=get cell|column|set cell'), W_(P('value', 'value', 'text', ''), 'p:op=find|set cell|add row'), W_(P('sep', 'column separator', 'text', ' '), 'p:op=to text')] },
   select: { cat: 'data', title: 'Select', tip: 'if a compares true to b, the then value, else the else value. this is how a page reshuffles: wire in Screen or Math values', ins: [I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b'), I('then', 'val', 'then', 'then'), I('else', 'val', 'else', 'else')], outs: [O('out', 'val', 'value')], props: [
     P('a', 'a', 'text', '0'), P('op', 'op', 'pick', '==', ['==', '!=', '>', '<', '>=', '<=']), P('b', 'b', 'text', '0'), P('then', 'then', 'text', '1'), P('else', 'else', 'text', '0')] },
   model: { cat: 'draw', title: '3D Model', tip: 'a spinning wireframe, 44 x 26 cells. wire a Model Shape into model. you can grab and fling it', ins: [I('in', 'el'), I('model', 'mdl', 'model')], outs: [O('next', 'el')], props: [
@@ -1322,8 +1339,8 @@ const T = {
     P('kind', 'shape', 'pick', 'ring', ['ring', 'coin', 'cube', 'pyramid', 'octahedron', 'sphere', 'torus', 'custom']), P('spokes', 'spokes (ring)', 'num', 28), P('echo', 'echo (ring)', 'bool', true),
     P('points', 'points (custom)', 'text', '1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1'), P('edges', 'edges (custom)', 'text', '0-1, 0-2, 0-3, 1-2, 1-3, 2-3')] },
   start: { cat: 'flow', title: 'On Load', tip: 'runs once when the page opens', ins: [], outs: [O('then', 'ex')], props: [] },
-  setvar: { cat: 'flow', title: 'Set Variable', tip: 'set, add to or flip a variable, or add a line to a text variable (a feed or a log), keeping the last few. once per visit does it only the first time in each browser session', ins: [I('in', 'ex'), I('value', 'val', 'value', 'value')], outs: [O('then', 'ex')], props: [
-    P('name', 'variable', 'text', 'count'), P('op', 'op', 'pick', 'add', ['set', 'add', 'toggle', 'append line']), P('value', 'value', 'text', '1'), W_(P('keep', 'keep last (lines)', 'num', 4), 'p:op=append line'), P('once', 'once per visit', 'bool', false)] },
+  setvar: { cat: 'flow', title: 'Set Variable', tip: 'set, add to or flip a variable, or add a line to a text variable (a feed or a log), keeping the last few. on an array, key array or double array the op can add, insert, set, remove, sort or clear items. once per visit does it only the first time in each browser session', ins: [I('in', 'ex'), I('value', 'val', 'value', 'value'), W_(I('index', 'val', 'index / key', 'index'), SETIDX), W_(I('col', 'val', 'column', 'col'), 'p:op=set cell')], outs: [O('then', 'ex')], props: [
+    P('name', 'variable', 'text', 'count'), P('op', 'op', 'pick', 'add', SETOPS), P('value', 'value', 'text', '1'), W_(P('index', 'index / key', 'text', '0'), SETIDX), W_(P('col', 'column', 'text', '0'), 'p:op=set cell'), W_(P('keep', 'keep last (lines)', 'num', 4), 'p:op=append line'), P('once', 'once per visit', 'bool', false)] },
   link: { cat: 'flow', title: 'Open Link', tip: 'go to a page or address', ins: [I('in', 'ex'), I('url', 'val', 'url', 'url')], outs: [O('then', 'ex')], props: [
     P('url', 'url', 'text', 'index.html'), P('tab', 'new tab', 'bool', false)] },
   popup: { cat: 'flow', title: 'Popup', tip: 'a message. yes / no asks and goes down one of two ways; ok shows a message and carries on after it is dismissed', ins: [I('in', 'ex'), I('q', 'val', 'message', 'q')], outs: [W_(O('yes', 'ex'), 'p:kind=yes / no'), W_(O('no', 'ex'), 'p:kind=yes / no'), W_(O('then', 'ex'), 'p:kind=ok')], props: [P('kind', 'buttons', 'pick', 'yes / no', ['yes / no', 'ok']), P('q', 'message', 'text', 'Are you sure?')] },
@@ -1333,8 +1350,8 @@ const T = {
     P('widget', 'widget', 'pick', '', ['']), P('x', 'x', 'text', '0'), P('y', 'y', 'text', '0'), P('reset', 'back to designed', 'bool', false)] },
   sound: { cat: 'flow', title: 'Toggle Sound', tip: 'the page sound on or off', ins: [I('in', 'ex')], outs: [O('then', 'ex')], props: [] },
   copy: { cat: 'flow', title: 'Copy Text', tip: 'puts text on the clipboard', ins: [I('in', 'ex'), I('text', 'val', 'text', 'text')], outs: [O('then', 'ex')], props: [P('text', 'text', 'text', 'copied!')] },
-  variable: { cat: 'data', title: 'Variable', tip: 'declares a variable, with its type and starting value, and gives its value. Set Variable changes it', ins: [], outs: [O('value', 'val')], props: [
-    P('name', 'name', 'text', 'count'), P('type', 'type', 'pick', 'text', VTYPES), P('default', 'starts as', 'text', '0'), P('save', 'keep in this browser', 'bool', false)] },
+  variable: { cat: 'data', title: 'Variable', tip: 'declares a variable, with its type and starting value, and gives its value. Set Variable changes it. container turns it into an array (a list), a key array (a list found by a key) or a double array (rows of lists). starts as then takes one item per line (key=value for a key array, | between columns for a double array)', ins: [], outs: [O('value', 'val')], props: [
+    P('name', 'name', 'text', 'count'), P('type', 'type', 'pick', 'text', VTYPES), P('box', 'container', 'pick', 'single', BOXES), W_(P('ktype', 'key type', 'pick', 'text', KTYPES), 'p:box=key array'), P('default', 'starts as', 'text', '0'), P('save', 'keep in this browser', 'bool', false)] },
   make2: { cat: 'data', title: 'Make Vector 2D', tip: 'a vector 2D (a pair of numbers, like a point) from x and y', ins: [I('x', 'val', 'x', 'x'), I('y', 'val', 'y', 'y')], outs: [O('v', 'val', 'vector')], props: [P('x', 'x', 'text', '0'), P('y', 'y', 'text', '0')] },
   break2: { cat: 'data', title: 'Break Vector 2D', tip: 'the x and y of a vector 2D', ins: [I('v', 'val', 'vector', 'v')], outs: [O('x', 'val'), O('y', 'val')], props: [P('v', 'vector', 'text', '0,0')] },
   vmath: { cat: 'data', title: 'Vector Math', tip: 'add, subtract, scale or divide vectors; or get the length, dot product, distance or the unit vector. scale and divide take a number in b', ins: [I('a', 'val', 'a', 'a'), I('b', 'val', 'b', 'b')], outs: [O('out', 'val', 'result')], props: [
@@ -1389,7 +1406,7 @@ T.text.tip += '. onHover runs when the pointer moves onto it; highlighted lights
 T.box.tip += '. onHover runs when the pointer moves onto it, lights on hover makes it glow, highlighted lights it';
 T.slider.ins.forEach(q => { if (q.n === 'c0' || q.n === 'c1') q.when = 'p:track=gradient'; });
 T.button.ins.push(W_(I('lit', 'val', 'highlighted', 'lit'), 'wired')); T.button.props.push(P('lit', 'highlighted (1 is lit)', 'text', '0'));
-for (const t of ['text', 'button', 'box', 'column', 'row', 'slider', 'check', 'input', 'progress', 'list', 'art', 'model', 'selector', 'pad', 'listpick', 'choices']) {
+for (const t of ['text', 'button', 'box', 'column', 'row', 'slider', 'check', 'input', 'progress', 'list', 'art', 'image', 'model', 'selector', 'pad', 'listpick', 'choices']) {
   const d = T[t];
   d.ins.push(I('x', 'val', 'x', 'px'), I('y', 'val', 'y', 'py'));
   // where a widget goes is the Designer's job: these live on the node but are not shown in the graph. x and y show only while something is wired to them; Set Position overrides them while the page runs
@@ -1406,7 +1423,7 @@ const CATCOL = { ref: 'main', page: 'main', draw: 'cur', flow: 'hover', data: 'm
 // bound to one of its pins, a Set Position that moves it) the graph holds a Widget reference node for it, like a Get node in UMG: its widget pin plugs into the action
 // nodes that take a target, its event pins run what is wired to them, and a value wired into one of its pins is bound to that property while the page runs.
 // compiling puts the references back inside the widgets, so a page is built exactly as before
-const WTYPES = new Set(['page', 'text', 'button', 'box', 'column', 'row', 'slider', 'pad', 'listpick', 'choices', 'rule', 'space', 'check', 'input', 'selector', 'progress', 'list', 'art', 'showif', 'at', 'repeat', 'line', 'model']);
+const WTYPES = new Set(['page', 'text', 'button', 'box', 'column', 'row', 'slider', 'pad', 'listpick', 'choices', 'rule', 'space', 'check', 'input', 'selector', 'progress', 'list', 'art', 'image', 'showif', 'at', 'repeat', 'line', 'model']);
 const isW = n => !!n && (WTYPES.has(n.type) || (n.type === 'reroute' && !!n.p && n.p.kind === 'element'));
 // variables are declared in the hierarchy panel and need no node: a Variable node is only the declaration (its name, type and starting value) and is never drawn. the graph reads one with a Get Variable node
 const isHid = n => isW(n) || (!!n && n.type === 'variable');
@@ -1518,7 +1535,7 @@ function inlineRefs(ns, ws) {
 let RG = null;
 // the shape of a node: its rows, and how wide it is. a pin or prop with `when` shows only while the node is set that way
 // ('abs': placed at an exact spot; 'fit': the page fits its grid to the window), so a node grows only when you ask for more
-const whenProp = (w, n) => { const [k, v] = w.slice(2).split('='); return !!n && String(n.p[k]) === v; } // when: 'p:key=value' shows a pin or prop only while that prop has that value
+const whenProp = (w, n) => { const [k, v] = w.slice(2).split('='); return !!n && v.split('|').includes(String(n.p[k])); } // when: 'p:key=value' shows a pin or prop only while that prop has that value
 const conds = (d, n) => { const c = d.conds ??= [...new Set([...d.ins, ...d.props].map(p => p.when).filter(w => w && w.startsWith('p:')))]; return c.map(w => whenProp(w, n) ? 1 : 0).join(''); };
 const nodeTitle = (n, d) => n && isRef(n) ? refLabel(n) : n && n.type === 'getvar' ? String(n.p.name || 'pick a variable') : d.title;
 function shape(type, n) {
@@ -1918,7 +1935,10 @@ function compile_() {
     if (m.type === 'textop') return { tx: [e('in', 'text'), m.p.op, num(m.p.n, 8), String(m.p.ch ?? ' ') || ' '] };
     if (m.type === 'pageval') return { pinfo: PKEY[m.p.what] || m.p.what };
     if (m.type === 'scroll') return { scrl: [String(m.p.wid || ''), num(m.p.off, 3), s.pin] };
-    if (m.type === 'choice') return { pick: rows_(m.p.items), id: m.id };
+    if (m.type === 'choice') return { pick: e('array', 'items'), id: m.id, pin: s.pin };
+    if (m.type === 'array') return { ar: { k: 'array', o: m.p.op, a: e('array', 'items'), i: e('index', 'index'), c: null, v: e('value', 'value'), x: String(m.p.sep ?? ', '), id: m.id }, pin: s.pin };
+    if (m.type === 'kmap') return { ar: { k: 'map', o: m.p.op, a: e('map', 'items'), i: e('key', 'index'), c: null, v: e('value', 'value'), x: '', id: m.id }, pin: s.pin };
+    if (m.type === 'grid2') return { ar: { k: 'grid', o: m.p.op, a: e('grid', 'items'), i: e('row', 'index'), c: e('col', 'col'), v: e('value', 'value'), x: String(m.p.sep ?? ' '), id: m.id }, pin: s.pin };
     return { lit: '' };
   };
   const steps = (n, pin) => {
@@ -1926,7 +1946,7 @@ function compile_() {
     while (cur && !seen.has(cur.id)) {
       seen.add(cur.id); used.add(cur.id);
       const p = cur.p;
-      if (cur.type === 'setvar') out.push({ do: 'set', name: String(p.name || ''), op: p.op, value: expr(cur, 'value', 'value'), keep: Math.max(1, num(p.keep, 4) | 0), once: p.once ? cur.id : 0 });
+      if (cur.type === 'setvar') out.push({ do: 'set', name: String(p.name || ''), op: p.op, value: expr(cur, 'value', 'value'), index: expr(cur, 'index', 'index'), col: expr(cur, 'col', 'col'), keep: Math.max(1, num(p.keep, 4) | 0), once: p.once ? cur.id : 0 });
       else if (cur.type === 'scrollto') out.push({ do: 'scroll', w: String(p.wid || ''), off: num(p.off, 2) });
       else if (cur.type === 'settitle') out.push({ do: 'title', text: expr(cur, 'text', 'text') });
       else if (cur.type === 'link') out.push({ do: 'link', url: expr(cur, 'url', 'url'), tab: !!p.tab });
@@ -1975,6 +1995,7 @@ function compile_() {
       else if (cur.type === 'progress') out.push({ t: 'progress', label: String(p.label || ''), value: expr(cur, 'value', 'value'), max: num(p.max, 100) || 100, w: Math.max(4, num(p.width, 20)), pct: p.pct !== false });
       else if (cur.type === 'list') out.push({ t: 'list', items: String(p.items || ''), mark: String(p.mark || '*'), tone: p.tone });
       else if (cur.type === 'art') out.push({ t: 'art', art: expr(cur, 'art', 'art'), tone: p.tone, align: p.align, ...(p.finish === 'worn' ? { worn: { wear: num(p.wear, 30), shadow: !!p.shadow, specks: num(p.specks, 2) } } : {}) });
+      else if (cur.type === 'image') out.push({ t: 'image', src: expr(cur, 'src', 'src'), alt: String(p.alt ?? ''), w: num(p.width, 0), full: !!p.full, h: num(p.height, 0), fit: p.fit, align: p.align, op: Math.max(0, Math.min(100, num(p.opacity, 100))), filter: p.filter, crisp: !!p.crisp, frame: p.frame, run: steps(cur, 'onClick') });
       else if (cur.type === 'showif') out.push({ t: 'showif', l: expr(cur, 'a', 'a'), op: p.op, r: expr(cur, 'b', 'b'), kids: chain(cur, 'children') });
       else if (cur.type === 'at') out.push({ t: 'at', x: expr(cur, 'x', 'x'), y: expr(cur, 'y', 'y'), from: p.from, anchor: p.anchor, fill: p.fill, kids: chain(cur, 'children') });
       else if (cur.type === 'line') out.push({ t: 'line', x1: expr(cur, 'x1', 'x1'), y1: expr(cur, 'y1', 'y1'), x2: expr(cur, 'x2', 'x2'), y2: expr(cur, 'y2', 'y2'), from: p.from, next: !!p.next, step: p.style === 'solid' ? 1 : 2, snap: p.snap, layer: p.layer });
@@ -1999,7 +2020,7 @@ function compile_() {
     if (m) { const sh = m.shape; spec.model = { kind: sh.kind, spokes: Math.max(3, Math.min(60, pnum(sh.spokes, 28) | 0)), echo: !!sh.echo, rainbow: !!m.p.rainbow, drag: !!m.p.drag, wire: wireOf(sh) }; }
     spec.layers = ['back', 'normal', 'front'].filter(L => L === 'normal' || all.some(k => (k.layer || 'normal') === L));
   }
-  spec.vars = {}; nodes.filter(n => n.type === 'variable' && n.p.name).forEach(n => { used.add(n.id); spec.vars[n.p.name] ??= { t: n.p.type, d: String(n.p.default ?? ''), save: !!n.p.save }; }); // declarations need no wire
+  spec.vars = {}; nodes.filter(n => n.type === 'variable' && n.p.name).forEach(n => { used.add(n.id); spec.vars[n.p.name] ??= { t: n.p.type, d: String(n.p.default ?? ''), save: !!n.p.save, c: { 'array': 'array', 'key array': 'map', 'double array': 'grid' }[n.p.box] || 'single', k: n.p.ktype || 'text' }; }); // declarations need no wire
   nodes.filter(n => n.type === 'start').forEach(n => { used.add(n.id); spec.load.push(...steps(n, 'then')); });
   spec.events = {}; nodes.filter(n => n.type === 'event').forEach(n => { used.add(n.id); spec.events[String(n.p.name || '')] = steps(n, 'then'); });
   spec.onTheme = []; nodes.filter(n => n.type === 'ontheme').forEach(n => { used.add(n.id); spec.onTheme.push(...steps(n, 'then')); }); if (!spec.onTheme.length) spec.onTheme = null;
@@ -2178,7 +2199,7 @@ function autoArrange() {
 const MENUS = () => {
   const g = MODE === 'graph', has = !!selN.size || !!selW;
   return [
-    ['File', [['New page', '', () => newGraph()], ['Import...', '', () => importPage()], null, ['Export page', '', () => exportPage()], ['Copy page code', '', () => copyPage()], null, ['Run in a new tab', '', () => runPage()]]],
+    ['File', [['New page', '', () => nodes.length ? newGraph() : newPageNow()], ['Close page', '', () => closePage(), nodes.length > 0], ['Import...', '', () => importPage()], null, ['Export page', '', () => exportPage()], ['Copy page code', '', () => copyPage()], null, ['Run in a new tab', '', () => runPage()]]],
     ['Edit', [['Undo', 'Ctrl+Z', () => doUndo()], ['Redo', 'Ctrl+Y', () => doRedo()], null,
       ['Add node...', 'Tab', () => openPalette(Math.round(view.x + (COLS - GX) / 2 - 15), Math.round(view.y + (CY1 - CY0) / 2 - 7)), g], ['Find node...', 'Ctrl+F', () => openFinder(), g], ['Select all', 'Ctrl+A', () => { selN = new Set(nodes.filter(n => !isHid(n)).map(n => n.id)); dirty = true; }, g],
       ['Duplicate', 'Ctrl+D', () => duplicate(), g && !!selN.size], ['Delete', 'Del', () => { if (selW) { pushHist(); wires = wires.filter(w => w !== selW); selW = null; changed(); } else removeNodes(new Set(selN)); }, g && has],
@@ -2257,8 +2278,8 @@ function palette_() {
 // Unreal's own pin colours: exec white, boolean dark red, integer teal, float lime, string magenta, name lilac, object blue, struct deep blue, wildcard grey
 const UE = { vec: 'fbc622', exec: 'ffffff', obj: '00a8f2', int: '1fe3af', float: 'a0fc46', str: 'fb00d4', name: 'cd7ffb', struct: '0058c8', bool: '920101', wild: '808080' };
 // what a value is, as Blueprint would colour it: whole numbers teal, decimals green, text magenta, points gold, anything else grey
-const VALTYPE = { compare: 'bool', logic: 'bool', textest: 'bool', clamp: 'float', remap: 'float', format: 'str', make2: 'vec', break2: 'float', screen: 'int', repeat: 'int', math: 'float', random: 'float', polar: 'float', join: 'str', listitem: 'str', textop: 'str', choice: 'str', clock: 'str', scroll: 'float', pageval: 'str' };
-const PINTYPE = { 'screen.ry': 'float', 'screen.wide': 'bool' };
+const VALTYPE = { compare: 'bool', logic: 'bool', textest: 'bool', clamp: 'float', remap: 'float', format: 'str', make2: 'vec', break2: 'float', screen: 'int', repeat: 'int', math: 'float', random: 'float', polar: 'float', join: 'str', listitem: 'str', textop: 'str', choice: 'str', array: 'name', kmap: 'struct', grid2: 'obj', clock: 'str', scroll: 'float', pageval: 'str' };
+const PINTYPE = { 'screen.ry': 'float', 'screen.wide': 'bool', 'choice.index': 'int', 'choice.length': 'int', 'choice.array': 'name', 'array.length': 'int', 'kmap.length': 'int', 'grid2.rows': 'int', 'grid2.columns': 'int' };
 const PROPTYPE = { num: 'float', text: 'str', bool: 'bool', pick: 'name' };
 const VT_UE = { text: 'str', integer: 'int', float: 'float', boolean: 'bool', vector2: 'vec' };
 const varType = name => (deepNodes().find(m => m.type === 'variable' && m.p.name === name) || { p: {} }).p.type;
@@ -2670,6 +2691,16 @@ function nodeMenu(h, x, y) {
 
 // ---------- drawing the page ----------
 const pageNoSound = () => true;
+// no page is open until one is made or imported: the canvas says so and offers the two ways in
+function drawWelcome(C) {
+  const lines = ['no page is open', '', 'make a new one, import a page you saved earlier,', 'or drop a page file anywhere on this window'], w = 52, h = 9, x = Math.max(1, Math.floor((COLS - w) / 2)), y = Math.max(CY0 + 1, Math.floor((CY0 + CY1 - h) / 2));
+  box({ x, y, w, h }, '');
+  lines.forEach((l, i) => put(x + Math.floor((w - l.length) / 2), y + 1 + i, l, i === 0 ? 'bg' : 'd'));
+  const b1 = '[ new page ]', b2 = '[ import... ]', bx = x + Math.floor((w - b1.length - b2.length - 3) / 2);
+  button(bx, y + 6, b1, { tap: () => { SFX.select(); newPageNow(); } }); button(bx + b1.length + 3, y + 6, b2, { tap: () => { SFX.select(); importPage(); } });
+}
+function newPageNow() { pushHist(); nodes = []; wires = []; GS = []; selN = new Set(); nextId = 1; addNode('page', 0, 0); addPageChrome(); upgradeLive(); view = { x: -3, y: -2 }; changed(); frameAll(false); say('new page'); }
+function closePage() { openPopup('Close this page? Undo brings it back.', [['yes', () => { pushHist(); nodes = []; wires = []; GS = []; selN = new Set(); selW = null; changed(); say('page closed'); }], ['no']]); }
 function pageDraw() {
   if (!editing) fixNames();
   { const names = [...new Set(nodes.filter(q => isW(q) && q.p.wid).map(q => String(q.p.wid)))]; T.setpos.props[0].o.splice(0, 1e9, '', ...names); T.scroll.props[0].o.splice(0, 1e9, '', ...names); T.scrollto.props[0].o.splice(0, 1e9, '', ...names); T.callevent.props[0].o.splice(0, 1e9, '', ...new Set(nodes.filter(q => q.type === 'event' && q.p.name).map(q => String(q.p.name)))); } // Set Position picks from the widgets that have a name
@@ -2680,7 +2711,8 @@ function pageDraw() {
   const rule = (y, t = '') => { const e = edges(); put(0, y, e.h.repeat(COLS), 'd'); if (t) put(2, y, ' ' + t + ' ', 'd'); };
   rule(CY0 - 1); rule(CY1);
   SBARS.length = 0;
-  if (MODE === 'design') drawDesigner(C);
+  if (!nodes.length && !GS.length) { dsFrame = null; drawWelcome(C); }
+  else if (MODE === 'design') drawDesigner(C);
   else { drawWires(C); nodes.forEach(n => { if (!isHid(n)) drawNode(n, C); }); boxPick(); if (gpShown()) { drawHier(C); const [dy0, dy1] = detGeo(); for (let y = dy0; y < dy1; y++) cput(GX - 1, y, edges().v, 'd'); drawDetails(0, GX, dy0, dy1, C); } }
   // the status line: what is under the cursor, or the latest message
   const now = performance.now();
@@ -2990,7 +3022,7 @@ addEventListener('keydown', e => { if (e.key === 'Control' || e.key === 'Meta') 
 addEventListener('keyup', e => { if (e.key === 'Control' || e.key === 'Meta') setCtrl(e.ctrlKey || e.metaKey); }, true);
 addEventListener('blur', () => setCtrl(false));
 let dsSize = null, dsReady = false, dsKey = '', dsLastPush = 0, specDirty = true, dsLastSel = null, dsDrag = null;
-const DSW = {}, ELTYPES = ['text', 'button', 'box', 'row', 'column', 'showif', 'at', 'repeat', 'line', 'slider', 'check', 'selector', 'input', 'progress', 'list', 'art', 'rule', 'space', 'model', 'pad', 'listpick', 'choices'];
+const DSW = {}, ELTYPES = ['text', 'button', 'box', 'row', 'column', 'showif', 'at', 'repeat', 'line', 'slider', 'check', 'selector', 'input', 'progress', 'list', 'art', 'image', 'rule', 'space', 'model', 'pad', 'listpick', 'choices'];
 const FROMW = ['window', 'window-top', 'window-top-right', 'window-left', 'window-middle', 'window-right', 'window-bottom-left', 'window-bottom', 'window-bottom-right'];
 const kidsPin = n => n.type === 'page' ? 'content' : T[n.type].outs.some(o => o.n === 'children') ? 'children' : null;
 const selOne = () => selN.size === 1 ? byId([...selN][0]) : null;
@@ -3153,8 +3185,8 @@ function drawHier(C) { // the one hierarchy panel, in the graph and in the Desig
       gpRows.push({ y: y0_, it, ax: 1 + it.d * 2, kp });
       if (tgt && tgt.where === 'after') { cput(1, y + 1, '━'.repeat(Math.max(0, w - 4)), LINE); gap++; }
     } else {
-      const n = it.v || it.e, live = edit && editing && editing.panel && editing.id === n.id, lab = live ? (editing.key === 'default' ? 'starts as: ' : 'name: ') + String(buf ?? '') + (blinkOn() ? '|' : ' ') : n.type === 'variable' ? `${n.p.name || 'var'}  ${n.p.type || ''}` : `${T[n.type].title}${n.p.name ? '  ' + n.p.name : n.p.key ? '  ' + n.p.key : ''}`;
-      const side = live ? '' : n.type === 'variable' ? String(n.p.type || '') : String(n.p.name || n.p.key || ''), main = live ? lab : n.type === 'variable' ? String(n.p.name || 'var') : T[n.type].title;
+      const n = it.v || it.e, live = edit && editing && editing.panel && editing.id === n.id, lab = live ? (editing.key === 'default' ? 'starts as: ' : 'name: ') + String(buf ?? '') + (blinkOn() ? '|' : ' ') : n.type === 'variable' ? `${n.p.name || 'var'}  ${vLab(n)}` : `${T[n.type].title}${n.p.name ? '  ' + n.p.name : n.p.key ? '  ' + n.p.key : ''}`;
+      const side = live ? '' : n.type === 'variable' ? vLab(n) : String(n.p.name || n.p.key || ''), main = live ? lab : n.type === 'variable' ? String(n.p.name || 'var') : T[n.type].title;
       cput(2, y, main.slice(0, Math.max(0, w - 6)), cls);
       if (side) { const sx = Math.max(2 + Math.min(main.length, w - 6) + 1, w - 3 - side.length); if (sx < w - 3) cput(sx, y, side.slice(0, w - 3 - sx), on || hot ? cls : cl(C.bg, n.type === 'variable' ? (C.ue[VT_UE[n.p.type]] || C.dim) : C.dim)); }
       gpRows.push({ y: y0_, it });
@@ -3248,6 +3280,7 @@ function gpContext(x, y) {
     const n = it.v, items = []; gpSel = n.id; dirty = true;
     items.push(['rename', () => varEdit(n, 'name')], ['change default value', () => varEdit(n, 'default')]);
     items.push(['Type: ' + n.p.type, row => varTypeMenu(n, row), { keep: true, paint: C => [6, C.ue[VT_UE[n.p.type]]] }]);
+    items.push(['Container: ' + (n.p.box || 'single'), row => varBoxMenu(n, row), { keep: true }]);
     items.push(['add Get Variable to the graph', () => varNode('getvar', n)], ['add Set Variable to the graph', () => varNode('setvar', n)]);
     if (varUses(n).length) items.push(['select its nodes', () => { const u = varUses(n); selN = new Set(u.map(q => q.id)); centreOn(u[0]); dirty = true; }]);
     items.push(['delete', () => varDelete(n)]);
@@ -3257,6 +3290,11 @@ function gpContext(x, y) {
   }
 }
 // editing a variable from the panel: the row itself becomes the text box. renaming also renames the Set Variable nodes that use it, so nothing is left pointing at the old name
+function varBoxMenu(n, row) { // single, array, key array or double array: the same type, held as one value or as a list, a keyed list or rows of lists
+  if (!cm) return; if (cm.sub) { cm.sub = null; dirty = true; return; }
+  cm.sub = { row, items: BOXES.map(b => [(b === (n.p.box || 'single') ? '● ' : '  ') + b + (BOXMARK[b] ? '  ' + BOXMARK[b] : ''), () => { if (b !== (n.p.box || 'single')) { setProp(n, 'box', b); say(n.p.name + ' is now ' + (b === 'single' ? 'a single value' : 'a ' + b)); } }]) };
+  dirty = true;
+}
 function varTypeMenu(n, row) { // every type, each in its own colour and the current one marked; picking another asks first
   if (!cm) return; if (cm.sub) { cm.sub = null; dirty = true; return; }
   cm.sub = { row, items: VTYPES.map(t => [(t === n.p.type ? '● ' : '  ') + t, () => {
@@ -3265,6 +3303,7 @@ function varTypeMenu(n, row) { // every type, each in its own colour and the cur
   }, { paint: C => [2, C.ue[VT_UE[t]]] }]) };
   dirty = true;
 }
+const vLab = n => String(n.p.type || '') + (BOXMARK[n.p.box] || '');
 const varUses = v => nodes.filter(q => (q.type === 'getvar' || q.type === 'setvar') && q.p.name === v.p.name);
 function varNode(type, v, wx, wy) { // a Get or Set node for a declared variable, at a spot (or the middle of the view)
   pushHist(); const [mx, my] = viewMid(), n = addNode(type, wx ?? mx - 8, wy ?? my - 3); if (!n) return null; n.p.name = String(v.p.name || '');
@@ -3327,7 +3366,16 @@ function addWidget(type) {
   const n = addNode(type, x, y); if (!n) return;
   attach(n, par, pin, idx); selN = new Set([n.id]); dsAdd = false; changed(); SFX.select();
 }
-const setProp = (n, k, v) => { pushHist(); n.p[k] = v; changed(); };
+const setProp = (n, k, v) => { pushHist(); n.p[k] = v; if (n.type === 'variable' && k === 'box' && v !== 'single' && String(n.p.default) === '0') n.p.default = ''; changed(); }; // a list starts empty, not as 0
+function pickImage(n) { // a picture file kept inside the page as a data address
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const r = new FileReader(); r.onload = () => { setProp(n, 'src', String(r.result)); if (!n.p.alt || n.p.alt === 'image') n.p.alt = f.name.replace(/\.[^.]+$/, ''); say(f.name + ' kept inside the page (' + Math.round(f.size / 1024) + ' KB)' + (f.size > 400000 ? ': large, the page will be big' : '')); dirty = true; };
+    r.readAsDataURL(f);
+  };
+  inp.click();
+}
 // where the selected widget sits right now, from the preview
 function dsPlaceHere(n) {
   const r = dsRects.get(n.id), ab = n.type === 'at' ? null : 'absolute';
@@ -3423,7 +3471,7 @@ function setMode(m) {
 }
 // ---- drawing ----
 const elTitle = n => T[n.type].title;
-function summary(n) { for (const k of ['text', 'label', 'title', 'name', 'items', 'art']) if (n.p[k]) return String(n.p[k]).replace(/\\n|\n/g, ' ').slice(0, 24); return ''; }
+function summary(n) { for (const k of ['text', 'label', 'title', 'name', 'items', 'art', 'src']) if (n.p[k]) return String(n.p[k]).replace(/\\n|\n/g, ' ').slice(0, 24); return ''; }
 function dsRegions() {
   const wide = COLS >= 104;
   if (wide) { // the hierarchy on the left with the details box below it, and the preview taking the rest
@@ -3502,6 +3550,33 @@ const PTIP = {
   'gap|gap inside': 'Empty rows between the things inside it.', 'name|event': 'The name of this event. "Fire event" nodes with the same name run it.', 'name|variable': 'The name of this variable.', 'name|name': 'The name you use to find it again.',
   'x1|x1': 'The horizontal position of the far end.', 'y1|y1': 'The vertical position of the far end.', 'fill|fill with': 'The character it is filled with.', 'items|choices': 'The choices, one per line.', 'n|preset': 'Which preset.',
 };
+Object.assign(PTIP, {
+  'variable.box': 'single holds one value. array holds a list of them, key array a list found by a key, double array rows of lists. They all keep the same type.',
+  'variable.ktype': 'What the keys of a key array are: text, whole numbers or decimals.',
+  'setvar.index': 'Which item (0 is the first, -1 the last), or which key, the op works on.',
+  'setvar.col': 'Which column of the row the op works on.',
+  'choice.items': 'The items to pick from, one per line (or \\n between them). Wire an array in to use that instead.',
+  'array.items': 'One item per line (or \\n between them). Wire an array in to use that instead.',
+  'array.op': 'What to do with the array. get, first, last and random item give one item; sorted, reversed, shuffled, unique, slice and append give a new array.',
+  'array.index': 'Which item. 0 is the first, -1 is the last.',
+  'array.value': 'The item to look for, add on, or the text to split.',
+  'array.sep': 'What goes between items when joining, or where to cut when splitting text.',
+  'kmap.items': 'One key=value per line. Wire a key array in to use that instead.',
+  'kmap.op': 'What to do. get gives what a key holds; set key and remove key give a changed copy.',
+  'kmap.index': 'The key to look up, set or remove.',
+  'kmap.value': 'The value to look for, or to give the key.',
+  'grid2.items': 'One row per line, with | between the columns. Wire a double array in to use that instead.',
+  'grid2.op': 'What to do. get cell gives one value; row, column and flatten give an array; set cell and add row give a changed copy.',
+  'grid2.index': 'Which row. 0 is the first, -1 the last.',
+  'grid2.col': 'Which column. 0 is the first, -1 the last.',
+  'grid2.value': 'The value to look for or to put in.',
+  'grid2.sep': 'What goes between the columns when turning the grid into text.',
+  'image.src': 'The picture: a web address (https://...), or a file kept inside the page with [ choose file ]. A wired value replaces it.', 'image.alt': 'Shown in place of the picture if it cannot load, and read out by screen readers.',
+  'image.width': 'How many cells wide the picture is. 0 keeps its own size, never wider than the page.', 'image.full': 'Make the picture as wide as the column it sits in.', 'image.height': 'How many rows tall. 0 keeps the picture\'s own shape.',
+  'image.fit': 'stretch fills the box exactly, contain keeps the shape and leaves gaps, cover keeps the shape and crops the edges, none shows it at its own size in the middle.',
+  'image.align': 'Where the picture sits across the page.', 'image.opacity': 'How solid it is, from 0 (gone) to 100 (solid).', 'image.filter': 'Recolour the picture: grey, sepia, inverted or dimmed.',
+  'image.crisp': 'Keep hard pixel edges when scaling up, for pixel art.', 'image.frame': 'Draw a line border around the picture, taking one cell on every side.',
+});
 const propTip = (n, p) => p.tip || PTIP[n.type + '.' + p.k] || PTIP[p.k + '|' + p.l] || PTIP[p.k] || (T[n.type].tip ? p.l + ': ' + T[n.type].tip : '');
 let detTips = new Map(), detKey = 0; // row -> what to say when the pointer rests on it
 function drawDetails(x0, x1, y0, y1, C) {
@@ -3540,6 +3615,7 @@ function drawDetails(x0, x1, y0, y1, C) {
     if (!abs) items.push({ h: 'LAYOUT' });
     for (const [k, l] of [['sw', 'width (0 auto)'], ['sh', 'min height (0 auto)']]) items.push({ tip: PTIP[k], row: y => { putc(x0 + 2, y, l.slice(0, LBL - 1).padEnd(LBL), 'd'); fld(n, d.props.find(p => p.k === k), x0 + 2 + LBL, y, fw, C); } });
   }
+  if (n.type === 'image') items.push({ h: 'FILE' }, { tip: 'Pick a picture file from this computer and keep it inside the page, so it works without a web address. Large files make the page big.', row: y => btnc(x0 + 2, y, '[ choose file... ]', { tap: () => pickImage(n) }) });
   items.push({ h: 'PROPERTIES' });
   const skip = new Set(['place', 'px', 'py', 'from', 'anchor', 'layer', 'sw', 'sh']);
   d.props.filter(p => (!p.when || p.when === 'fit' ? (p.when !== 'fit' || n.p.fit === 'window') : false) && !p.hid && !(abs && (skip.has(p.k) || (n.type === 'at' && (p.k === 'x' || p.k === 'y'))))).forEach(p => {
@@ -3639,7 +3715,7 @@ function dsWheel(e) {
 // ===== START =====
 addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
 let fresh = true;
-try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; prepNodes(g.nodes); nodes = g.nodes; wires = fixTree(nodes, g.wires); nextId = Math.max(g.nextId || 1, maxId(nodes) + 1); view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : view; ZOOM = 1; if (upgradeLive()) fresh = true; } else blank(); } catch (err) { console.error(err); blank(); }
+try { const g = JSON.parse(localStorage.getItem(STORE) || 'null'); if (g && g.nodes && g.nodes.length) { fresh = false; prepNodes(g.nodes); nodes = g.nodes; wires = fixTree(nodes, g.wires); nextId = Math.max(g.nextId || 1, maxId(nodes) + 1); view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : view; ZOOM = 1; if (upgradeLive()) fresh = true; } else if (g && g.nodes) { fresh = false; nodes = []; wires = []; nextId = 1; } else { nodes = []; wires = []; nextId = 1; fresh = false; } } catch (err) { console.error(err); blank(); }
 layout(); setColours(schemeObj(0), true); readURL(); syncURL();
 if (fresh) frameAll(false);
 paint();
@@ -3696,6 +3772,144 @@ const asVal = v => { const n = asNum(v); return isNaN(n) ? v : n; };
 const vparse = s => { const p = String(s ?? '').split(',').map(Number); return [p[0] || 0, p[1] || 0]; };
 const vfmt = (x, y) => (Math.round(x * 1e6) / 1e6) + ',' + (Math.round(y * 1e6) / 1e6);
 const coerceT = (t, v) => t === 'integer' ? Math.round(asNum(v) || 0) : t === 'float' ? (asNum(v) || 0) : t === 'boolean' ? ((v === true || String(v).toLowerCase() === 'true' || (asNum(v) || 0) !== 0) ? 1 : 0) : t === 'vector2' ? vfmt(...vparse(v)) : asVal(v);
+// ---------- arrays: a variable can hold a list, a list found by a key, or rows of lists. they print as lines, so lists and text show them one item to a line ----------
+const SEP = /\\n|\n/;
+const fv = v => v == null ? '' : String(v);
+class Arr extends Array { toString() { return this.map(fv).join('\n'); } }
+class Grid extends Arr { toString() { return this.map(r => Array.isArray(r) ? r.map(fv).join('|') : fv(r)).join('\n'); } }
+class KMap extends Map { toString() { return [...this].map(([k, v]) => k + '=' + fv(v)).join('\n'); } }
+const mkGrid = rows => { const g = new Grid(); rows.forEach(r => g.push(r)); return g; };
+const toArr = v => {
+  if (Array.isArray(v)) return Arr.from(v);
+  if (v instanceof Map) return Arr.from(v.values());
+  const s = String(v ?? ''); if (s === '') return new Arr();
+  if (/^\s*\[/.test(s)) try { const j = JSON.parse(s); if (Array.isArray(j)) return Arr.from(j.map(asVal)); } catch {}
+  return Arr.from(s.split(SEP).map(asVal));
+};
+const toMap = v => {
+  const M = new KMap();
+  if (v instanceof Map) { v.forEach((x, k) => M.set(k, x)); return M; }
+  if (Array.isArray(v)) { v.forEach((p, i) => Array.isArray(p) && p.length === 2 ? M.set(asVal(p[0]), asVal(p[1])) : M.set(i, p)); return M; }
+  const s = String(v ?? '').trim(); if (!s) return M;
+  if (s[0] === '{' || s[0] === '[') try { const j = JSON.parse(s); if (Array.isArray(j)) return toMap(j); Object.keys(j).forEach(k => M.set(asVal(k), asVal(j[k]))); return M; } catch {}
+  s.split(SEP).forEach(l => { if (!l.trim()) return; const e = l.indexOf('='); e < 0 ? M.set(asVal(l.trim()), '') : M.set(asVal(l.slice(0, e).trim()), asVal(l.slice(e + 1).trim())); });
+  return M;
+};
+const toGrid = v => {
+  if (Array.isArray(v)) return mkGrid(v.map(r => Array.isArray(r) ? Arr.from(r) : Arr.from([r])));
+  const s = String(v ?? '').trim(); if (!s) return mkGrid([]);
+  if (s[0] === '[') try { const j = JSON.parse(s); if (Array.isArray(j)) return toGrid(j.map(r => Array.isArray(r) ? r.map(asVal) : asVal(r))); } catch {}
+  return mkGrid(s.split(SEP).map(l => Arr.from(l.split('|').map(c => asVal(c.trim())))));
+};
+// a variable's declaration is { t: type, c: single | array | map | grid, k: key type }
+const coerceV = (d, v) => {
+  const bx = d.c || 'single';
+  if (bx === 'single') return coerceT(d.t, v);
+  if (bx === 'array') return Arr.from(toArr(v).map(x => coerceT(d.t, x)));
+  if (bx === 'map') { const M = new KMap(); toMap(v).forEach((x, k) => M.set(coerceT(d.k || 'text', k), coerceT(d.t, x))); return M; }
+  return mkGrid(toGrid(v).map(r => Arr.from(r.map(x => coerceT(d.t, x)))));
+};
+const serV = v => v instanceof Map ? JSON.stringify([...v]) : Array.isArray(v) ? JSON.stringify(v) : String(v);
+const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const shuf = (L, r) => { const a = Arr.from(L); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sortA = L => Arr.from(L).sort((a, b) => { const x = asNum(a), y = asNum(b); return !isNaN(x) && !isNaN(y) ? x - y : String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0; });
+const SINGLE_OPS = ['set', 'add', 'toggle', 'append line'];
+// Set Variable on a container: the op changes a copy, which becomes the variable
+function containerSet(d, cur, op, v, i, c) {
+  const t = d.t || 'text', el = x => coerceT(t, x), nth = (n, q) => { const m = Math.trunc(asNum(q)) || 0; return m < 0 ? n + m : m; };
+  if (d.c === 'array') {
+    const L = toArr(cur), n = L.length, at = nth(n, i);
+    if (op === 'add' || op === 'add item') L.push(el(v));
+    else if (op === 'append array') toArr(v).forEach(x => L.push(el(x)));
+    else if (op === 'insert at') L.splice(Math.max(0, Math.min(n, at)), 0, el(v));
+    else if (op === 'set at') { if (at >= 0) { while (L.length <= at) L.push(coerceT(t, '')); L[at] = el(v); } }
+    else if (op === 'remove at') { if (at >= 0 && at < n) L.splice(at, 1); }
+    else if (op === 'remove item') { const k = L.findIndex(x => cmp(x, '==', v)); if (k >= 0) L.splice(k, 1); }
+    else if (op === 'clear') L.length = 0;
+    else if (op === 'sort') return sortA(L);
+    else if (op === 'reverse') L.reverse();
+    else if (op === 'shuffle') return shuf(L, Math.random);
+    return L;
+  }
+  if (d.c === 'map') {
+    const M = new KMap(toMap(cur)), k = coerceT(d.k || 'text', i);
+    if (op === 'set key' || op === 'add') M.set(k, el(v)); else if (op === 'remove key') M.delete(k); else if (op === 'clear') M.clear();
+    return M;
+  }
+  const G = toGrid(cur).map(r => Arr.from(r)), r = nth(G.length, i), q = nth(Math.max(1, ...G.map(x => x.length)), c);
+  if (op === 'set cell') { if (r >= 0 && q >= 0) { while (G.length <= r) G.push(new Arr()); while (G[r].length <= q) G[r].push(coerceT(t, '')); G[r][q] = el(v); } }
+  else if (op === 'add row' || op === 'add') G.push(Arr.from(toArr(v).map(el)));
+  else if (op === 'remove row') { if (r >= 0 && r < G.length) G.splice(r, 1); }
+  else if (op === 'clear') G.length = 0;
+  return mkGrid(G);
+}
+// the Array, Key Array and Double Array nodes. a random answer is rolled once per click, so it holds still while the page redraws
+function arrayOp(k, op, A, I, C, Vv, ex, rc, pin) {
+  const roll = () => (RC[rc] ??= Math.random()), sep = String(ex ?? '').replace(/\\n/g, '\n'), pos = (n, q) => { const m = Math.trunc(asNum(q)) || 0; return m < 0 ? n + m : m; };
+  const sum = L => L.reduce((a, x) => a + (asNum(x) || 0), 0);
+  if (k === 'array') {
+    const L = toArr(A), n = L.length, at = pos(n, I), has = at >= 0 && at < n;
+    if (pin === 'length') return n;
+    switch (op) {
+      case 'length': return n;
+      case 'get': return has ? L[at] : '';
+      case 'first': return n ? L[0] : '';
+      case 'last': return n ? L[n - 1] : '';
+      case 'random item': return n ? L[Math.floor(roll() * n)] : '';
+      case 'random index': return n ? Math.floor(roll() * n) : -1;
+      case 'contains': return L.some(x => cmp(x, '==', Vv)) ? 1 : 0;
+      case 'find index': return L.findIndex(x => cmp(x, '==', Vv));
+      case 'count of': return L.filter(x => cmp(x, '==', Vv)).length;
+      case 'join': return L.join(sep);
+      case 'split text': return Arr.from(String(Vv ?? '').split(sep).map(asVal));
+      case 'sorted': return sortA(L);
+      case 'reversed': return Arr.from(L).reverse();
+      case 'shuffled': return shuf(L, rng(Math.floor(roll() * 4294967296)));
+      case 'unique': return Arr.from(L.filter((x, j) => L.findIndex(y => cmp(y, '==', x)) === j));
+      case 'slice': { const cnt = Math.trunc(asNum(Vv)) || n, s0 = has ? at : 0; return Arr.from(L.slice(s0, s0 + Math.max(0, cnt))); }
+      case 'append': return Arr.from([...L, ...toArr(Vv)]);
+      case 'sum': return sum(L);
+      case 'average': return n ? Math.round(sum(L) / n * 1e6) / 1e6 : 0;
+      case 'min': return n ? Math.min(...L.map(x => asNum(x) || 0)) : 0;
+      case 'max': return n ? Math.max(...L.map(x => asNum(x) || 0)) : 0;
+      default: return L;
+    }
+  }
+  if (k === 'map') {
+    const M = toMap(A), n = M.size, key = asVal(I);
+    if (pin === 'length') return n;
+    switch (op) {
+      case 'get': return M.has(key) ? M.get(key) : '';
+      case 'has key': return M.has(key) ? 1 : 0;
+      case 'keys': return Arr.from(M.keys());
+      case 'values': return Arr.from(M.values());
+      case 'length': return n;
+      case 'random key': return n ? [...M.keys()][Math.floor(roll() * n)] : '';
+      case 'random value': return n ? [...M.values()][Math.floor(roll() * n)] : '';
+      case 'find key': { for (const [kk, vv] of M) if (cmp(vv, '==', Vv)) return kk; return ''; }
+      case 'set key': { const R = new KMap(M); R.set(key, asVal(Vv)); return R; }
+      case 'remove key': { const R = new KMap(M); R.delete(key); return R; }
+      default: return M;
+    }
+  }
+  const G = toGrid(A), rows = G.length, cols = G.reduce((a, r) => Math.max(a, r.length), 0), r = pos(rows, I), q = pos(cols, C);
+  if (pin === 'rows') return rows; if (pin === 'columns') return cols;
+  switch (op) {
+    case 'get cell': return r >= 0 && r < rows ? (G[r][q] ?? '') : '';
+    case 'row': return r >= 0 && r < rows ? Arr.from(G[r]) : new Arr();
+    case 'column': return Arr.from(G.map(row => row[q] ?? ''));
+    case 'rows': return rows;
+    case 'columns': return cols;
+    case 'flatten': return Arr.from([].concat(...G.map(row => Array.from(row))));
+    case 'random cell': { if (!rows || !cols) return ''; const u = roll(), ri = Math.floor(u * rows), ci = Math.floor((u * rows - ri) * cols); return G[ri][ci] ?? ''; }
+    case 'find': { for (let a = 0; a < rows; a++) for (let b = 0; b < G[a].length; b++) if (cmp(G[a][b], '==', Vv)) return a + ',' + b; return '-1,-1'; }
+    case 'set cell': { const R = G.map(x => Arr.from(x)); if (r >= 0 && q >= 0) { while (R.length <= r) R.push(new Arr()); while (R[r].length <= q) R[r].push(''); R[r][q] = asVal(Vv); } return mkGrid(R); }
+    case 'add row': return mkGrid([...G.map(x => Arr.from(x)), toArr(Vv)]);
+    case 'transpose': return mkGrid(Array.from({ length: cols }, (_, b) => Arr.from(G.map(row => row[b] ?? ''))));
+    case 'to text': return G.map(row => row.join(sep)).join('\n');
+    default: return G;
+  }
+}
 function ev(x) {
   if (x == null) return '';
   if ('mk2' in x) return vfmt(asNum(ev(x.mk2[0])) || 0, asNum(ev(x.mk2[1])) || 0);
@@ -3722,7 +3936,11 @@ function ev(x) {
       : p === 'code' ? CODE : p === 'codecol' ? [...CODE].join('\n') : p === 'version' ? VERSION : p === 'page' ? SPEC.title : p === 'url' ? urlPlain().replace(/,/g, ', ') : p === 'urlcode' ? urlCode() : pageReadouts().join('\n');
   }
   if ('scrl' in x) { const [w, off, pin] = x.scrl, p = POS[w], mx = Math.max(0, ROWS - VIEW), at = vtop + off; return pin === 'y' ? vtop : pin === 'frac' ? (mx ? Math.max(0, Math.min(1, vtop / mx)) : 0) : pin === 'top' ? (p ? p[1] : 0) : pin === 'inview' ? (p && at >= p[1] && at < p[1] + p[3] ? 1 : 0) : (p && at >= p[1] ? 1 : 0); }
-  if ('pick' in x) return (RC[x.id + JSON.stringify(LOOP)] ??= x.pick[Math.floor(Math.random() * x.pick.length)] ?? '');
+  if ('pick' in x) { // Pick One: an item of an array chosen at random, once per click, and the number it chose
+    const L = Array.isArray(x.pick) ? x.pick : toArr(ev(x.pick)), key = x.id + JSON.stringify(LOOP), i = L.length ? Math.floor((RC[key] ??= Math.random()) * L.length) : 0;
+    return x.pin === 'index' ? i : x.pin === 'array' ? L : x.pin === 'length' ? L.length : (L[i] ?? '');
+  }
+  if ('ar' in x) { const q = x.ar; return arrayOp(q.k, q.o, ev(q.a), ev(q.i), q.c ? ev(q.c) : 0, ev(q.v), q.x, q.id + JSON.stringify(LOOP) + q.o, x.pin); }
   if ('rnd' in x) return (RC[x.id + JSON.stringify(LOOP)] ??= rndv(x)); if (0) { const a = asNum(ev(x.rnd[0])) || 0, b = asNum(ev(x.rnd[1])) || 0, lo = Math.min(a, b), hi = Math.max(a, b); return lo + Math.floor(Math.random() * (hi - lo + 1)); }
   if ('math' in x) return mathop(x.math[2], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0);
   if ('scr' in x) return SCR()[x.scr] ?? 0;
@@ -3882,9 +4100,11 @@ function run(steps, keep) {
     } else if (s.do === 'theme') thAct(s.op, ev(s.index), ev(s.value))
     else if (s.do === 'call') { for (const k in RC) delete RC[k]; if ((CALLD += 1) < 40) run(SPEC.events[s.name] || [], true); CALLD -= 1; }
     else if (s.do === 'set') {
-      const v = ev(s.value), ty = (SPEC.vars && SPEC.vars[s.name] || {}).t || 'text';
+      const v = ev(s.value), def = (SPEC.vars && SPEC.vars[s.name]) || {}, ty = def.t || 'text';
       if (s.once) { let seen = false; try { seen = sessionStorage.getItem('once:' + s.once); sessionStorage.setItem('once:' + s.once, '1'); } catch {} if (seen) continue; }
-      if (s.op === 'append line') V[s.name] = [...String(V[s.name] ?? '').split('\n').filter(Boolean), String(v)].slice(-(s.keep || 4)).join('\n');
+      if (def.c && def.c !== 'single') { if (s.op === 'set') V[s.name] = coerceV(def, v); else if (!SINGLE_OPS.includes(s.op) || s.op === 'add') V[s.name] = containerSet(def, V[s.name], s.op, v, ev(s.index), ev(s.col)); }
+      else if (!SINGLE_OPS.includes(s.op)) { /* an array op on a single value does nothing */ }
+      else if (s.op === 'append line') V[s.name] = [...String(V[s.name] ?? '').split('\n').filter(Boolean), String(v)].slice(-(s.keep || 4)).join('\n');
       else if (s.op === 'add') V[s.name] = ty === 'vector2' ? vfmt(vparse(V[s.name])[0] + vparse(v)[0], vparse(V[s.name])[1] + vparse(v)[1]) : coerceT(ty === 'text' ? 'float' : ty, (asNum(V[s.name]) || 0) + (asNum(v) || 0));
       else if (s.op === 'toggle') V[s.name] = V[s.name] ? 0 : 1;
       else V[s.name] = coerceT(ty, v);
@@ -3952,8 +4172,41 @@ function placeAbs(n, go) {
   return [0, 0];
 }
 let editNode = null; // the Text Input being typed into
+// ---- the Image element: a real picture laid under the text grid, snapped to a box of cells
+const IMGC = {}, IMGS = []; let ILAYER = null, IMGEL = [], imgRun = false;
+function imgInfo(src) { // what is known about a picture: loaded (natural size), failed, or still coming
+  let c = IMGC[src]; if (c) return c; c = IMGC[src] = { ok: false, err: !src, nw: 0, nh: 0 };
+  if (src) { const im = new Image(); im.onload = () => { c.ok = true; c.nw = im.naturalWidth || 1; c.nh = im.naturalHeight || 1; relayout(); }; im.onerror = () => { c.err = true; relayout(); }; im.src = src; }
+  return c;
+}
+function imgGeom(n, W) { // the box it takes, in cells: [width, height, frame width, info]
+  const c = imgInfo(str(n.src)), fr = n.frame === 'line' ? 1 : 0;
+  let w = n.full ? W : n.w > 0 ? n.w : c.ok ? Math.round(c.nw / (CW * fs)) + 2 * fr : 20;
+  w = Math.max(1 + 2 * fr, Math.min(W, w));
+  const iw = w - 2 * fr;
+  let h = n.h > 0 ? n.h : c.ok ? Math.round(iw * CW * c.nh / c.nw) + 2 * fr : Math.round(iw * CW * 0.6) + 2 * fr;
+  h = Math.max(1 + 2 * fr, h);
+  return { w, h, fr, c };
+}
+function syncImgs() { // after every frame: the pictures follow the grid (the same scroll as its rows)
+  if (!IMGS.length && !ILAYER) return;
+  if (!ILAYER) { ILAYER = document.createElement('div'); ILAYER.style.cssText = 'position:absolute;left:0;top:0;width:100%;pointer-events:none;will-change:transform'; el.insertBefore(ILAYER, inner); inner.style.background = 'transparent'; }
+  if (ILAYER.style.transform !== inner.style.transform) ILAYER.style.transform = inner.style.transform;
+  const hh = ROWS + 'em'; if (ILAYER.style.height !== hh) ILAYER.style.height = hh;
+  IMGS.forEach((m, i) => {
+    let e = IMGEL[i]; if (!e) { e = IMGEL[i] = document.createElement('img'); e.draggable = false; e.alt = ''; e.style.cssText = 'position:absolute;display:block;max-width:none'; ILAYER.appendChild(e); }
+    if (e._src !== m.src) { e._src = m.src; e.src = m.src; }
+    const css = `left:${m.x * CW}em;top:${m.y + pad}em;width:${m.w * CW}em;height:${m.h}em;object-fit:${m.fit === 'stretch' || !m.fit ? 'fill' : m.fit};opacity:${m.op / 100};filter:${m.filter};image-rendering:${m.crisp ? 'pixelated' : 'auto'};display:${m.show ? 'block' : 'none'}`;
+    if (e._css !== css) { e._css = css; e.style.cssText = 'position:absolute;max-width:none;' + css; }
+    if (e.alt !== m.alt) e.alt = m.alt;
+  });
+  for (let i = IMGS.length; i < IMGEL.length; i++) if (IMGEL[i]._css !== 'x') { IMGEL[i]._css = 'x'; IMGEL[i].style.display = 'none'; }
+}
+const IMGF = { none: 'none', grey: 'grayscale(1)', sepia: 'sepia(1)', invert: 'invert(1)', dim: 'brightness(.6)' };
+function imgLoop() { syncImgs(); requestAnimationFrame(imgLoop); }
 // the natural width of an element: what it would take if nothing limited it
 function nat(n, W) {
+  if (n.t === 'image' && !(n.sw > 0)) return imgGeom(n, W).w;
   if (n.sw > 0 && n.t !== 'at' && !(n.abs && ABS !== n)) return n.sw; // a width set in the designer
   if (n.t === 'text') return Math.min(W, Math.max(0, ...str(n.text).split('\n').map(l => l.length)));
   if (n.t === 'button') return str(n.label).length + 4;
@@ -3994,8 +4247,8 @@ function boxCard(n, x, y, w, h) {
 }
 // returns [width, height]; draws too when `go` is set
 // ---------- the generic widgets: a slider (with a coloured or rainbow track), a 2D pad, a list to pick from, a group of choice buttons ----------
-const keepVar = name => { if (SPEC.vars && SPEC.vars[name] && SPEC.vars[name].save) try { localStorage.setItem('var:' + name, String(V[name])); } catch {} };
-const setVar = (name, v) => { V[name] = coerceT((SPEC.vars && SPEC.vars[name] || {}).t || 'text', v); keepVar(name); };
+const keepVar = name => { if (SPEC.vars && SPEC.vars[name] && SPEC.vars[name].save) try { localStorage.setItem('var:' + name, serV(V[name])); } catch {} };
+const setVar = (name, v) => { V[name] = coerceV((SPEC.vars && SPEC.vars[name]) || { t: 'text' }, v); keepVar(name); };
 const lines_ = v => String(v ?? '').split(/\\n|\n/);
 const clampi = (v, a, z) => Math.max(a, Math.min(z, v));
 const sliderLW = n => n.lw >= 0 ? n.lw : n.label ? n.label.length + 1 : 0;
@@ -4073,6 +4326,7 @@ function laySized(n, x, y, W, go) {
       else if (n.t === 'slider') m.len = Math.max(3, n.len + sw - sliderW(n));
       else if (n.t === 'input' || n.t === 'progress') m.w = Math.max(1, n.w + sw - nat({ ...n, sw: 0 }, 1e4));
     }
+    if (n.t === 'image') { if (sw > 0) { m.w = sw; m.full = false; } if (sh > 0) m.h = sh; }
     if (sh > 0) { if (n.t === 'box') m.hmin = sh; else if (n.t === 'pad') m.h = sh; else if (n.t === 'space') m.rows = sh; }
     n._sz = m;
   }
@@ -4094,6 +4348,19 @@ function lay_(n, x, y, W, go) {
   if (ov && ABS !== n) { const k = ov.x + ',' + ov.y; if (!n._ov || n._ovk !== k) { n._ovk = k; n._ov = { ...n, abs: { from: n.abs ? n.abs.from : 'page', anchor: n.abs ? n.abs.anchor : 'top-left', x: { lit: String(ov.x) }, y: { lit: String(ov.y) } } }; } return placeAbs(n._ov, go); }
   if (n.abs && ABS !== n) return placeAbs(n, go);
   const mine = go && (FORCELAY || (n.layer || 'normal') === LAYER);
+  if (n.t === 'image') {
+    const g = imgGeom(n, W), ax = alignX(n.align, x, W, g.w);
+    if (mine) {
+      const e = edges(), iw = g.w - 2 * g.fr, ih = g.h - 2 * g.fr;
+      for (let j = 0; j < g.h; j++) put(ax, y + j, ' '.repeat(g.w), 'k');
+      if (g.fr) { put(ax, y, e.tl + e.h.repeat(g.w - 2) + e.tr, 'd'); put(ax, y + g.h - 1, e.bl + e.h.repeat(g.w - 2) + e.br, 'd'); for (let j = 1; j < g.h - 1; j++) { put(ax, y + j, e.v, 'd'); put(ax + g.w - 1, y + j, e.v, 'd'); } }
+      if (g.c.err || !str(n.src)) { const t = (n.alt || 'image').slice(0, Math.max(0, iw - 2)); if (t && iw >= 3) put(ax + g.fr + Math.floor((iw - t.length) / 2), y + g.fr + Math.floor(ih / 2), t, 'd'); }
+      else IMGS.push({ x: ax + g.fr, y: y + g.fr, w: iw, h: ih, src: str(n.src), fit: n.fit, op: n.op == null ? 100 : n.op, filter: IMGF[n.filter] || 'none', crisp: n.crisp, alt: n.alt || '', show: true });
+      if (n.run && n.run.length) region(ax, y, g.w, g.h, { tap: bindLoop(() => { SFX.select(); run(n.run); relayout(); }) });
+      if (!imgRun) { imgRun = true; requestAnimationFrame(imgLoop); }
+    }
+    return [g.w, g.h];
+  }
   if (n.t === 'space') return [W, Math.max(0, n.rows | 0)];
   if (n.t === 'rule') { if (mine) put(x, y, (n.ch || '─').repeat(W).slice(0, W), 'd'); return [W, 1]; }
   if (n.t === 'text') {
@@ -4255,6 +4522,7 @@ function pageLayout(vw) {
   ABSB = 0; stack(SPEC.kids, X0, top0, CW_, false); // measured again, now the rows are known (Screen nodes can read them)
 }
 function pageDraw() {
+  IMGS.length = 0;
   const hd = SPEC.head || 'title';
   if (hd !== 'none') mid(1, hd === 'brand' ? SPEC.brand : SPEC.title, 'w');
   if (SPEC.sub) mid(2, SPEC.sub, 'r');
@@ -4269,7 +4537,7 @@ function pageDraw() {
   if (!location.hash && SPEC.hash) { try { history.replaceState(null, '', SPEC.hash); } catch {} }
 }
 addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
-for (const k in SPEC.vars || {}) { let d = SPEC.vars[k].d; if (SPEC.vars[k].save) try { const v = localStorage.getItem('var:' + k); if (v !== null) d = v; } catch {} V[k] = coerceT(SPEC.vars[k].t, d); } // declared variables start at their defaults (or as this browser last kept them)
+for (const k in SPEC.vars || {}) { let d = SPEC.vars[k].d; if (SPEC.vars[k].save) try { const v = localStorage.getItem('var:' + k); if (v !== null) d = v; } catch {} V[k] = coerceV(SPEC.vars[k], d); } // declared variables start at their defaults (or as this browser last kept them)
 run(SPEC.load);
 (SPEC.timers || []).forEach(t => { const go = () => setTimeout(() => { if (!frozen) { run(t.run); relayout(); } go(); }, (t.max > t.secs ? t.secs + Math.random() * (t.max - t.secs) : t.secs) * 1000); go(); });
 if (SPEC.tab) document.addEventListener('visibilitychange', () => { run(document.hidden ? SPEC.tab.hidden : SPEC.tab.shown, true); relayout(); });
@@ -4431,7 +4699,7 @@ requestAnimationFrame(frame);
     if (m.t === 'ov') { OV = { ...OV, ...m.ov }; dr = null; dirty = true; syncCur(); }
     if (m.t === 'spec') {
       SPEC = m.spec; for (const k in OVR) delete OVR[k]; for (const k in V) delete V[k];
-      for (const k in SPEC.vars || {}) V[k] = coerceT(SPEC.vars[k].t, SPEC.vars[k].d);
+      for (const k in SPEC.vars || {}) V[k] = coerceV(SPEC.vars[k], SPEC.vars[k].d);
       run(SPEC.load); layout(); dirty = true;
     }
   });
