@@ -242,6 +242,7 @@ function toggleSound() {
 const soundLabel = () => `[ sound: ${muted ? 'flse' : 'true'} ]`;
 const onNav = (x, y) => !!NAV[0] && y === 4 && x >= Math.floor((COLS - NAV[0].length) / 2) && x < Math.floor((COLS + NAV[0].length) / 2);
 const noSound = () => typeof pageNoSound === 'function' && pageNoSound(); // a page may leave out the sound toggle
+const noSelURL = () => typeof pageNoSelURL === 'function' && pageNoSelURL(); // a page may keep text selections out of the address
 const onSound = (x, y) => !noSound() && y === 3 && x >= Math.floor((COLS - soundLabel().length) / 2) && x < Math.floor((COLS + soundLabel().length) / 2);
 
 let writing = false; // our own fallback copy must not be caught by the copy listener
@@ -264,7 +265,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V17';
+const VERSION = 'V18';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -736,7 +737,7 @@ const urlPlain = () => lastPlain, urlCode = () => lastHash;
 function syncURL() {
   const parts = KEYS.map(k => `${k}:${COL[k] || 'none'}`);
   parts.push('sound:' + (muted ? 'false' : 'true'), 'fill:' + FILL.codePointAt(0).toString(16), 'grain:' + VT, 'shades:' + VL, 'blur:' + BLUR, 'selnum:' + SELO.num, 'sellines:' + SELO.lines, 'selask:' + SELO.ask, 'borderstyle:' + (BORD ? 'box' : 'text'), 'scrollstep:' + SCROLLSTEP, ...pageState());
-  if (sels().length) parts.push(`${SELKEY}:` + sels().map(r => `${r.x0}.${r.y0}.${r.x1}.${r.y1}`).join('_')); // blocks are joined with _
+  if (sels().length && !noSelURL()) parts.push(`${SELKEY}:` + sels().map(r => `${r.x0}.${r.y0}.${r.x1}.${r.y1}`).join('_')); // blocks are joined with _
   parts.push(...passthru);
   lastPlain = parts.join(',');
   const h = '#~' + urlPack(lastPlain);
@@ -783,7 +784,7 @@ function readURL() {
   picked = null; extra = []; touchSel = false;
   if (ROWS) {
     const found = [];
-    for (const part of (kv[SELKEY] || '').split('_')) {
+    for (const part of (noSelURL() ? '' : kv[SELKEY] || '').split('_')) {
       const s = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(part);
       if (!s) continue;
       const [x0, y0, x1, y1] = s.slice(1).map(Number);
@@ -1178,7 +1179,7 @@ function uiColours() {
   U = { bg, fg, dim, acc };
 }
 const uc = v => v === 'i' ? `px:${U.fg}:${U.bg} pp` : v === 'd' ? `px:${U.bg}:${U.dim} pp` : v === 'a' ? `px:${U.bg}:${U.acc} pp` : `px:${U.bg}:${U.fg} pp`;
-const ui = (x, y, t, v = 'n', kind = '') => put(x, y, t, uc(v) + (kind ? ' ' + kind : '')); // kind: br (border) or bt (button), for the highlight colour
+const ui = (x, y, t, v = 'n', kind = '') => put(x, y, t, uc(v) + (kind ? ' ' + kind : '') + (v === 'i' && kind ? ' sel' : '')); // a lit button or border takes the theme's own highlight colour, like the other pages
 
 // ---------- the controls ----------
 function button(x, y, label, o = {}) {
@@ -1319,13 +1320,13 @@ const T = {
   clock: { cat: 'data', title: 'Clock', tip: 'the time or date now, or seconds since the page opened', ins: [], outs: [O('value', 'val')], props: [P('fmt', 'format', 'pick', 'time', ['time', 'date', 'date time', 'seconds open', 'time open', 'blink'])] },
   textop: { cat: 'data', title: 'Text Op', tip: 'upper, lower, length, trim, reverse or first word of a text, or pad it to a width (with spaces, dots, zeros...)', ins: [I('in', 'val', 'text', 'text')], outs: [O('out', 'val', 'result')], props: [
     P('text', 'text', 'text', 'hello'), P('op', 'op', 'pick', 'upper', ['upper', 'lower', 'length', 'trim', 'reverse', 'first word', 'pad right', 'pad left']), W_(P('n', 'width', 'num', 8), 'p:op=pad right'), W_(P('ch', 'fill with', 'text', ' '), 'p:op=pad right')] },
-  choice: { cat: 'data', title: 'Pick One', tip: 'picks one item of an array at random. wire an array in, or type the items (one per line, or \\n between them). value is the item, index is the random whole number it chose (0 is the first), and it re-rolls on every click', ins: [I('array', 'val', 'array', 'items')], outs: [O('out', 'val', 'value'), O('index', 'val', 'index'), O('array', 'val', 'array'), O('length', 'val', 'length')], props: [P('items', 'items', 'text', 'red\\ngreen\\nblue')] },
+  choice: { hide: true, cat: 'data', title: 'Pick One', tip: 'picks one item of an array at random. wire an array in, or type the items (one per line, or \\n between them). value is the item, index is the random whole number it chose (0 is the first), and it re-rolls on every click', ins: [I('array', 'val', 'array', 'items')], outs: [O('out', 'val', 'value'), O('index', 'val', 'index'), O('array', 'val', 'array'), O('length', 'val', 'length')], props: [P('items', 'items', 'text', 'red\\ngreen\\nblue')] },
   line: { cat: 'draw', title: 'Line', tip: 'dashes from one point to another (cells). with join next, each copy in a Repeat is joined to the following copy', ins: [I('in', 'el'), I('x1', 'val', 'x1', 'x1'), I('y1', 'val', 'y1', 'y1'), I('x2', 'val', 'x2', 'x2'), I('y2', 'val', 'y2', 'y2')], outs: [O('next', 'el')], props: [
     P('x1', 'x1', 'text', '0'), P('y1', 'y1', 'text', '0'), P('x2', 'x2', 'text', '10'), P('y2', 'y2', 'text', '5'), P('from', 'from', 'pick', 'window', ['page', 'window', 'centre']),
     P('next', 'join next', 'bool', false), P('style', 'dashes', 'pick', 'every 2nd', ['every 2nd', 'solid']), P('snap', 'ends', 'pick', 'exact', ['exact', 'card centres']), P('layer', 'layer', 'pick', 'back', ['back', 'normal', 'front'])] },
   repeat: { cat: 'page', title: 'Repeat', tip: 'draws its chain again for each number from 0. wire the index pin into Math, List Item and Select nodes to make every copy different', ins: [I('in', 'el'), I('count', 'val', 'count', 'count')], outs: [O('next', 'el'), O('children', 'el'), O('index', 'val')], props: [P('count', 'count', 'text', '3')] },
   listitem: { cat: 'data', title: 'List Item', tip: 'the item of a list at an index (it wraps round). \\n between items', ins: [I('index', 'val', 'index', 'index')], outs: [O('item', 'val')], props: [P('index', 'index', 'text', '0'), P('items', 'items', 'text', 'a\\nb\\nc')] },
-  array: { cat: 'data', title: 'Array', tip: 'works on a list: how many items, the item at an index (0 is the first, -1 the last), a random item or index, whether it holds something, a sorted, reversed or shuffled copy, and more. wire an array in, or type the items (one per line, or \\n between them)', ins: [I('array', 'val', 'array', 'items'), W_(I('index', 'val', 'index', 'index'), 'p:op=get|slice'), W_(I('value', 'val', 'value', 'value'), 'p:op=contains|find index|count of|append|slice|split text')], outs: [O('out', 'val', 'result'), O('length', 'val', 'length')], props: [
+  array: { cat: 'data', title: 'Get From Array', tip: 'works on a list. wire in an array variable (Get Variable) and a number: get is the item at that index (0 is the first, -1 the last). wire a Random node into index for a random item, with its max from last index. it also gives how many items, whether it holds something, a sorted, reversed or shuffled copy, and more: how many items, the item at an index (0 is the first, -1 the last), a random item or index, whether it holds something, a sorted, reversed or shuffled copy, and more. wire an array in, or type the items (one per line, or \\n between them)', ins: [I('array', 'val', 'array', 'items'), W_(I('index', 'val', 'index', 'index'), 'p:op=get|slice'), W_(I('value', 'val', 'value', 'value'), 'p:op=contains|find index|count of|append|slice|split text')], outs: [O('out', 'val', 'result'), O('length', 'val', 'length'), O('last', 'val', 'last index')], props: [
     P('items', 'items', 'text', 'a\\nb\\nc'), P('op', 'op', 'pick', 'get', AOPS), W_(P('index', 'index', 'text', '0'), 'p:op=get|slice'), W_(P('value', 'value', 'text', ''), 'p:op=contains|find index|count of|append|slice|split text'), W_(P('sep', 'separator', 'text', ', '), 'p:op=join|split text')] },
   kmap: { cat: 'data', title: 'Key Array', tip: 'a list found by a key (a dictionary): get what a key holds, ask if it has one, list its keys or values, pick a random one, or make a copy with a key set or removed. type the items as key=value, one per line', ins: [I('map', 'val', 'key array', 'items'), W_(I('key', 'val', 'key', 'index'), 'p:op=get|has key|set key|remove key'), W_(I('value', 'val', 'value', 'value'), 'p:op=find key|set key')], outs: [O('out', 'val', 'result'), O('length', 'val', 'length')], props: [
     P('items', 'items', 'text', 'a=1\\nb=2\\nc=3'), P('op', 'op', 'pick', 'get', KOPS), W_(P('index', 'key', 'text', 'a'), 'p:op=get|has key|set key|remove key'), W_(P('value', 'value', 'text', ''), 'p:op=find key|set key')] },
@@ -1938,7 +1939,7 @@ function compile_() {
     if (m.type === 'pageval') return { pinfo: PKEY[m.p.what] || m.p.what };
     if (m.type === 'scroll') return { scrl: [String(m.p.wid || ''), num(m.p.off, 3), s.pin] };
     if (m.type === 'choice') return { pick: e('array', 'items'), id: m.id, pin: s.pin };
-    if (m.type === 'array') return { ar: { k: 'array', o: m.p.op, a: e('array', 'items'), i: e('index', 'index'), c: null, v: e('value', 'value'), x: String(m.p.sep ?? ', '), id: m.id }, pin: s.pin };
+    if (m.type === 'array') return { ar: { k: 'array', o: m.p.op, a: e('array', 'items'), i: s.pin === 'length' || s.pin === 'last' ? { lit: '0' } : e('index', 'index'), c: null, v: e('value', 'value'), x: String(m.p.sep ?? ', '), id: m.id }, pin: s.pin };
     if (m.type === 'kmap') return { ar: { k: 'map', o: m.p.op, a: e('map', 'items'), i: e('key', 'index'), c: null, v: e('value', 'value'), x: '', id: m.id }, pin: s.pin };
     if (m.type === 'grid2') return { ar: { k: 'grid', o: m.p.op, a: e('grid', 'items'), i: e('row', 'index'), c: e('col', 'col'), v: e('value', 'value'), x: String(m.p.sep ?? ' '), id: m.id }, pin: s.pin };
     return { lit: '' };
@@ -2281,7 +2282,7 @@ function palette_() {
 const UE = { vec: 'fbc622', exec: 'ffffff', obj: '00a8f2', int: '1fe3af', float: 'a0fc46', str: 'fb00d4', name: 'cd7ffb', struct: '0058c8', bool: '920101', wild: '808080' };
 // what a value is, as Blueprint would colour it: whole numbers teal, decimals green, text magenta, points gold, anything else grey
 const VALTYPE = { compare: 'bool', logic: 'bool', textest: 'bool', clamp: 'float', remap: 'float', format: 'str', make2: 'vec', break2: 'float', screen: 'int', repeat: 'int', math: 'float', random: 'float', polar: 'float', join: 'str', listitem: 'str', textop: 'str', choice: 'str', array: 'name', kmap: 'struct', grid2: 'obj', clock: 'str', scroll: 'float', pageval: 'str' };
-const PINTYPE = { 'screen.ry': 'float', 'screen.wide': 'bool', 'choice.index': 'int', 'choice.length': 'int', 'choice.array': 'name', 'array.length': 'int', 'kmap.length': 'int', 'grid2.rows': 'int', 'grid2.columns': 'int' };
+const PINTYPE = { 'screen.ry': 'float', 'screen.wide': 'bool', 'choice.index': 'int', 'choice.length': 'int', 'choice.array': 'name', 'array.length': 'int', 'array.last': 'int', 'kmap.length': 'int', 'grid2.rows': 'int', 'grid2.columns': 'int' };
 const PROPTYPE = { num: 'float', text: 'str', bool: 'bool', pick: 'name' };
 const VT_UE = { text: 'str', integer: 'int', float: 'float', boolean: 'bool', vector2: 'vec' };
 const varType = name => (deepNodes().find(m => m.type === 'variable' && m.p.name === name) || { p: {} }).p.type;
@@ -2692,7 +2693,7 @@ function nodeMenu(h, x, y) {
 }
 
 // ---------- drawing the page ----------
-const pageNoSound = () => true;
+const pageNoSound = () => true, pageNoSelURL = () => true;
 // no page is open until one is made or imported: the canvas says so and offers the two ways in
 function drawWelcome(C) {
   const lines = ['no page is open', '', 'make a new one, import a page you saved earlier,', 'or drop a page file anywhere on this window'], w = 52, h = 9, x = Math.max(1, Math.floor((COLS - w) / 2)), y = Math.max(CY0 + 1, Math.floor((CY0 + CY1 - h) / 2));
@@ -3857,6 +3858,7 @@ function arrayOp(k, op, A, I, C, Vv, ex, rc, pin) {
   if (k === 'array') {
     const L = toArr(A), n = L.length, at = pos(n, I), has = at >= 0 && at < n;
     if (pin === 'length') return n;
+    if (pin === 'last') return Math.max(0, n - 1);
     switch (op) {
       case 'length': return n;
       case 'get': return has ? L[at] : '';
@@ -4180,10 +4182,32 @@ function placeAbs(n, go) {
 }
 let editNode = null; // the Text Input being typed into
 // ---- the Image element: a real picture laid under the text grid, snapped to a box of cells
+const AVGC = {};
+// behind a popup the page is blurred, so a picture is swapped for blur characters, each the average colour of the piece of the picture it stands on
+function imgAvg(m, c) {
+  const K = 10, cwp = Math.max(1, Math.round(CW * K)), key = m.src + '|' + m.fit + '|' + m.w + 'x' + m.h + (m.fit === 'none' ? '|' + fs : '');
+  if (AVGC[key]) return AVGC[key];
+  const W_ = m.w * cwp, H_ = m.h * K, out = [];
+  try {
+    const cv = document.createElement('canvas'); cv.width = W_; cv.height = H_; const cx = cv.getContext('2d', { willReadFrequently: true });
+    let dw = W_, dh = H_;
+    if (m.fit === 'contain' || m.fit === 'cover') { const s = (m.fit === 'contain' ? Math.min : Math.max)(W_ / c.nw, H_ / c.nh); dw = c.nw * s; dh = c.nh * s; }
+    else if (m.fit === 'none') { dw = c.nw * K / fs; dh = c.nh * K / fs; }
+    cx.drawImage(c.el, (W_ - dw) / 2, (H_ - dh) / 2, dw, dh);
+    const d = cx.getImageData(0, 0, W_, H_).data;
+    for (let j = 0; j < m.h; j++) for (let i = 0; i < m.w; i++) {
+      let r = 0, g = 0, b = 0, a = 0;
+      for (let yy = 0; yy < K; yy++) for (let xx = 0; xx < cwp; xx++) { const p = ((j * K + yy) * W_ + i * cwp + xx) * 4, al = d[p + 3]; r += d[p] * al; g += d[p + 1] * al; b += d[p + 2] * al; a += al; }
+      out.push(a / (255 * K * cwp) > 0.1 ? [r / a, g / a, b / a] : null); // nothing there (a contained picture's margin): leave the cell empty
+    }
+  } catch { for (let k = 0; k < m.w * m.h; k++) out.push([128, 128, 128]); } // a picture from another site cannot be read: a plain grey stands in
+  return AVGC[key] = out;
+}
+const hex2 = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
 const IMGC = {}, IMGS = []; let ILAYER = null, IMGEL = [], imgRun = false;
 function imgInfo(src) { // what is known about a picture: loaded (natural size), failed, or still coming
   let c = IMGC[src]; if (c) return c; c = IMGC[src] = { ok: false, err: !src, nw: 0, nh: 0 };
-  if (src) { const im = new Image(); im.onload = () => { c.ok = true; c.nw = im.naturalWidth || 1; c.nh = im.naturalHeight || 1; relayout(); }; im.onerror = () => { c.err = true; relayout(); }; im.src = src; }
+  if (src) { const im = new Image(); c.el = im; im.onload = () => { c.ok = true; c.nw = im.naturalWidth || 1; c.nh = im.naturalHeight || 1; relayout(); }; im.onerror = () => { c.err = true; relayout(); }; im.src = src; }
   return c;
 }
 function imgGeom(n, W) { // the box it takes, in cells: [width, height, frame width, info]
@@ -4362,6 +4386,10 @@ function lay_(n, x, y, W, go) {
       for (let j = 0; j < g.h; j++) put(ax, y + j, ' '.repeat(g.w), 'k');
       if (g.fr) { put(ax, y, e.tl + e.h.repeat(g.w - 2) + e.tr, 'd'); put(ax, y + g.h - 1, e.bl + e.h.repeat(g.w - 2) + e.br, 'd'); for (let j = 1; j < g.h - 1; j++) { put(ax, y + j, e.v, 'd'); put(ax + g.w - 1, y + j, e.v, 'd'); } }
       if (g.c.err || !str(n.src)) { const t = (n.alt || 'image').slice(0, Math.max(0, iw - 2)); if (t && iw >= 3) put(ax + g.fr + Math.floor((iw - t.length) / 2), y + g.fr + Math.floor(ih / 2), t, 'd'); }
+      else if (typeof ask !== 'undefined' && ask && typeof BLUR !== 'undefined' && BLUR && g.c.ok) {
+        const m = { src: str(n.src), fit: n.fit, w: iw, h: ih }, A = imgAvg(m, g.c), ch = ['░', '▒', '▓'];
+        A.forEach((rgb, k) => { if (!rgb) return; const col = rgb.map(hex2).join(''), dk = rgb.map(v => hex2(v * 0.45)).join(''); put(ax + g.fr + k % iw, y + g.fr + Math.floor(k / iw), ch[(k + Math.floor(k / iw)) % 3], `px:${dk}:${col} pp`); });
+      }
       else IMGS.push({ x: ax + g.fr, y: y + g.fr, w: iw, h: ih, src: str(n.src), fit: n.fit, op: n.op == null ? 100 : n.op, filter: IMGF[n.filter] || 'none', crisp: n.crisp, alt: n.alt || '', show: true });
       if (n.run && n.run.length) region(ax, y, g.w, g.h, { tap: bindLoop(() => { SFX.select(); run(n.run); relayout(); }) });
       if (!imgRun) { imgRun = true; requestAnimationFrame(imgLoop); }
