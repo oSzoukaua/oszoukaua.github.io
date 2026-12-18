@@ -59,6 +59,7 @@
   /* highlight colours by type: text red, borders and lines purple, logos and icons the main colour,
      buttons amber, background dots teal */
   pre .sel { background:var(--sel); color:var(--bg); }
+  pre .im.sel { background:color-mix(in srgb, var(--sel) 38%, transparent); } /* a picture under a highlight stays a picture, tinted */
   pre .br.sel { background:var(--selbr); }
   pre .ic.sel { background:var(--sell); }
   pre .bt.sel { background:var(--selbt); }
@@ -79,7 +80,7 @@
 <body>
 <pre id="screen"></pre>
 <input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typed value">
-<script type="application/json" id="graph">{"nodes":[{"id":1,"type":"page","x":24,"y":7,"p":{"title":"oSzoukaua's: Home page","brand":"oSzoukaua's:","sub":"{ pick a division }","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","shiftT":"theme editor","top":0,"bake":false,"ver":"V61","head":"brand","margin":8,"fit":"window","maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77,"chrome":"nodes","layout":"stack","tkeys":false}},{"id":2,"type":"model","x":72,"y":7,"p":{"wid":"3DModel_0","rainbow":true,"drag":true,"sw":0,"sh":0,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"}},{"id":3,"type":"shape","x":24,"y":34,"p":{"kind":"ring","spokes":28,"echo":true,"points":"1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1","edges":"0-1, 0-2, 0-3, 1-2, 1-3, 2-3"}},{"id":4,"type":"repeat","x":72,"y":35,"p":{"count":"8"}},{"id":5,"type":"line","x":109,"y":40,"p":{"x1":"0","y1":"0","x2":"10","y2":"5","from":"window","next":true,"style":"every 2nd","snap":"card centres","layer":"back"}},{"id":6,"type":"box","x":109,"y":58,"p":{"wid":"Card_0","title":"oSzu's:","caption":"Name","titleAt":"centre","display":false,"gap":0,"lit":"0","lights":false,"sw":12,"sh":7,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"}},{"id":7,"type":"screen","x":0,"y":52,"p":{}},{"id":8,"type":"math","x":24,"y":51,"p":{"a":"0","op":"*","b":"45"}},{"id":9,"type":"math","x":24,"y":87,"p":{"a":"0","op":"+","b":"-90"}},{"id":10,"type":"polar","x":24,"y":67,"p":{"angle":"0","rx":"10","ry":"5","cx":"0","cy":"0"}},{"id":11,"type":"listitem","x":24,"y":57,"p":{"index":"0","items":"-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14"}},{"id":12,"type":"listitem","x":24,"y":62,"p":{"index":"0","items":"37\\n37\\n37\\n45\\n45\\n53\\n53\\n53"}},{"id":13,"type":"math","x":24,"y":75,"p":{"a":"0","op":"+","b":"1"}},{"id":14,"type":"math","x":24,"y":81,"p":{"a":"0","op":"+","b":"3.5"}},{"id":15,"type":"select","x":72,"y":60,"p":{"a":"0","op":"==","b":"1","then":"1","else":"0"}},{"id":16,"type":"select","x":72,"y":52,"p":{"a":"0","op":"==","b":"1","then":"1","else":"0"}},{"id":17,"type":"listitem","x":72,"y":68,"p":{"index":"0","items":"BunPit\\nAnimation\\nDino\\nSlugYard\\nYummers\\nStore\\nSheathLine\\nEditor"}},{"id":18,"type":"listitem","x":109,"y":53,"p":{"index":"0","items":"bunpit/index.html\\nhttps://example.com\\ndino/index.html\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\neditor/index.html"}},{"id":19,"type":"listitem","x":72,"y":83,"p":{"index":"0","items":" ____\\n ____\\n   __o\\n ______\\n_/\\/\\_\\n  __\\n _n__\\n[]--o"}},{"id":20,"type":"listitem","x":72,"y":99,"p":{"index":"0","items":"|____|\\n| |> |\\n _/ _|\\n| + oo |\\n\\    /\\n |__|\\n| () |\\n  \\ |"}},{"id":21,"type":"listitem","x":72,"y":78,"p":{"index":"0","items":"  ||\\n ----\\n \\_/|_\\n \\/  \\/\\n |__|\\n[____]\\n'----'\\n  [] "}},{"id":22,"type":"select","x":24,"y":43,"p":{"a":"0","op":"==","b":"1","then":"1","else":"22"}},{"id":23,"type":"link","x":153,"y":52,"p":{"url":"https://example.com","tab":false,"newtab":"no"}},{"id":24,"type":"join","x":72,"y":104,"p":{"a":"\\n","b":""}},{"id":25,"type":"join","x":72,"y":109,"p":{"a":"","b":"\\n"}},{"id":26,"type":"join","x":72,"y":141,"p":{"a":"","b":""}},{"id":27,"type":"join","x":72,"y":73,"p":{"a":"","b":"\\n"}},{"id":28,"type":"join","x":109,"y":72,"p":{"a":"","b":""}},{"id":29,"type":"art","x":153,"y":59,"p":{"wid":"","art":"","tone":"accent","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":31,"type":"text","x":197,"y":9,"p":{"wid":"","text":"","look":"plain","tone":"faint","align":"left","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":32,"type":"join","x":153,"y":0,"p":{"a":"viewport ","b":""}},{"id":33,"type":"text","x":197,"y":20,"p":{"wid":"","text":"","look":"plain","tone":"faint","align":"left","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":34,"type":"join","x":153,"y":12,"p":{"a":"pixel ratio ","b":""}},{"id":35,"type":"text","x":197,"y":31,"p":{"wid":"","text":"","look":"plain","tone":"faint","align":"left","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":36,"type":"join","x":153,"y":32,"p":{"a":"grid ","b":""}},{"id":37,"type":"text","x":197,"y":76,"p":{"wid":"","text":"","look":"plain","tone":"faint","align":"left","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":38,"type":"join","x":153,"y":75,"p":{"a":"chars ","b":""}},{"id":39,"type":"text","x":197,"y":87,"p":{"wid":"","text":"","look":"plain","tone":"faint","align":"left","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":40,"type":"join","x":153,"y":83,"p":{"a":"type ","b":""}},{"id":41,"type":"column","x":153,"y":17,"p":{"wid":"","gap":0,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":42,"type":"at","x":72,"y":41,"p":{"wid":"","x":"1","y":"4","from":"window","anchor":"top-left","fill":"none","layer":"back"}},{"id":43,"type":"text","x":197,"y":106,"p":{"wid":"","text":"","look":"plain","tone":"faint","align":"right","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":44,"type":"join","x":153,"y":112,"p":{"a":"page ","b":""}},{"id":45,"type":"text","x":197,"y":117,"p":{"wid":"","text":"","look":"plain","tone":"faint","align":"right","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":46,"type":"join","x":153,"y":122,"p":{"a":"ready ","b":""}},{"id":47,"type":"text","x":197,"y":130,"p":{"wid":"","text":"","look":"plain","tone":"faint","align":"right","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":48,"type":"join","x":153,"y":138,"p":{"a":"time ","b":""}},{"id":49,"type":"text","x":197,"y":141,"p":{"wid":"","text":"","look":"plain","tone":"faint","align":"right","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":50,"type":"column","x":153,"y":96,"p":{"wid":"","gap":0,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":51,"type":"at","x":72,"y":88,"p":{"wid":"","x":"-4","y":"4","from":"window-top-right","anchor":"top-right","fill":"none","layer":"back"}},{"id":52,"type":"art","x":109,"y":115,"p":{"wid":"","art":"","tone":"faint","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":53,"type":"at","x":72,"y":114,"p":{"wid":"","x":"1","y":"0","from":"page-left","anchor":"left","fill":"none","layer":"back"}},{"id":54,"type":"screen","x":109,"y":97,"p":{}},{"id":55,"type":"row","x":197,"y":67,"p":{"wid":"","gap":3,"rowgap":1,"sw":67,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":56,"type":"art","x":270,"y":45,"p":{"wid":"","art":" \\=====/ \\n  \\ 5 /  \\n   \\_/   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":57,"type":"text","x":270,"y":120,"p":{"wid":"","text":"HTML5","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":58,"type":"column","x":241,"y":52,"p":{"wid":"","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":59,"type":"art","x":270,"y":54,"p":{"wid":"","art":"  [01]   \\n [10][11]\\n  [01]   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":60,"type":"text","x":270,"y":139,"p":{"wid":"","text":"UTF-8","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":61,"type":"column","x":241,"y":60,"p":{"wid":"","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":62,"type":"art","x":270,"y":63,"p":{"wid":"","art":"  .-/-.  \\n ( /   ) \\n  /-'-'  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":63,"type":"text","x":270,"y":150,"p":{"wid":"","text":"NO COOKIES","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":64,"type":"column","x":241,"y":68,"p":{"wid":"","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":65,"type":"art","x":270,"y":72,"p":{"wid":"","art":"  _\\__   \\n \u003c_(\\)_> \\n      \\  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":66,"type":"text","x":270,"y":161,"p":{"wid":"","text":"NO TRACKERS","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":67,"type":"column","x":241,"y":76,"p":{"wid":"","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":68,"type":"art","x":270,"y":97,"p":{"wid":"","art":"  +--/+  \\n  | / |  \\n  +/--+  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":69,"type":"text","x":270,"y":172,"p":{"wid":"","text":"NO ID","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":70,"type":"column","x":241,"y":96,"p":{"wid":"","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":71,"type":"showif","x":153,"y":88,"p":{"wid":"","a":"0","op":">=","b":"84"}},{"id":72,"type":"row","x":241,"y":86,"p":{"wid":"","gap":3,"rowgap":1,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":73,"type":"art","x":314,"y":73,"p":{"wid":"","art":" \\=====/ \\n  \\ 5 /  \\n   \\_/   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":74,"type":"text","x":314,"y":91,"p":{"wid":"","text":"HTML5","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":75,"type":"column","x":270,"y":81,"p":{"wid":"","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":76,"type":"art","x":314,"y":82,"p":{"wid":"","art":"  [01]   \\n [10][11]\\n  [01]   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":77,"type":"text","x":314,"y":102,"p":{"wid":"","text":"UTF-8","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":78,"type":"column","x":270,"y":89,"p":{"wid":"","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":79,"type":"art","x":314,"y":113,"p":{"wid":"","art":"  .-/-.  \\n ( /   ) \\n  /-'-'  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":80,"type":"text","x":314,"y":122,"p":{"wid":"","text":"NO COOKIES","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":81,"type":"column","x":270,"y":112,"p":{"wid":"","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":82,"type":"row","x":241,"y":130,"p":{"wid":"","gap":3,"rowgap":1,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":83,"type":"art","x":314,"y":133,"p":{"wid":"","art":"  _\\__   \\n \u003c_(\\)_> \\n      \\  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":84,"type":"text","x":314,"y":142,"p":{"wid":"","text":"NO TRACKERS","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":85,"type":"column","x":270,"y":131,"p":{"wid":"","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":86,"type":"art","x":314,"y":178,"p":{"wid":"","art":"  +--/+  \\n  | / |  \\n  +/--+  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":87,"type":"text","x":314,"y":187,"p":{"wid":"","text":"NO ID","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":88,"type":"column","x":270,"y":183,"p":{"wid":"","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":89,"type":"column","x":197,"y":98,"p":{"wid":"","gap":0,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":90,"type":"showif","x":153,"y":104,"p":{"wid":"","a":"0","op":"\u003c","b":"84"}},{"id":91,"type":"space","x":153,"y":117,"p":{"rows":1}},{"id":92,"type":"text","x":153,"y":127,"p":{"wid":"","text":"no third-party files are loaded.","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":93,"type":"text","x":153,"y":143,"p":{"wid":"","text":"(c) 2026 oSzoukaua","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":94,"type":"column","x":109,"y":107,"p":{"wid":"","gap":0,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":95,"type":"at","x":72,"y":125,"p":{"wid":"","x":"0","y":"-2","from":"page-bottom","anchor":"bottom","fill":"none","layer":"back"}},{"id":96,"type":"pageval","x":109,"y":1,"p":{"what":"viewport"}},{"id":97,"type":"pageval","x":109,"y":13,"p":{"what":"pixel ratio"}},{"id":98,"type":"pageval","x":109,"y":35,"p":{"what":"grid"}},{"id":99,"type":"pageval","x":109,"y":77,"p":{"what":"chars"}},{"id":100,"type":"pageval","x":109,"y":90,"p":{"what":"type size"}},{"id":101,"type":"pageval","x":109,"y":124,"p":{"what":"page size"}},{"id":102,"type":"pageval","x":109,"y":129,"p":{"what":"load time"}},{"id":103,"type":"pageval","x":109,"y":139,"p":{"what":"clock"}},{"id":104,"type":"pageval","x":153,"y":154,"p":{"what":"name and variables"}},{"id":105,"type":"pageval","x":72,"y":136,"p":{"what":"page code column"}},{"id":106,"type":"showif","x":109,"y":27,"p":{"wid":"","a":"","op":"==","b":"1"}},{"id":107,"type":"showif","x":109,"y":82,"p":{"wid":"","a":"","op":"==","b":"1"}}],"wires":[{"f":[1,"content"],"t":[2,"in"]},{"f":[3,"model"],"t":[2,"model"]},{"f":[2,"next"],"t":[4,"in"]},{"f":[4,"children"],"t":[5,"in"]},{"f":[5,"next"],"t":[6,"in"]},{"f":[4,"index"],"t":[8,"a"]},{"f":[8,"out"],"t":[9,"a"]},{"f":[9,"out"],"t":[10,"angle"]},{"f":[7,"rx"],"t":[10,"rx"]},{"f":[7,"ry"],"t":[10,"ry"]},{"f":[7,"cx"],"t":[10,"cx"]},{"f":[7,"cy"],"t":[10,"cy"]},{"f":[4,"index"],"t":[11,"index"]},{"f":[4,"index"],"t":[12,"index"]},{"f":[7,"cx"],"t":[13,"a"]},{"f":[11,"item"],"t":[13,"b"]},{"f":[12,"item"],"t":[14,"a"]},{"f":[7,"wide"],"t":[15,"a"]},{"f":[10,"x"],"t":[15,"then"]},{"f":[13,"out"],"t":[15,"else"]},{"f":[7,"wide"],"t":[16,"a"]},{"f":[10,"y"],"t":[16,"then"]},{"f":[14,"out"],"t":[16,"else"]},{"f":[15,"out"],"t":[6,"x"]},{"f":[16,"out"],"t":[6,"y"]},{"f":[15,"out"],"t":[5,"x1"]},{"f":[16,"out"],"t":[5,"y1"]},{"f":[15,"out"],"t":[5,"x2"]},{"f":[16,"out"],"t":[5,"y2"]},{"f":[4,"index"],"t":[17,"index"]},{"f":[17,"item"],"t":[6,"caption"]},{"f":[4,"index"],"t":[18,"index"]},{"f":[18,"item"],"t":[23,"url"]},{"f":[4,"index"],"t":[19,"index"]},{"f":[19,"item"],"t":[24,"b"]},{"f":[4,"index"],"t":[20,"index"]},{"f":[20,"item"],"t":[26,"b"]},{"f":[4,"index"],"t":[21,"index"]},{"f":[21,"item"],"t":[28,"b"]},{"f":[7,"wide"],"t":[22,"a"]},{"f":[7,"cy"],"t":[22,"then"]},{"f":[7,"cx"],"t":[2,"x"]},{"f":[22,"out"],"t":[2,"y"]},{"f":[6,"onClick"],"t":[23,"in"]},{"f":[24,"out"],"t":[25,"a"]},{"f":[25,"out"],"t":[26,"a"]},{"f":[26,"out"],"t":[27,"a"]},{"f":[27,"out"],"t":[28,"a"]},{"f":[28,"out"],"t":[29,"art"]},{"f":[6,"children"],"t":[29,"in"]},{"f":[96,"value"],"t":[32,"b"]},{"f":[32,"out"],"t":[31,"text"]},{"f":[97,"value"],"t":[34,"b"]},{"f":[34,"out"],"t":[33,"text"]},{"f":[98,"value"],"t":[36,"b"]},{"f":[36,"out"],"t":[35,"text"]},{"f":[99,"value"],"t":[38,"b"]},{"f":[38,"out"],"t":[37,"text"]},{"f":[100,"value"],"t":[40,"b"]},{"f":[40,"out"],"t":[39,"text"]},{"f":[41,"children"],"t":[31,"in"]},{"f":[31,"next"],"t":[33,"in"]},{"f":[33,"next"],"t":[35,"in"]},{"f":[35,"next"],"t":[37,"in"]},{"f":[37,"next"],"t":[39,"in"]},{"f":[42,"children"],"t":[106,"in"]},{"f":[101,"value"],"t":[44,"b"]},{"f":[44,"out"],"t":[43,"text"]},{"f":[102,"value"],"t":[46,"b"]},{"f":[46,"out"],"t":[45,"text"]},{"f":[103,"value"],"t":[48,"b"]},{"f":[48,"out"],"t":[47,"text"]},{"f":[104,"value"],"t":[49,"text"]},{"f":[50,"children"],"t":[43,"in"]},{"f":[43,"next"],"t":[45,"in"]},{"f":[45,"next"],"t":[47,"in"]},{"f":[47,"next"],"t":[49,"in"]},{"f":[51,"children"],"t":[107,"in"]},{"f":[53,"children"],"t":[52,"in"]},{"f":[105,"value"],"t":[52,"art"]},{"f":[58,"children"],"t":[56,"in"]},{"f":[56,"next"],"t":[57,"in"]},{"f":[55,"children"],"t":[58,"in"]},{"f":[61,"children"],"t":[59,"in"]},{"f":[59,"next"],"t":[60,"in"]},{"f":[58,"next"],"t":[61,"in"]},{"f":[64,"children"],"t":[62,"in"]},{"f":[62,"next"],"t":[63,"in"]},{"f":[61,"next"],"t":[64,"in"]},{"f":[67,"children"],"t":[65,"in"]},{"f":[65,"next"],"t":[66,"in"]},{"f":[64,"next"],"t":[67,"in"]},{"f":[70,"children"],"t":[68,"in"]},{"f":[68,"next"],"t":[69,"in"]},{"f":[67,"next"],"t":[70,"in"]},{"f":[54,"cols"],"t":[71,"a"]},{"f":[71,"children"],"t":[55,"in"]},{"f":[75,"children"],"t":[73,"in"]},{"f":[73,"next"],"t":[74,"in"]},{"f":[72,"children"],"t":[75,"in"]},{"f":[78,"children"],"t":[76,"in"]},{"f":[76,"next"],"t":[77,"in"]},{"f":[75,"next"],"t":[78,"in"]},{"f":[81,"children"],"t":[79,"in"]},{"f":[79,"next"],"t":[80,"in"]},{"f":[78,"next"],"t":[81,"in"]},{"f":[85,"children"],"t":[83,"in"]},{"f":[83,"next"],"t":[84,"in"]},{"f":[82,"children"],"t":[85,"in"]},{"f":[88,"children"],"t":[86,"in"]},{"f":[86,"next"],"t":[87,"in"]},{"f":[85,"next"],"t":[88,"in"]},{"f":[89,"children"],"t":[72,"in"]},{"f":[72,"next"],"t":[82,"in"]},{"f":[54,"cols"],"t":[90,"a"]},{"f":[90,"children"],"t":[89,"in"]},{"f":[94,"children"],"t":[71,"in"]},{"f":[71,"next"],"t":[90,"in"]},{"f":[90,"next"],"t":[91,"in"]},{"f":[91,"next"],"t":[92,"in"]},{"f":[92,"next"],"t":[93,"in"]},{"f":[95,"children"],"t":[94,"in"]},{"f":[4,"next"],"t":[42,"in"]},{"f":[42,"next"],"t":[51,"in"]},{"f":[51,"next"],"t":[53,"in"]},{"f":[53,"next"],"t":[95,"in"]},{"f":[106,"children"],"t":[41,"in"]},{"f":[7,"wide"],"t":[106,"a"]},{"f":[107,"children"],"t":[50,"in"]},{"f":[7,"wide"],"t":[107,"a"]}],"nextId":108,"view":{"x":-2,"y":-1}}</script>
+<script type="application/json" id="graph">{"nodes":[{"id":1,"type":"page","x":24,"y":7,"p":{"title":"oSzoukaua's: Home page","brand":"oSzoukaua's:","sub":"{ pick a division }","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","shiftT":"theme editor","top":0,"bake":false,"ver":"V62","head":"brand","margin":8,"fit":"window","maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77,"chrome":"nodes","layout":"stack","tkeys":false}},{"id":2,"type":"model","x":72,"y":7,"p":{"wid":"Model","rainbow":true,"drag":true,"sw":0,"sh":0,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"}},{"id":3,"type":"shape","x":29,"y":58,"p":{"kind":"ring","spokes":28,"echo":true,"points":"1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1","edges":"0-1, 0-2, 0-3, 1-2, 1-3, 2-3"}},{"id":4,"type":"repeat","x":72,"y":35,"p":{"count":"8","wid":"Repeat: oSzu's:"}},{"id":5,"type":"line","x":109,"y":40,"p":{"x1":"0","y1":"0","x2":"10","y2":"5","from":"window","next":true,"style":"every 2nd","snap":"card centres","layer":"back","wid":"Line"}},{"id":6,"type":"box","x":109,"y":58,"p":{"wid":"Box: oSzu's:","title":"oSzu's:","caption":"Name","titleAt":"centre","display":false,"gap":0,"lit":"0","lights":false,"sw":12,"sh":7,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"}},{"id":7,"type":"screen","x":0,"y":40,"p":{}},{"id":8,"type":"math","x":29,"y":28,"p":{"a":"0","op":"*","b":"45","expr":"a * 2 + b"}},{"id":9,"type":"math","x":67,"y":28,"p":{"a":"0","op":"+","b":"-90","expr":"a * 2 + b"}},{"id":10,"type":"polar","x":100,"y":32,"p":{"angle":"0","rx":"10","ry":"5","cx":"0","cy":"0"}},{"id":11,"type":"listitem","x":67,"y":42,"p":{"index":"0","items":"-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14"}},{"id":12,"type":"listitem","x":67,"y":21,"p":{"index":"0","items":"37\\n37\\n37\\n45\\n45\\n53\\n53\\n53"}},{"id":13,"type":"math","x":100,"y":40,"p":{"a":"0","op":"+","b":"1","expr":"a * 2 + b"}},{"id":14,"type":"math","x":100,"y":24,"p":{"a":"0","op":"+","b":"3.5","expr":"a * 2 + b"}},{"id":15,"type":"select","x":133,"y":34,"p":{"a":"0","op":"==","b":"1","then":"1","else":"0"}},{"id":16,"type":"select","x":133,"y":26,"p":{"a":"0","op":"==","b":"1","then":"1","else":"0"}},{"id":17,"type":"listitem","x":133,"y":12,"p":{"index":"0","items":"BunPit\\nAnimation\\nDino\\nSlugYard\\nYummers\\nWiki\\nSheathLine\\nEditor"}},{"id":18,"type":"listitem","x":166,"y":9,"p":{"index":"0","items":"bunpit/index.html\\nhttps://example.com\\ndino/index.html\\nhttps://example.com\\nhttps://example.com\\nwiki/index.html\\nhttps://example.com\\neditor/index.html"}},{"id":19,"type":"listitem","x":29,"y":15,"p":{"index":"0","items":" ____\\n ____\\n   __o\\n ______\\n_/\\/\\_\\n ____ \\n _n__\\n[]--o"}},{"id":20,"type":"listitem","x":100,"y":17,"p":{"index":"0","items":"|____|\\n| |> |\\n _/ _|\\n| + oo |\\n\\    /\\n|wiki|\\n| () |\\n  \\ |"}},{"id":21,"type":"listitem","x":166,"y":26,"p":{"index":"0","items":"  ||\\n ----\\n \\_/|_\\n \\/  \\/\\n |__|\\n|____|\\n'----'\\n  [] "}},{"id":22,"type":"select","x":29,"y":50,"p":{"a":"0","op":"==","b":"1","then":"1","else":"22"}},{"id":23,"type":"link","x":199,"y":13,"p":{"url":"https://example.com","tab":false,"newtab":"no"}},{"id":24,"type":"join","x":67,"y":12,"p":{"a":"\\n","b":""}},{"id":25,"type":"join","x":100,"y":12,"p":{"a":"","b":"\\n"}},{"id":26,"type":"join","x":133,"y":17,"p":{"a":"","b":""}},{"id":27,"type":"join","x":166,"y":21,"p":{"a":"","b":"\\n"}},{"id":28,"type":"join","x":199,"y":23,"p":{"a":"","b":""}},{"id":29,"type":"art","x":153,"y":59,"p":{"wid":"Art","art":"","tone":"accent","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":31,"type":"text","x":197,"y":9,"p":{"wid":"Text: viewport","text":"","look":"plain","tone":"faint","align":"left","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":32,"type":"join","x":28,"y":0,"p":{"a":"viewport ","b":""}},{"id":33,"type":"text","x":197,"y":20,"p":{"wid":"Text: pixel ratio","text":"","look":"plain","tone":"faint","align":"left","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":34,"type":"join","x":31,"y":79,"p":{"a":"pixel ratio ","b":""}},{"id":35,"type":"text","x":197,"y":31,"p":{"wid":"Text: grid","text":"","look":"plain","tone":"faint","align":"left","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":36,"type":"join","x":24,"y":87,"p":{"a":"grid ","b":""}},{"id":37,"type":"text","x":197,"y":76,"p":{"wid":"Text: chars","text":"","look":"plain","tone":"faint","align":"left","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":38,"type":"join","x":25,"y":95,"p":{"a":"chars ","b":""}},{"id":39,"type":"text","x":197,"y":87,"p":{"wid":"Text: type size","text":"","look":"plain","tone":"faint","align":"left","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":40,"type":"join","x":29,"y":103,"p":{"a":"type ","b":""}},{"id":41,"type":"column","x":153,"y":17,"p":{"wid":"Column: viewport","gap":0,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":42,"type":"at","x":72,"y":41,"p":{"wid":"Place: viewport","x":"1","y":"4","from":"window","anchor":"top-left","fill":"none","layer":"back"}},{"id":43,"type":"text","x":197,"y":106,"p":{"wid":"Text: page size","text":"","look":"plain","tone":"faint","align":"right","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":44,"type":"join","x":29,"y":125,"p":{"a":"page ","b":""}},{"id":45,"type":"text","x":197,"y":117,"p":{"wid":"Text: load time","text":"","look":"plain","tone":"faint","align":"right","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":46,"type":"join","x":29,"y":139,"p":{"a":"ready ","b":""}},{"id":47,"type":"text","x":197,"y":130,"p":{"wid":"Text: clock","text":"","look":"plain","tone":"faint","align":"right","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":48,"type":"join","x":25,"y":147,"p":{"a":"time ","b":""}},{"id":49,"type":"text","x":197,"y":141,"p":{"wid":"Text: name and variables","text":"","look":"plain","tone":"faint","align":"right","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":50,"type":"column","x":153,"y":96,"p":{"wid":"Column: page size","gap":0,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":51,"type":"at","x":72,"y":88,"p":{"wid":"Place: page size","x":"-4","y":"4","from":"window-top-right","anchor":"top-right","fill":"none","layer":"back"}},{"id":52,"type":"art","x":109,"y":115,"p":{"wid":"Art: page code column","art":"","tone":"faint","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":53,"type":"at","x":72,"y":114,"p":{"wid":"Place: page code column","x":"1","y":"0","from":"page-left","anchor":"left","fill":"none","layer":"back"}},{"id":54,"type":"screen","x":0,"y":113,"p":{}},{"id":55,"type":"row","x":197,"y":67,"p":{"wid":"Row: HTML5 2","gap":2,"rowgap":1,"sw":67,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":56,"type":"art","x":270,"y":45,"p":{"wid":"Art: HTML5 2","art":" \\=====/ \\n  \\ 5 /  \\n   \\_/   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":57,"type":"text","x":270,"y":120,"p":{"wid":"Text: HTML5 2","text":"HTML5","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":58,"type":"column","x":241,"y":52,"p":{"wid":"Column: HTML5 2","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":59,"type":"art","x":270,"y":54,"p":{"wid":"Art: UTF-8 2","art":"  [01]   \\n [10][11]\\n  [01]   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":60,"type":"text","x":270,"y":139,"p":{"wid":"Text: UTF-8 2","text":"UTF-8","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":61,"type":"column","x":241,"y":60,"p":{"wid":"Column: UTF-8 2","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":62,"type":"art","x":270,"y":63,"p":{"wid":"Art: NO COOKIES 2","art":"  .-/-.  \\n ( /   ) \\n  /-'-'  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":63,"type":"text","x":270,"y":150,"p":{"wid":"Text: NO COOKIES 2","text":"NO INVASIVE COOKIES","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":64,"type":"column","x":241,"y":68,"p":{"wid":"Column: NO COOKIES 2","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":65,"type":"art","x":270,"y":72,"p":{"wid":"Art: NO TRACKERS 2","art":"  _\\__   \\n \u003c_(\\)_> \\n      \\  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":66,"type":"text","x":270,"y":161,"p":{"wid":"Text: NO TRACKERS 2","text":"NO TRACKERS","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":67,"type":"column","x":241,"y":76,"p":{"wid":"Column: NO TRACKERS 2","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":68,"type":"art","x":270,"y":97,"p":{"wid":"Art: NO ID 2","art":"  +--/+  \\n  | / |  \\n  +/--+  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":69,"type":"text","x":270,"y":172,"p":{"wid":"Text: NO ID 2","text":"NO ID","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":70,"type":"column","x":241,"y":96,"p":{"wid":"Column: NO ID 2","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":71,"type":"showif","x":153,"y":88,"p":{"wid":"Show if: HTML5","a":"0","op":">=","b":"84"}},{"id":72,"type":"row","x":241,"y":86,"p":{"wid":"Row: HTML5","gap":2,"rowgap":1,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":73,"type":"art","x":314,"y":73,"p":{"wid":"Art: HTML5","art":" \\=====/ \\n  \\ 5 /  \\n   \\_/   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":74,"type":"text","x":314,"y":91,"p":{"wid":"Text: HTML5","text":"HTML5","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":75,"type":"column","x":270,"y":81,"p":{"wid":"Column: HTML5","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":76,"type":"art","x":314,"y":82,"p":{"wid":"Art: UTF-8","art":"  [01]   \\n [10][11]\\n  [01]   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":77,"type":"text","x":314,"y":102,"p":{"wid":"Text: UTF-8","text":"UTF-8","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":78,"type":"column","x":270,"y":89,"p":{"wid":"Column: UTF-8","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":79,"type":"art","x":314,"y":113,"p":{"wid":"Art: NO COOKIES","art":"  .-/-.  \\n ( /   ) \\n  /-'-'  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":80,"type":"text","x":314,"y":122,"p":{"wid":"Text: NO COOKIES","text":"NO INVASIVE COOKIES","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":81,"type":"column","x":270,"y":112,"p":{"wid":"Column: NO COOKIES","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":82,"type":"row","x":241,"y":130,"p":{"wid":"Row: NO TRACKERS","gap":2,"rowgap":1,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":83,"type":"art","x":314,"y":133,"p":{"wid":"Art: NO TRACKERS","art":"  _\\__   \\n \u003c_(\\)_> \\n      \\  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":84,"type":"text","x":314,"y":142,"p":{"wid":"Text: NO TRACKERS","text":"NO TRACKERS","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":85,"type":"column","x":270,"y":131,"p":{"wid":"Column: NO TRACKERS","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":86,"type":"art","x":314,"y":178,"p":{"wid":"Art: NO ID","art":"  +--/+  \\n  | / |  \\n  +/--+  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":87,"type":"text","x":314,"y":187,"p":{"wid":"Text: NO ID","text":"NO ID","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":88,"type":"column","x":270,"y":183,"p":{"wid":"Column: NO ID","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":89,"type":"column","x":197,"y":98,"p":{"wid":"Column: HTML5 3","gap":0,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":90,"type":"showif","x":153,"y":104,"p":{"wid":"Show if: HTML5 2","a":"0","op":"\u003c","b":"84"}},{"id":91,"type":"space","x":153,"y":117,"p":{"rows":1}},{"id":92,"type":"text","x":153,"y":127,"p":{"wid":"Text: no third-party …","text":"no third-party files are loaded.","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":93,"type":"text","x":153,"y":143,"p":{"wid":"Text: (c) 2026 oSzouk…","text":"(c) 2026 oSzoukaua","look":"plain","tone":"quiet","align":"center","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":94,"type":"column","x":109,"y":107,"p":{"wid":"Column: HTML5 4","gap":0,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":95,"type":"at","x":72,"y":125,"p":{"wid":"Place: HTML5","x":"0","y":"-2","from":"page-bottom","anchor":"bottom","fill":"none","layer":"back"}},{"id":96,"type":"pv_viewport","x":0,"y":1,"p":{"what":"viewport"}},{"id":97,"type":"pv_pixel_ratio","x":0,"y":80,"p":{"what":"pixel ratio"}},{"id":98,"type":"pv_grid","x":0,"y":88,"p":{"what":"grid"}},{"id":99,"type":"pv_chars","x":0,"y":96,"p":{"what":"chars"}},{"id":100,"type":"pv_type_size","x":0,"y":104,"p":{"what":"type size"}},{"id":101,"type":"pv_page_size","x":0,"y":126,"p":{"what":"page size"}},{"id":102,"type":"pv_load_time","x":0,"y":140,"p":{"what":"load time"}},{"id":103,"type":"pv_clock","x":0,"y":148,"p":{"what":"clock"}},{"id":104,"type":"pv_name_and_variables","x":0,"y":155,"p":{"what":"name and variables"}},{"id":105,"type":"pv_page_code_column","x":0,"y":133,"p":{"what":"page code column"}},{"id":106,"type":"showif","x":109,"y":27,"p":{"wid":"Show if: viewport","a":"","op":"==","b":"1"}},{"id":107,"type":"showif","x":109,"y":82,"p":{"wid":"Show if: page size","a":"","op":"==","b":"1"}},{"id":108,"type":"ref_model","x":67,"y":51,"p":{"ref":"Model","rid":2}},{"id":109,"type":"ref_repeat","x":0,"y":20,"p":{"ref":"Repeat: oSzu's:","rid":4}},{"id":110,"type":"ref_box","x":166,"y":14,"p":{"ref":"Box: oSzu's:","rid":6}},{"id":111,"type":"ref_line","x":166,"y":31,"p":{"ref":"Line","rid":5}},{"id":112,"type":"ref_art","x":230,"y":23,"p":{"ref":"Art","rid":29}},{"id":113,"type":"ref_text","x":57,"y":0,"p":{"ref":"Text: viewport","rid":31}},{"id":114,"type":"ref_text","x":60,"y":79,"p":{"ref":"Text: pixel ratio","rid":33}},{"id":115,"type":"ref_text","x":53,"y":87,"p":{"ref":"Text: grid","rid":35}},{"id":116,"type":"ref_text","x":54,"y":95,"p":{"ref":"Text: chars","rid":37}},{"id":117,"type":"ref_text","x":58,"y":103,"p":{"ref":"Text: type size","rid":39}},{"id":118,"type":"ref_text","x":58,"y":125,"p":{"ref":"Text: page size","rid":43}},{"id":119,"type":"ref_text","x":58,"y":139,"p":{"ref":"Text: load time","rid":45}},{"id":120,"type":"ref_text","x":54,"y":147,"p":{"ref":"Text: clock","rid":47}},{"id":121,"type":"ref_text","x":38,"y":155,"p":{"ref":"Text: name and variables","rid":49}},{"id":122,"type":"ref_art","x":36,"y":133,"p":{"ref":"Art: page code column","rid":52}},{"id":123,"type":"ref_showif","x":25,"y":111,"p":{"ref":"Show if: HTML5","rid":71}},{"id":124,"type":"ref_showif","x":25,"y":116,"p":{"ref":"Show if: HTML5 2","rid":90}},{"id":125,"type":"ref_showif","x":29,"y":67,"p":{"ref":"Show if: viewport","rid":106}},{"id":126,"type":"ref_showif","x":29,"y":72,"p":{"ref":"Show if: page size","rid":107}}],"wires":[{"f":[1,"content"],"t":[2,"in"]},{"f":[3,"model"],"t":[108,"model"]},{"f":[2,"next"],"t":[4,"in"]},{"f":[4,"children"],"t":[5,"in"]},{"f":[5,"next"],"t":[6,"in"]},{"f":[109,"index"],"t":[8,"a"]},{"f":[8,"out"],"t":[9,"a"]},{"f":[9,"out"],"t":[10,"angle"]},{"f":[7,"rx"],"t":[10,"rx"]},{"f":[7,"ry"],"t":[10,"ry"]},{"f":[7,"cx"],"t":[10,"cx"]},{"f":[7,"cy"],"t":[10,"cy"]},{"f":[109,"index"],"t":[11,"index"]},{"f":[109,"index"],"t":[12,"index"]},{"f":[7,"cx"],"t":[13,"a"]},{"f":[11,"item"],"t":[13,"b"]},{"f":[12,"item"],"t":[14,"a"]},{"f":[7,"wide"],"t":[15,"a"]},{"f":[10,"x"],"t":[15,"then"]},{"f":[13,"out"],"t":[15,"else"]},{"f":[7,"wide"],"t":[16,"a"]},{"f":[10,"y"],"t":[16,"then"]},{"f":[14,"out"],"t":[16,"else"]},{"f":[15,"out"],"t":[110,"x"]},{"f":[16,"out"],"t":[110,"y"]},{"f":[15,"out"],"t":[111,"x1"]},{"f":[16,"out"],"t":[111,"y1"]},{"f":[15,"out"],"t":[111,"x2"]},{"f":[16,"out"],"t":[111,"y2"]},{"f":[109,"index"],"t":[17,"index"]},{"f":[17,"item"],"t":[110,"caption"]},{"f":[109,"index"],"t":[18,"index"]},{"f":[18,"item"],"t":[23,"url"]},{"f":[109,"index"],"t":[19,"index"]},{"f":[19,"item"],"t":[24,"b"]},{"f":[109,"index"],"t":[20,"index"]},{"f":[20,"item"],"t":[26,"b"]},{"f":[109,"index"],"t":[21,"index"]},{"f":[21,"item"],"t":[28,"b"]},{"f":[7,"wide"],"t":[22,"a"]},{"f":[7,"cy"],"t":[22,"then"]},{"f":[7,"cx"],"t":[108,"x"]},{"f":[22,"out"],"t":[108,"y"]},{"f":[110,"onClick"],"t":[23,"in"]},{"f":[24,"out"],"t":[25,"a"]},{"f":[25,"out"],"t":[26,"a"]},{"f":[26,"out"],"t":[27,"a"]},{"f":[27,"out"],"t":[28,"a"]},{"f":[28,"out"],"t":[112,"art"]},{"f":[6,"children"],"t":[29,"in"]},{"f":[96,"value"],"t":[32,"b"]},{"f":[32,"out"],"t":[113,"text"]},{"f":[97,"value"],"t":[34,"b"]},{"f":[34,"out"],"t":[114,"text"]},{"f":[98,"value"],"t":[36,"b"]},{"f":[36,"out"],"t":[115,"text"]},{"f":[99,"value"],"t":[38,"b"]},{"f":[38,"out"],"t":[116,"text"]},{"f":[100,"value"],"t":[40,"b"]},{"f":[40,"out"],"t":[117,"text"]},{"f":[41,"children"],"t":[31,"in"]},{"f":[31,"next"],"t":[33,"in"]},{"f":[33,"next"],"t":[35,"in"]},{"f":[35,"next"],"t":[37,"in"]},{"f":[37,"next"],"t":[39,"in"]},{"f":[42,"children"],"t":[106,"in"]},{"f":[101,"value"],"t":[44,"b"]},{"f":[44,"out"],"t":[118,"text"]},{"f":[102,"value"],"t":[46,"b"]},{"f":[46,"out"],"t":[119,"text"]},{"f":[103,"value"],"t":[48,"b"]},{"f":[48,"out"],"t":[120,"text"]},{"f":[104,"value"],"t":[121,"text"]},{"f":[50,"children"],"t":[43,"in"]},{"f":[43,"next"],"t":[45,"in"]},{"f":[45,"next"],"t":[47,"in"]},{"f":[47,"next"],"t":[49,"in"]},{"f":[51,"children"],"t":[107,"in"]},{"f":[53,"children"],"t":[52,"in"]},{"f":[105,"value"],"t":[122,"art"]},{"f":[58,"children"],"t":[56,"in"]},{"f":[56,"next"],"t":[57,"in"]},{"f":[55,"children"],"t":[58,"in"]},{"f":[61,"children"],"t":[59,"in"]},{"f":[59,"next"],"t":[60,"in"]},{"f":[58,"next"],"t":[61,"in"]},{"f":[64,"children"],"t":[62,"in"]},{"f":[62,"next"],"t":[63,"in"]},{"f":[61,"next"],"t":[64,"in"]},{"f":[67,"children"],"t":[65,"in"]},{"f":[65,"next"],"t":[66,"in"]},{"f":[64,"next"],"t":[67,"in"]},{"f":[70,"children"],"t":[68,"in"]},{"f":[68,"next"],"t":[69,"in"]},{"f":[67,"next"],"t":[70,"in"]},{"f":[54,"cols"],"t":[123,"a"]},{"f":[71,"children"],"t":[55,"in"]},{"f":[75,"children"],"t":[73,"in"]},{"f":[73,"next"],"t":[74,"in"]},{"f":[72,"children"],"t":[75,"in"]},{"f":[78,"children"],"t":[76,"in"]},{"f":[76,"next"],"t":[77,"in"]},{"f":[75,"next"],"t":[78,"in"]},{"f":[81,"children"],"t":[79,"in"]},{"f":[79,"next"],"t":[80,"in"]},{"f":[78,"next"],"t":[81,"in"]},{"f":[85,"children"],"t":[83,"in"]},{"f":[83,"next"],"t":[84,"in"]},{"f":[82,"children"],"t":[85,"in"]},{"f":[88,"children"],"t":[86,"in"]},{"f":[86,"next"],"t":[87,"in"]},{"f":[85,"next"],"t":[88,"in"]},{"f":[89,"children"],"t":[72,"in"]},{"f":[72,"next"],"t":[82,"in"]},{"f":[54,"cols"],"t":[124,"a"]},{"f":[90,"children"],"t":[89,"in"]},{"f":[94,"children"],"t":[71,"in"]},{"f":[71,"next"],"t":[90,"in"]},{"f":[90,"next"],"t":[91,"in"]},{"f":[91,"next"],"t":[92,"in"]},{"f":[92,"next"],"t":[93,"in"]},{"f":[95,"children"],"t":[94,"in"]},{"f":[4,"next"],"t":[42,"in"]},{"f":[42,"next"],"t":[51,"in"]},{"f":[51,"next"],"t":[53,"in"]},{"f":[53,"next"],"t":[95,"in"]},{"f":[106,"children"],"t":[41,"in"]},{"f":[7,"wide"],"t":[125,"a"]},{"f":[107,"children"],"t":[50,"in"]},{"f":[7,"wide"],"t":[126,"a"]}],"nextId":127,"view":{"x":-2,"y":-1}}</script>
 <script>
 
 // ===== ENGINE: the same on every page of the system. a page is this block plus its own PAGE block =====
@@ -88,7 +89,7 @@ const el = document.getElementById('screen'), TAU = Math.PI * 2, CW = 0.6;
 // pageOwns, pageDown, pageMove, pageTap, pageFrame, pageColours, pageState, pageRead, NAV, and may set SELKEY / PAGE_KEYS
 let vtop = 0, VIEW = 0, BAR = false, BX = 0, pad = 0, COLS, ROWS, G = [], K = [], fs, down = false, mouse = null, lines = [], grab = null, dragged = false, last = null;
 let SELKEY = 'selection', PAGE_KEYS = [];
-// shift+t belongs to the engine: on every page it opens the theme editor (a page can aim it elsewhere by setting THEME_URL, or change what it does by assigning NAV[1])
+// Space+T belongs to the engine: on every page it opens the theme editor (a page can aim it elsewhere by setting THEME_URL, or change what it does by assigning NAV[1])
 let THEME_URL = 'theme/index.html', NAV = ['', () => openTheme()];
 function openTheme() {
   try { sessionStorage.setItem('themeReturn', location.href); } catch {}
@@ -136,7 +137,7 @@ function layout(bar = NEEDBAR ? 4 * fs * CW : 0, retry = false) {
   else if (bar && !retry && ROWS <= VIEW) { NEEDBAR = false; layout(0, true); }
   else {
     BAR = !!bar;
-    vtop = Math.max(0, Math.min(vtop, ROWS - VIEW));
+    vtop = Math.max(0, Math.min(vtop, ROWS - VIEW)) || 0; // (a hidden window measures 0 wide: that gave NaN here, and the page stayed blank for good)
     el.style.height = Math.min(VIEW, ROWS) * fs + 'px'; // only what fits is ever in the page
     // the last three columns that are fully on screen
     BX = Math.min(COLS, Math.floor(full / (fs * CW) + 1e-6)) - 3; // (full was read before any style was written: reading it again here forces a reflow)
@@ -267,7 +268,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V61';
+const VERSION = 'V62';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -378,8 +379,9 @@ function decode(row, y) {
     group();
     if (colour && run) {
       // a class px:BG:FG paints a cell any colour (the theme editor's squares and sliders); a selection tints it
-      const p = /\bpx:([0-9a-f]{6,8}):([0-9a-f]{6,8})\b/.exec(colour);
-      if (!p) html += `<span class="${colour}">${run}</span>`;
+      const p = /\bpx:([0-9a-f]{6,8}):([0-9a-f]{6,8})\b/.exec(colour), fq = !p && !/\b(hv|hw|sel|pp)\b/.test(colour) && /\bfc:([0-9a-f]{6,8})\b/.exec(colour); // fc:RRGGBB colours the text only (coloured ASCII art)
+      if (fq) html += `<span class="${colour.replace(fq[0], 'fc')}" style="color:#${fq[1]}">${run}</span>`;
+      else if (!p) html += `<span class="${colour}">${run}</span>`;
       else {
         const selVar = /\bbr\b/.test(colour) ? '--selbr' : /\bbt\b/.test(colour) ? '--selbt' : /\bic\b/.test(colour) ? '--sell' : '--sel'; // each kind of thing highlights in its own colour
         const on = /\bsel\b/.test(colour), flatSel = on && p[1] !== p[2]; // text and lines highlight exactly like the other pages; swatches are tinted so their colour still shows
@@ -392,7 +394,7 @@ function decode(row, y) {
   };
   for (const [, lt, rep, n, cls, plain] of row.matchAll(TOKEN)) {
     if (cls !== undefined) { flush(); colour = cls; continue; }
-    const ch = lt || rep || plain, safe = ESC[ch] || ch, flat = ch === ' ' || /\b(o|num|px)\b/.test(colour), under = ch === '_';
+    const ch = lt || rep || plain, safe = ESC[ch] || ch, flat = ch === ' ' || /\b(o|num|px|fc)\b/.test(colour), under = ch === '_';
     for (let i = +n || 1; i > 0; i--, x++) {
       if (x && x % BLOCK === 0) { flush(); blocks.push(html); html = ''; }
       const v = flat || !VT || !VARIETY ? 0 : GRAIN[(y * 263 + x) % GRAIN.length];
@@ -491,7 +493,7 @@ function paint() {
     K = Array.from({ length: ROWS }, () => Array(COLS));
   }
   for (let y = 0; y < ROWS; y++) { G[y].fill(' '); K[y].fill(''); }
-  zones = []; uiColours(); // the controls are registered again as the page draws them
+  zones = []; fRects = []; uiColours(); // the controls are registered again as the page draws them
   if (!CHROME_OFF) { backdrop(); footer(); } // a page may draw its own corner readouts and footer from nodes
   if (!noSound()) mid(3, soundLabel(), soundLit ? 'hv bt' : 'd bt');
   if (NAV[0]) mid(4, NAV[0], navLit ? 'hv bt' : 'd bt');
@@ -510,11 +512,14 @@ function paint() {
     if (ch !== ' ') return;
     const c = K[y][x];
     if (!c) { row[x] = FILL; K[y][x] = 'o'; }
+    else if (/\bim\b/.test(c)) return; // a picture shows through here: no dots over it
     else if (!/\b(hv|hw|sbh|pp)\b/.test(c)) { row[x] = FILL; K[y][x] = /\bsel\b/.test(c) ? c + ' o' : 'o'; }
   }));
   const shownRows = []; // only the rows in the window are turned into a string
   for (let y = vtop; y < Math.min(ROWS, vtop + VIEW); y++) shownRows.push(encodeRow(G[y], y));
   render(vtop, shownRows);
+  // a menu or box that opened, moved or closed under a still pointer changes what is under it: look again, and draw once more if it differs
+  if (mouse && !down && !frozen && !ask && !grabbed()) { const z = zoneAt(mouse[0], mouse[1]), k = z ? z.key : null; if (k !== zh) { zh = k; dirty = true; } }
 }
 
 // the cursor is just another character in the string
@@ -585,13 +590,15 @@ const onBar = e => BAR && e.clientY >= HEAD * fs && e.clientX - el.getBoundingCl
 const sbMove = y => { const { room, max } = thumb(); setTop((y / fs - HEAD - 1 - sbGrab) / Math.max(1, room) * max); };
 // the page never scrolls: this moves the window of rows that is drawn
 function setTop(v) {
-  const n = Math.max(0, Math.min(Math.round(v), ROWS - VIEW));
+  const n = Math.max(0, Math.min(Math.round(v), ROWS - VIEW)) || 0;
   if (n === vtop) return;
   vtop = n; dirty = true;
   if (mouse && last) { mouse = cell(last); if (!ask) point(...mouse); cursor(); }
 }
 const scrollRows = d => setTop(vtop + d);
 let wheelAcc = 0;
+addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }, true); // the browser's own middle-click auto-scroll (Opera) would pan the page by itself
+addEventListener('auxclick', e => { if (e.button === 1) e.preventDefault(); }, true);
 addEventListener('wheel', e => {
   e.preventDefault();
   if (ROWS <= VIEW) return;
@@ -798,13 +805,20 @@ function readURL() {
 }
 addEventListener('hashchange', readURL);
 
-// hold Space to freeze the page. shift+s toggles sound; shift+t opens the theme editor (NAV[1], which defaults to openTheme)
+// hold Space to freeze the page. Space+S toggles sound; Space+T opens the theme editor (NAV[1], which defaults to openTheme)
 let frozen = false;
+// Space is held like a modifier: Space+T and Space+S are commands. (spaceHeld is true while it is down and the focus is not in a field)
+let spaceHeld = false;
+addEventListener('keydown', e => { if (e.code === 'Space' && !typing(e)) spaceHeld = true; }, true);
+addEventListener('keyup', e => { if (e.code === 'Space') spaceHeld = false; }, true);
+addEventListener('blur', () => { spaceHeld = false; });
+// Space+C copies the highlighted text, like Ctrl+C (it asks the browser to copy, which runs the copy handlers below)
+addEventListener('keydown', e => { if (spaceHeld && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key || '').toLowerCase() === 'c' && !typing(e) && !ask && !edit && typeof sels === 'function' && sels().length) { e.preventDefault(); e.stopImmediatePropagation(); try { document.execCommand('copy'); } catch {} } }, true);
 addEventListener('keydown', e => {
   if (typing(e)) return;
   const key = (e.key || '').toLowerCase();
-  if (key === 't' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !ask) { e.preventDefault(); NAV[1](); return; }
-  if (key === 's' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleSound(); return; }
+  if (key === 't' && spaceHeld && !e.ctrlKey && !e.metaKey && !e.altKey && !ask) { e.preventDefault(); NAV[1](); return; }
+  if (key === 's' && spaceHeld && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleSound(); return; }
   if (e.code === 'Space') { e.preventDefault(); if (!(typeof SPEC !== 'undefined' && (SPEC.keys || []).some(q => q.key === ' '))) setFrozen(true); } // no page jump. a page that listens for Space keeps it
 });
 addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); setFrozen(false); } });
@@ -861,7 +875,7 @@ function pickedText() {
 // already copied; answering yes copies it again without the dots. this takes the place of any popup already open
 const afterCopy = text => SELO.ask && openPopup('replace background with blank space?', [['yes', () => copyString(FILL === ' ' ? text : text.split(FILL).join(' '))], ['no']], true);
 addEventListener('copy', e => {
-  if (writing) return;
+  if (writing || edit) return; // (a field being typed in copies its own selection)
   e.preventDefault();
   if (!sels().length) {
     // nothing highlighted and no popup: the whole page's string, codes and all
@@ -915,7 +929,7 @@ function blur() {
 let ask = null, askAt = -1; // the open popup, and which of its buttons the cursor is on
 // a popup stays until it is answered (or esc): clicking off it, or leaving the window, does not close it. only the copy popups ask for dismiss: true, and those go away when clicked off
 function openPopup(question, buttons, dismiss) {
-  ask = { question, buttons, dismiss: !!dismiss }; askAt = -1;
+  ask = { question, buttons, dismiss: !!dismiss }; askAt = 0; // the first button (yes) starts lit, so Enter answers it
   picked = null; extra = []; touchSel = false; syncURL(); // the text is already taken, so the highlight goes
   marquee = null; clearLit(); overCode = false; dirty = true;
   SFX.soft();
@@ -955,7 +969,9 @@ addEventListener('keydown', e => {
   if (!ask || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key.toLowerCase();
   if (key === 'escape') closePopup(-1);
-  else if (key === 'y' || key === 'enter') { e.preventDefault(); closePopup(0); }
+  else if (key === 'tab' || key === 'arrowright' || key === 'arrowleft' || key === 'arrowdown' || key === 'arrowup') { e.preventDefault(); const n = ask.buttons.length, back = e.shiftKey || key === 'arrowleft' || key === 'arrowup'; askAt = (Math.max(askAt, back ? 0 : -1) + (back ? -1 : 1) + n) % n; dirty = true; SFX.hover(); }
+  else if (key === 'enter' || key === ' ') { e.preventDefault(); closePopup(askAt >= 0 ? askAt : 0); }
+  else if (key === 'y') { e.preventDefault(); closePopup(0); }
   else if (key === 'n') closePopup(1);
 });
 
@@ -1016,7 +1032,7 @@ addEventListener('pointermove', e => {
   if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) >= 8) press.far = true;
   const fg = fingers.get(e.pointerId); if (fg) { fg.x = e.clientX; fg.y = e.clientY; }
   if (swipe && !swipe.done && fingers.size >= 2) {
-    // two fingers moving down together, more down than across: the theme page (the same as Shift+T)
+    // two fingers moving down together, more down than across: the theme page (the same as Space+T)
     const all = [...fingers.values()], down = Math.min(...all.map(f => f.y - f.y0)), across = Math.max(...all.map(f => Math.abs(f.x - f.x0)));
     if (down > Math.max(60, innerHeight * 0.1) && down > across * 1.5) { swipe.done = true; SFX.select(); NAV[1](); }
   }
@@ -1106,6 +1122,7 @@ function region(x, y, w, h, o = {}) {
   return z;
 }
 function zoneDown(e, x, y) {
+  if (edit && !ask) { const r = fRects.find(q => q.live && y === q.y && x >= q.x - 1 && x <= q.x + q.room); if (r) { e.preventDefault(); fieldPress(e, r, x); return true; } } // a press in the field being typed in
   const z = ask ? null : zoneAt(x, y);
   if (edit && !(z && z.keeps) && !(typeof pageKeeps === 'function' && pageKeeps(x, y))) endEdit(); // (a page can keep a field going through a click: the editor's find box)
   if (!z || !z.hold) return false;
@@ -1139,10 +1156,59 @@ for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => {
 // ---------- typing into a field (the hidden input takes the keys, so phones show their keyboard) ----------
 const kb = document.getElementById('kb');
 let edit = null, buf = '', editOpts = null;
-function startEdit(mode, o) { edit = mode; editOpts = o; buf = ''; kb.value = ''; kb.focus(); dirty = true; }
-function endEdit() { if (edit) { edit = null; kb.blur(); dirty = true; } }
-kb.addEventListener('input', () => { if (!edit) return; buf = kb.value = editOpts.filter(kb.value); editOpts.change(buf); dirty = true; });
-kb.addEventListener('blur', () => { if (edit) { edit = null; dirty = true; } });
+function startEdit(mode, o) {
+  edit = mode; editOpts = o; buf = ''; kb.value = ''; kb.focus(); dirty = true; fOff = 0; fPend = null;
+  const r = mouse && fRects.find(q => !q.live && mouse[1] === q.y && mouse[0] >= q.x - 1 && mouse[0] <= q.x + q.room); // the click that opened the field also places the caret
+  if (r) fPend = Math.max(0, mouse[0] - r.x);
+}
+function endEdit() { if (edit) { const o = editOpts; edit = null; kb.blur(); dirty = true; if (o && o.done) o.done(); } }
+kb.addEventListener('input', () => {
+  if (!edit) return;
+  const at = kb.selectionStart, raw = kb.value, f = editOpts.filter(raw);
+  if (f !== raw) { kb.value = f; const p = Math.max(0, Math.min(f.length, (at ?? f.length) - (raw.length - f.length))); try { kb.setSelectionRange(p, p); } catch {} } // (a filter that drops characters must not throw the caret to the end)
+  buf = f; editOpts.change(buf); dirty = true;
+});
+document.addEventListener('selectionchange', () => { if (edit) dirty = true; });
+// ---- text fields: the hidden input holds the text, the caret and the selection. fieldView lays them out in a field of `room` cells (scrolling to keep the caret in
+// view), fieldMark paints the selection and the caret, and a press inside a field that is being edited puts the caret there or drags out a selection
+let fOff = 0, fRects = [], fPend = null, fDrag = null, fLast = { t: 0, i: -1 };
+const fieldRect = (x, y, room, live) => { fRects.push({ x, y, room, live }); };
+function fieldView(s, room) {
+  s = String(s ?? ''); const n = s.length;
+  if (fPend !== null) { const i = Math.max(0, Math.min(n, fPend)); fPend = null; try { kb.setSelectionRange(i, i); } catch {} }
+  let a = kb.selectionStart, b = kb.selectionEnd; if (a == null || b == null) { a = b = n; }
+  a = Math.min(a, n); b = Math.min(b, n);
+  const caret = kb.selectionDirection === 'backward' ? a : b;
+  if (caret < fOff) fOff = caret; if (caret > fOff + room - 1) fOff = caret - room + 1;
+  fOff = Math.max(0, Math.min(fOff, Math.max(0, n - room + 1)));
+  return { text: s.slice(fOff, fOff + room), off: fOff, a, b, caret };
+}
+function fieldMark(x, y, room, f) { // the selection is lit; with nothing selected the caret blinks as one lit cell
+  for (let i = 0; i < room; i++) {
+    const ix = f.off + i;
+    if (f.a !== f.b ? ix >= f.a && ix < f.b : ix === f.caret && Math.floor(performance.now() / 500) % 2 === 0) put(x + i, y, f.text[i] || ' ', 'hw sel');
+  }
+}
+const fieldAt = (r, cx) => Math.max(0, Math.min(kb.value.length, fOff + cx - r.x));
+function fieldPress(e, r, cx) {
+  const i = fieldAt(r, cx), now = performance.now();
+  if (now - fLast.t < 400 && fLast.i === i) { // a second click on the same place picks the word
+    const s = kb.value; let a = i, b = i; while (a > 0 && /\w/.test(s[a - 1])) a--; while (b < s.length && /\w/.test(s[b])) b++;
+    if (a === b) { a = Math.max(0, i - 1); b = Math.min(s.length, i + 1); }
+    try { kb.setSelectionRange(a, b); } catch {} fLast = { t: 0, i: -1 }; fDrag = null;
+  } else {
+    try { kb.setSelectionRange(i, i); } catch {} fLast = { t: now, i }; fDrag = { id: e.pointerId, r, from: i };
+    try { el.setPointerCapture(e.pointerId); } catch {}
+  }
+  kb.focus(); dirty = dragged = true; // (dragged: the click that follows must not press the field's own button again)
+}
+addEventListener('pointermove', e => {
+  if (!fDrag || e.pointerId !== fDrag.id) return;
+  const i = fieldAt(fDrag.r, Math.floor(fcell(e)[0])), a = Math.min(i, fDrag.from), b = Math.max(i, fDrag.from);
+  try { kb.setSelectionRange(a, b, i < fDrag.from ? 'backward' : 'forward'); } catch {} dirty = true;
+}, true);
+for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => { if (fDrag && e.pointerId === fDrag.id) fDrag = null; }, true);
+kb.addEventListener('blur', () => { if (edit) { const o = editOpts; edit = null; dirty = true; if (o && o.done) o.done(); } });
 // enter and esc finish typing, and are not passed on (so esc does not also leave the page)
 addEventListener('keydown', e => { if (edit && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); e.stopImmediatePropagation(); endEdit(); } }, true);
 
@@ -1233,9 +1299,9 @@ function box(b, title, o = {}) {
 
 // built by the oSzoukaua page editor. SPEC is the page; everything below it is the small interpreter that lays it out,
 // draws it with the engine's widgets and runs its events. edit SPEC by hand if you like, or re-import this file in the editor
-let SPEC = {"title":"oSzoukaua's: Home page","sub":"{ pick a division }","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","ver":"V61","hash":"","kids":[{"t":"model","p":{"wid":"3DModel_0","rainbow":true,"drag":true,"sw":0,"sh":0,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"},"shape":{"kind":"ring","spokes":28,"echo":true,"points":"1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1","edges":"0-1, 0-2, 0-3, 1-2, 1-3, 2-3"},"id":2,"wn":"3DModel_0","sz":1,"abs":{"x":{"scr":"cx"},"y":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"scr":"cy"},{"lit":"22"}]},"from":"window","anchor":"centre"}},{"t":"repeat","id":4,"n":{"lit":"8"},"kids":[{"t":"line","x1":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":["-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14",{"idx":4}]},"+"]}]},"y1":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":["37\\n37\\n37\\n45\\n45\\n53\\n53\\n53",{"idx":4}]},{"lit":"3.5"},"+"]}]},"x2":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":["-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14",{"idx":4}]},"+"]}]},"y2":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":["37\\n37\\n37\\n45\\n45\\n53\\n53\\n53",{"idx":4}]},{"lit":"3.5"},"+"]}]},"from":"window","next":true,"step":2,"snap":"card centres","layer":"back","id":5},{"t":"box","title":{"lit":"oSzu's:"},"cap":{"li":["BunPit\\nAnimation\\nDino\\nSlugYard\\nYummers\\nStore\\nSheathLine\\nEditor",{"idx":4}]},"at":"centre","run":[{"do":"link","url":{"li":["bunpit/index.html\\nhttps://example.com\\ndino/index.html\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\nhttps://example.com\\neditor/index.html",{"idx":4}]},"tab":false}],"lights":false,"display":false,"gap":0,"kids":[{"t":"art","art":{"join":[{"join":[{"join":[{"join":[{"join":[{"lit":"\\n"},{"li":[" ____\\n ____\\n   __o\\n ______\\n_/\\/\\_\\n  __\\n _n__\\n[]--o",{"idx":4}]}]},{"lit":"\\n"}]},{"li":["|____|\\n| |> |\\n _/ _|\\n| + oo |\\n\\    /\\n |__|\\n| () |\\n  \\ |",{"idx":4}]}]},{"lit":"\\n"}]},{"li":["  ||\\n ----\\n \\_/|_\\n \\/  \\/\\n |__|\\n[____]\\n'----'\\n  [] ",{"idx":4}]}]},"tone":"accent","align":"center","id":29,"sz":1}],"id":6,"wn":"Card_0","sz":1,"sw":12,"sh":7,"abs":{"x":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":["-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14",{"idx":4}]},"+"]}]},"y":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*"]},{"lit":"-90"},"+"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":["37\\n37\\n37\\n45\\n45\\n53\\n53\\n53",{"idx":4}]},{"lit":"3.5"},"+"]}]},"from":"window","anchor":"centre"}}]},{"t":"at","x":{"lit":"1"},"y":{"lit":"4"},"from":"window","anchor":"top-left","fill":"none","kids":[{"t":"showif","l":{"scr":"wide"},"op":"==","r":{"lit":"1"},"kids":[{"t":"column","gap":0,"kids":[{"t":"text","text":{"join":[{"lit":"viewport "},{"pinfo":"viewport"}]},"tone":"faint","align":"left","id":31,"sz":1},{"t":"text","text":{"join":[{"lit":"pixel ratio "},{"pinfo":"ratio"}]},"tone":"faint","align":"left","id":33,"sz":1},{"t":"text","text":{"join":[{"lit":"grid "},{"pinfo":"grid"}]},"tone":"faint","align":"left","id":35,"sz":1},{"t":"text","text":{"join":[{"lit":"chars "},{"pinfo":"chars"}]},"tone":"faint","align":"left","id":37,"sz":1},{"t":"text","text":{"join":[{"lit":"type "},{"pinfo":"type"}]},"tone":"faint","align":"left","id":39,"sz":1}],"id":41,"sz":1}],"id":106}],"id":42,"layer":"back"},{"t":"at","x":{"lit":"-4"},"y":{"lit":"4"},"from":"window-top-right","anchor":"top-right","fill":"none","kids":[{"t":"showif","l":{"scr":"wide"},"op":"==","r":{"lit":"1"},"kids":[{"t":"column","gap":0,"kids":[{"t":"text","text":{"join":[{"lit":"page "},{"pinfo":"size"}]},"tone":"faint","align":"right","id":43,"sz":1},{"t":"text","text":{"join":[{"lit":"ready "},{"pinfo":"ready"}]},"tone":"faint","align":"right","id":45,"sz":1},{"t":"text","text":{"join":[{"lit":"time "},{"pinfo":"time"}]},"tone":"faint","align":"right","id":47,"sz":1},{"t":"text","text":{"pinfo":"more"},"tone":"faint","align":"right","id":49,"sz":1}],"id":50,"sz":1}],"id":107}],"id":51,"layer":"back"},{"t":"at","x":{"lit":"1"},"y":{"lit":"0"},"from":"page-left","anchor":"left","fill":"none","kids":[{"t":"art","art":{"pinfo":"codecol"},"tone":"faint","align":"left","id":52,"sz":1}],"id":53,"layer":"back"},{"t":"at","x":{"lit":"0"},"y":{"lit":"-2"},"from":"page-bottom","anchor":"bottom","fill":"none","kids":[{"t":"column","gap":0,"kids":[{"t":"showif","l":{"scr":"cols"},"op":">=","r":{"lit":"84"},"kids":[{"t":"row","gap":3,"rowgap":1,"kids":[{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":" \\=====/ \\n  \\ 5 /  \\n   \\_/   "},"tone":"quiet","align":"center","id":56,"sz":1},{"t":"text","text":{"lit":"HTML5"},"tone":"quiet","align":"center","id":57,"sz":1}],"id":58,"sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  [01]   \\n [10][11]\\n  [01]   "},"tone":"quiet","align":"center","id":59,"sz":1},{"t":"text","text":{"lit":"UTF-8"},"tone":"quiet","align":"center","id":60,"sz":1}],"id":61,"sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  .-/-.  \\n ( /   ) \\n  /-'-'  "},"tone":"quiet","align":"center","id":62,"sz":1},{"t":"text","text":{"lit":"NO COOKIES"},"tone":"quiet","align":"center","id":63,"sz":1}],"id":64,"sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  _\\__   \\n \u003c_(\\)_> \\n      \\  "},"tone":"quiet","align":"center","id":65,"sz":1},{"t":"text","text":{"lit":"NO TRACKERS"},"tone":"quiet","align":"center","id":66,"sz":1}],"id":67,"sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  +--/+  \\n  | / |  \\n  +/--+  "},"tone":"quiet","align":"center","id":68,"sz":1},{"t":"text","text":{"lit":"NO ID"},"tone":"quiet","align":"center","id":69,"sz":1}],"id":70,"sz":1,"sw":11}],"id":55,"sz":1,"sw":67}],"id":71},{"t":"showif","l":{"scr":"cols"},"op":"\u003c","r":{"lit":"84"},"kids":[{"t":"column","gap":0,"kids":[{"t":"row","gap":3,"rowgap":1,"kids":[{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":" \\=====/ \\n  \\ 5 /  \\n   \\_/   "},"tone":"quiet","align":"center","id":73,"sz":1},{"t":"text","text":{"lit":"HTML5"},"tone":"quiet","align":"center","id":74,"sz":1}],"id":75,"sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  [01]   \\n [10][11]\\n  [01]   "},"tone":"quiet","align":"center","id":76,"sz":1},{"t":"text","text":{"lit":"UTF-8"},"tone":"quiet","align":"center","id":77,"sz":1}],"id":78,"sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  .-/-.  \\n ( /   ) \\n  /-'-'  "},"tone":"quiet","align":"center","id":79,"sz":1},{"t":"text","text":{"lit":"NO COOKIES"},"tone":"quiet","align":"center","id":80,"sz":1}],"id":81,"sz":1,"sw":11}],"id":72,"sz":1},{"t":"row","gap":3,"rowgap":1,"kids":[{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  _\\__   \\n \u003c_(\\)_> \\n      \\  "},"tone":"quiet","align":"center","id":83,"sz":1},{"t":"text","text":{"lit":"NO TRACKERS"},"tone":"quiet","align":"center","id":84,"sz":1}],"id":85,"sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  +--/+  \\n  | / |  \\n  +/--+  "},"tone":"quiet","align":"center","id":86,"sz":1},{"t":"text","text":{"lit":"NO ID"},"tone":"quiet","align":"center","id":87,"sz":1}],"id":88,"sz":1,"sw":11}],"id":82,"sz":1}],"id":89,"sz":1}],"id":90},{"t":"space","rows":1,"id":91},{"t":"text","text":{"lit":"no third-party files are loaded."},"tone":"quiet","align":"center","id":92,"sz":1},{"t":"text","text":{"lit":"(c) 2026 oSzoukaua"},"tone":"quiet","align":"center","id":93,"sz":1}],"id":94,"sz":1}],"id":95,"layer":"back"}],"nochrome":true,"load":[],"brand":"oSzoukaua's:","head":"brand","margin":8,"fit":"window","th":false,"back":false,"top":0,"maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77,"model":{"kind":"ring","spokes":28,"echo":true,"rainbow":true,"drag":true,"wire":null},"layers":["back","normal"],"vars":{},"events":{},"onTheme":null,"tab":null,"keys":[],"timers":[]};
+let SPEC = {"title":"oSzoukaua's: Home page","sub":"{ pick a division }","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","ver":"V62","hash":"","kids":[{"t":"model","p":{"wid":"Model","rainbow":true,"drag":true,"sw":0,"sh":0,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"},"shape":{"kind":"ring","spokes":28,"echo":true,"points":"1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1","edges":"0-1, 0-2, 0-3, 1-2, 1-3, 2-3"},"id":2,"wn":"Model","sz":1,"abs":{"x":{"scr":"cx"},"y":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"scr":"cy"},{"lit":"22"}]},"from":"window","anchor":"centre"}},{"t":"repeat","id":4,"n":{"lit":"8"},"kids":[{"t":"line","x1":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":["-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14",{"idx":4}]},"+","a * 2 + b"]}]},"y1":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":["37\\n37\\n37\\n45\\n45\\n53\\n53\\n53",{"idx":4}]},{"lit":"3.5"},"+","a * 2 + b"]}]},"x2":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":["-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14",{"idx":4}]},"+","a * 2 + b"]}]},"y2":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":["37\\n37\\n37\\n45\\n45\\n53\\n53\\n53",{"idx":4}]},{"lit":"3.5"},"+","a * 2 + b"]}]},"from":"window","next":true,"step":2,"snap":"card centres","layer":"back","id":5,"wn":"Line"},{"t":"box","title":{"lit":"oSzu's:"},"cap":{"li":["BunPit\\nAnimation\\nDino\\nSlugYard\\nYummers\\nWiki\\nSheathLine\\nEditor",{"idx":4}]},"at":"centre","run":[{"do":"link","url":{"li":["bunpit/index.html\\nhttps://example.com\\ndino/index.html\\nhttps://example.com\\nhttps://example.com\\nwiki/index.html\\nhttps://example.com\\neditor/index.html",{"idx":4}]},"tab":false}],"lights":false,"display":false,"gap":0,"kids":[{"t":"art","art":{"join":[{"join":[{"join":[{"join":[{"join":[{"lit":"\\n"},{"li":[" ____\\n ____\\n   __o\\n ______\\n_/\\/\\_\\n ____ \\n _n__\\n[]--o",{"idx":4}]}]},{"lit":"\\n"}]},{"li":["|____|\\n| |> |\\n _/ _|\\n| + oo |\\n\\    /\\n|wiki|\\n| () |\\n  \\ |",{"idx":4}]}]},{"lit":"\\n"}]},{"li":["  ||\\n ----\\n \\_/|_\\n \\/  \\/\\n |__|\\n|____|\\n'----'\\n  [] ",{"idx":4}]}]},"tone":"accent","align":"center","id":29,"wn":"Art","sz":1}],"id":6,"wn":"Box: oSzu's:","sz":1,"sw":12,"sh":7,"abs":{"x":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":["-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14",{"idx":4}]},"+","a * 2 + b"]}]},"y":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":["37\\n37\\n37\\n45\\n45\\n53\\n53\\n53",{"idx":4}]},{"lit":"3.5"},"+","a * 2 + b"]}]},"from":"window","anchor":"centre"}}],"wn":"Repeat: oSzu's:"},{"t":"at","x":{"lit":"1"},"y":{"lit":"4"},"from":"window","anchor":"top-left","fill":"none","kids":[{"t":"showif","l":{"scr":"wide"},"op":"==","r":{"lit":"1"},"kids":[{"t":"column","gap":0,"kids":[{"t":"text","text":{"join":[{"lit":"viewport "},{"pinfo":"viewport"}]},"tone":"faint","align":"left","id":31,"wn":"Text: viewport","sz":1},{"t":"text","text":{"join":[{"lit":"pixel ratio "},{"pinfo":"ratio"}]},"tone":"faint","align":"left","id":33,"wn":"Text: pixel ratio","sz":1},{"t":"text","text":{"join":[{"lit":"grid "},{"pinfo":"grid"}]},"tone":"faint","align":"left","id":35,"wn":"Text: grid","sz":1},{"t":"text","text":{"join":[{"lit":"chars "},{"pinfo":"chars"}]},"tone":"faint","align":"left","id":37,"wn":"Text: chars","sz":1},{"t":"text","text":{"join":[{"lit":"type "},{"pinfo":"type"}]},"tone":"faint","align":"left","id":39,"wn":"Text: type size","sz":1}],"id":41,"wn":"Column: viewport","sz":1}],"id":106,"wn":"Show if: viewport"}],"id":42,"wn":"Place: viewport","layer":"back"},{"t":"at","x":{"lit":"-4"},"y":{"lit":"4"},"from":"window-top-right","anchor":"top-right","fill":"none","kids":[{"t":"showif","l":{"scr":"wide"},"op":"==","r":{"lit":"1"},"kids":[{"t":"column","gap":0,"kids":[{"t":"text","text":{"join":[{"lit":"page "},{"pinfo":"size"}]},"tone":"faint","align":"right","id":43,"wn":"Text: page size","sz":1},{"t":"text","text":{"join":[{"lit":"ready "},{"pinfo":"ready"}]},"tone":"faint","align":"right","id":45,"wn":"Text: load time","sz":1},{"t":"text","text":{"join":[{"lit":"time "},{"pinfo":"time"}]},"tone":"faint","align":"right","id":47,"wn":"Text: clock","sz":1},{"t":"text","text":{"pinfo":"more"},"tone":"faint","align":"right","id":49,"wn":"Text: name and variables","sz":1}],"id":50,"wn":"Column: page size","sz":1}],"id":107,"wn":"Show if: page size"}],"id":51,"wn":"Place: page size","layer":"back"},{"t":"at","x":{"lit":"1"},"y":{"lit":"0"},"from":"page-left","anchor":"left","fill":"none","kids":[{"t":"art","art":{"pinfo":"codecol"},"tone":"faint","align":"left","id":52,"wn":"Art: page code column","sz":1}],"id":53,"wn":"Place: page code column","layer":"back"},{"t":"at","x":{"lit":"0"},"y":{"lit":"-2"},"from":"page-bottom","anchor":"bottom","fill":"none","kids":[{"t":"column","gap":0,"kids":[{"t":"showif","l":{"scr":"cols"},"op":">=","r":{"lit":"84"},"kids":[{"t":"row","gap":2,"rowgap":1,"kids":[{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":" \\=====/ \\n  \\ 5 /  \\n   \\_/   "},"tone":"quiet","align":"center","id":56,"wn":"Art: HTML5 2","sz":1},{"t":"text","text":{"lit":"HTML5"},"tone":"quiet","align":"center","id":57,"wn":"Text: HTML5 2","sz":1}],"id":58,"wn":"Column: HTML5 2","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  [01]   \\n [10][11]\\n  [01]   "},"tone":"quiet","align":"center","id":59,"wn":"Art: UTF-8 2","sz":1},{"t":"text","text":{"lit":"UTF-8"},"tone":"quiet","align":"center","id":60,"wn":"Text: UTF-8 2","sz":1}],"id":61,"wn":"Column: UTF-8 2","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  .-/-.  \\n ( /   ) \\n  /-'-'  "},"tone":"quiet","align":"center","id":62,"wn":"Art: NO COOKIES 2","sz":1},{"t":"text","text":{"lit":"NO INVASIVE COOKIES"},"tone":"quiet","align":"center","id":63,"wn":"Text: NO COOKIES 2","sz":1}],"id":64,"wn":"Column: NO COOKIES 2","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  _\\__   \\n \u003c_(\\)_> \\n      \\  "},"tone":"quiet","align":"center","id":65,"wn":"Art: NO TRACKERS 2","sz":1},{"t":"text","text":{"lit":"NO TRACKERS"},"tone":"quiet","align":"center","id":66,"wn":"Text: NO TRACKERS 2","sz":1}],"id":67,"wn":"Column: NO TRACKERS 2","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  +--/+  \\n  | / |  \\n  +/--+  "},"tone":"quiet","align":"center","id":68,"wn":"Art: NO ID 2","sz":1},{"t":"text","text":{"lit":"NO ID"},"tone":"quiet","align":"center","id":69,"wn":"Text: NO ID 2","sz":1}],"id":70,"wn":"Column: NO ID 2","sz":1,"sw":11}],"id":55,"wn":"Row: HTML5 2","sz":1,"sw":67}],"id":71,"wn":"Show if: HTML5"},{"t":"showif","l":{"scr":"cols"},"op":"\u003c","r":{"lit":"84"},"kids":[{"t":"column","gap":0,"kids":[{"t":"row","gap":2,"rowgap":1,"kids":[{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":" \\=====/ \\n  \\ 5 /  \\n   \\_/   "},"tone":"quiet","align":"center","id":73,"wn":"Art: HTML5","sz":1},{"t":"text","text":{"lit":"HTML5"},"tone":"quiet","align":"center","id":74,"wn":"Text: HTML5","sz":1}],"id":75,"wn":"Column: HTML5","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  [01]   \\n [10][11]\\n  [01]   "},"tone":"quiet","align":"center","id":76,"wn":"Art: UTF-8","sz":1},{"t":"text","text":{"lit":"UTF-8"},"tone":"quiet","align":"center","id":77,"wn":"Text: UTF-8","sz":1}],"id":78,"wn":"Column: UTF-8","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  .-/-.  \\n ( /   ) \\n  /-'-'  "},"tone":"quiet","align":"center","id":79,"wn":"Art: NO COOKIES","sz":1},{"t":"text","text":{"lit":"NO INVASIVE COOKIES"},"tone":"quiet","align":"center","id":80,"wn":"Text: NO COOKIES","sz":1}],"id":81,"wn":"Column: NO COOKIES","sz":1,"sw":11}],"id":72,"wn":"Row: HTML5","sz":1},{"t":"row","gap":2,"rowgap":1,"kids":[{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  _\\__   \\n \u003c_(\\)_> \\n      \\  "},"tone":"quiet","align":"center","id":83,"wn":"Art: NO TRACKERS","sz":1},{"t":"text","text":{"lit":"NO TRACKERS"},"tone":"quiet","align":"center","id":84,"wn":"Text: NO TRACKERS","sz":1}],"id":85,"wn":"Column: NO TRACKERS","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  +--/+  \\n  | / |  \\n  +/--+  "},"tone":"quiet","align":"center","id":86,"wn":"Art: NO ID","sz":1},{"t":"text","text":{"lit":"NO ID"},"tone":"quiet","align":"center","id":87,"wn":"Text: NO ID","sz":1}],"id":88,"wn":"Column: NO ID","sz":1,"sw":11}],"id":82,"wn":"Row: NO TRACKERS","sz":1}],"id":89,"wn":"Column: HTML5 3","sz":1}],"id":90,"wn":"Show if: HTML5 2"},{"t":"space","rows":1,"id":91},{"t":"text","text":{"lit":"no third-party files are loaded."},"tone":"quiet","align":"center","id":92,"wn":"Text: no third-party …","sz":1},{"t":"text","text":{"lit":"(c) 2026 oSzoukaua"},"tone":"quiet","align":"center","id":93,"wn":"Text: (c) 2026 oSzouk…","sz":1}],"id":94,"wn":"Column: HTML5 4","sz":1}],"id":95,"wn":"Place: HTML5","layer":"back"}],"nochrome":true,"load":[],"brand":"oSzoukaua's:","head":"brand","margin":8,"fit":"window","th":false,"back":false,"top":0,"maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77,"model":{"kind":"ring","spokes":28,"echo":true,"rainbow":true,"drag":true,"wire":null},"layers":["back","normal"],"vars":{},"events":{},"onTheme":null,"tab":null,"keys":[],"timers":[]};
 SELKEY = SPEC.back ? 'theme_selection' : 'page_selection'; // a page that goes back keeps the page it came from's own selection
-if (SPEC.theme) THEME_URL = SPEC.theme; // shift+t (the engine's) opens the theme editor, wherever this page says it is
+if (SPEC.theme) THEME_URL = SPEC.theme; // Space+T (the engine's) opens the theme editor, wherever this page says it is
 const pageColours = () => { if (SPEC.th) thColours(); }, pageResize = () => {}, pageTap = () => {};
 const LOGO = { x: 0, y: 0 }; let LOGO_AT = false, LAYER = 'normal', ABS = null, ABSB = 0;
 
@@ -1303,7 +1369,7 @@ function logo() {
       const x = Math.floor(p[0] + dx * i / n), y = Math.floor(p[1] + dy * i / n), d = p[2] + (q[2] - p[2]) * i / n, k = y * 1000 + x;
       // echoes are dithered to 5 cells in 16, may leave the logo's area, and never cover text
       const gx = logoAt.x + x, gy = logoAt.y + y + pad;
-      if (echo && (BAYER[(y & 3) * 4 + (x & 3)] >= 5 * (1 - fade) || !['', 'bg', 'k', 'k ic'].includes(K[gy]?.[gx]))) continue;
+      if (echo && (BAYER[(y & 3) * 4 + (x & 3)] >= 5 * (1 - fade) || !['', 'bg', 'k', 'k ic', 'im'].includes(K[gy]?.[gx]))) continue;
       // seen from the front, the whole circle is solid: echoes only show past its edge
       if (echo && front && within(outer, x + 0.5, y + 0.5)) continue;
       // the rainbow dithers in and out, with diagonal bands that drift across the ring
@@ -1519,6 +1585,24 @@ CHROME_OFF = !!SPEC.nochrome;
 const T_OPEN = Date.now(), POS = {}, HOVQ = [], BASE_TITLE = document.title; // POS: where each named widget was last laid out [x, y, w, h]
 let GOAL = null; // the row a Scroll To is gliding towards
 let FORCELAY = 0;
+// a typed equation: numbers, a and b, pi, e, + - * / % ^, brackets, and sin cos tan (degrees) sqrt abs floor ceil round min max pow log. it is read by hand, never run as code
+function calcExpr(src, a, b) {
+  const s = String(src).replace(/\s+/g, ''); let i = 0;
+  const FN = { sin: x => Math.sin(x * Math.PI / 180), cos: x => Math.cos(x * Math.PI / 180), tan: x => Math.tan(x * Math.PI / 180), sqrt: Math.sqrt, abs: Math.abs, floor: Math.floor, ceil: Math.ceil, round: Math.round, log: Math.log, min: Math.min, max: Math.max, pow: Math.pow };
+  const sum = () => { let v = prod(); while (s[i] === '+' || s[i] === '-') { const o = s[i++], r = prod(); v = o === '+' ? v + r : v - r; } return v; };
+  const prod = () => { let v = pw(); while (s[i] === '*' || s[i] === '/' || s[i] === '%') { const o = s[i++], r = pw(); v = o === '*' ? v * r : o === '/' ? (r ? v / r : 0) : (r ? v % r : 0); } return v; };
+  const pw = () => { const v = un(); if (s[i] === '^') { i++; return Math.pow(v, pw()); } return v; };
+  const un = () => { if (s[i] === '-') { i++; return -un(); } if (s[i] === '+') { i++; return un(); } return atom(); };
+  const atom = () => {
+    if (s[i] === '(') { i++; const v = sum(); if (s[i] === ')') i++; return v; }
+    let m = /^(\d+\.?\d*|\.\d+)/.exec(s.slice(i)); if (m) { i += m[0].length; return parseFloat(m[0]); }
+    m = /^[a-z]+/.exec(s.slice(i)); if (!m) { i++; return 0; } i += m[0].length; const w = m[0];
+    if (w === 'a') return a; if (w === 'b') return b; if (w === 'pi') return Math.PI; if (w === 'e') return Math.E;
+    if (FN[w] && s[i] === '(') { i++; const args = [sum()]; while (s[i] === ',') { i++; args.push(sum()); } if (s[i] === ')') i++; const r = FN[w](...args); return isFinite(r) ? r : 0; }
+    return 0;
+  };
+  const r = sum(); return isFinite(r) ? r : 0;
+}
 const mathop = (op, a, b) => {
   const d = Math.PI / 180;
   const r = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : op === '/' ? (b ? a / b : 0) : op === '%' ? (b ? a % b : 0) : op === 'min' ? Math.min(a, b) : op === 'max' ? Math.max(a, b) :
@@ -1541,6 +1625,145 @@ const asVal = v => { const n = asNum(v); return isNaN(n) ? v : n; };
 const vparse = s => { const p = String(s ?? '').split(',').map(Number); return [p[0] || 0, p[1] || 0]; };
 const vfmt = (x, y) => (Math.round(x * 1e6) / 1e6) + ',' + (Math.round(y * 1e6) / 1e6);
 const coerceT = (t, v) => t === 'integer' ? Math.round(asNum(v) || 0) : t === 'float' ? (asNum(v) || 0) : t === 'boolean' ? ((v === true || String(v).toLowerCase() === 'true' || (asNum(v) || 0) !== 0) ? 1 : 0) : t === 'vector2' ? vfmt(...vparse(v)) : asVal(v);
+// ---------- arrays: a variable can hold a list, a list found by a key, or rows of lists. they print as lines, so lists and text show them one item to a line ----------
+const SEP = /\\n|\n/;
+const fv = v => v == null ? '' : String(v);
+class Arr extends Array { toString() { return this.map(fv).join('\n'); } }
+class Grid extends Arr { toString() { return this.map(r => Array.isArray(r) ? r.map(fv).join('|') : fv(r)).join('\n'); } }
+class KMap extends Map { toString() { return [...this].map(([k, v]) => k + '=' + fv(v)).join('\n'); } }
+const mkGrid = rows => { const g = new Grid(); rows.forEach(r => g.push(r)); return g; };
+const toArr = v => {
+  if (Array.isArray(v)) return Arr.from(v);
+  if (v instanceof Map) return Arr.from(v.values());
+  const s = String(v ?? ''); if (s === '') return new Arr();
+  if (/^\s*\[/.test(s)) try { const j = JSON.parse(s); if (Array.isArray(j)) return Arr.from(j.map(asVal)); } catch {}
+  return Arr.from(s.split(SEP).map(asVal));
+};
+const toMap = v => {
+  const M = new KMap();
+  if (v instanceof Map) { v.forEach((x, k) => M.set(k, x)); return M; }
+  if (Array.isArray(v)) { v.forEach((p, i) => Array.isArray(p) && p.length === 2 ? M.set(asVal(p[0]), asVal(p[1])) : M.set(i, p)); return M; }
+  const s = String(v ?? '').trim(); if (!s) return M;
+  if (s[0] === '{' || s[0] === '[') try { const j = JSON.parse(s); if (Array.isArray(j)) return toMap(j); Object.keys(j).forEach(k => M.set(asVal(k), asVal(j[k]))); return M; } catch {}
+  s.split(SEP).forEach(l => { if (!l.trim()) return; const e = l.indexOf('='); e < 0 ? M.set(asVal(l.trim()), '') : M.set(asVal(l.slice(0, e).trim()), asVal(l.slice(e + 1).trim())); });
+  return M;
+};
+const toGrid = v => {
+  if (Array.isArray(v)) return mkGrid(v.map(r => Array.isArray(r) ? Arr.from(r) : Arr.from([r])));
+  const s = String(v ?? '').trim(); if (!s) return mkGrid([]);
+  if (s[0] === '[') try { const j = JSON.parse(s); if (Array.isArray(j)) return toGrid(j.map(r => Array.isArray(r) ? r.map(asVal) : asVal(r))); } catch {}
+  return mkGrid(s.split(SEP).map(l => Arr.from(l.split('|').map(c => asVal(c.trim())))));
+};
+// a variable's declaration is { t: type, c: single | array | map | grid, k: key type }
+const coerceV = (d, v) => {
+  const bx = d.c || 'single';
+  if (bx === 'single') return coerceT(d.t, v);
+  if (bx === 'array') return Arr.from(toArr(v).map(x => coerceT(d.t, x)));
+  if (bx === 'map') { const M = new KMap(); toMap(v).forEach((x, k) => M.set(coerceT(d.k || 'text', k), coerceT(d.t, x))); return M; }
+  return mkGrid(toGrid(v).map(r => Arr.from(r.map(x => coerceT(d.t, x)))));
+};
+const serV = v => v instanceof Map ? JSON.stringify([...v]) : Array.isArray(v) ? JSON.stringify(v) : String(v);
+const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const shuf = (L, r) => { const a = Arr.from(L); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sortA = L => Arr.from(L).sort((a, b) => { const x = asNum(a), y = asNum(b); return !isNaN(x) && !isNaN(y) ? x - y : String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0; });
+const SINGLE_OPS = ['set', 'add', 'toggle', 'append line'];
+// Set Variable on a container: the op changes a copy, which becomes the variable
+function containerSet(d, cur, op, v, i, c) {
+  const t = d.t || 'text', el = x => coerceT(t, x), nth = (n, q) => { const m = Math.trunc(asNum(q)) || 0; return m < 0 ? n + m : m; };
+  if (d.c === 'array') {
+    const L = toArr(cur), n = L.length, at = nth(n, i);
+    if (op === 'add' || op === 'add item') L.push(el(v));
+    else if (op === 'append array') toArr(v).forEach(x => L.push(el(x)));
+    else if (op === 'insert at') L.splice(Math.max(0, Math.min(n, at)), 0, el(v));
+    else if (op === 'set at') { if (at >= 0) { while (L.length <= at) L.push(coerceT(t, '')); L[at] = el(v); } }
+    else if (op === 'remove at') { if (at >= 0 && at < n) L.splice(at, 1); }
+    else if (op === 'remove item') { const k = L.findIndex(x => cmp(x, '==', v)); if (k >= 0) L.splice(k, 1); }
+    else if (op === 'clear') L.length = 0;
+    else if (op === 'sort') return sortA(L);
+    else if (op === 'reverse') L.reverse();
+    else if (op === 'shuffle') return shuf(L, Math.random);
+    return L;
+  }
+  if (d.c === 'map') {
+    const M = new KMap(toMap(cur)), k = coerceT(d.k || 'text', i);
+    if (op === 'set key' || op === 'add') M.set(k, el(v)); else if (op === 'remove key') M.delete(k); else if (op === 'clear') M.clear();
+    return M;
+  }
+  const G = toGrid(cur).map(r => Arr.from(r)), r = nth(G.length, i), q = nth(Math.max(1, ...G.map(x => x.length)), c);
+  if (op === 'set cell') { if (r >= 0 && q >= 0) { while (G.length <= r) G.push(new Arr()); while (G[r].length <= q) G[r].push(coerceT(t, '')); G[r][q] = el(v); } }
+  else if (op === 'add row' || op === 'add') G.push(Arr.from(toArr(v).map(el)));
+  else if (op === 'remove row') { if (r >= 0 && r < G.length) G.splice(r, 1); }
+  else if (op === 'clear') G.length = 0;
+  return mkGrid(G);
+}
+// the Array, Key Array and Double Array nodes. a random answer is rolled once per click, so it holds still while the page redraws
+function arrayOp(k, op, A, I, C, Vv, ex, rc, pin) {
+  const roll = () => (RC[rc] ??= Math.random()), sep = String(ex ?? '').replace(/\\n/g, '\n'), pos = (n, q) => { const m = Math.trunc(asNum(q)) || 0; return m < 0 ? n + m : m; };
+  const sum = L => L.reduce((a, x) => a + (asNum(x) || 0), 0);
+  if (k === 'array') {
+    const L = toArr(A), n = L.length, at = pos(n, I), has = at >= 0 && at < n;
+    if (pin === 'length') return n;
+    if (pin === 'last') return Math.max(0, n - 1);
+    switch (op) {
+      case 'length': return n;
+      case 'get': return has ? L[at] : '';
+      case 'first': return n ? L[0] : '';
+      case 'last': return n ? L[n - 1] : '';
+      case 'random item': return n ? L[Math.floor(roll() * n)] : '';
+      case 'random index': return n ? Math.floor(roll() * n) : -1;
+      case 'contains': return L.some(x => cmp(x, '==', Vv)) ? 1 : 0;
+      case 'find index': return L.findIndex(x => cmp(x, '==', Vv));
+      case 'count of': return L.filter(x => cmp(x, '==', Vv)).length;
+      case 'join': return L.join(sep);
+      case 'split text': return Arr.from(String(Vv ?? '').split(sep).map(asVal));
+      case 'sorted': return sortA(L);
+      case 'reversed': return Arr.from(L).reverse();
+      case 'shuffled': return shuf(L, rng(Math.floor(roll() * 4294967296)));
+      case 'unique': return Arr.from(L.filter((x, j) => L.findIndex(y => cmp(y, '==', x)) === j));
+      case 'slice': { const cnt = Math.trunc(asNum(Vv)) || n, s0 = has ? at : 0; return Arr.from(L.slice(s0, s0 + Math.max(0, cnt))); }
+      case 'append': return Arr.from([...L, ...toArr(Vv)]);
+      case 'sum': return sum(L);
+      case 'average': return n ? Math.round(sum(L) / n * 1e6) / 1e6 : 0;
+      case 'min': return n ? Math.min(...L.map(x => asNum(x) || 0)) : 0;
+      case 'max': return n ? Math.max(...L.map(x => asNum(x) || 0)) : 0;
+      default: return L;
+    }
+  }
+  if (k === 'map') {
+    const M = toMap(A), n = M.size, key = asVal(I);
+    if (pin === 'length') return n;
+    switch (op) {
+      case 'get': return M.has(key) ? M.get(key) : '';
+      case 'has key': return M.has(key) ? 1 : 0;
+      case 'keys': return Arr.from(M.keys());
+      case 'values': return Arr.from(M.values());
+      case 'length': return n;
+      case 'random key': return n ? [...M.keys()][Math.floor(roll() * n)] : '';
+      case 'random value': return n ? [...M.values()][Math.floor(roll() * n)] : '';
+      case 'find key': { for (const [kk, vv] of M) if (cmp(vv, '==', Vv)) return kk; return ''; }
+      case 'set key': { const R = new KMap(M); R.set(key, asVal(Vv)); return R; }
+      case 'remove key': { const R = new KMap(M); R.delete(key); return R; }
+      default: return M;
+    }
+  }
+  const G = toGrid(A), rows = G.length, cols = G.reduce((a, r) => Math.max(a, r.length), 0), r = pos(rows, I), q = pos(cols, C);
+  if (pin === 'rows') return rows; if (pin === 'columns') return cols;
+  switch (op) {
+    case 'get cell': return r >= 0 && r < rows ? (G[r][q] ?? '') : '';
+    case 'row': return r >= 0 && r < rows ? Arr.from(G[r]) : new Arr();
+    case 'column': return Arr.from(G.map(row => row[q] ?? ''));
+    case 'rows': return rows;
+    case 'columns': return cols;
+    case 'flatten': return Arr.from([].concat(...G.map(row => Array.from(row))));
+    case 'random cell': { if (!rows || !cols) return ''; const u = roll(), ri = Math.floor(u * rows), ci = Math.floor((u * rows - ri) * cols); return G[ri][ci] ?? ''; }
+    case 'find': { for (let a = 0; a < rows; a++) for (let b = 0; b < G[a].length; b++) if (cmp(G[a][b], '==', Vv)) return a + ',' + b; return '-1,-1'; }
+    case 'set cell': { const R = G.map(x => Arr.from(x)); if (r >= 0 && q >= 0) { while (R.length <= r) R.push(new Arr()); while (R[r].length <= q) R[r].push(''); R[r][q] = asVal(Vv); } return mkGrid(R); }
+    case 'add row': return mkGrid([...G.map(x => Arr.from(x)), toArr(Vv)]);
+    case 'transpose': return mkGrid(Array.from({ length: cols }, (_, b) => Arr.from(G.map(row => row[b] ?? ''))));
+    case 'to text': return G.map(row => row.join(sep)).join('\n');
+    default: return G;
+  }
+}
 function ev(x) {
   if (x == null) return '';
   if ('mk2' in x) return vfmt(asNum(ev(x.mk2[0])) || 0, asNum(ev(x.mk2[1])) || 0);
@@ -1554,22 +1777,28 @@ function ev(x) {
   if ('lit' in x) return x.lit;
   if ('var' in x) return x.var in V ? V[x.var] : 0;
   if ('join' in x) return x.join.map(ev).join('');
+  if ('arg' in x) return ARGS[x.arg] ?? '';
   if ('clock' in x) { const d = new Date(), p2 = n => String(n).padStart(2, '0'), t = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), dt = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); return x.clock === 'time' ? t : x.clock === 'date' ? dt : x.clock === 'date time' ? dt + ' ' + t : x.clock === 'blink' ? (Math.floor(performance.now() / 900) % 2 === 0 ? 1 : 0) : x.clock === 'time open' ? p2(Math.floor((Date.now() - T_OPEN) / 60000)) + ':' + p2(Math.floor((Date.now() - T_OPEN) / 1000) % 60) : Math.floor((Date.now() - T_OPEN) / 1000); }
   if ('idx' in x) return LOOP[x.idx] ?? 0;
   if ('li' in x) { const L = String(x.li[0]).split('\\n'), i = Math.floor(asNum(ev(x.li[1])) || 0); return L[((i % L.length) + L.length) % L.length] ?? ''; }
   if ('sel' in x) return cmp(ev(x.sel[0]), x.sel[1], ev(x.sel[2])) ? ev(x.sel[3]) : ev(x.sel[4]);
+  if ('ct' in x) return colourArt(String(ev(x.ct[0])), hexOf(ev(x.ct[1])), hexOf(ev(x.ct[2])), x.ct[3], hexOf(ev(x.ct[4])));
   if ('tx' in x) { const t = String(ev(x.tx[0])), o = x.tx[1]; return o === 'upper' ? t.toUpperCase() : o === 'lower' ? t.toLowerCase() : o === 'length' ? t.length : o === 'trim' ? t.trim() : o === 'reverse' ? [...t].reverse().join('') : o === 'pad right' ? t.padEnd(x.tx[2], x.tx[3]) : o === 'pad left' ? t.padStart(x.tx[2], x.tx[3]) : t.trim().split(/\s+/)[0] || ''; }
   if ('pinfo' in x) {
     const p = x.pinfo;
     if (ready === '--') { const end = self.performance?.getEntriesByType?.('navigation')[0]?.domContentLoadedEventEnd; if (end) ready = Math.round(end) + ' ms'; }
     return p === 'viewport' ? innerWidth + 'x' + innerHeight : p === 'ratio' ? String(+(self.devicePixelRatio || 1).toFixed(2)) : p === 'grid' ? COLS + 'x' + ROWS : p === 'chars' ? COLS * ROWS : p === 'type' ? fs.toFixed(1) + 'px mono'
       : p === 'size' ? (BYTES / 1024).toFixed(1) + ' kb' : p === 'ready' ? ready : p === 'time' ? (frozen ? (frozenAt ||= new Date()) : (frozenAt = null, new Date())).toTimeString().slice(0, 8)
-      : p === 'code' ? CODE : p === 'codecol' ? [...CODE].join('\n') : p === 'version' ? VERSION : p === 'page' ? SPEC.title : pageReadouts().join('\n');
+      : p === 'code' ? CODE : p === 'codecol' ? [...CODE].join('\n') : p === 'version' ? VERSION : p === 'page' ? SPEC.title : p === 'url' ? (urlPlain() || (syncURL(), urlPlain())).replace(/,/g, ', ') : p === 'urlcode' ? urlCode() : pageReadouts().join('\n');
   }
   if ('scrl' in x) { const [w, off, pin] = x.scrl, p = POS[w], mx = Math.max(0, ROWS - VIEW), at = vtop + off; return pin === 'y' ? vtop : pin === 'frac' ? (mx ? Math.max(0, Math.min(1, vtop / mx)) : 0) : pin === 'top' ? (p ? p[1] : 0) : pin === 'inview' ? (p && at >= p[1] && at < p[1] + p[3] ? 1 : 0) : (p && at >= p[1] ? 1 : 0); }
-  if ('pick' in x) return (RC[x.id + JSON.stringify(LOOP)] ??= x.pick[Math.floor(Math.random() * x.pick.length)] ?? '');
+  if ('pick' in x) { // Pick One: an item of an array chosen at random, once per click, and the number it chose
+    const L = Array.isArray(x.pick) ? x.pick : toArr(ev(x.pick)), key = x.id + JSON.stringify(LOOP), i = L.length ? Math.floor((RC[key] ??= Math.random()) * L.length) : 0;
+    return x.pin === 'index' ? i : x.pin === 'array' ? L : x.pin === 'length' ? L.length : (L[i] ?? '');
+  }
+  if ('ar' in x) { const q = x.ar; return arrayOp(q.k, q.o, ev(q.a), ev(q.i), q.c ? ev(q.c) : 0, ev(q.v), q.x, q.id + JSON.stringify(LOOP) + q.o, x.pin); }
   if ('rnd' in x) return (RC[x.id + JSON.stringify(LOOP)] ??= rndv(x)); if (0) { const a = asNum(ev(x.rnd[0])) || 0, b = asNum(ev(x.rnd[1])) || 0, lo = Math.min(a, b), hi = Math.max(a, b); return lo + Math.floor(Math.random() * (hi - lo + 1)); }
-  if ('math' in x) return mathop(x.math[2], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0);
+  if ('math' in x) return x.math[2] === 'expression' ? Math.round(calcExpr(x.math[3], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0) * 1e6) / 1e6 : mathop(x.math[2], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0);
   if ('scr' in x) return SCR()[x.scr] ?? 0;
   if ('cmpv' in x) return cmp(ev(x.cmpv[0]), x.cmpv[1], ev(x.cmpv[2])) ? 1 : 0;
   if ('lg' in x) { const a = truthy(ev(x.lg[0])), b = truthy(ev(x.lg[1])), o = x.lg[2]; return (o === 'and' ? a && b : o === 'or' ? a || b : o === 'xor' ? a !== b : o === 'nand' ? !(a && b) : o === 'nor' ? !(a || b) : !a) ? 1 : 0; }
@@ -1591,6 +1820,41 @@ function ev(x) {
 }
 const truthy = v => { const n = asNum(v); return isNaN(n) ? String(v).length > 0 && String(v).toLowerCase() !== 'false' : n !== 0; };
 const str = x => String(ev(x)).replace(/\\n/g, '\n');
+// coloured ASCII: ANSI colour codes inside the art text (38;2;r;g;b foreground, 48;2;r;g;b background, 0 resets; the 16 and 256 colour codes are read too)
+const ANSI = /\x1b\[([0-9;]*)m/g, vis = s => String(s).replace(ANSI, '');
+const X16 = ['000000', 'cd3131', '0dbc79', 'e5e510', '2472c8', 'bc3fbc', '11a8cd', 'e5e5e5', '666666', 'f14c4c', '23d18b', 'f5f543', '3b8eea', 'd670d6', '29b8db', 'ffffff'];
+const x256 = n => n < 16 ? X16[n] : n < 232 ? [Math.floor((n - 16) / 36), Math.floor((n - 16) / 6) % 6, (n - 16) % 6].map(v => (v ? 55 + v * 40 : 0).toString(16).padStart(2, '0')).join('') : ((n - 232) * 10 + 8).toString(16).padStart(2, '0').repeat(3);
+const ACACHE = new Map();
+function ansiRow(s) { // one row -> [[char, fg, bg], ...] (a colour is six hex digits, or '' for none)
+  s = String(s); let r = ACACHE.get(s); if (r) return r; r = []; let f = '', b = '', at = 0, m;
+  ANSI.lastIndex = 0;
+  const add = txt => { for (const c of txt) r.push([c, f, b]); };
+  while ((m = ANSI.exec(s))) {
+    add(s.slice(at, m.index)); at = ANSI.lastIndex; const c = m[1] === '' ? [0] : m[1].split(';').map(Number);
+    for (let i = 0; i < c.length; i++) {
+      const v = c[i];
+      if (v === 0) { f = ''; b = ''; } else if (v === 39) f = ''; else if (v === 49) b = '';
+      else if (v >= 30 && v <= 37) f = X16[v - 30]; else if (v >= 90 && v <= 97) f = X16[v - 82]; else if (v >= 40 && v <= 47) b = X16[v - 40]; else if (v >= 100 && v <= 107) b = X16[v - 92];
+      else if (v === 38 || v === 48) { const k = c[i + 1]; let hx = ''; if (k === 2) { hx = [c[i + 2], c[i + 3], c[i + 4]].map(q => Math.max(0, Math.min(255, q | 0)).toString(16).padStart(2, '0')).join(''); i += 4; } else if (k === 5) { hx = x256(c[i + 2] | 0); i += 2; } if (v === 38) f = hx; else b = hx; }
+    }
+  }
+  add(s.slice(at)); if (ACACHE.size > 400) ACACHE.clear(); ACACHE.set(s, r); return r;
+}
+const hexOf = s => { const m = /^#?([0-9a-f]{6})/i.exec(String(s ?? '').trim()); return m ? m[1].toLowerCase() : ''; };
+const mixHexRT = (a, b, k) => [0, 2, 4].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+function colourArt(src, F, B, mode, T) { // the Colour Art node: paint a piece of art one colour, or fade it down or across; no colours at all gives back plain text
+  const rows = String(src).split(/\\n|\n/).map(vis), H = rows.length, W = Math.max(1, ...rows.map(l => l.length));
+  if (!F && !B) return rows.join('\\n');
+  return rows.map((l, y) => {
+    let out = '', f0 = '', b0 = '', any = false;
+    for (let x = 0; x < l.length; x++) {
+      const k = mode === 'down' ? (H > 1 ? y / (H - 1) : 0) : mode === 'across' ? (W > 1 ? x / (W - 1) : 0) : 0, f = F ? (T && mode !== 'solid' ? mixHexRT(F, T, k) : F) : '', b = l[x] === ' ' && !B ? '' : B;
+      if (f !== f0 || b !== b0) { out += '\x1b[0m'; if (f) { const n = parseInt(f, 16); out += `\x1b[38;2;${n >> 16};${(n >> 8) & 255};${n & 255}m`; } if (b) { const n = parseInt(b, 16); out += `\x1b[48;2;${n >> 16};${(n >> 8) & 255};${n & 255}m`; } f0 = f; b0 = b; any = true; }
+      out += l[x];
+    }
+    return out + (any ? '\x1b[0m' : '');
+  }).join('\\n');
+}
 const cmp = (a, op, b) => {
   const x = asVal(a), y = asVal(b), n = typeof x === 'number' && typeof y === 'number';
   const c = n ? x - y : String(x) < String(y) ? -1 : String(x) > String(y) ? 1 : 0;
@@ -1679,6 +1943,8 @@ function thAct(op, idx, v) {
   else if (op === 'set size numbers') setSel('num', on);
   else if (op === 'set size lines') setSel('lines', on);
   else if (op === 'set copy prompt') setSel('ask', on);
+  else if (op === 'set scroll step') setScrollStep(asNum(v));
+  else if (op === 'load address') { thHist(); wroteHash = ''; try { location.hash = '#' + String(v).replace(/^#/, '').trim(); } catch {} readURL(); syncURL(); }
 }
 function thGet(w) {
   switch (w) {
@@ -1688,7 +1954,7 @@ function thGet(w) {
     case 'element count': return KEYS.length;
     case 'preset': return TH.preset; case 'fill': return FILL; case 'grain': return VT; case 'shades': return VL;
     case 'popup blur': return BLUR ? 1 : 0; case 'borders': return BORD ? 1 : 0;
-    case 'size numbers': return SELO.num ? 1 : 0; case 'size lines': return SELO.lines ? 1 : 0; case 'copy prompt': return SELO.ask ? 1 : 0;
+    case 'size numbers': return SELO.num ? 1 : 0; case 'size lines': return SELO.lines ? 1 : 0; case 'copy prompt': return SELO.ask ? 1 : 0; case 'scroll step': return SCROLLSTEP;
     case 'can undo': return TH.hist.length ? 1 : 0;
   }
   return '';
@@ -1713,22 +1979,26 @@ if ((SPEC.keys || []).length && !SPEC.design) addEventListener('keydown', e => {
 if (SPEC.back && !SPEC.design) NAV = ['', () => themeLeave(true)];
 
 // ---------- events: a list of steps, run in order ----------
+const ONCE = {}; // Do Once nodes: whether each is open (true) or shut
+let ARGS = []; // the values the running Custom Event was called with
 let CALLD = 0; // how deep Call Event nodes are nested (an event that calls itself stops at 40)
 function run(steps, keep) {
   if (!keep) for (const k in RC) delete RC[k]; // a click rolls the dice again
   for (let i = 0; i < (steps || []).length; i++) {
     const s = steps[i];
-    if (s.do === 'delay') { setTimeout(() => { run(steps.slice(i + 1), true); relayout(); }, s.ms); return; }
+    if (s.do === 'delay') { const A = ARGS; setTimeout(() => { const P0 = ARGS; ARGS = A; run(steps.slice(i + 1), true); ARGS = P0; relayout(); }, s.ms); return; }
     if (s.do === 'preset') {
       const pn = Math.max(0, Math.min(9, Math.floor(asNum(ev(s.n)) || 0)));
       if (SPEC.th) { thHist(); setScheme(pn); TH.preset = pn; }
       else { const [f, t, l] = EXTRA[pn]; FILL = f; VT = t; VL = l; applyVary(); setColours(schemeObj(pn), true); lines = []; dirty = true; }
     } else if (s.do === 'theme') thAct(s.op, ev(s.index), ev(s.value))
-    else if (s.do === 'call') { for (const k in RC) delete RC[k]; if ((CALLD += 1) < 40) run(SPEC.events[s.name] || [], true); CALLD -= 1; }
+    else if (s.do === 'call') { for (const k in RC) delete RC[k]; const A = (s.args || []).map(a => ev(a)), P0 = ARGS; ARGS = A; if ((CALLD += 1) < 40) run(SPEC.events[s.name] || [], true); CALLD -= 1; ARGS = P0; }
     else if (s.do === 'set') {
-      const v = ev(s.value), ty = (SPEC.vars && SPEC.vars[s.name] || {}).t || 'text';
+      const v = ev(s.value), def = (SPEC.vars && SPEC.vars[s.name]) || {}, ty = def.t || 'text';
       if (s.once) { let seen = false; try { seen = sessionStorage.getItem('once:' + s.once); sessionStorage.setItem('once:' + s.once, '1'); } catch {} if (seen) continue; }
-      if (s.op === 'append line') V[s.name] = [...String(V[s.name] ?? '').split('\n').filter(Boolean), String(v)].slice(-(s.keep || 4)).join('\n');
+      if (def.c && def.c !== 'single') { if (s.op === 'set') V[s.name] = coerceV(def, v); else if (!SINGLE_OPS.includes(s.op) || s.op === 'add') V[s.name] = containerSet(def, V[s.name], s.op, v, ev(s.index), ev(s.col)); }
+      else if (!SINGLE_OPS.includes(s.op)) { /* an array op on a single value does nothing */ }
+      else if (s.op === 'append line') V[s.name] = [...String(V[s.name] ?? '').split('\n').filter(Boolean), String(v)].slice(-(s.keep || 4)).join('\n');
       else if (s.op === 'add') V[s.name] = ty === 'vector2' ? vfmt(vparse(V[s.name])[0] + vparse(v)[0], vparse(V[s.name])[1] + vparse(v)[1]) : coerceT(ty === 'text' ? 'float' : ty, (asNum(V[s.name]) || 0) + (asNum(v) || 0));
       else if (s.op === 'toggle') V[s.name] = V[s.name] ? 0 : 1;
       else V[s.name] = coerceT(ty, v);
@@ -1745,6 +2015,10 @@ function run(steps, keep) {
       return; // the answer carries on from here
     } else if (s.do === 'if') {
       run(cmp(ev(s.l), s.op, ev(s.r)) ? s.yes : s.no, true);
+    } else if (s.do === 'seq') { for (const l of s.l) run(l, true);
+    } else if (s.do === 'switch') { const v = String(ev(s.v)), hit = s.c.find(q => q[0] === v); run(hit ? hit[1] : s.d, true);
+    } else if (s.do === 'once') { const open = ONCE[s.id] === undefined ? !s.closed : ONCE[s.id]; if (open) { ONCE[s.id] = false; run(s.run, true); }
+    } else if (s.do === 'oncereset') { ONCE[s.id] = true;
     } else if (s.do === 'sound') toggleSound();
     else if (s.do === 'pos') { if (s.reset) delete OVR[s.w]; else OVR[s.w] = { x: asNum(ev(s.x)) || 0, y: asNum(ev(s.y)) || 0 }; }
     else if (s.do === 'alert') { openPopup(String(ev(s.q)).slice(0, 60), [['ok', () => { run(steps.slice(i + 1), true); relayout(); }]]); return; }
@@ -1780,7 +2054,7 @@ const LOOP = {}, LOOPN = {}; // Repeat nodes: where each loop is now, and how lo
 const ANCH = { 'top-left': [0, 0], top: [0.5, 0], 'top-right': [1, 0], left: [0, 0.5], centre: [0.5, 0.5], right: [1, 0.5], 'bottom-left': [0, 1], bottom: [0.5, 1], 'bottom-right': [1, 1] };
 const WANCH = { window: 'top-left', 'window-top': 'top', 'window-top-right': 'top-right', 'window-left': 'left', 'window-middle': 'centre', 'window-right': 'right', 'window-bottom-left': 'bottom-left', 'window-bottom': 'bottom', 'window-bottom-right': 'bottom-right' };
 const VIEWF = { 'view-top': [0.5, 0], 'view-top-left': [0, 0], 'view-bottom': [0.5, 1] };
-const origin = f => { if (f === 'page-bottom') return [Math.round(COLS / 2), ROWS]; if (f === 'page-left') return [0, Math.round(ROWS / 2)]; if (VIEWF[f]) return [Math.round(VIEWF[f][0] * COLS), vtop + (VIEWF[f][1] ? VIEW - 1 : 0)]; if (WANCH[f]) { const [a, b] = ANCH[WANCH[f]], s = SCR(); return [Math.round(a * s.cols), Math.round(b * s.rows)]; } return f === 'centre' ? [SCR().cx, SCR().cy] : [X0, top0]; };
+const origin = f => { if (f === 'page-top-left') return [0, 0]; if (f === 'page-bottom') return [Math.round(COLS / 2), ROWS]; if (f === 'page-left') return [0, Math.round(ROWS / 2)]; if (VIEWF[f]) return [Math.round(VIEWF[f][0] * COLS), vtop + (VIEWF[f][1] ? VIEW - 1 : 0)]; if (WANCH[f]) { const [a, b] = ANCH[WANCH[f]], s = SCR(); return [Math.round(a * s.cols), Math.round(b * s.rows)]; } return f === 'centre' ? [SCR().cx, SCR().cy] : [X0, top0]; };
 // run fn with every loop moved on one step (wrapping), to read "the next copy" of a Repeat
 function withNext(fn) { const s = { ...LOOP }; for (const k in LOOP) LOOP[k] = (LOOP[k] + 1) % (LOOPN[k] || 1); try { return fn(); } finally { Object.assign(LOOP, s); } }
 const bindLoop = f => { const s = { ...LOOP }; return (...a) => { const o = { ...LOOP }; Object.assign(LOOP, s); try { return f(...a); } finally { for (const k in LOOP) delete LOOP[k]; Object.assign(LOOP, o); } }; };
@@ -1796,8 +2070,72 @@ function placeAbs(n, go) {
   return [0, 0];
 }
 let editNode = null; // the Text Input being typed into
+// ---- the Image element: a real picture laid under the text grid, snapped to a box of cells
+const AVGC = {};
+// behind a popup the page is blurred, so a picture is swapped for blur characters, each the average colour of the piece of the picture it stands on
+function imgAvg(m, c) {
+  const K = 10, cwp = Math.max(1, Math.round(CW * K)), key = m.src + '|' + m.fit + '|' + m.w + 'x' + m.h + (m.fit === 'none' ? '|' + fs : '');
+  if (AVGC[key]) return AVGC[key];
+  const W_ = m.w * cwp, H_ = m.h * K, out = [];
+  try {
+    const cv = document.createElement('canvas'); cv.width = W_; cv.height = H_; const cx = cv.getContext('2d', { willReadFrequently: true });
+    let dw = W_, dh = H_;
+    if (m.fit === 'contain' || m.fit === 'cover') { const s = (m.fit === 'contain' ? Math.min : Math.max)(W_ / c.nw, H_ / c.nh); dw = c.nw * s; dh = c.nh * s; }
+    else if (m.fit === 'none') { dw = c.nw * K / fs; dh = c.nh * K / fs; }
+    cx.drawImage(c.el, (W_ - dw) / 2, (H_ - dh) / 2, dw, dh);
+    const d = cx.getImageData(0, 0, W_, H_).data;
+    for (let j = 0; j < m.h; j++) for (let i = 0; i < m.w; i++) {
+      let r = 0, g = 0, b = 0, a = 0;
+      for (let yy = 0; yy < K; yy++) for (let xx = 0; xx < cwp; xx++) { const p = ((j * K + yy) * W_ + i * cwp + xx) * 4, al = d[p + 3]; r += d[p] * al; g += d[p + 1] * al; b += d[p + 2] * al; a += al; }
+      out.push(a / (255 * K * cwp) > 0.1 ? [r / a, g / a, b / a] : null); // nothing there (a contained picture's margin): leave the cell empty
+    }
+  } catch { for (let k = 0; k < m.w * m.h; k++) out.push([128, 128, 128]); } // a picture from another site cannot be read: a plain grey stands in
+  return AVGC[key] = out;
+}
+const hex2 = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+const IMGC = {}, IMGS = []; let ILAYER = null, IMGEL = [], imgRun = false;
+function imgInfo(src) { // what is known about a picture: loaded (natural size), failed, or still coming
+  let c = IMGC[src]; if (c) return c; c = IMGC[src] = { ok: false, err: !src, nw: 0, nh: 0 };
+  if (src) { const im = new Image(); c.el = im; im.onload = () => { c.ok = true; c.nw = im.naturalWidth || 1; c.nh = im.naturalHeight || 1; relayout(); }; im.onerror = () => { c.err = true; relayout(); }; im.src = src; }
+  return c;
+}
+function imgGeom(n, W) { // the box it takes, in cells: [width, height, frame width, info]
+  const c = imgInfo(str(n.src)), fr = n.frame === 'line' ? 1 : 0;
+  let w = n.full ? W : n.w > 0 ? n.w : c.ok ? Math.round(c.nw / (CW * fs)) + 2 * fr : 20;
+  w = Math.max(1 + 2 * fr, Math.min(W, w));
+  const iw = w - 2 * fr;
+  let h = n.h > 0 ? n.h : c.ok ? Math.round(iw * CW * c.nh / c.nw) + 2 * fr : Math.round(iw * CW * 0.6) + 2 * fr;
+  h = Math.max(1 + 2 * fr, h);
+  return { w, h, fr, c };
+}
+function syncImgs() { // after every frame: the pictures follow the grid (the same scroll as its rows)
+  if (!IMGS.length && !ILAYER) return;
+  if (!ILAYER) { ILAYER = document.createElement('div'); ILAYER.style.cssText = 'position:absolute;left:0;top:0;width:100%;pointer-events:none;will-change:transform'; el.insertBefore(ILAYER, inner); inner.style.background = 'transparent'; }
+  if (ILAYER.style.transform !== inner.style.transform) ILAYER.style.transform = inner.style.transform;
+  const hh = ROWS + 'em'; if (ILAYER.style.height !== hh) ILAYER.style.height = hh;
+  IMGS.forEach((m, i) => {
+    let e = IMGEL[i]; if (!e) { e = IMGEL[i] = document.createElement('img'); e.draggable = false; e.alt = ''; e.style.cssText = 'position:absolute;display:block;max-width:none'; ILAYER.appendChild(e); }
+    if (e._src !== m.src) { e._src = m.src; e.src = m.src; }
+    const css = `left:${m.x * CW}em;top:${m.y + pad}em;width:${m.w * CW}em;height:${m.h}em;object-fit:${m.fit === 'stretch' || !m.fit ? 'fill' : m.fit};opacity:${m.op / 100};filter:${m.filter};image-rendering:${m.crisp ? 'pixelated' : 'auto'};display:${m.show ? 'block' : 'none'}`;
+    if (e._css !== css) { e._css = css; e.style.cssText = 'position:absolute;max-width:none;' + css; }
+    if (e.alt !== m.alt) e.alt = m.alt;
+  });
+  for (let i = IMGS.length; i < IMGEL.length; i++) if (IMGEL[i]._css !== 'x') { IMGEL[i]._css = 'x'; IMGEL[i].style.display = 'none'; }
+}
+// the same filters as IMGF, worked out on one colour (used by the blurred version of a picture)
+function imgFilterRGB(name) {
+  const cl = v => Math.max(0, Math.min(255, v));
+  if (name === 'grey') return c => { const y = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return [y, y, y]; };
+  if (name === 'sepia') return c => [cl(.393 * c[0] + .769 * c[1] + .189 * c[2]), cl(.349 * c[0] + .686 * c[1] + .168 * c[2]), cl(.272 * c[0] + .534 * c[1] + .131 * c[2])];
+  if (name === 'invert') return c => c.map(v => 255 - v);
+  if (name === 'dim') return c => c.map(v => v * 0.6);
+  return c => c;
+}
+const IMGF = { none: 'none', grey: 'grayscale(1)', sepia: 'sepia(1)', invert: 'invert(1)', dim: 'brightness(.6)' };
+function imgLoop() { syncImgs(); requestAnimationFrame(imgLoop); }
 // the natural width of an element: what it would take if nothing limited it
 function nat(n, W) {
+  if (n.t === 'image' && !(n.sw > 0)) return imgGeom(n, W).w;
   if (n.sw > 0 && n.t !== 'at' && !(n.abs && ABS !== n)) return n.sw; // a width set in the designer
   if (n.t === 'text') return Math.min(W, Math.max(0, ...str(n.text).split('\n').map(l => l.length)));
   if (n.t === 'button') return str(n.label).length + 4;
@@ -1814,7 +2152,7 @@ function nat(n, W) {
   if (n.t === 'input') return Math.min(W, n.label.length + 1 + n.w + 2);
   if (n.t === 'progress') return Math.min(W, (n.label ? n.label.length + 1 : 0) + n.w + (n.pct === false ? 0 : 7));
   if (n.t === 'list') return Math.min(W, Math.max(0, ...listItems(n).map(l => l.length + 2)));
-  if (n.t === 'art') return Math.min(W, Math.max(0, ...str(n.art).split('\n').map(l => l.length)));
+  if (n.t === 'art') return Math.min(W, Math.max(0, ...vis(str(n.art)).split('\n').map(l => l.length)));
   if (n.t === 'at' || n.abs && ABS !== n) return 0;
   if (n.t === 'model') return 44;
   if (n.t === 'line') return 0;
@@ -1825,7 +2163,7 @@ function nat(n, W) {
 // a box with its title (and caption) set into the edges, which lights when the pointer is over it, and runs its onClick when clicked
 function boxCard(n, x, y, w, h) {
   const lit = !!(n.lit && truthy(ev(n.lit))), click = n.run && n.run.length, on = click || n.lights ? region(x, y, w, h, { tap: click ? bindLoop(() => { SFX.select(); run(n.run); relayout(); }) : undefined, key: 'b' + x + ',' + y }).hot : false;
-  if (on && !n._hot) SFX.hover(); n._hot = on;
+  // (the hover sound comes from the pointer moving onto the zone, so it is not played again here)
   const e = lit && !on ? (BORD ? { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' } : { tl: '#', tr: '#', bl: '#', br: '#', h: '=', v: '#' }) : edges(), iw = w - 2, cls = (on ? 'hv' : lit ? 'l' : 'g') + ' an br', title = tstr(n.title).slice(0, iw - 2), cap = n.cap ? str(n.cap).slice(0, iw - 2) : '';
   const pos = t => n.at === 'centre' ? 1 + Math.floor((iw - t.length) / 2) : 2;
   const rule = (t, a, b) => { const l = pos(t) - 1; return a + e.h.repeat(l) + t + e.h.repeat(iw - t.length - l) + b; };
@@ -1838,8 +2176,8 @@ function boxCard(n, x, y, w, h) {
 }
 // returns [width, height]; draws too when `go` is set
 // ---------- the generic widgets: a slider (with a coloured or rainbow track), a 2D pad, a list to pick from, a group of choice buttons ----------
-const keepVar = name => { if (SPEC.vars && SPEC.vars[name] && SPEC.vars[name].save) try { localStorage.setItem('var:' + name, String(V[name])); } catch {} };
-const setVar = (name, v) => { V[name] = coerceT((SPEC.vars && SPEC.vars[name] || {}).t || 'text', v); keepVar(name); };
+const keepVar = name => { if (SPEC.vars && SPEC.vars[name] && SPEC.vars[name].save) try { localStorage.setItem('var:' + name, serV(V[name])); } catch {} };
+const setVar = (name, v) => { V[name] = coerceV((SPEC.vars && SPEC.vars[name]) || { t: 'text' }, v); keepVar(name); };
 const lines_ = v => String(v ?? '').split(/\\n|\n/);
 const clampi = (v, a, z) => Math.max(a, Math.min(z, v));
 const sliderLW = n => n.lw >= 0 ? n.lw : n.label ? n.label.length + 1 : 0;
@@ -1917,6 +2255,7 @@ function laySized(n, x, y, W, go) {
       else if (n.t === 'slider') m.len = Math.max(3, n.len + sw - sliderW(n));
       else if (n.t === 'input' || n.t === 'progress') m.w = Math.max(1, n.w + sw - nat({ ...n, sw: 0 }, 1e4));
     }
+    if (n.t === 'image') { if (sw > 0) { m.w = sw; m.full = false; } if (sh > 0) m.h = sh; }
     if (sh > 0) { if (n.t === 'box') m.hmin = sh; else if (n.t === 'pad') m.h = sh; else if (n.t === 'space') m.rows = sh; }
     n._sz = m;
   }
@@ -1938,6 +2277,24 @@ function lay_(n, x, y, W, go) {
   if (ov && ABS !== n) { const k = ov.x + ',' + ov.y; if (!n._ov || n._ovk !== k) { n._ovk = k; n._ov = { ...n, abs: { from: n.abs ? n.abs.from : 'page', anchor: n.abs ? n.abs.anchor : 'top-left', x: { lit: String(ov.x) }, y: { lit: String(ov.y) } } }; } return placeAbs(n._ov, go); }
   if (n.abs && ABS !== n) return placeAbs(n, go);
   const mine = go && (FORCELAY || (n.layer || 'normal') === LAYER);
+  if (n.t === 'image') {
+    const g = imgGeom(n, W), ax = alignX(n.align, x, W, g.w);
+    if (mine) {
+      const e = edges(), iw = g.w - 2 * g.fr, ih = g.h - 2 * g.fr;
+      for (let j = 0; j < g.h; j++) put(ax, y + j, ' '.repeat(g.w), 'im');
+      if (g.fr) { put(ax, y, e.tl + e.h.repeat(g.w - 2) + e.tr, 'd'); put(ax, y + g.h - 1, e.bl + e.h.repeat(g.w - 2) + e.br, 'd'); for (let j = 1; j < g.h - 1; j++) { put(ax, y + j, e.v, 'd'); put(ax + g.w - 1, y + j, e.v, 'd'); } }
+      if (g.c.err || !str(n.src)) { const t = (n.alt || 'image').slice(0, Math.max(0, iw - 2)); if (t && iw >= 3) put(ax + g.fr + Math.floor((iw - t.length) / 2), y + g.fr + Math.floor(ih / 2), t, 'd'); }
+      else if (typeof ask !== 'undefined' && ask && typeof BLUR !== 'undefined' && BLUR && g.c.ok) {
+        const m = { src: str(n.src), fit: n.fit, w: iw, h: ih }, A = imgAvg(m, g.c), ch = ['░', '▒', '▓'];
+        const opq = (n.op == null ? 100 : n.op) / 100, fl = imgFilterRGB(n.filter); // the blur shows the picture as it is drawn: filtered and at its opacity
+        A.forEach((rgb0, k) => { if (!rgb0) return; const rgb = fl(rgb0).map(v => Math.round(v * opq)); const col = rgb.map(hex2).join(''), dk = rgb.map(v => hex2(v * 0.45)).join(''); put(ax + g.fr + k % iw, y + g.fr + Math.floor(k / iw), ch[(k + Math.floor(k / iw)) % 3], `px:${dk}:${col} pp`); });
+      }
+      else IMGS.push({ x: ax + g.fr, y: y + g.fr, w: iw, h: ih, src: str(n.src), fit: n.fit, op: n.op == null ? 100 : n.op, filter: IMGF[n.filter] || 'none', crisp: n.crisp, alt: n.alt || '', show: true });
+      if (n.run && n.run.length) region(ax, y, g.w, g.h, { tap: bindLoop(() => { SFX.select(); run(n.run); relayout(); }) });
+      if (!imgRun) { imgRun = true; requestAnimationFrame(imgLoop); }
+    }
+    return [g.w, g.h];
+  }
   if (n.t === 'space') return [W, Math.max(0, n.rows | 0)];
   if (n.t === 'rule') { if (mine) put(x, y, (n.ch || '─').repeat(W).slice(0, W), 'd'); return [W, 1]; }
   if (n.t === 'text') {
@@ -1991,12 +2348,12 @@ function lay_(n, x, y, W, go) {
     if (mine) {
       const lx = n.label ? n.label.length + 1 : 0;
       if (n.label) put(x, y, n.label, 'd');
-      const inner = live ? v.slice(-(room - 1)) + (Math.floor(performance.now() / 500) % 2 ? '|' : ' ') : v.slice(0, room);
+      const fv = live ? fieldView(v, room) : null, inner = fv ? fv.text : v.slice(0, room);
       const on = region(x + lx, y, room + 2, 1, { keeps: true, tap: () => {
         editNode = n; startEdit('field', { filter: t => inputFilter(n, t), change: t => { V[n.name] = t; run(n.run, true); } });
         kb.value = buf = v; dirty = true;
       } }).hot;
-      put(x + lx, y, '[' + inner.padEnd(room) + ']', live || on ? 'hv' : '');
+      put(x + lx, y, '[' + inner.padEnd(room) + ']', live || on ? 'hv' : ''); fieldRect(x + lx + 1, y, room, live); if (fv) fieldMark(x + lx + 1, y, room, fv);
     }
     return [n.label.length + 1 + room + 2, 1];
   }
@@ -2015,7 +2372,7 @@ function lay_(n, x, y, W, go) {
     return [nat(n, W), r];
   }
   if (n.t === 'art') {
-    const rows = str(n.art).split('\n'), w = Math.max(0, ...rows.map(l => l.length));
+    const raw = str(n.art), colr = raw.includes('\x1b['), rows0 = raw.split('\n'), rows = colr ? rows0.map(vis) : rows0, w = Math.max(0, ...rows.map(l => l.length));
     if (mine && n.worn) { // a stencil that has been used: it wears away toward the bottom edge, throws a shadow and collects specks of dirt (the same every visit)
       const ax = alignX(n.align, x, W, w), H = rows.length, ink = (cx, cy) => /[#█]/.test(rows[cy]?.[cx] || ' '), k = (n.worn.wear || 0) / 30, sp = (n.worn.specks || 0) / 100;
       const hh = (a, b, c = 0) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -2025,7 +2382,8 @@ function lay_(n, x, y, W, go) {
         else if (n.worn.shadow && ink(cx - 1, cy - 1)) put(ax + cx, y + cy, hh(cx, cy, 2) < 0.7 ? '░' : '▒', 'k');
         else if (rows[cy] && rows[cy][cx] && rows[cy][cx] !== ' ') put(ax + cx, y + cy, rows[cy][cx], (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic');
       }
-    } else if (mine) rows.forEach((l, i) => put(alignX(n.align, x, W, w), y + i, l, (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic'));
+    } else if (mine && colr) { const ax = alignX(n.align, x, W, w), base = (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic'; rows0.forEach((l, i) => { const cs = ansiRow(l); let s = 0; while (s < cs.length) { let e = s; const f = cs[s][1], b = cs[s][2]; while (e < cs.length && cs[e][1] === f && cs[e][2] === b) e++; put(ax + s, y + i, cs.slice(s, e).map(q => q[0]).join(''), b ? `px:${b}:${f || b}${f ? '' : ' m'} ic` : f ? `fc:${f} ic` : base); s = e; } }); }
+    else if (mine) rows.forEach((l, i) => put(alignX(n.align, x, W, w), y + i, l, (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic'));
     return [w, n.worn ? rows.length + 1 : rows.length];
   }
   if (n.t === 'at') { // out of the flow: drawn at an exact spot, takes no room
@@ -2099,6 +2457,7 @@ function pageLayout(vw) {
   ABSB = 0; stack(SPEC.kids, X0, top0, CW_, false); // measured again, now the rows are known (Screen nodes can read them)
 }
 function pageDraw() {
+  IMGS.length = 0;
   const hd = SPEC.head || 'title';
   if (hd !== 'none') mid(1, hd === 'brand' ? SPEC.brand : SPEC.title, 'w');
   if (SPEC.sub) mid(2, SPEC.sub, 'r');
@@ -2113,8 +2472,10 @@ function pageDraw() {
   if (!location.hash && SPEC.hash) { try { history.replaceState(null, '', SPEC.hash); } catch {} }
 }
 addEventListener('resize', () => { layout(); clearLit(); pageResize(); lines = []; paint(); });
-for (const k in SPEC.vars || {}) { let d = SPEC.vars[k].d; if (SPEC.vars[k].save) try { const v = localStorage.getItem('var:' + k); if (v !== null) d = v; } catch {} V[k] = coerceT(SPEC.vars[k].t, d); } // declared variables start at their defaults (or as this browser last kept them)
+for (const k in SPEC.vars || {}) { let d = SPEC.vars[k].d; if (SPEC.vars[k].save) try { const v = localStorage.getItem('var:' + k); if (v !== null) d = v; } catch {} V[k] = coerceV(SPEC.vars[k], d); } // declared variables start at their defaults (or as this browser last kept them)
 run(SPEC.load);
+// an address like page.html?goto=Name opens the page already scrolled to the widget of that name (the editor's wiki uses it)
+try { const gt = new URLSearchParams(location.search).get('goto'); if (gt) { const go = () => { const q = POS[gt]; if (q) { GOAL = Math.max(0, q[1] - 2); dirty = true; } }; setTimeout(go, 80); setTimeout(go, 500); } } catch {}
 (SPEC.timers || []).forEach(t => { const go = () => setTimeout(() => { if (!frozen) { run(t.run); relayout(); } go(); }, (t.max > t.secs ? t.secs + Math.random() * (t.max - t.secs) : t.secs) * 1000); go(); });
 if (SPEC.tab) document.addEventListener('visibilitychange', () => { run(document.hidden ? SPEC.tab.hidden : SPEC.tab.shown, true); relayout(); });
 addEventListener('wheel', () => { GOAL = null; }, { passive: true });
