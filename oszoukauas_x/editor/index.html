@@ -24,9 +24,9 @@
   /* each block of a row is a box of its own (its width is set from the script), so changing one never makes the browser lay out or paint the whole row again */
   #rows > div > span { display:inline-block; vertical-align:top; height:1em; contain:size layout style; }
   /* highlights are exactly one row tall: an inline background would follow the font's taller box */
-  pre .sel, pre .hv, pre .hw, pre .sbh, pre .px { display:inline-block; height:1em; vertical-align:top; }
+  pre .sel, pre .hv, pre .hw, pre .sbh, pre .px, pre .blk { display:inline-block; height:1em; vertical-align:top; }
   /* each cell run reaches one device pixel into its neighbour (the neighbour paints over it), so rounding at a fractional zoom can never leave a hairline between two blocks */
-  pre .sel, pre .hv, pre .hw, pre .sbh, pre .px { padding-right:1px; margin-right:-1px; }
+  pre .sel, pre .hv, pre .hw, pre .sbh, pre .px, pre .blk { padding-right:1px; margin-right:-1px; }
   html { scrollbar-width:none; }
   html::-webkit-scrollbar { display:none; }
   .sbh { background:var(--a); color:var(--bg); }
@@ -86,18 +86,337 @@
 <body>
 <pre id="screen"></pre>
 <input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typed value">
+<script id="rsrc">
+// ===== RENDER ENGINE: takes the render string and draws it. nothing else: it does not know the grid, the page, the mouse or the theme =====
+// What goes in is a list of rows, each a string (the page string: see below), and a view { cols, rows, fs, cw, grain } that says how big the page is and how big a cell is.
+// What comes out is the rows on screen, as html in one block that slides to scroll. Rows that did not change are not touched.
+// A pasted copy of a page string (the style list, a blank line, then the rows) can be drawn on its own with RE.fromText(). The logic engine below only ever calls
+//   RE.style(S)   the number of a style (a real colour, see below); the same style always gives the same number
+//   RE.base(S)    the style of plain text (number 0), which follows the theme
+//   RE.draw(first, rows, view)   draws the rows from row number first
+//   RE.box   the element that holds the drawn rows (a page may put a picture layer next to it)
+//   RE.clear() / RE.reset()   draw everything again / forget the styles too
+//   RE.spec(S), RE.legend(styles), RE.hexToCompex(), RE.compexToHex()   the short code of a style (compex), and the list that goes in front of a copied string
+const RE = (() => {
+let root = null;
+// shades are fixed to screen positions: random per visit, so nothing flickers
+const GRAIN = Array.from({ length: 4093 }, () => Math.floor(Math.random() * 6));
+// THE PAGE STRING
+//   Every character of it means one of four things, by its code:
+//     U+3400 + n   style code: from here on, style number n (U+3400, the character 㐀, is the page's plain text). A style is a real colour: text colour, background, bold, opacity (see STY).
+//     U+4000 + n   repeat code: the next character, n times in a row. n = 1 is also how a character that is itself one of these codes is written.
+//     U+4400 + n   copy code: the next n cells are the cells directly above them, styles and all (the row above in the string; the first row has none).
+//     anything else   itself, in the current style.
+//   A line break starts the next row, and the style starts again at plain on every row. Nothing else is special: "<", ">" and "&" are plain characters.
+// The classes a page draws with (l, w, hv, px:BG:FG ...) never reach the string: the logic engine turns each into its actual colours when it writes the string, so the string is the picture
+// itself, whatever the theme. When it is copied, every style is listed in front as one short code that holds any hex colour (see styleSpec).
+// The per-character grain is not stored: it depends only on position, so decode() adds it.
+const P0 = 0x3400, R0 = 0x4000, A0 = 0x4400, TOP = 0x47FF, CAP = 1023; // the codes are rare CJK characters (block Extension A, from U+3400), so a copied string shows them as letters and not as blanks
+// a style is { fg, bg, bold, op, blk, cr, solo, flat, tag }: fg and bg are [r, g, b, a] (bg is null when there is none), op is the opacity in percent, and the notes are what the
+// engine needs besides colour: blk = a box of its own one row tall (a background), cr = the caret bar, solo = never drawn together with the rows above and below, flat = no grain.
+// Styles are numbered in the order they were first used, and the number of a style never changes (the same colours always give the same number), so a row whose cells did not
+// change gives the same string.
+const STY = [null], SKEY = new Map();
+const styH2 = v => v.toString(16).padStart(2, '0');
+const cssHex = a => '#' + styH2(a[0]) + styH2(a[1]) + styH2(a[2]) + (a[3] < 255 ? styH2(a[3]) : '');
+const styleKey = S => S.fg + '/' + S.bg + '/' + +S.bold + '/' + S.op + '/' + +S.blk + +S.cr + +S.solo + +S.flat;
+const styleTag = S => `<span${S.blk || S.cr ? ` class="${S.blk && S.cr ? 'blk cr' : S.blk ? 'blk' : 'cr'}"` : ''} style="color:${cssHex(S.fg)}${S.bg ? ';background:' + cssHex(S.bg) : ''}${S.bold ? ';font-weight:bold' : ''}${S.op < 100 ? ';opacity:' + S.op / 100 : ''}">`;
+function style(S) { // the number of a style, or -1 when there are more than the codes can hold
+  const k = styleKey(S); let n = SKEY.get(k);
+  if (n === undefined) { if (STY.length >= 0xC00) return -1; n = STY.length; S.tag = styleTag(S); STY.push(S); SKEY.set(k, n); }
+  return n;
+}
+function base(S) { if (STY[0]) SKEY.delete(styleKey(STY[0])); S.tag = ''; STY[0] = S; SKEY.set(styleKey(S), 0); } // plain text: it takes the page's own colour, so it has no markup
+function reset(S0) { const b = STY[0]; STY.length = 1; SKEY.clear(); if (b) SKEY.set(styleKey(b), 0); clear(); }
+// the 88 characters a number can be written in (letters, digits and symbols; see the address code), and the bits <-> text conversion that both the address and the style list use.
+// A code of n characters holds capOf(n) bits (the biggest whole number of bits that fits in 88^n). The bits are written from the left and padded with zeros on the right,
+// so a code needs no length or end marker: its own length says how many bits it holds, and the least characters that fit are used.
+const ALPHA = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.-_~!$&\'()*+,;=:@/?\\^|{}[]', ALPHAB = BigInt(ALPHA.length);
+const capOf = n => (ALPHAB ** BigInt(n)).toString(2).length - 1;
+function bitsTo88(b) {
+  let n = 1; while (capOf(n) < b.length) n++;
+  let v = BigInt('0b' + b.padEnd(capOf(n), '0')), t = '';
+  for (let i = 0; i < n; i++) { t = ALPHA[Number(v % ALPHAB)] + t; v /= ALPHAB; }
+  return t;
+}
+function bitsFrom88(t) { // the bits of a code, or null when it has a character that is not in the alphabet
+  if (!t) return null;
+  let v = 0n; for (const ch of t) { const k = ALPHA.indexOf(ch); if (k < 0) return null; v = v * ALPHAB + BigInt(k); }
+  const c = capOf(t.length); if (v >> BigInt(c)) return null;
+  return v.toString(2).padStart(c, '0');
+}
+// a style as one short code, a compex. Any hex colour fits.
+//   1 + 24 bits red, green, blue                    plain text in an opaque colour (4 characters)
+//   01 + 32 bits red, green, blue, opacity          plain text in a colour with opacity (6 characters)
+//   00 + the whole style: 1 bit whether the text colour has opacity, its 24 bits (and 8 of opacity), 2 bits for the background (none, opaque, with opacity) and its colour,
+//        bold, the opacity of the whole cell (1 bit, and 7 more when it is not full), and four notes: blk, cr, solo, flat
+function styleSpec(S) {
+  let b = '';
+  const put = (v, n) => { b += v.toString(2).padStart(n, '0'); }, rgb = a => put(a[0] << 16 | a[1] << 8 | a[2], 24);
+  const plain = !S.bg && !S.bold && S.op >= 100 && !S.blk && !S.cr && !S.solo && !S.flat;
+  if (plain) { if (S.fg[3] < 255) { put(1, 2); rgb(S.fg); put(S.fg[3], 8); } else { put(1, 1); rgb(S.fg); } return bitsTo88(b); }
+  put(0, 2);
+  put(S.fg[3] < 255 ? 1 : 0, 1); rgb(S.fg); if (S.fg[3] < 255) put(S.fg[3], 8);
+  put(S.bg ? (S.bg[3] < 255 ? 2 : 1) : 0, 2); if (S.bg) { rgb(S.bg); if (S.bg[3] < 255) put(S.bg[3], 8); }
+  put(S.bold ? 1 : 0, 1); put(S.op < 100 ? 1 : 0, 1); if (S.op < 100) put(S.op, 7);
+  put(S.blk ? 1 : 0, 1); put(S.cr ? 1 : 0, 1); put(S.solo ? 1 : 0, 1); put(S.flat ? 1 : 0, 1);
+  return bitsTo88(b);
+}
+function styleFromSpec(code) { // the style a code holds, or null when it is not a code
+  const b = bitsFrom88(code); if (b === null) return null;
+  let p = 0, short = false; const take = n => { const v = b.slice(p, p + n); p += n; if (v.length < n) short = true; return parseInt(v || '0', 2); };
+  const col = a => { const v = take(24); return [v >> 16 & 255, v >> 8 & 255, v & 255, a]; };
+  const S = { fg: null, bg: null, bold: false, op: 100, blk: false, cr: false, solo: false, flat: false };
+  if (take(1)) S.fg = col(255);
+  else if (take(1)) { const c = col(0); c[3] = take(8); S.fg = c; }
+  else {
+    const fa = take(1); S.fg = col(255); if (fa) S.fg[3] = take(8);
+    const bk = take(2); if (bk) { S.bg = col(255); if (bk === 2) S.bg[3] = take(8); }
+    S.bold = !!take(1); if (take(1)) S.op = take(7);
+    S.blk = !!take(1); S.cr = !!take(1); S.solo = !!take(1); S.flat = !!take(1);
+  }
+  return short || styleSpec(S) !== code ? null : S; // (a code must be the one that style is written as, so a stray string of characters is not taken for one)
+}
+// COMPEX, the compact hex: one hex colour (3, 4, 6 or 8 digits, with or without #) as its compex, and back (the text colour of the compex, as 6 or 8 hex digits); '' when it is not one
+function hexToCompex(hex) {
+  let h = String(hex ?? '').trim().replace(/^#/, '').toLowerCase();
+  if (/^[0-9a-f]{3,4}$/.test(h)) h = h.replace(/./g, '$&$&');
+  if (!/^([0-9a-f]{6}|[0-9a-f]{8})$/.test(h)) return '';
+  const a = h.length === 8 ? parseInt(h.slice(6), 16) : 255;
+  return styleSpec({ fg: [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), a], bg: null, bold: false, op: 100, blk: false, cr: false, solo: false, flat: false });
+}
+function compexToHex(code) {
+  const S = styleFromSpec(String(code ?? '').trim()); return S ? cssHex(S.fg).slice(1) : '';
+}
+const ESC = { '<': '&lt;', '>': '&gt;', '&': '&amp;' };
+// does the font really draw this character one cell wide and as tall as a letter? then it can sit in the text like any letter, instead of in a box of its own
+// (worked out once per character, by measuring it; any character that is off by even a little keeps its box, so a fallback font still cannot shift a row)
+const FITS = new Map(); let fitProbe = null;
+function glyphFits(c) {
+  let f = FITS.get(c); if (f !== undefined) return f;
+  try {
+    if (!fitProbe) { fitProbe = document.createElement('span'); fitProbe.style.cssText = 'position:absolute;left:0;top:-200px;visibility:hidden;white-space:pre;'; root.appendChild(fitProbe); }
+    const m = (s) => { fitProbe.textContent = s.repeat(24); const r = fitProbe.getBoundingClientRect(); return [r.width, r.height]; };
+    const [wa, ha] = m('M'), [wb, hb] = m(c);
+    f = Math.abs(wa - wb) < 0.08 && Math.abs(ha - hb) < 0.5 && wa > 0;
+  } catch { f = false; }
+  FITS.set(c, f); return f;
+}
+// returns the row's html in blocks of BLOCK columns, so an unchanged block is left alone on screen
+const BLOCK = 16;
+// only blank cells and upright lines are drawn together: the lines of a tall box sit a pixel off the rows' own rounding, which no one can see in
+// a blank or a vertical line but would show as a step in a row of letters
+const VLINE = /^[ │┃║]+$/;
+function decode(row, y, above) {
+  const blocks = [], segs = [], ids = new Uint16Array(V.cols);
+  let html = '', run = '', same = '', raw = '', shade = 0, x = 0, bs = [], segX = 0, ci = 0, S = null, cflat = false, chars = '';
+  // characters in a row with the same shade and kind share one wrapper
+  let low = false;
+  const group = () => {
+    if (!same) return;
+    const cells = same.replace(/[^\x00-\x7f]+/gu, s => s.replace(/[^\x00-\x7f]/gu, c => c === '·' || glyphFits(c) ? c : `<span class="cw">${c}</span>`)); // a glyph the font draws exactly one cell wide and one row tall needs no box of its own
+    const shaded = shade ? `<span class="v${shade}">${cells}</span>` : cells;
+    run += low ? `<span class="u">${shaded}</span>` : shaded;
+    same = '';
+  };
+  // each run is also kept as a record (where it starts in its block, how wide, its colour and html), so render() can see which ones repeat on the row below
+  const flush = () => {
+    group();
+    if (run) {
+      const tag = ci ? S.tag : '', h = ci ? tag + run + '</span>' : run;
+      html += h;
+      bs.push({ c: segX % BLOCK, w: x - segX, k: ci, t: tag, i: run, h, ok: ci > 0 && VLINE.test(raw) && !S.solo, r: ci > 0 && S.blk, len: 0, nx: false, top: null, n: 0, hn: '' });
+    }
+    run = ''; raw = ''; segX = x;
+  };
+  const colourTo = n => { flush(); ci = n; S = STY[n]; cflat = n > 0 && S.flat; };
+  const cells = (ch, n) => { // n cells of one character, in the current colour
+    const safe = ESC[ch] || ch, flat = ch === ' ' || cflat, under = ch === '_';
+    chars += n > 1 ? ch.repeat(n) : ch; ids.fill(ci, x, x + n);
+    for (let i = n; i > 0; i--, x++) {
+      if (x && x % BLOCK === 0) { flush(); blocks.push(html); segs.push(bs); html = ''; bs = []; }
+      const v = flat || !V.grain ? 0 : GRAIN[(y * 263 + x) % GRAIN.length];
+      if (v !== shade || under !== low) { group(); shade = v; low = under; }
+      same += safe; raw += ch;
+    }
+  };
+  for (let p = 0; p < row.length; p++) {
+    const c = row.charCodeAt(p);
+    if (c < P0 || c > TOP) cells(row[p], 1);
+    else if (c < R0) colourTo(c - P0);
+    else if (c < A0) cells(row[++p], c - R0);
+    else for (let n = c - A0; n > 0; n--) { // the cells above, with their colours
+      const id = above ? above.cells.ids[x] : 0;
+      if (id !== ci) colourTo(id);
+      cells(above ? above.cells.chars[x] : ' ', 1);
+    }
+  }
+  flush();
+  blocks.push(html); segs.push(bs);
+  return { blocks, segs, cells: { chars, ids } };
+}
+// draws the rows on screen. every row of the page is a line of its own, placed at its own height inside one block that is
+// slid up and down to scroll: a scroll moves the block and only fills in the rows that have come into view. what a row
+// looks like is worked out once and remembered, and only the blocks of a row that changed are touched
+const DC = new Map(); // absolute row -> { row, vt, up, cells, blocks, segs }
+const COPYRE = /[\u4400-\u47FF]/;
+let inner = null, V = { cols: 1, rows: 1, fs: 14, cw: 0.6, grain: 0 }; // inner: the box that holds the rows; V: the size and grain of the page being drawn
+let seenRows = -1, seenShift = null, BW = [], bwKey = '';
+// every block is a whole number of device pixels wide, and starts where the true grid puts it (the widths are rounded from
+// the running total, so nothing drifts): a block that began between two device pixels would be drawn a pixel off, leaving a hairline
+function blockWidths() {
+  const dpr = self.devicePixelRatio || 1, cell = V.cw * V.fs, key = V.fs + '|' + dpr + '|' + V.cols;
+  if (key === bwKey) return false;
+  bwKey = key; BW = [];
+  for (let x = 0; x < V.cols; x += BLOCK) BW.push((Math.round(Math.min(V.cols, x + BLOCK) * cell * dpr) - Math.round(x * cell * dpr)) / dpr);
+  return true;
+}
+// A run that is exactly the same on several rows in a row (the side of a node, a long vertical wire, a block of blank cells) is drawn once:
+// as one tall box in the top of those rows, hanging down over the others, which keep plain blank cells in its place. This is only a way of
+// putting the same letters on screen with fewer boxes; the page string above is not touched. It works on bands of VB rows that start at a
+// multiple of VB, so scrolling never changes where a run is cut.
+// Every run reaches one pixel into its right neighbour, which paints over it. A run that is drawn on its own row but sits left of a blank
+// stretch that belongs to a tall box from higher up would paint over that box instead, so its reach is taken off (nr); where the two are in
+// different blocks that cannot be done, and the rows are simply not joined.
+const VB = 16; let VMERGE = true;
+function mergeBand(cs) {
+  const n = cs.length, out = cs.map(c => c.blocks);
+  if (!VMERGE || n < 2) return out;
+  const nb = cs[0].segs.length;
+  for (let k = 0; k < nb; k++) {
+    let any = false;
+    for (const s of cs[0].segs[k]) { s.len = s.ok ? 1 : 0; s.nx = false; s.top = null; s.n = 1; }
+    for (let j = 1; j < n; j++) {
+      const S = cs[j].segs[k], P = cs[j - 1].segs[k], prevBlock = k ? cs[j].segs[k - 1] : null, lastL = prevBlock && prevBlock[prevBlock.length - 1];
+      for (const s of S) {
+        s.nx = false; s.len = 0; s.top = null; s.n = 1;
+        if (!s.ok) continue;
+        s.len = 1;
+        if (s.c === 0 && lastL && lastL.r && lastL.len < 2) continue;
+        for (const p of P) if (p.ok && p.c === s.c && p.w === s.w && p.h === s.h) { s.len = p.len + 1; p.nx = true; s.top = p.top || p; s.top.n = s.len; any = true; break; }
+      }
+    }
+    if (!any) continue;
+    const cols = Math.min(BLOCK, V.cols - k * BLOCK);
+    for (let j = 0; j < n; j++) {
+      const S = cs[j].segs[k];
+      if (!S.some(s => s.len > 1 || s.nx)) continue;
+      let h = '';
+      for (let m = 0; m < S.length; m++) {
+        const s = S[m];
+        if (s.len > 1) h += ' '.repeat(s.w); // the cells stay blank here; the box that draws them is in the top row
+        else if (s.nx) {
+          const N = s.n, end = s.c + s.w >= cols;
+          h += `<span class="vr${end ? ' e' : ''}" style="height:${N}em;margin-bottom:${1 - N}em${end ? `;width:calc(${BW[k]}px - ${(s.c * 0.6).toFixed(1)}em)` : ''}">${s.t}${(s.i + '\n').repeat(N - 1)}${s.i}</span></span>`;
+        } else if (s.r && S[m + 1] && S[m + 1].len > 1) h += s.hn || (s.hn = s.t.replace('class="', 'class="nr ') + s.i + '</span>');
+        else h += s.h;
+      }
+      if (out[j] === cs[j].blocks) out[j] = cs[j].blocks.slice();
+      out[j][k] = h;
+    }
+  }
+  return out;
+}
+function draw(first, rows, view) {
+  V = view;
+  if (blockWidths()) for (const d of inner.children) { d._bk = ''; [...d.children].forEach((b, k) => { b.style.width = BW[k] + 'px'; }); }
+  const held = new Map(), out = new Array(rows.length), spare = [];
+  for (const d of inner.children) held.set(d._ay, d);
+  rows.forEach((_, i) => { const d = held.get(first + i); if (d) { out[i] = d; held.delete(first + i); } });
+  for (const d of held.values()) spare.push(d);
+  rows.forEach((_, i) => { if (!out[i]) { out[i] = spare.pop() || inner.appendChild(document.createElement('div')); } });
+  for (const d of spare) d.remove();
+  const mk = VMERGE ? 'm' : 'n';
+  // each row's decoded form is kept while its string stays the same and, if it copies from the row above, the cells above it stay the same
+  const ents = new Array(rows.length);
+  for (let i = 0; i < rows.length; i++) {
+    const prev = i ? ents[i - 1] : null, uses = COPYRE.test(rows[i]);
+    let c = DC.get(first + i);
+    if (!c || c.row !== rows[i] || c.vt !== V.grain || (uses && c.up !== (prev && prev.cells))) {
+      const o = c; c = { row: rows[i], vt: V.grain, up: uses && prev ? prev.cells : null, ...decode(rows[i], first + i, prev) };
+      if (o && o.cells.chars === c.cells.chars && o.cells.ids.every((v, k) => v === c.cells.ids[k])) c.cells = o.cells; // same cells as before: what copies from this row need not be drawn again
+      DC.set(first + i, c);
+    }
+    ents[i] = c;
+  }
+  for (let i0 = 0; i0 < rows.length;) {
+    const ay0 = first + i0, i1 = Math.min(rows.length, (Math.floor(ay0 / VB) + 1) * VB - first), bk = mk + ay0 + ':' + (first + i1);
+    let stale = false;
+    for (let i = i0; i < i1; i++) { const d = out[i]; if (d._ay !== first + i || d._ent !== ents[i] || d._bk !== bk) { stale = true; break; } }
+    if (stale) {
+      const shown = mergeBand(ents.slice(i0, i1));
+      for (let i = i0; i < i1; i++) {
+        const d = out[i], ay = first + i, blocks = shown[i - i0];
+        if (d._ay === ay && d._blocks && d.children.length === blocks.length) blocks.forEach((b, k) => { if (b !== d._blocks[k]) d.children[k].innerHTML = b; });
+        else d.innerHTML = blocks.map((b, k) => `<span style="width:${BW[k]}px">${b}</span>`).join('');
+        if (d._ay !== ay) d.style.top = ay + 'em';
+        d._ay = ay; d._ent = ents[i]; d._blocks = blocks; d._bk = bk;
+      }
+    }
+    i0 = i1;
+  }
+  if (seenRows !== V.rows) { seenRows = V.rows; inner.style.height = V.rows + 'em'; }
+  // the block slides by whole device pixels, so the text stays sharp
+  const dpr = self.devicePixelRatio || 1, shift = -Math.round(first * V.fs * dpr) / dpr;
+  if (shift !== seenShift) { seenShift = shift; inner.style.transform = `translate3d(0, ${shift}px, 0)`; }
+}
+
+// the list that goes in front of a copied string: one compex a line (the first is the plain text, then number 1, 2 ...), then an empty line
+const legend = list => list.map(S => styleSpec(S) + '\n').join('') + '\n';
+// draws a pasted copy of a page string on its own: the style list, an empty line, then the rows
+function fromText(text, view) {
+  const lines = String(text).split('\n'), cut = lines.indexOf(''), map = [0];
+  reset();
+  for (let k = 0; k < cut; k++) {
+    const S = styleFromSpec(lines[k]);
+    if (!k) { if (S) { base(S); root.style.color = cssHex(S.fg); } } else map[k] = S ? Math.max(0, style(S)) : 0;
+  }
+  let cols = 0;
+  const rows = lines.slice(cut + 1).map(r => { // the style numbers of this list become the numbers of the table just built
+    let o = '', w = 0;
+    for (let p = 0; p < r.length; p++) {
+      const c = r.charCodeAt(p);
+      if (c < P0 || c > TOP) { o += r[p]; w++; }
+      else if (c < R0) o += String.fromCharCode(P0 + (map[c - P0] || 0));
+      else if (c < A0) { o += r[p] + r[p + 1]; w += c - R0; p++; }
+      else { o += r[p]; w += c - A0; }
+    }
+    cols = Math.max(cols, w); return o;
+  });
+  root.style.fontSize = root.style.fontSize || (view && view.fs ? view.fs + 'px' : '14px');
+  const v = { cols, rows: rows.length, fs: parseFloat(getComputedStyle(root).fontSize) || 14, cw: 0.6, grain: 0, ...view };
+  root.style.width = v.cols * v.cw * v.fs + 'px'; root.style.height = v.rows * v.fs + 'px'; // the page is as big as its rows
+  draw(0, rows, v);
+}
+function init(el) { root = el; inner = document.createElement('div'); inner.id = 'rows'; el.appendChild(inner); }
+function clear() { DC.clear(); if (inner) for (const d of inner.children) d._ent = undefined; } // draw every row again
+return { get box() { return inner; }, P0, R0, A0, TOP, CAP, ALPHA, styles: STY, init, style, base, reset, clear, draw, fromText, legend, spec: styleSpec, fromSpec: styleFromSpec, hexToCompex, compexToHex, cssHex };
+})();
+</script>
 <script id="src">
-// ===== ENGINE: the same on every page of the system. a page is this block plus its own PAGE block =====
+// ===== LOGIC ENGINE: the same on every page of the system. a page is the render engine, this block and its own PAGE block =====
+// the logic engine does everything shared except drawing: the grid of characters, the layout, the mouse, touch and keys, sound, the theme, the address, popups, selection,
+// and the widgets below. Each frame it writes the grid as a page string and hands it to the render engine (RE), which draws it.
 const el = document.getElementById('screen'), TAU = Math.PI * 2, CW = 0.6;
+RE.init(el); // the render engine (the script before this one) draws into the screen; this logic engine only gives it rows to draw
 // shared state. a page supplies: pageLayout, pageDraw, pageReadouts, pagePoint, pageHit, pageLit, pageReset, pageResize,
 // pageOwns, pageDown, pageMove, pageTap, pageFrame, pageColours, pageState, pageRead, NAV, and may set SELKEY / PAGE_KEYS
 let vtop = 0, VIEW = 0, BAR = false, BX = 0, pad = 0, COLS, ROWS, G = [], K = [], fs, down = false, mouse = null, lines = [], grab = null, dragged = false, last = null;
 let SELKEY = 'selection', PAGE_KEYS = [];
 // Space+T belongs to the engine: on every page it opens the theme editor (a page can aim it elsewhere by setting THEME_URL, or change what it does by assigning NAV[1])
-let THEME_URL = 'theme/index.html', NAV = ['', () => openTheme()];
+let THEME_URL = 'theme/', NAV = ['', () => openTheme()];
+// the address of a page of this site as it is opened. On a web server a folder is the page, so "index.html" is left off ( .../bunpit/#... and not .../bunpit/index.html#... ),
+// and carry brings the current address data (the theme) along. Absolute addresses to other sites, ?goto and # links are left alone.
+function siteUrl(u, carry) {
+  u = String(u);
+  if (/^([a-z][a-z0-9+.-]*:|\/\/|[?#])/i.test(u) && !u.startsWith(location.origin + '/')) return u;
+  if (/^https?:$/.test(location.protocol)) { u = u.replace(/(^|\/)index\.html(?=$|[?#])/, '$1'); if (u === '') u = './'; }
+  if (carry && !u.includes('#')) u += location.hash;
+  return u;
+}
 function openTheme() {
   try { sessionStorage.setItem('themeReturn', location.href); } catch {}
-  location.href = THEME_URL + location.hash;
+  location.href = siteUrl(THEME_URL, true);
 }
 let HEAD = 0; // rows a page pins at the top as a header: the scrollbar starts just below them
 let FILL = '·'; // the character every blank cell is filled with (saved in the address as its hex code)
@@ -153,6 +472,8 @@ const mid = (y, t, c) => put(Math.floor((COLS - t.length) / 2), y, t, c);
 // tiny chip sounds, made on the spot: square and triangle waves, no audio files
 let audio = null, muted = false, turned = 0, speed = 0, heat = 0, hot = false, fade = 0, ticked = 0, tickAt = 0;
 try { muted = localStorage.getItem('muted') === '1'; } catch {}
+// the audio device is opened once the page has settled, not on the first click: some browsers stall for a second or two while they open it
+if (!muted) setTimeout(() => { try { const AC = self.AudioContext || self.webkitAudioContext; if (AC) audio ||= new AC(); } catch {} }, 500);
 function wake() {
   away = false;
   const AC = self.AudioContext || self.webkitAudioContext;
@@ -250,7 +571,6 @@ const soundLabel = () => `[ sound: ${muted ? 'flse' : 'true'} ]`;
 const onNav = (x, y) => !!NAV[0] && y === 4 && x >= Math.floor((COLS - NAV[0].length) / 2) && x < Math.floor((COLS + NAV[0].length) / 2);
 const noSound = () => typeof pageNoSound === 'function' && pageNoSound(); // a page may leave out the sound toggle
 const noFill = () => typeof pageNoFill === 'function' && pageNoFill(); // ...or leave the blank-cell dots out for a moment (the editor does while the view is dragged: fewer runs of text to lay out)
-const noSelURL = () => typeof pageNoSelURL === 'function' && pageNoSelURL(); // a page may keep text selections out of the address
 const onSound = (x, y) => !noSound() && y === 3 && x >= Math.floor((COLS - soundLabel().length) / 2) && x < Math.floor((COLS + soundLabel().length) / 2);
 
 let writing = false; // our own fallback copy must not be caught by the copy listener
@@ -273,7 +593,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V20';
+const VERSION = 'V21';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -332,55 +652,20 @@ function footer() {
 }
 
 
-// shades are fixed to screen positions: random per visit, so nothing flickers
-const GRAIN = Array.from({ length: 4093 }, () => Math.floor(Math.random() * 6));
-// THE WHOLE SCREEN AS ONE STRING
-//   <:name>  change colour (a CSS class above); <:> goes back to none
-//   <X/n>    the character X, n times in a row (only used when shorter than writing it out)
-//   <<       a literal "<"
-//   newline  next row (colour starts again at none)
-// The per-character grain is not stored: it depends only on position, so render() adds it.
-let UI = '';
-const pack = (ch, n) => {
-  if (ch === '<') return '<<'.repeat(n);
-  const code = `<${ch}/${n}>`;
-  return code.length < n ? code : ch.repeat(n);
-};
-function encodeRow(row, y) {
-  {
-    let out = '', colour = '', ch = '', n = 0;
-    for (let x = 0; x < COLS; x++) {
-      let c = K[y][x];
-      // a blank only shows its colour when highlighted, so otherwise it joins what came before
-      if (row[x] === ' ' && !/\b(hv|hw|sel|pp|cr)\b/.test(c) && !/\b(hv|hw|sel|pp|cr)\b/.test(colour)) c = colour;
-      if (c !== colour || row[x] !== ch) {
-        if (n) out += pack(ch, n);
-        if (c !== colour) out += `<:${colour = c}>`;
-        ch = row[x]; n = 0;
-      }
-      n++;
-    }
-    return out + pack(ch, n);
-  }
+// ---------- writing the page string: the logic engine turns the grid into the render engine's string ----------
+// G holds a character for every cell and K the colour class of it. Each class (l, w, hv, px:BG:FG ...) is looked up once for the colours it really makes (styleOf),
+// and the render engine gives that style its number (RE.style). The rows are then written in the render engine's markup: style codes, repeat codes and copy codes.
+const { P0, R0, A0, TOP, CAP, hexToCompex, compexToHex } = RE;
+const URLA = RE.ALPHA, URLB = BigInt(URLA.length); // the 88 characters (the render engine's compex and the page address both use them)
+const HIL = /\b(hv|hw|sel|pp|cr|px|sbh)\b/;
+const CLS = new Map(); // class name -> { n: the number of its style, hl: whether it lights its blank cells }
+let idsFull = false, themeKey = null, styProbe = null;
+function parseCol(t) { // whatever form the browser gives a computed colour in -> [r, g, b, a] as bytes
+  const n = (t.match(/-?\d*\.?\d+(?:e-?\d+)?%?/g) || []).map(v => v.endsWith('%') ? parseFloat(v) / 100 : parseFloat(v)), k = /^color\(/.test(t) ? 255 : 1;
+  const a = n.length > 3 ? n[3] : 1;
+  return [0, 1, 2].map(i => Math.max(0, Math.min(255, Math.round((n[i] || 0) * k)))).concat(Math.max(0, Math.min(255, Math.round(a * 255))));
 }
-const encode = () => G.map(encodeRow).join('\n'); // the whole page's string, only for copying it
-const TOKEN = /<(?:(<)|([^<])\/(\d+)>|:([^>]*)>)|([^<])/g;
-const ESC = { '<': '&lt;', '>': '&gt;', '&': '&amp;' };
-// does the font really draw this character one cell wide and as tall as a letter? then it can sit in the text like any letter, instead of in a box of its own
-// (worked out once per character, by measuring it; any character that is off by even a little keeps its box, so a fallback font still cannot shift a row)
-const FITS = new Map(); let fitProbe = null;
-function glyphFits(c) {
-  let f = FITS.get(c); if (f !== undefined) return f;
-  try {
-    if (!fitProbe) { fitProbe = document.createElement('span'); fitProbe.style.cssText = 'position:absolute;left:0;top:-200px;visibility:hidden;white-space:pre;'; el.appendChild(fitProbe); }
-    const m = (s) => { fitProbe.textContent = s.repeat(24); const r = fitProbe.getBoundingClientRect(); return [r.width, r.height]; };
-    const [wa, ha] = m('M'), [wb, hb] = m(c);
-    f = Math.abs(wa - wb) < 0.08 && Math.abs(ha - hb) < 0.5 && wa > 0;
-  } catch { f = false; }
-  FITS.set(c, f); return f;
-}
-// the opening tag for a run of one colour class is the same every time, so it is worked out once
-const TAGC = new Map(), FLATC = new Map();
+// the markup of one colour class (the page draws with classes; styleOf() asks the browser what colours that markup makes)
 function tagFor(colour) {
   // a class px:BG:FG paints a cell any colour (the theme editor's squares and sliders); a selection tints it
   const p = /\bpx:([0-9a-f]{6,8}):([0-9a-f]{6,8})\b/.exec(colour), fq = !p && !/\b(hv|hw|sel|pp)\b/.test(colour) && /\bfc:([0-9a-f]{6,8})\b/.exec(colour); // fc:RRGGBB colours the text only (coloured ASCII art)
@@ -394,150 +679,95 @@ function tagFor(colour) {
     const fg = /\bm\b/.test(colour) ? '' : `;color:${flatSel ? 'var(--bg)' : p[1] === p[2] ? tint : '#' + p[2]}`;
     tag = `<span class="${colour.replace(p[0], 'px')}" style="background:${tint}${fg}">`;
   }
-  if (TAGC.size > 4000) TAGC.clear();
-  TAGC.set(colour, tag); return tag;
+  return tag;
 }
-const isFlat = colour => { let f = FLATC.get(colour); if (f === undefined) { f = /\b(o|num|px|fc)\b/.test(colour); if (FLATC.size > 4000) FLATC.clear(); FLATC.set(colour, f); } return f; };
-// returns the row's html in blocks of BLOCK columns, so an unchanged block is left alone on screen
-const BLOCK = 16;
-// only blank cells and upright lines are drawn together: the lines of a tall box sit a pixel off the rows' own rounding, which no one can see in
-// a blank or a vertical line but would show as a step in a row of letters
-const VLINE = /^[ │┃║]+$/;
-function decode(row, y) {
-  const blocks = [], segs = [];
-  let html = '', colour = '', run = '', same = '', raw = '', shade = 0, x = 0, bs = [], segX = 0;
-  // characters in a row with the same shade and kind share one wrapper
-  let low = false;
-  const group = () => {
-    if (!same) return;
-    const cells = same.replace(/[^\x00-\x7f]+/gu, s => s.replace(/[^\x00-\x7f]/gu, c => c === '·' || glyphFits(c) ? c : `<span class="cw">${c}</span>`)); // a glyph the font draws exactly one cell wide and one row tall needs no box of its own
-    const shaded = shade ? `<span class="v${shade}">${cells}</span>` : cells;
-    run += low ? `<span class="u">${shaded}</span>` : shaded;
-    same = '';
-  };
-  // each run is also kept as a record (where it starts in its block, how wide, its colour and html), so render() can see which ones repeat on the row below
-  const flush = () => {
-    group();
-    if (run) {
-      const tag = colour ? TAGC.get(colour) || tagFor(colour) : '', h = colour ? tag + run + '</span>' : run;
-      html += h;
-      bs.push({ c: segX % BLOCK, w: x - segX, k: colour, t: tag, i: run, h, ok: !!colour && VLINE.test(raw) && !/\b(cr|im)\b/.test(colour), r: !!colour && /\b(px|sel|hv|hw|sbh)\b/.test(colour), len: 0, nx: false, top: null, n: 0, hn: '' });
-    }
-    run = ''; raw = ''; segX = x;
-  };
-  for (const [, lt, rep, n, cls, plain] of row.matchAll(TOKEN)) {
-    if (cls !== undefined) { flush(); colour = cls; continue; }
-    const ch = lt || rep || plain, safe = ESC[ch] || ch, flat = ch === ' ' || isFlat(colour), under = ch === '_';
-    for (let i = +n || 1; i > 0; i--, x++) {
-      if (x && x % BLOCK === 0) { flush(); blocks.push(html); segs.push(bs); html = ''; bs = []; }
-      const v = flat || !VT || !VARIETY ? 0 : GRAIN[(y * 263 + x) % GRAIN.length];
-      if (v !== shade || under !== low) { group(); shade = v; low = under; }
-      same += safe; raw += ch;
-    }
+function styleOf(cls) { // what the browser makes of a class: its colours, weight and opacity, worked out on a hidden cell
+  if (!styProbe) { styProbe = document.createElement('span'); styProbe.style.cssText = 'position:absolute;left:0;top:-200px;visibility:hidden;white-space:pre;'; el.appendChild(styProbe); }
+  styProbe.innerHTML = (cls ? tagFor(cls) : '<span>') + 'x</span>';
+  const cs = getComputedStyle(styProbe.firstChild), bg = parseCol(cs.backgroundColor);
+  return { fg: parseCol(cs.color), bg: bg[3] ? bg : null, bold: parseInt(cs.fontWeight) >= 600, op: Math.round(parseFloat(cs.opacity) * 100),
+    blk: /\b(sel|hv|hw|sbh|px)\b/.test(cls), cr: /\bcr\b/.test(cls), solo: /\b(cr|im)\b/.test(cls), flat: /\b(o|num|px|fc)\b/.test(cls) };
+}
+function styleFresh() { RE.base(styleOf('')); }
+function styleReset() { RE.reset(); CLS.clear(); styleFresh(); }
+function idOf(c) { // the style a class makes
+  let e = CLS.get(c);
+  if (!e) {
+    const n = RE.style(styleOf(c));
+    if (n < 0) { idsFull = true; return { n: 0, hl: false }; }
+    e = { n, hl: HIL.test(c) }; CLS.set(c, e);
   }
-  flush();
-  blocks.push(html); segs.push(bs);
-  return { blocks, segs };
+  return e;
 }
-// draws the rows on screen. every row of the page is a line of its own, placed at its own height inside one block that is
-// slid up and down to scroll: a scroll moves the block and only fills in the rows that have come into view. what a row
-// looks like is worked out once and remembered, and only the blocks of a row that changed are touched
-const DC = new Map(); // absolute row -> { row, vt, blocks }
-const inner = document.createElement('div');
-inner.id = 'rows'; el.appendChild(inner);
-let seenLines = lines, seenRows = -1, seenShift = null, BW = [], bwKey = '';
-// every block is a whole number of device pixels wide, and starts where the true grid puts it (the widths are rounded from
-// the running total, so nothing drifts): a block that began between two device pixels would be drawn a pixel off, leaving a hairline
-function blockWidths() {
-  const dpr = self.devicePixelRatio || 1, cell = CW * fs, key = fs + '|' + dpr + '|' + COLS;
-  if (key === bwKey) return false;
-  bwKey = key; BW = [];
-  for (let x = 0; x < COLS; x += BLOCK) BW.push((Math.round(Math.min(COLS, x + BLOCK) * cell * dpr) - Math.round(x * cell * dpr)) / dpr);
-  return true;
+// the theme is a set of CSS variables on the page; when any of them changes, every class means different colours, so they are looked up again
+function themeCheck() {
+  const r = document.documentElement, tk = r.style.cssText + '|' + r.className;
+  if (themeKey === null) { themeKey = tk; styleFresh(); return; }
+  if (tk === themeKey) return;
+  themeKey = tk; CLS.clear(); styleFresh();
 }
-// A run that is exactly the same on several rows in a row (the side of a node, a long vertical wire, a block of blank cells) is drawn once:
-// as one tall box in the top of those rows, hanging down over the others, which keep plain blank cells in its place. This is only a way of
-// putting the same letters on screen with fewer boxes; the page string above is not touched. It works on bands of VB rows that start at a
-// multiple of VB, so scrolling never changes where a run is cut.
-// Every run reaches one pixel into its right neighbour, which paints over it. A run that is drawn on its own row but sits left of a blank
-// stretch that belongs to a tall box from higher up would paint over that box instead, so its reach is taken off (nr); where the two are in
-// different blocks that cannot be done, and the rows are simply not joined.
-const VB = 16; let VMERGE = true;
-function mergeBand(cs) {
-  const n = cs.length, out = cs.map(c => c.blocks);
-  if (!VMERGE || n < 2) return out;
-  const nb = cs[0].segs.length;
-  for (let k = 0; k < nb; k++) {
-    let any = false;
-    for (const s of cs[0].segs[k]) { s.len = s.ok ? 1 : 0; s.nx = false; s.top = null; s.n = 1; }
-    for (let j = 1; j < n; j++) {
-      const S = cs[j].segs[k], P = cs[j - 1].segs[k], prevBlock = k ? cs[j].segs[k - 1] : null, lastL = prevBlock && prevBlock[prevBlock.length - 1];
-      for (const s of S) {
-        s.nx = false; s.len = 0; s.top = null; s.n = 1;
-        if (!s.ok) continue;
-        s.len = 1;
-        if (s.c === 0 && lastL && lastL.r && lastL.len < 2) continue;
-        for (const p of P) if (p.ok && p.c === s.c && p.w === s.w && p.h === s.h) { s.len = p.len + 1; p.nx = true; s.top = p.top || p; s.top.n = s.len; any = true; break; }
+// one row. `ids` is filled with each cell's style number (a blank only shows its colour when highlighted, so otherwise it takes the one before it);
+// `up` and `upIds` are the row above's characters and style numbers, or null for the first row of the string
+function encodeRow(row, y, up, ids, upIds) {
+  const kr = K[y]; let cur = 0, curHl = false;
+  for (let x = 0; x < COLS; x++) {
+    const e = idOf(kr[x] || '');
+    if (row[x] === ' ' && !e.hl && !curHl) { ids[x] = cur; continue; }
+    ids[x] = cur = e.n; curHl = e.hl;
+  }
+  let out = '', ch = '', run = 0, shown = 0;
+  const put = () => { // writes the pending run of one character
+    while (run) {
+      const k = run > CAP ? CAP : run, c = ch.charCodeAt(0);
+      out += k > 2 || (c >= P0 && c <= TOP) ? String.fromCharCode(R0 + k) + ch : ch.repeat(k);
+      run -= k;
+    }
+  };
+  for (let x = 0; x < COLS;) {
+    if (up) {
+      let k = x; while (k < COLS && row[k] === up[k] && ids[k] === upIds[k]) k++;
+      if (k - x >= 2 || (k > x && ids[x] !== shown)) { // the same as the cells above: one code, which also sets the colour for what follows
+        put();
+        for (let m = k - x; m > 0; m -= CAP) out += String.fromCharCode(A0 + (m > CAP ? CAP : m));
+        shown = ids[k - 1]; x = k; continue;
       }
     }
-    if (!any) continue;
-    const cols = Math.min(BLOCK, COLS - k * BLOCK);
-    for (let j = 0; j < n; j++) {
-      const S = cs[j].segs[k];
-      if (!S.some(s => s.len > 1 || s.nx)) continue;
-      let h = '';
-      for (let m = 0; m < S.length; m++) {
-        const s = S[m];
-        if (s.len > 1) h += ' '.repeat(s.w); // the cells stay blank here; the box that draws them is in the top row
-        else if (s.nx) {
-          const N = s.n, end = s.c + s.w >= cols;
-          h += `<span class="vr${end ? ' e' : ''}" style="height:${N}em;margin-bottom:${1 - N}em${end ? `;width:calc(${BW[k]}px - ${(s.c * 0.6).toFixed(1)}em)` : ''}">${s.t}${(s.i + '\n').repeat(N - 1)}${s.i}</span></span>`;
-        } else if (s.r && S[m + 1] && S[m + 1].len > 1) h += s.hn || (s.hn = s.t.replace('class="', 'class="nr ') + s.i + '</span>');
-        else h += s.h;
-      }
-      if (out[j] === cs[j].blocks) out[j] = cs[j].blocks.slice();
-      out[j][k] = h;
-    }
+    if (ids[x] !== shown) { put(); out += String.fromCharCode(P0 + (shown = ids[x])); }
+    if (row[x] !== ch) { put(); ch = row[x]; }
+    run++; x++;
   }
+  put();
   return out;
 }
-function render(first, rows) {
-  if (seenLines !== lines) { seenLines = lines; DC.clear(); for (const d of inner.children) d._row = undefined; } // `lines = []` anywhere means: draw everything again
-  if (blockWidths()) for (const d of inner.children) { d._bk = ''; [...d.children].forEach((b, k) => { b.style.width = BW[k] + 'px'; }); }
-  const held = new Map(), out = new Array(rows.length), spare = [];
-  for (const d of inner.children) held.set(d._ay, d);
-  rows.forEach((_, i) => { const d = held.get(first + i); if (d) { out[i] = d; held.delete(first + i); } });
-  for (const d of held.values()) spare.push(d);
-  rows.forEach((_, i) => { if (!out[i]) { out[i] = spare.pop() || inner.appendChild(document.createElement('div')); } });
-  for (const d of spare) d.remove();
-  const mk = VMERGE ? 'm' : 'n';
-  for (let i0 = 0; i0 < rows.length;) {
-    const ay0 = first + i0, i1 = Math.min(rows.length, (Math.floor(ay0 / VB) + 1) * VB - first), bk = mk + ay0 + ':' + (first + i1);
-    let stale = false;
-    for (let i = i0; i < i1; i++) { const d = out[i]; if (d._ay !== first + i || d._row !== rows[i] || d._bk !== bk) { stale = true; break; } }
-    if (stale) {
-      const cs = [];
-      for (let i = i0; i < i1; i++) {
-        let c = DC.get(first + i);
-        if (!c || c.row !== rows[i] || c.vt !== VT) { c = { row: rows[i], vt: VT, ...decode(rows[i], first + i) }; DC.set(first + i, c); }
-        cs.push(c);
-      }
-      const shown = mergeBand(cs);
-      for (let i = i0; i < i1; i++) {
-        const d = out[i], ay = first + i, blocks = shown[i - i0];
-        if (d._ay === ay && d._blocks && d.children.length === blocks.length) blocks.forEach((b, k) => { if (b !== d._blocks[k]) d.children[k].innerHTML = b; });
-        else d.innerHTML = blocks.map((b, k) => `<span style="width:${BW[k]}px">${b}</span>`).join('');
-        if (d._ay !== ay) d.style.top = ay + 'em';
-        d._ay = ay; d._row = rows[i]; d._blocks = blocks; d._bk = bk;
-      }
-    }
-    i0 = i1;
+// the rows y0 up to y1 of the page, as strings. The numbering of styles is kept from one frame to the next, so a row that did not change gives the same string
+let bufA = null, bufB = null;
+function encodeWindow(y0, y1) {
+  themeCheck();
+  for (let pass = 0; ; pass++) {
+    idsFull = false;
+    if (!bufA || bufA.length !== COLS) { bufA = new Uint16Array(COLS); bufB = new Uint16Array(COLS); }
+    const out = []; let cur = bufA, old = bufB;
+    for (let y = y0; y < y1; y++) { out.push(encodeRow(G[y], y, y > y0 ? G[y - 1] : null, cur, old)); const t = cur; cur = old; old = t; }
+    if (!idsFull || pass) return out;
+    styleReset(); // more styles than codes: start the numbering again (the render engine draws everything once more)
   }
-  if (seenRows !== ROWS) { seenRows = ROWS; inner.style.height = ROWS + 'em'; }
-  // the block slides by whole device pixels, so the text stays sharp
-  const dpr = self.devicePixelRatio || 1, shift = -Math.round(first * fs * dpr) / dpr;
-  if (shift !== seenShift) { seenShift = shift; inner.style.transform = `translate3d(0, ${shift}px, 0)`; }
 }
+// the string for copying: every style that is used goes in front, one code a line (the first is the plain text, then number 1, 2 ... in the order of their codes), then an empty line, so it makes sense on its own
+function encode() {
+  const rows = encodeWindow(0, ROWS), map = new Map(), list = [RE.styles[0]];
+  const fix = r => {
+    let o = '';
+    for (let p = 0; p < r.length; p++) {
+      const c = r.charCodeAt(p);
+      if (c > P0 && c < R0) { let m = map.get(c); if (m === undefined) { m = list.length; map.set(c, m); list.push(RE.styles[c - P0]); } o += String.fromCharCode(P0 + m); }
+      else { o += r[p]; if (c >= R0 && c < A0) o += r[++p]; }
+    }
+    return o;
+  };
+  const body = rows.map(fix).join('\n');
+  return RE.legend(list) + body;
+}
+
 // the selection's size in cells, just outside each edge: width above and below, height down each side
 function sizes() {
   if (!(SELO.num || SELO.lines)) return;
@@ -578,6 +808,7 @@ function sizes() {
 
 
 // the string renderer's blank-cell rules, the paint order, and what every page gets for free
+let seenLines = lines;
 function paint() {
   if (G.length !== ROWS || G[0].length !== COLS) {
     G = Array.from({ length: ROWS }, () => Array(COLS));
@@ -593,6 +824,7 @@ function paint() {
   pageDraw();
   blur();
   popup();
+  if (typeof pageOver === 'function') pageOver(); // what a page draws above the blur
   for (const r of sels()) for (const row of K.slice(r.y0, r.y1))
     for (let x = r.x0; x < Math.min(r.x1, COLS); x++) if (!/ sel\b/.test(row[x])) row[x] += ' sel'; // overlapping blocks are tinted once
   sizes(); drawCopy();
@@ -607,9 +839,8 @@ function paint() {
     else if (/\bim\b/.test(c)) return; // a picture shows through here: no dots over it
     else if (!/\b(hv|hw|sbh|pp)\b/.test(c)) { row[x] = FILL; K[y][x] = /\bsel\b/.test(c) ? c + ' o' : 'o'; }
   }));
-  const shownRows = []; // only the rows in the window are turned into a string
-  for (let y = vtop; y < Math.min(ROWS, vtop + VIEW); y++) shownRows.push(encodeRow(G[y], y));
-  render(vtop, shownRows);
+  if (seenLines !== lines) { seenLines = lines; RE.clear(); } // `lines = []` anywhere means: draw everything again
+  RE.draw(vtop, encodeWindow(vtop, Math.min(ROWS, vtop + VIEW)), { cols: COLS, rows: ROWS, fs, cw: CW, grain: VARIETY ? VT : 0 }); // only the rows in the window are turned into a string
   // a menu or box that opened, moved or closed under a still pointer changes what is under it: look again, and draw once more if it differs
   if (mouse && !down && !frozen && !ask && !grabbed()) { const z = zoneAt(mouse[0], mouse[1]), k = z ? z.key : null; if (k !== zh) { zh = k; dirty = true; } }
 }
@@ -646,7 +877,7 @@ function point(x, y) {
   // with a popup open, only its buttons light up
   if (ask) {
     const i = popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
-    if (i !== askAt) { askAt = i; dirty = true; if (i >= 0) SFX.hover(); }
+    if (i >= 0 && i !== askAt) { askAt = i; dirty = true; SFX.hover(); } // moving off the buttons keeps the choice lit
     return;
   }
   overCode = onSound(x, y) || onNav(x, y);
@@ -793,35 +1024,85 @@ function setColours(c, quiet) {
 const EXTRA = [['·', 26, 84], ['·', 35, 60], ['·', 35, 60], ['░', 10, 20], ['.', 30, 70], ['·', 26, 84], [':', 40, 80], ['·', 15, 30], ['+', 20, 40], ['·', 26, 84]];
 function setScheme(n) { scheme = n; SFX.scheme(); const [f, t, l] = EXTRA[n]; FILL = f; VT = t; VL = l; applyVary(); setColours(schemeObj(n)); }
 
-// every toggle lives in the address, as  #main:c6ff00,hover:ff2e4d,...,sound:true,selection:x0.y0.x1.y1
-// so a link or reload brings the page back exactly as it was. a colour is 3, 4, 6 or 8 hex digits (the last two are opacity)
+// every toggle lives in the address, as  #main:c6ff00,hover:ff2e4d,...,sound:true
+// so a link or reload brings the page back exactly as it was (what is selected is not kept: a selection never goes into the address; an old link that has one is read and the selection dropped). a colour is 3, 4, 6 or 8 hex digits (the last two are opacity)
 // keys a page does not know are carried along untouched, so the pages can hand each other their state
 let lastHash = '', wroteHash = '', urlT = 0, passthru = [];
 const HEXRE = /^(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/;
-// the address carries the page's whole state, written as a short code: each setting as a few bytes (colours as the bytes of their hex, switches and levels as one),
-// anything else as its own text, all in base64url behind a ~. an old plain address still opens: the code is only ever the same text packed smaller.
+// the address carries the page's whole state, written as a short code: a fixed layout of bits (a colour is 2 bits when it is the usual one, 26 when it is any other
+// colour, 34 with opacity; every switch and level is a bit or a few), anything else as its own text, and the bits written out in a big alphabet of letters, digits and symbols.
+// an old plain address still opens, and so does an old packed one (the ~ form): the code is only ever the same text packed smaller.
 // urlPlain() is that text unpacked, for showing
-const URLK = [...KEYS, 'sound', 'fill', 'grain', 'shades', 'blur', 'selnum', 'sellines', 'selask', 'borderstyle', 'scrollstep'];
+const URLK = [...KEYS, 'sound', 'fill', 'grain', 'shades', 'blur', 'selnum', 'sellines', 'selask', 'borderstyle', 'scrollstep']; // (the order the old ~ code numbered them in: never change it)
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+// every printable character except the few that browsers rewrite or that would end a link (space " # % < > and the backtick): 88 of them, so a character holds about 6.46 bits
+const URLM = '!'; // (URLA, the 88 characters, is defined with the style list above)
+const URLDEF = { blur: 'true', selnum: 'true', sellines: 'true', selask: 'true', borderstyle: 'box', grain: '26', shades: '84', scrollstep: '4', fill: 'b7' }; // the settings of a page nobody has touched
+const urlLong = h => h.length === 3 || h.length === 4 ? [...h].map(d => d + d).join('') : h; // 3 and 4 digit colours mean the same as their doubled form
 function urlPack(plain) {
-  const out = [], enc = new TextEncoder(), vi = n => { while (n > 127) { out.push(n & 127 | 128); n >>= 7; } out.push(n); };
-  const text = s => { const b = enc.encode(s); vi(b.length); out.push(...b); };
-  for (const part of plain.split(',')) {
-    const m = /^([a-z_]+):(.*)$/.exec(part), i = m ? URLK.indexOf(m[1]) : -1;
-    if (i < 0) { out.push(254); text(part); continue; }
-    const v = m[2];
-    out.push(i);
-    if (i < KEYS.length && v === 'none') out.push(1);
-    else if ((i < KEYS.length ? HEXRE.test(v) : m[1] === 'fill' && /^[0-9a-f]{1,8}$/.test(v))) { out.push(0, v.length); for (let k = 0; k < v.length; k += 2) out.push(parseInt(v.slice(k, k + 2).padEnd(2, '0'), 16)); }
-    else if (v === 'true') out.push(2); else if (v === 'false') out.push(3); else if (v === 'box') out.push(4); else if (v === 'text') out.push(5);
-    else if (/^\d{1,3}$/.test(v) && +v < 256 && String(+v) === v) out.push(6, +v);
-    else { out.push(8); text(v); }
-  }
-  let s = '';
-  for (let k = 0; k < out.length; k += 3) { const n = out[k] << 16 | (out[k + 1] ?? 0) << 8 | (out[k + 2] ?? 0), c = Math.min(3, out.length - k) + 1; for (let j = 0; j < c; j++) s += B64[n >> 18 - 6 * j & 63]; }
-  return s;
+  let b = '';
+  const put = (v, n) => { b += v.toString(2).padStart(n, '0'); };
+  const num = n => { do { const g = n & 15; n >>>= 4; put(g | (n ? 16 : 0), 5); } while (n); }; // 4 bits at a time, a fifth says whether more follow
+  const txt = s => { const asc = /^[\x00-\x7f]*$/.test(s); put(asc ? 1 : 0, 1); if (asc) { num(s.length); for (const c of s) put(c.charCodeAt(0), 7); } else { const e = new TextEncoder().encode(s); num(e.length); for (const x of e) put(x, 8); } };
+  const parts = plain === '' ? [] : plain.split(','), kv = {}, rest = [];
+  for (const p of parts) { const m = /^([a-z_]+):(.*)$/.exec(p); if (m && URLK.includes(m[1]) && !(m[1] in kv)) kv[m[1]] = m[2]; else rest.push(p); }
+  const col = k => { const v = String(kv[k] ?? '').toLowerCase(); return v === 'none' ? '' : HEXRE.test(v) ? urlLong(v) : null; };
+  const lvl = (k, max) => /^\d{1,3}$/.test(kv[k] ?? '') && String(+kv[k]) === kv[k] && +kv[k] <= max;
+  const tf = k => kv[k] === 'true' || kv[k] === 'false';
+  const std = KEYS.every(k => col(k) !== null) && ['blur', 'selnum', 'sellines', 'selask'].every(tf) && (kv.sound === undefined || tf('sound')) && (kv.borderstyle === 'box' || kv.borderstyle === 'text')
+    && lvl('grain', 127) && lvl('shades', 127) && lvl('scrollstep', 31) && /^[0-9a-f]{1,6}$/.test(kv.fill ?? '') && parseInt(kv.fill, 16) <= 0x10ffff;
+  if (std) {
+    put(1, 1);
+    KEYS.forEach((k, i) => { // 1: the usual colour of the first preset, 0: none, 2: opaque, 3: with opacity
+      const v = col(k);
+      if (v === SCHEMES[0][i].toLowerCase()) put(1, 2); else if (v === '') put(0, 2);
+      else if (v.length === 6) { put(2, 2); put(parseInt(v, 16), 24); } else { put(3, 2); put(parseInt(v.slice(0, 6), 16), 24); put(parseInt(v.slice(6), 16), 8); }
+    });
+    const same = Object.keys(URLDEF).every(k => kv[k] === URLDEF[k]);
+    put(same ? (kv.sound === 'true' ? 1 : kv.sound === undefined ? 2 : 0) : 0, 2); // 1 or 2: everything usual (sound on, or no sound setting at all, as a saved preset has it)
+    if (!same || kv.sound === 'false') {
+      put(kv.sound === undefined ? 0 : kv.sound === 'true' ? 1 : 2, 2);
+      for (const k of ['blur', 'selnum', 'sellines', 'selask']) put(kv[k] === 'true' ? 1 : 0, 1);
+      put(kv.borderstyle === 'box' ? 1 : 0, 1); put(+kv.grain, 7); put(+kv.shades, 7); put(+kv.scrollstep, 5);
+      if (kv.fill === URLDEF.fill) put(0, 1); else { put(1, 1); put(parseInt(kv.fill, 16), 21); }
+    }
+    num(rest.length); rest.forEach(txt);
+  } else { put(0, 1); num(parts.length); parts.forEach(txt); } // anything that does not fit the layout is carried as plain text
+  let n = BigInt('0b1' + b), s = '';
+  while (n > 0n) { s = URLA[Number(n % URLB)] + s; n /= URLB; }
+  let c = 0; for (const ch of s) c = (c * 31 + URLA.indexOf(ch) + 1) % 62;
+  return URLM + s + URLA[c]; // the last character checks the rest, and is a letter or digit so a link never ends in a symbol
 }
-function urlUnpack(code) {
+function urlUnpack2(s) {
+  if (s.length < 2) return null;
+  let c = 0; for (const ch of s.slice(0, -1)) { const v = URLA.indexOf(ch); if (v < 0) return null; c = (c * 31 + v + 1) % 62; }
+  if (URLA[c] !== s[s.length - 1]) return null;
+  let n = 0n; for (const ch of s.slice(0, -1)) n = n * URLB + BigInt(URLA.indexOf(ch));
+  const b = n.toString(2).slice(1); let p = 0;
+  const get = k => { if (p + k > b.length) throw 0; const v = parseInt(b.slice(p, p + k), 2); p += k; return v; };
+  const num = () => { let v = 0, sh = 0, g; do { g = get(5); v |= (g & 15) << sh; sh += 4; } while (g & 16); return v; };
+  const txt = () => { const asc = get(1), len = num(); if (asc) return Array.from({ length: len }, () => String.fromCharCode(get(7))).join(''); return new TextDecoder().decode(new Uint8Array(Array.from({ length: len }, () => get(8)))); };
+  const hex = (v, d) => v.toString(16).padStart(d, '0');
+  try {
+    const out = [];
+    if (get(1)) {
+      KEYS.forEach((k, i) => { const t = get(2); out.push(k + ':' + (t === 1 ? SCHEMES[0][i].toLowerCase() || 'none' : t === 0 ? 'none' : t === 2 ? hex(get(24), 6) : hex(get(24), 6) + hex(get(8), 2))); });
+      const mode = get(2); let st = { sound: 'true', ...URLDEF };
+      if (mode === 0) {
+        const sd = get(2), fl = ['blur', 'selnum', 'sellines', 'selask'].map(() => get(1) ? 'true' : 'false'), bs = get(1) ? 'box' : 'text', g = get(7), sh = get(7), ss = get(5), fill = get(1) ? hex(get(21), 1) : URLDEF.fill;
+        st = { sound: sd === 0 ? undefined : sd === 1 ? 'true' : 'false', blur: fl[0], selnum: fl[1], sellines: fl[2], selask: fl[3], borderstyle: bs, grain: String(g), shades: String(sh), scrollstep: String(ss), fill };
+      } else if (mode === 2) st.sound = undefined;
+      for (const k of ['sound', 'fill', 'grain', 'shades', 'blur', 'selnum', 'sellines', 'selask', 'borderstyle', 'scrollstep']) if (st[k] !== undefined) out.push(k + ':' + st[k]);
+      for (let m = num(); m > 0; m--) out.push(txt());
+    } else for (let m = num(); m > 0; m--) out.push(txt());
+    return out.join(',');
+  } catch { return null; }
+}
+function urlUnpack(code) { // any code: the new one (starts with !), the old one (starts with ~, or is just its letters)
+  if (code[0] === URLM) return urlUnpack2(code.slice(1));
+  return urlUnpack1(code[0] === '~' ? code.slice(1) : code);
+}
+function urlUnpack1(code) {
   const b = [], dec = new TextDecoder(); let acc = 0, bits = 0;
   for (const ch of code) { const v = B64.indexOf(ch); if (v < 0) return null; acc = acc << 6 | v; bits += 6; if (bits >= 8) { bits -= 8; b.push(acc >> bits & 255); acc &= (1 << bits) - 1; } }
   let p = 0; const parts = [], vi = () => { let n = 0, s = 0, c; do { c = b[p++]; n |= (c & 127) << s; s += 7; } while (c & 128 && p < b.length); return n; }, text = () => { const n = vi(), t = dec.decode(new Uint8Array(b.slice(p, p + n))); p += n; return t; };
@@ -841,10 +1122,9 @@ const urlPlain = () => lastPlain, urlCode = () => lastHash;
 function syncURL() {
   const parts = KEYS.map(k => `${k}:${COL[k] || 'none'}`);
   parts.push('sound:' + (muted ? 'false' : 'true'), 'fill:' + FILL.codePointAt(0).toString(16), 'grain:' + VT, 'shades:' + VL, 'blur:' + BLUR, 'selnum:' + SELO.num, 'sellines:' + SELO.lines, 'selask:' + SELO.ask, 'borderstyle:' + (BORD ? 'box' : 'text'), 'scrollstep:' + SCROLLSTEP, ...pageState());
-  if (sels().length && !noSelURL()) parts.push(`${SELKEY}:` + sels().map(r => `${r.x0}.${r.y0}.${r.x1}.${r.y1}`).join('_')); // blocks are joined with _
   parts.push(...passthru);
   lastPlain = parts.join(',');
-  const h = '#~' + urlPack(lastPlain);
+  const h = '#' + urlPack(lastPlain);
   if (h === lastHash) return;
   lastHash = h; clearTimeout(urlT); urlT = setTimeout(flushURL, 120); // history.replaceState is rate limited
 }
@@ -857,13 +1137,14 @@ function flushURL() {
 function readURL() {
   if (location.hash === wroteHash) return;
   let raw = ''; try { raw = decodeURIComponent(location.hash.slice(1)); } catch {}
-  if (raw[0] === '~') raw = urlUnpack(raw.slice(1)) ?? '';
+  if (raw[0] === '~' || raw[0] === URLM) raw = urlUnpack(raw) ?? '';
   const own = new Set([...KEYS, 'sound', 'fill', 'grain', 'shades', 'blur', 'selnum', 'sellines', 'selask', 'borderstyle', 'scrollstep', SELKEY, ...PAGE_KEYS]), kv = {};
   passthru = [];
   for (const part of raw.split(/[,&]/)) {
     const m = /^\s*([a-z_]+)\s*[:=]\s*(.*?)\s*$/i.exec(part);
     if (!m) continue;
     const k = m[1].toLowerCase(), key = ALIAS[k] || k;
+    if (/^(?:[a-z]+_)?selection$/.test(key)) continue; // a selection from an older link: dropped, never carried on
     if (own.has(key)) kv[key] = m[2].toLowerCase().replace(/^#/, ''); else passthru.push(`${k}:${m[2]}`);
   }
   const c = {};
@@ -886,16 +1167,6 @@ function readURL() {
   }
   pageRead(kv);
   picked = null; extra = []; touchSel = false;
-  if (ROWS) {
-    const found = [];
-    for (const part of (noSelURL() ? '' : kv[SELKEY] || '').split('_')) {
-      const s = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(part);
-      if (!s) continue;
-      const [x0, y0, x1, y1] = s.slice(1).map(Number);
-      if (x0 < COLS && y0 < ROWS && x1 > x0 && y1 > y0) found.push({ x0, y0, x1: Math.min(x1, COLS), y1: Math.min(y1, ROWS) });
-    }
-    picked = found.pop() || null; extra = found;
-  }
   dirty = true; lines = [];
 }
 addEventListener('hashchange', readURL);
@@ -952,7 +1223,8 @@ function setFrozen(on) {
   frozen = on;
   document.documentElement.classList.toggle('frozen', on);
   // on release, catch the highlights up with wherever the cursor is now
-  if (!on && mouse) point(...mouse);
+  // (an open popup keeps its lit button unless the pointer is on another one, so Ctrl+C then letting go of Ctrl leaves 'yes' lit)
+  if (!on && mouse && (!ask || popupShape().buttons.some(b => mouse[1] + pad === b.y && mouse[0] >= b.x && mouse[0] < b.x + b.label.length))) point(...mouse);
   cursor();
 }
 
@@ -1031,8 +1303,9 @@ const edges = () => BORD ? { tl: '┌', tr: '┐', bl: '└', br: '┘', h: '─
 function setBlur(v) { BLUR = v; dirty = true; syncURL(); }
 function setBord(v) { BORD = v; dirty = true; syncURL(); }
 const inkOf = ch => ch === ' ' ? 0 : ".'`,-_·".includes(ch) ? 0.2 : ':;^"~|!/\\()<>[]{}+=*irlv─│┌┐└┘'.includes(ch) ? 0.45 : '#@%&$MWBNHQRDE08'.includes(ch) ? 1 : 0.7;
+const dimmed = () => typeof pageDim === 'function' && pageDim(); // (a page can blur what is behind something it draws itself)
 function blur() {
-  if (!ask || !BLUR) return;
+  if ((!ask && !dimmed()) || !BLUR) return;
   const ink = G.map(row => row.map(inkOf));
   G.forEach((row, y) => row.forEach((ch, x) => {
     if (ch === ' ') return;
@@ -1048,8 +1321,8 @@ function blur() {
 // popups are written into the grid like everything else, so the page stays one string
 let ask = null, askAt = -1; // the open popup, and which of its buttons the cursor is on
 // a popup stays until it is answered (or esc): clicking off it, or leaving the window, does not close it. only the copy popups ask for dismiss: true, and those go away when clicked off
-function openPopup(question, buttons, dismiss) {
-  ask = { question, buttons, dismiss: !!dismiss }; askAt = 0; // the first button (yes) starts lit, so Enter answers it
+function openPopup(question, buttons, dismiss, critical) {
+  ask = { question, buttons, dismiss: !!dismiss }; askAt = critical ? buttons.length - 1 : 0; // the first button (yes) starts lit, so Enter answers it; a popup that cannot be undone starts on its last button (no)
   picked = null; extra = []; touchSel = false; syncURL(); // the text is already taken, so the highlight goes
   marquee = null; clearLit(); overCode = false; dirty = true;
   SFX.soft();
@@ -1104,7 +1377,7 @@ function fadeTouch() {
   clearTimeout(fadeT);
   fadeT = setTimeout(() => {
     if (down || grabbed() || tp) return;
-    mouse = null; clearLit(); askAt = -1; dirty = true; cursor();
+    mouse = null; clearLit(); if (!ask) askAt = -1; dirty = true; cursor();
   }, 260);
 }
 const fingers = new Map(); // the touches down right now, for the two-finger swipe
@@ -1242,7 +1515,7 @@ function region(x, y, w, h, o = {}) {
   return z;
 }
 function zoneDown(e, x, y) {
-  if (edit && !ask) { const r = fRects.find(q => q.live && y === q.y && x >= q.x - 1 && x <= q.x + q.room); if (r) { e.preventDefault(); fieldPress(e, r, x); return true; } } // a press in the field being typed in
+  if (edit && !ask) { const r = fRects.find(q => q.live && inField(q, x, y)); if (r) { e.preventDefault(); fieldPress(e, r, x, y); return true; } } // a press in the field being typed in
   const z = ask ? null : zoneAt(x, y);
   if (edit && !(z && z.keeps) && !(typeof pageKeeps === 'function' && pageKeeps(x, y))) endEdit(); // (a page can keep a field going through a click: the editor's find box)
   if (!z || !z.hold) return false;
@@ -1278,8 +1551,8 @@ const kb = document.getElementById('kb');
 let edit = null, buf = '', editOpts = null;
 function startEdit(mode, o) {
   edit = mode; editOpts = o; buf = ''; kb.value = ''; kb.focus(); dirty = true; fOff = 0; fPend = null;
-  const r = mouse && fRects.find(q => !q.live && mouse[1] === q.y && mouse[0] >= q.x - 1 && mouse[0] <= q.x + q.room); // the click that opened the field also places the caret
-  if (r) fPend = Math.max(0, mouse[0] - r.x);
+  const r = mouse && fRects.find(q => !q.live && inField(q, mouse[0], mouse[1])); // the click that opened the field also places the caret
+  if (r) fPend = Math.max(0, (r.rows > 1 ? (mouse[1] - r.y) * r.room : 0) + mouse[0] - r.x);
 }
 function endEdit() { if (edit) { const o = editOpts; edit = null; kb.blur(); dirty = true; if (o && o.done) o.done(); } }
 kb.addEventListener('input', () => {
@@ -1292,29 +1565,35 @@ document.addEventListener('selectionchange', () => { if (edit) dirty = true; });
 // ---- text fields: the hidden input holds the text, the caret and the selection. fieldView lays them out in a field of `room` cells (scrolling to keep the caret in
 // view), fieldMark paints the selection and the caret, and a press inside a field that is being edited puts the caret there or drags out a selection
 let fOff = 0, fRects = [], fPend = null, fDrag = null, fLast = { t: 0, i: -1 };
-const fieldRect = (x, y, room, live) => { fRects.push({ x, y, room, live }); };
-function fieldView(s, room) {
+// a field is one row, or (rows > 1) a block of rows that the text wraps into, `room` characters to a row, with no scrolling
+const fieldRect = (x, y, room, live, rows = 1) => { fRects.push({ x, y, room, live, rows }); };
+const inField = (q, x, y) => y >= q.y && y < q.y + (q.rows || 1) && x >= q.x - 1 && x <= q.x + q.room;
+function fieldView(s, room, rows = 1) {
   s = String(s ?? ''); const n = s.length;
   if (fPend !== null) { const i = Math.max(0, Math.min(n, fPend)); fPend = null; try { kb.setSelectionRange(i, i); } catch {} }
   let a = kb.selectionStart, b = kb.selectionEnd; if (a == null || b == null) { a = b = n; }
   a = Math.min(a, n); b = Math.min(b, n);
   const caret = kb.selectionDirection === 'backward' ? a : b;
-  if (caret < fOff) fOff = caret; if (caret > fOff + room - 1) fOff = caret - room + 1;
-  fOff = Math.max(0, Math.min(fOff, Math.max(0, n - room + 1)));
-  return { text: s.slice(fOff, fOff + room), off: fOff, a, b, caret };
+  if (rows > 1) fOff = 0;
+  else {
+    if (caret < fOff) fOff = caret; if (caret > fOff + room - 1) fOff = caret - room + 1;
+    fOff = Math.max(0, Math.min(fOff, Math.max(0, n - room + 1)));
+  }
+  return { text: rows > 1 ? s : s.slice(fOff, fOff + room), off: fOff, a, b, caret, rows };
 }
 function fieldMark(x, y, room, f) { // the selection is lit; with nothing selected the caret blinks as one lit cell
-  for (let i = 0; i < room; i++) {
-    const ix = f.off + i;
-    if (f.a !== f.b) { if (ix >= f.a && ix < f.b) put(x + i, y, f.text[i] || ' ', 'hw sel'); }
+  const rows = f.rows || 1;
+  for (let i = 0; i < room * rows; i++) {
+    const ix = f.off + i, cx = x + i % room, cy = y + Math.floor(i / room);
+    if (f.a !== f.b) { if (ix >= f.a && ix < f.b) put(cx, cy, f.text[i] || ' ', 'hw sel'); }
     else if (ix === f.caret && Math.floor(performance.now() / 500) % 2 === 0) { // a thin bar on the left edge of the cell, as in a text editor: the letter stays readable and the next one goes in front of it
-      const kk = K[y + pad]; if (kk && x + i >= 0 && x + i < COLS) kk[x + i] = (kk[x + i] || '') + ' cr';
+      const kk = K[cy + pad]; if (kk && cx >= 0 && cx < COLS) kk[cx] = (kk[cx] || '') + ' cr';
     }
   }
 }
-const fieldAt = (r, cx) => Math.max(0, Math.min(kb.value.length, fOff + cx - r.x));
-function fieldPress(e, r, cx) {
-  const i = fieldAt(r, cx), now = performance.now();
+const fieldAt = (r, cx, cy) => Math.max(0, Math.min(kb.value.length, (r.rows > 1 ? (cy - r.y) * r.room : fOff) + cx - r.x));
+function fieldPress(e, r, cx, cy) {
+  const i = fieldAt(r, cx, cy), now = performance.now();
   if (now - fLast.t < 400 && fLast.i === i) { // a second click on the same place picks the word
     const s = kb.value; let a = i, b = i; while (a > 0 && /\w/.test(s[a - 1])) a--; while (b < s.length && /\w/.test(s[b])) b++;
     if (a === b) { a = Math.max(0, i - 1); b = Math.min(s.length, i + 1); }
@@ -1327,13 +1606,23 @@ function fieldPress(e, r, cx) {
 }
 addEventListener('pointermove', e => {
   if (!fDrag || e.pointerId !== fDrag.id) return;
-  const i = fieldAt(fDrag.r, Math.floor(fcell(e)[0])), a = Math.min(i, fDrag.from), b = Math.max(i, fDrag.from);
+  const i = fieldAt(fDrag.r, Math.floor(fcell(e)[0]), Math.floor(fcell(e)[1])), a = Math.min(i, fDrag.from), b = Math.max(i, fDrag.from);
   try { kb.setSelectionRange(a, b, i < fDrag.from ? 'backward' : 'forward'); } catch {} dirty = true;
 }, true);
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => { if (fDrag && e.pointerId === fDrag.id) fDrag = null; }, true);
 kb.addEventListener('blur', () => { if (edit) { const o = editOpts; edit = null; dirty = true; if (o && o.done) o.done(); } });
 // enter and esc finish typing, and are not passed on (so esc does not also leave the page)
 addEventListener('keydown', e => { if (edit && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); e.stopImmediatePropagation(); endEdit(); } }, true);
+// up and down move the caret a row in a field that wraps over several rows (shift extends the selection)
+addEventListener('keydown', e => {
+  if (!edit || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+  const r = fRects.find(q => q.live && q.rows > 1); if (!r) return;
+  e.preventDefault();
+  const back = kb.selectionDirection === 'backward', a = kb.selectionStart, b = kb.selectionEnd, caret = back ? a : b, anchor = back ? b : a;
+  const to = Math.max(0, Math.min(kb.value.length, caret + (e.key === 'ArrowUp' ? -r.room : r.room)));
+  try { e.shiftKey ? kb.setSelectionRange(Math.min(anchor, to), Math.max(anchor, to), to < anchor ? 'backward' : 'forward') : kb.setSelectionRange(to, to); } catch {}
+  dirty = true;
+}, true);
 
 // ---------- colour maths ----------
 const hex = (r, g, b) => [r, g, b].map(n => Math.round(Math.max(0, Math.min(255, n))).toString(16).padStart(2, '0')).join('');
@@ -1457,7 +1746,7 @@ const STORE = 'oszoukaua.page-editor.v1';
 NAV = ['', () => {
   save(true);
   try { sessionStorage.setItem('themeReturn', location.href); } catch {}
-  location.href = '../theme/index.html' + location.hash;
+  location.href = siteUrl('../theme/', true);
 }];
 const pageState = () => [], pageRead = () => {}, pageColours = () => {}, pageResize = () => { dirty = true; };
 
@@ -1485,7 +1774,7 @@ const T = {
   page: { cat: 'page', title: 'Page', one: true, tip: 'Root of the page. One per page. The elements below it make up the page', ins: [], outs: [O('content', 'el')], props: [
     P('title', 'title', 'text', 'My page'), P('brand', 'brand line', 'text', "oSzoukaua's:"), P('sub', 'subtitle', 'text', '{ built in the editor }'), P('width', 'width', 'num', 60), P('gap', 'gap', 'num', 1),
     P('align', 'align', 'pick', 'center', ['left', 'center']), P('preset', 'preset 0-9', 'num', 0), P('fill', 'fill char', 'text', ''),
-    P('theme', 'theme page', 'text', 'theme/index.html'), P('shiftT', 'Space+T', 'pick', 'theme editor', ['theme editor', 'go back']), P('top', 'top space', 'num', 0), P('bake', 'keep theme', 'bool', true), P('ver', 'version', 'text', 'V1'),
+    P('theme', 'theme page', 'text', 'theme/'), P('shiftT', 'Space+T', 'pick', 'theme editor', ['theme editor', 'go back']), P('top', 'top space', 'num', 0), P('bake', 'keep theme', 'bool', true), P('ver', 'version', 'text', 'V1'),
     P('head', 'header', 'pick', 'title', ['title', 'brand', 'none']), P('margin', 'bottom space', 'num', 17),
     P('fit', 'fit window', 'pick', 'scroll', ['scroll', 'window']),
     W_(P('maxfont', 'biggest font', 'num', 14), 'fit'), W_(P('gw', 'grid cols', 'num', 84), 'fit'), W_(P('gh', 'grid rows', 'num', 68), 'fit'),
@@ -1510,8 +1799,8 @@ const T = {
   rule: { cat: 'page', title: 'Divider', tip: 'Horizontal rule', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('ch', 'char', 'text', '─')] },
   space: { cat: 'page', title: 'Spacer', tip: 'Blank rows', ins: [I('in', 'el')], outs: [O('next', 'el')], props: [P('rows', 'rows', 'num', 2)] },
   check: { cat: 'page', title: 'Checkbox', tip: 'Checkbox. Toggles a variable between 0 and 1', ins: [I('in', 'el')], outs: [O('next', 'el'), O('onChange', 'ex')], props: [P('label', 'label', 'text', 'sound on'), P('name', 'variable', 'text', 'flag')] },
-  input: { cat: 'page', title: 'Text Input', tip: 'Text input. Stores the entered text in a variable. allows restricts characters; max length 0 is unlimited, 1 keeps the newest character only', ins: [I('in', 'el')], outs: [O('next', 'el'), O('onChange', 'ex')], props: [
-    P('label', 'label', 'text', 'name'), P('name', 'variable', 'text', 'name'), P('width', 'field width', 'num', 20), P('allow', 'allows', 'pick', 'any', ['any', 'hex', 'digits']), P('maxlen', 'max length', 'num', 0)] },
+  input: { cat: 'page', title: 'Text Input', tip: 'Text input. Stores the entered text in a variable. allows restricts characters; max length 0 allows up to 200 characters (2000 with expand to fit), 1 keeps the newest character only. expand to fit wraps the text over as many rows as it needs instead of scrolling along one row', ins: [I('in', 'el')], outs: [O('next', 'el'), O('onChange', 'ex')], props: [
+    P('label', 'label', 'text', 'name'), P('name', 'variable', 'text', 'name'), P('width', 'field width', 'num', 20), P('allow', 'allows', 'pick', 'any', ['any', 'hex', 'digits']), P('maxlen', 'max length', 'num', 0), P('grow', 'expand to fit', 'bool', false)] },
   selector: { cat: 'page', title: 'Selector', tip: 'Cycle button. Steps through a list of choices and stores the current one in a variable', ins: [I('in', 'el')], outs: [O('next', 'el'), O('onChange', 'ex')], props: [
     P('label', 'label', 'text', 'grind'), P('name', 'variable', 'text', 'choice'), P('items', 'choices', 'text', 'whole bean\\nfilter\\nespresso')] },
   progress: { cat: 'page', title: 'Progress Bar', tip: 'Progress bar, filled from a value (0 to max)', ins: [I('in', 'el'), I('value', 'val', 'value', 'value')], outs: [O('next', 'el')], props: [
@@ -1539,8 +1828,8 @@ const T = {
   delay: { cat: 'flow', title: 'Wait', tip: 'Waits, then continues', ins: [I('in', 'ex')], outs: [O('then', 'ex')], props: [P('ms', 'milliseconds', 'num', 500)] },
   preset: { cat: 'flow', title: 'Set Colours', tip: 'Switches to a colour preset (0 to 9)', ins: [I('in', 'ex'), I('n', 'val', 'preset', 'n')], outs: [O('then', 'ex')], props: [P('n', 'preset 0-9', 'num', 1)] },
   clock: { cat: 'data', title: 'Clock', tip: 'Current time or date, or seconds since the page opened', ins: [], outs: [O('value', 'val')], props: [P('fmt', 'format', 'pick', 'time', ['time', 'date', 'date time', 'seconds open', 'time open', 'blink'])] },
-  textop: { cat: 'data', title: 'Text Op', tip: 'Upper, lower, length, trim, reverse or first word of a text, or pad it to a width (with spaces, dots, zeros...)', ins: [I('in', 'val', 'text', 'text')], outs: [O('out', 'val', 'result')], props: [
-    P('text', 'text', 'text', 'hello'), P('op', 'op', 'pick', 'upper', ['upper', 'lower', 'length', 'trim', 'reverse', 'first word', 'pad right', 'pad left']), W_(P('n', 'width', 'num', 8), 'p:op=pad right'), W_(P('ch', 'fill with', 'text', ' '), 'p:op=pad right')] },
+  textop: { cat: 'data', title: 'Text Op', tip: 'Upper, lower, length, trim, reverse or first word of a text, or pad it to a width (with spaces, dots, zeros...). hex to compex turns a hex colour (3, 4, 6 or 8 digits) into its compex, the compact hex colour code, and compex to hex turns a compex back into hex (empty when it is not a valid one)', ins: [I('in', 'val', 'text', 'text')], outs: [O('out', 'val', 'result')], props: [
+    P('text', 'text', 'text', 'hello'), P('op', 'op', 'pick', 'upper', ['upper', 'lower', 'length', 'trim', 'reverse', 'first word', 'pad right', 'pad left', 'hex to compex', 'compex to hex']), W_(P('n', 'width', 'num', 8), 'p:op=pad right'), W_(P('ch', 'fill with', 'text', ' '), 'p:op=pad right')] },
   choice: { hide: true, cat: 'data', title: 'Pick One', tip: 'Picks one item of an array at random. wire an array in, or type the items (one per line, or \\n between them). value is the item, index is the random whole number it chose (0 is the first), and it re-rolls on every click', ins: [I('array', 'val', 'array', 'items')], outs: [O('out', 'val', 'value'), O('index', 'val', 'index'), O('array', 'val', 'array'), O('length', 'val', 'length')], props: [P('items', 'items', 'text', 'red\\ngreen\\nblue')] },
   line: { cat: 'draw', title: 'Line', tip: 'Dashes from one point to another (cells). with join next, each copy in a Repeat is joined to the following copy', ins: [I('in', 'el'), I('x1', 'val', 'x1', 'x1'), I('y1', 'val', 'y1', 'y1'), I('x2', 'val', 'x2', 'x2'), I('y2', 'val', 'y2', 'y2')], outs: [O('next', 'el')], props: [
     P('x1', 'x1', 'text', '0'), P('y1', 'y1', 'text', '0'), P('x2', 'x2', 'text', '10'), P('y2', 'y2', 'text', '5'), P('from', 'from', 'pick', 'window', ['page', 'window', 'centre']),
@@ -1566,7 +1855,7 @@ const T = {
   doonce: { cat: 'flow', title: 'Do Once', tip: 'Passes execution once only. The reset input re-arms it. start closed keeps it closed until reset (like Do Once in Blueprints)', ins: [I('in', 'ex'), I('reset', 'ex')], outs: [O('then', 'ex')], props: [P('closed', 'start closed', 'bool', false)] },
   comment: { cat: 'flow', title: 'Comment', tip: 'Annotation for the graph. Has no effect at runtime', ins: [], outs: [], props: [P('text', 'note', 'text', 'Description'), P('color', 'colour', 'pick', 'default', ['default', 'main', 'cur', 'hover', 'mix', 'cyan', 'highlight', 'dim'])] },
   start: { cat: 'flow', title: 'On Load', tip: 'Runs once when the page loads', ins: [], outs: [O('then', 'ex')], props: [] },
-  setvar: { cat: 'flow', title: 'Set Variable', tip: 'Set, add to or flip a variable, or add a line to a text variable (a feed or a log), keeping the last few. on an array, key array or double array the op can add, insert, set, remove, sort or clear items. once per visit does it only the first time in each browser session', ins: [I('in', 'ex'), I('value', 'val', 'value', 'value'), W_(I('index', 'val', 'index / key', 'index'), SETIDX), W_(I('col', 'val', 'column', 'col'), 'p:op=set cell')], outs: [O('then', 'ex')], props: [
+  setvar: { cat: 'flow', title: 'Set Variable', tip: 'Set, add to or flip a variable, or add a line to a text variable (a feed or a log), keeping the last few. on an array, key array or double array the op can add, insert, set, remove, sort or clear items. once per visit does it only the first time in each browser session', ins: [I('in', 'ex'), I('variable', 'val', 'variable'), I('value', 'val', 'value', 'value'), W_(I('index', 'val', 'index / key', 'index'), SETIDX), W_(I('col', 'val', 'column', 'col'), 'p:op=set cell')], outs: [O('then', 'ex')], props: [
     P('name', 'variable', 'text', 'count'), P('op', 'op', 'pick', 'add', SETOPS), P('value', 'value', 'text', '1'), W_(P('index', 'index / key', 'text', '0'), SETIDX), W_(P('col', 'column', 'text', '0'), 'p:op=set cell'), W_(P('keep', 'keep last (lines)', 'num', 4), 'p:op=append line'), P('once', 'once per visit', 'bool', false)] },
   link: { cat: 'flow', title: 'Open Link', tip: 'Navigates to a page or address', ins: [I('in', 'ex'), I('url', 'val', 'url', 'url')], outs: [O('then', 'ex')], props: [
     P('url', 'url', 'text', 'index.html'), P('tab', 'new tab', 'bool', false)] },
@@ -1800,7 +2089,7 @@ function shape(type, n) {
   free.forEach(p => rows.push({ p }));
   const LW = Math.max(0, ...ins.map(p => p.l.length)), RW = Math.max(0, ...outs.map(p => p.l.length)), PW = Math.max(0, ...free.map(p => p.l.length));
   const w = Math.max(nodeTitle(n, d).length + 8, 2 + LW + 1 + (tied.size ? 12 : 0) + (RW ? RW + 1 : 0) + 2, free.length ? 2 + PW + 1 + 12 + 2 : 0, col ? 14 : 18);
-  return d.g[key] = { rows, ins, outs, LW, RW, PW, w, h: rows.length + 2, tied };
+  return d.g[key] = { rows, ins, outs, LW, RW, PW, w, h: rows.length + 1, tied };
 }
 
 
@@ -1814,8 +2103,8 @@ addEventListener('keydown', e => { if (chord(e) === 'space' && e.key.toLowerCase
 addEventListener('blur', () => { spaceDown = false; });
 let midPan = null; // the engine ignores any button but the left, so the middle-button pan lives here
 let rightPanned = false; // (some systems open the menu when the button goes down, so a drag closes it) a right-drag that moved is a pan, and must not also open the menu when the button comes up
-addEventListener('pointerdown', e => { if ((e.button !== 1 && e.button !== 2) || drag || grabbed() || MODE === 'design' || ask || palette || finder) return; const [x, y] = cell(e); if (!inCanvas(x, y) || (gpShown() && x < GX)) return; if (e.button === 2) { rightPanned = false; if (cm && !inCM(x, y)) closeCM(); } else e.preventDefault(); midPan = { id: e.pointerId, cx: e.clientX, cy: e.clientY, vx: view.x, vy: view.y, btn: e.button, moved: e.button === 1 }; }, true);
-addEventListener('pointermove', e => { if (!midPan || e.pointerId !== midPan.id) return; if (!midPan.moved) { if (Math.hypot(e.clientX - midPan.cx, e.clientY - midPan.cy) < 5) return; midPan.moved = rightPanned = true; closeCM(); if (palette) closePalette(); } view.x = midPan.vx - Math.round((e.clientX - midPan.cx) / (CW * fs)); view.y = midPan.vy - Math.round((e.clientY - midPan.cy) / fs); dirty = true; });
+addEventListener('pointerdown', e => { if ((e.button !== 1 && e.button !== 2) || drag || grabbed() || MODE === 'design' || ask || palette || finder) return; const [x, y] = cell(e); if (!inCanvas(x, y) || (gpShown() && x < GX)) return; if (e.button === 2) { rightPanned = false; if (cm && !inCM(x, y)) closeCM(); } else e.preventDefault(); midPan = { id: e.pointerId, cx: e.clientX, cy: e.clientY, c0: [x, y], vx: view.x, vy: view.y, btn: e.button, moved: e.button === 1 }; }, true);
+addEventListener('pointermove', e => { if (!midPan || e.pointerId !== midPan.id) return; const [mx, my] = cell(e); if (!midPan.moved) { if (mx === midPan.c0[0] && my === midPan.c0[1]) return; midPan.moved = rightPanned = true; closeCM(); if (palette) closePalette(); } view.x = midPan.vx - (mx - midPan.c0[0]); view.y = midPan.vy - (my - midPan.c0[1]); dirty = true; }); // the graph follows the pointer by whole cells: the cell under it stays the same
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (midPan && e.pointerId === midPan.id) { const moved = midPan.moved; midPan = null; if (moved) viewMoved(); } });
 let hintT = 0, hintTm = 0;
 let hintKey = null;
@@ -1860,7 +2149,13 @@ function fixNames() { // a copy, an import or a typed name that matches another 
   for (const q of deepNodes()) { if (!isW(q) || !q.p || !q.p.wid || (editing && editing.id === q.id)) continue; const w = String(q.p.wid); if (seen.has(w)) { q.p.wid = uniqName(w, q); n++; } seen.add(String(q.p.wid)); }
   if (n) changed();
 }
+// what a function or group may hold: nothing that reaches out of it by name. events, Variable and Get Variable nodes stay outside (a Get Variable's value
+// and its variable pin come in on wires), and a Set Variable inside needs its variable pin wired
+const GFORBID = new Set(['start', 'event', 'callevent', 'onkey', 'interval', 'ontab', 'ontheme', 'variable', 'getvar']);
+const groupProblems = (ns, ws) => ns.filter(n => GFORBID.has(n.type) || (n.type === 'setvar' && !ws.some(w => w.t[0] === n.id && w.t[1] === 'variable')));
+const GRULE = 'Events and variables stay outside functions and groups: wire a Get Variable in, and wire its variable pin into Set Variable';
 function addNode(type, x, y, quiet) {
+  if (GS.length && GFORBID.has(type)) { say(T[type].title + ' cannot go inside a group or function. ' + GRULE); return null; }
   if (type[0] === '@') { const W = byId(+type.slice(1)); if (!W || !isW(W)) return null; const r = { id: nextId++, type: 'ref_' + W.type, x: Math.round(x), y: Math.round(y), p: { ref: String(W.p.wid || ''), rid: W.id } }; nodes.push(r); return r; }
   if (type.startsWith('imp_')) { const m = addNode(type.slice(4), x, y, quiet); if (m) m.p.impure = true; return m; }
   if (type.startsWith('ug:')) { const o = nodes.concat(rootNodes()).find(m => m.id === +type.slice(3) && m.inner); if (!o) return null; const ids = new Map(), g = { id: nextId++, type: '', x: Math.round(x), y: Math.round(y), p: rekeyGroup({ ...o.p }, ids), inner: null }; g.inner = cloneInner(o.inner, ids); g.p = rekeyGroup({ ...o.p }, ids); regGroup(g); nodes.push(g); return g; }
@@ -1881,7 +2176,7 @@ for (const k of GKINDS) {
   T['gin_' + k] = { cat: 'group', hide: true, title: 'Group Input', tip: 'Group input or output pin. Set a name; value pins accept a default', ins: [], outs: [O('out', k, '')], props: [P('name', 'name', 'text', 'input')].concat(k === 'val' ? [P('def', 'default', 'text', '')] : []) };
   T['gout_' + k] = { cat: 'group', hide: true, title: 'Group Output', tip: 'Group output pin. Carries the wired value', ins: [I('in', k, '')], outs: [], props: [P('name', 'name', 'text', 'output')] };
 }
-T.getvar = { cat: 'data', title: 'Get Variable', tip: 'The value of a variable declared in the hierarchy panel. drag a variable from the panel into the graph, or pick its name here', ins: [], outs: [O('value', 'val')], props: [{ k: 'name', l: 'variable', t: 'pick', d: '', get o() { return ['', ...deepNodes().filter(n => n.type === 'variable' && n.p.name).map(n => String(n.p.name))]; } }] };
+T.getvar = { cat: 'data', title: 'Get Variable', tip: 'The value of a variable declared in the hierarchy panel. drag a variable from the panel into the graph, or pick its name here. its variable pin gives the variable itself: wire it into a Set Variable (or into a function) to say which variable to change', ins: [], outs: [O('value', 'val'), O('variable', 'val')], props: [{ k: 'name', l: 'variable', t: 'pick', d: '', get o() { return ['', ...deepNodes().filter(n => n.type === 'variable' && n.p.name).map(n => String(n.p.name))]; } }] };
 T.variable.hide = true;
 T.const = { cat: 'group', hide: true, title: 'Value', tip: 'Fixed value (created when a group is expanded)', ins: [], outs: [O('out', 'val', '')], props: [P('value', 'value', 'text', '')] };
 const gIns = n => n.inner.nodes.filter(m => m.type.startsWith('gin_')).sort((a, b) => a.y - b.y || a.id - b.id);
@@ -1925,7 +2220,7 @@ function exitGroup() {
   if (!GS.length) return false;
   flushLevel(); const f = GS.pop(), g = f.nodes.find(n => n.id === f.gid);
   nodes = f.nodes; wires = f.wires; view = f.view; selW = null; selN = new Set(g ? [g.id] : []);
-  if (g) { g.inner.view = undefined; regGroup(g); wires = wires.filter(w => !(w.t[0] === g.id && !pinOf(g, 'in', w.t[1])) && !(w.f[0] === g.id && !pinOf(g, 'out', w.f[1]))); }
+  if (g) { const bad = groupProblems(g.inner.nodes, g.inner.wires); if (bad.length) say(bad.length + ' node' + (bad.length > 1 ? 's' : '') + ' in this group reach outside it (' + [...new Set(bad.map(n => T[n.type].title))].join(', ') + '). ' + GRULE); g.inner.view = undefined; regGroup(g); wires = wires.filter(w => !(w.t[0] === g.id && !pinOf(g, 'in', w.t[1])) && !(w.f[0] === g.id && !pinOf(g, 'out', w.f[1]))); }
   changed(); return true;
 }
 function exitAll() { while (GS.length) exitGroup(); }
@@ -1933,6 +2228,7 @@ const crumbs = () => GS.length ? ['Page', ...GS.map(f => (f.nodes.find(n => n.id
 function collapseSel() {
   const ids = new Set([...selN].filter(id => nodes.some(n => n.id === id) && !T[byId(id).type].one));
   if (!ids.size) return say('Select nodes to group first');
+  { const bad = groupProblems(nodes.filter(n => ids.has(n.id)), wires); if (bad.length) { selN = new Set(bad.map(n => n.id)); dirty = true; return say(bad.length + ' selected node' + (bad.length > 1 ? 's' : '') + ' reach outside the group (' + [...new Set(bad.map(n => T[n.type].title))].join(', ') + '). ' + GRULE); } }
   pushHist();
   const inner = nodes.filter(n => ids.has(n.id)), iw = wires.filter(w => ids.has(w.f[0]) && ids.has(w.t[0]));
   const inW = wires.filter(w => !ids.has(w.f[0]) && ids.has(w.t[0])), outW = wires.filter(w => ids.has(w.f[0]) && !ids.has(w.t[0]));
@@ -2052,7 +2348,7 @@ defFn('stickybar', 'Sticky Bar', 'a bar pinned to the top of the window with not
 defFn('productcard', 'Product Card', 'Clickable card: tag, drawing, name and kind', { nodes: { b: ['box', { sw: 24, sh: 12, titleAt: 'left', gap: 0 }], a: ['art', { tone: 'accent', align: 'center' }], n: ['text', { tone: 'bright', align: 'center' }], k: ['text', { tone: 'dim', align: 'center' }] }, wires: [['b', 'children', 'a', 'in'], ['a', 'next', 'n', 'in'], ['n', 'next', 'k', 'in']], ins: [{ name: 'in', kind: 'el', to: [['b', 'in']] }, { name: 'tag', kind: 'val', def: 'BP-01', to: [['b', 'title']] }, { name: 'art', kind: 'val', def: ' ____' + nl + '|____|', to: [['a', 'art']] }, { name: 'name', kind: 'val', def: 'NAME', to: [['n', 'text']] }, { name: 'kind', kind: 'val', def: 'kind', to: [['k', 'text']] }], outs: [{ name: 'next', kind: 'el', from: ['b', 'next'] }, { name: 'onClick', kind: 'ex', from: ['b', 'onClick'] }] });
 defFn('specrow', 'Spec Row', 'Key, reference and value on one line', { nodes: { r: ['row', { gap: 1, rowgap: 0 }], k: ['text', { tone: 'dim', sw: 8 }], f: ['text', { tone: 'accent', sw: 8 }], v: ['text', {}] }, wires: [['r', 'children', 'k', 'in'], ['k', 'next', 'f', 'in'], ['f', 'next', 'v', 'in']], ins: [{ name: 'in', kind: 'el', to: [['r', 'in']] }, { name: 'key', kind: 'val', def: 'body', to: [['k', 'text']] }, { name: 'ref', kind: 'val', def: 'M-01', to: [['f', 'text']] }, { name: 'value', kind: 'val', def: 'aluminium', to: [['v', 'text']] }], outs: [{ name: 'next', kind: 'el', from: ['r', 'next'] }] });
 defFn('section', 'Section', 'a numbered heading with a rule, and a place to wire the section\'s content', { nodes: { c: ['column', { gap: -1 }], h: ['text', { look: '// upper', tone: 'bright' }] }, wires: [['c', 'children', 'h', 'in']], ins: [{ name: 'in', kind: 'el', to: [['c', 'in']] }, { name: 'title', kind: 'val', def: '01 section', to: [['h', 'text']] }], outs: [{ name: 'next', kind: 'el', from: ['c', 'next'] }, { name: 'content', kind: 'el', from: ['h', 'next'] }] });
-defFn('visits', 'Visit Counter', 'counts visits in this browser (once per session) and gives them as four digits. uses a variable called visits', { nodes: { v: ['variable', { name: 'visits', type: 'integer', default: '0', save: true }], s: ['start', {}], sv: ['setvar', { name: 'visits', op: 'add', value: '1', once: true }], p: ['textop', { op: 'pad left', n: 4, ch: '0' }] }, wires: [['s', 'then', 'sv', 'in'], ['v', 'value', 'p', 'in']], ins: [], outs: [{ name: 'count', kind: 'val', from: ['p', 'out'] }] });
+defFn('visits', 'Visit Counter', 'four digits for a visit count. count the visit outside it (On Load, then Set Variable add 1, once per visit) and wire a Get Variable of that variable into count', { nodes: { p: ['textop', { op: 'pad left', n: 4, ch: '0' }] }, wires: [], ins: [{ name: 'count', kind: 'val', to: [['p', 'in']] }], outs: [{ name: 'digits', kind: 'val', from: ['p', 'out'] }] });
 const RKIND = { value: 'val', element: 'el', event: 'ex', model: 'mdl', widget: 'wid' }, RPIN = {};
 const pinOf = (n, side, name) => {
   const p = T[n.type][side === 'out' ? 'outs' : 'ins'].find(q => q.n === name);
@@ -2231,6 +2527,7 @@ function compile_() {
   };
   const calcOf = (m, s, depth) => {
     const e = (p, k) => expr(m, p, k, depth + 1);
+    if (m.type === 'getvar' && s.pin === 'variable') return { lit: String(m.p.name || '') }; // the variable itself, by name
     if (m.type === 'variable' || m.type === 'getvar') return { var: String(m.p.name || '') };
     if (m.type === 'const') return { lit: String(m.p.value ?? '') };
     if (m.type === 'join') return { join: [e('a', 'a'), e('b', 'b')] };
@@ -2277,7 +2574,7 @@ function compile_() {
       seen.add(cur.id); used.add(cur.id);
       const p = cur.p;
       if (IMPUREOK.has(cur.type) && p.impure) out.push({ do: 'calc', id: cur.id, e: calcOf(cur, { n: cur, pin: 'out' }, 0) });
-      else if (cur.type === 'setvar') out.push({ do: 'set', name: String(p.name || ''), op: p.op, value: expr(cur, 'value', 'value'), index: expr(cur, 'index', 'index'), col: expr(cur, 'col', 'col'), keep: Math.max(1, num(p.keep, 4) | 0), once: p.once ? cur.id : 0 });
+      else if (cur.type === 'setvar') out.push({ do: 'set', name: String(p.name || ''), nameE: from(cur, 'variable') ? expr(cur, 'variable', 'name') : undefined, op: p.op, value: expr(cur, 'value', 'value'), index: expr(cur, 'index', 'index'), col: expr(cur, 'col', 'col'), keep: Math.max(1, num(p.keep, 4) | 0), once: p.once ? cur.id : 0 });
       else if (cur.type === 'scrollto') out.push({ do: 'scroll', w: String(p.wid || ''), off: num(p.off, 2) });
       else if (cur.type === 'download') out.push({ do: 'download', name: String(p.name || 'file.txt'), mime: String(p.mime || 'text/html'), text: expr(cur, 'text', 'text') });
       else if (cur.type === 'settitle') out.push({ do: 'title', text: expr(cur, 'text', 'text') });
@@ -2299,7 +2596,7 @@ function compile_() {
     }
     return out;
   };
-  const steps = (n, pin) => { const r = steps_(n, pin); if (n && ['start', 'event', 'onkey', 'interval', 'ontab', 'ontheme'].includes(n.type)) CODEMAP[n.id] = { runs: n.type === 'event' ? 'on call: ' + String(n.p.name || '') : n.type === 'onkey' ? 'on key: ' + n.p.key : n.type === 'interval' ? 'every ' + n.p.every + ' s' : n.type === 'start' ? 'on page load' : n.type === 'ontheme' ? 'on theme change' : 'on tab change', steps: r }; return r; };
+  const steps = (n, pin) => { const r = steps_(n, pin); if (n && ['start', 'event', 'onkey', 'interval', 'ontab', 'ontheme'].includes(n.type)) CODEMAP[n.id] = { runs: n.type === 'event' ? 'on call: ' + String(n.p.name || '') : n.type === 'onkey' ? 'on key: ' + n.p.key : n.type === 'interval' ? 'every ' + n.p.secs + (num(n.p.secs2, 0) > num(n.p.secs, 0) ? '-' + n.p.secs2 : '') + ' s' : n.type === 'start' ? 'on page load' : n.type === 'ontheme' ? 'on theme change' : 'on tab change', steps: r }; return r; };
   const num = (v, d) => { const x = parseFloat(v); return isNaN(x) ? d : x; };
   const chain = (n, pin) => {
     const out = [], seen = new Set(); let cur = to(n, pin);
@@ -2326,7 +2623,7 @@ function compile_() {
       else if (cur.type === 'rule') out.push({ t: 'rule', ch: [...String(p.ch || '─')][0] || '─' });
       else if (cur.type === 'space') out.push({ t: 'space', rows: num(p.rows, 1) });
       else if (cur.type === 'check') out.push({ t: 'check', label: String(p.label || ''), name: String(p.name || 'flag'), run: steps(cur, 'onChange') });
-      else if (cur.type === 'input') out.push({ t: 'input', label: String(p.label || ''), name: String(p.name || 'text'), w: Math.max(4, num(p.width, 20)), allow: p.allow, maxlen: Math.max(0, num(p.maxlen, 0)), run: steps(cur, 'onChange') });
+      else if (cur.type === 'input') out.push({ t: 'input', label: String(p.label || ''), name: String(p.name || 'text'), w: Math.max(4, num(p.width, 20)), allow: p.allow, maxlen: Math.max(0, num(p.maxlen, 0)), grow: !!p.grow, run: steps(cur, 'onChange') });
       else if (cur.type === 'selector') out.push({ t: 'selector', label: String(p.label || ''), name: String(p.name || 'choice'), items: String(p.items || ''), run: steps(cur, 'onChange') });
       else if (cur.type === 'progress') out.push({ t: 'progress', label: String(p.label || ''), value: expr(cur, 'value', 'value'), max: num(p.max, 100) || 100, w: Math.max(4, num(p.width, 20)), pct: p.pct !== false });
       else if (cur.type === 'list') out.push({ t: 'list', items: String(p.items || ''), mark: String(p.mark || '*'), tone: p.tone });
@@ -2369,8 +2666,9 @@ function compile_() {
   return { spec, warn };
 }
 function buildHTML(design) {
+  const gwarn = (() => { let gbad = 0; (function walk(ns) { for (const n of ns) if (n.inner) { gbad += groupProblems(n.inner.nodes, n.inner.wires).length; walk(n.inner.nodes); } })(rootArrays().nodes); return gbad ? [`${gbad} node${gbad > 1 ? 's' : ''} inside groups reach outside them (events, variables, an unwired Set Variable)`] : []; })();
   const c = compile(); if (c.error) { say(c.error); return null; }
-  const src = document.getElementById('src').textContent, engine = src.slice(0, src.indexOf('// ===== PAGE =====')).replace(/const VERSION = '[^']*';/, `const VERSION = '${c.spec.ver.replace(/[^\w.-]/g, '')}';`);
+  const renderSrc = document.getElementById('rsrc').textContent, src = document.getElementById('src').textContent, engine = src.slice(0, src.indexOf('// ===== PAGE =====')).replace(/const VERSION = '[^']*';/, `const VERSION = '${c.spec.ver.replace(/[^\w.-]/g, '')}';`);
   const json = s => JSON.stringify(s).replace(/</g, '\\u003c');
   const sp = c.spec;
   let runtime;
@@ -2384,8 +2682,8 @@ function buildHTML(design) {
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const head = document.querySelector('link[rel=icon]').outerHTML + `\n<title>${esc(c.spec.title)}</title>\n<style>${document.querySelector('style').textContent}</style>`;
   const html = `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n${head}\n</head>\n<body>\n<pre id="screen"></pre>\n<input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typed value">\n` +
-    (design ? '' : `<script type="application/json" id="graph">${json((() => { const r = rootArrays(); return { nodes: r.nodes, wires: r.wires, nextId, view: GS.length ? { x: GS[0].view.x, y: GS[0].view.y } : { x: view.x, y: view.y } }; })())}<` + `/script>\n`) + `<script>\n${engine}// ===== PAGE =====\n${runtime}\n<` + `/script>\n</body>\n</html>\n`;
-  return { html, spec: c.spec, warn: c.warn };
+    (design ? '' : `<script type="application/json" id="graph">${json((() => { const r = rootArrays(); return { nodes: r.nodes, wires: r.wires, nextId, view: GS.length ? { x: GS[0].view.x, y: GS[0].view.y } : { x: view.x, y: view.y } }; })())}<` + `/script>\n`) + `<script id="render">\n${renderSrc}<` + `/script>\n<script>\n${engine}// ===== PAGE =====\n${runtime}\n<` + `/script>\n</body>\n</html>\n`;
+  return { html, spec: c.spec, warn: [...gwarn, ...c.warn] };
 }
 const kb_ = n => (n / 1024).toFixed(1) + ' kb';
 function runPage() {
@@ -2423,8 +2721,28 @@ function importPage() {
   const i = document.createElement('input'); i.type = 'file'; i.accept = '.html,.json,text/html,application/json';
   i.onchange = () => { if (i.files[0]) readFile(i.files[0]); }; i.click();
 }
-addEventListener('dragover', e => e.preventDefault());
-addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files[0]) readFile(e.dataTransfer.files[0]); });
+let dropOver = false; // a file is being dragged over the editor
+const hasFiles = e => !!e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+let dropT = 0;
+const dropOff = () => { clearTimeout(dropT); if (dropOver) { dropOver = false; dirty = true; } };
+const dropOn = () => { dropOver = true; dirty = true; clearTimeout(dropT); dropT = setTimeout(dropOff, 900); }; // a cancelled drag sends nothing, so no dragover for a moment means it is over
+addEventListener('dragenter', e => { if (hasFiles(e)) dropOn(); });
+addEventListener('dragover', e => { e.preventDefault(); if (hasFiles(e)) dropOn(); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) dropOff(); });
+addEventListener('dragend', dropOff);
+addEventListener('drop', e => { e.preventDefault(); dropOff(); try { window.focus(); } catch {} if (e.dataTransfer?.files[0]) readFile(e.dataTransfer.files[0]); });
+for (const t of ['pointermove', 'pointerdown', 'keydown']) addEventListener(t, () => { if (dropOver) dropOff(); }, true);
+const pageDim = () => dropOver, pageOver = () => drawDrop();
+function drawDrop() { // while a file is over the editor, a box says what dropping it does
+  if (!dropOver) return;
+  const w = Math.min(COLS - 6, 58), h = 7, x = Math.floor((COLS - w) / 2), y = Math.max(0, Math.floor((CY0 + CY1 - h) / 2)), e = edges(), dash = BORD ? '╌' : '-';
+  for (let r = 0; r < h; r++) ui(x, y + r, ' '.repeat(w), 'n');
+  ui(x, y, e.tl + dash.repeat(w - 2) + e.tr, 'l'); ui(x, y + h - 1, e.bl + dash.repeat(w - 2) + e.br, 'l');
+  for (let r = 1; r < h - 1; r++) { ui(x, y + r, BORD ? '╎' : ':', 'l'); ui(x + w - 1, y + r, BORD ? '╎' : ':', 'l'); }
+  const line = (r, t, c) => ui(x + Math.floor((w - t.length) / 2), y + r, t.slice(0, w - 4), c);
+  line(2, 'DROP TO IMPORT', 'w'); line(3, 'let go to load this page file into the editor', 'n'); line(4, 'you are asked before anything is replaced', 'd');
+}
+
 let sgRaw = null, sgVal = null; // the menus ask for the saved page every frame: it is parsed again only when the saved text changed
 const savedGraph = () => { try { const raw = localStorage.getItem(STORE) || 'null'; if (raw !== sgRaw) { sgRaw = raw; const g = JSON.parse(raw); sgVal = g && g.nodes && g.nodes.length ? g : null; } return sgVal; } catch { return null; } };
 function loadSaved() {
@@ -2432,7 +2750,7 @@ function loadSaved() {
   openPopup('Replace the page with the one saved in this browser?', [['yes', () => { pushHist(); exitAll(); prepNodes(g.nodes); nodes = g.nodes; wires = fixTree(nodes, g.wires); nextId = Math.max(g.nextId || 1, maxId(nodes) + 1); selN = new Set(); view = g.view ? { x: g.view.x || 0, y: g.view.y || 0 } : view; changed(); say('Loaded from this browser'); }], ['no']]);
 }
 function clearSaved() { // the page, the layout and the settings this editor keeps in the browser
-  openPopup('Clear all saved editor data in this browser (page, layout and settings)? The open page is kept and saves again on the next change.', [['yes', () => { clearTimeout(saveT); saveT = 0; try { Object.keys(localStorage).filter(k => k.startsWith('oszoukaua.')).forEach(k => localStorage.removeItem(k)); } catch {} say('Saved data cleared; autosave resumes on the next change'); }], ['no']]);
+  openPopup('Clear all saved editor data in this browser (page, layout and settings)? The open page is kept and saves again on the next change.', [['yes', () => { clearTimeout(saveT); saveT = 0; try { Object.keys(localStorage).filter(k => k.startsWith('oszoukaua.')).forEach(k => localStorage.removeItem(k)); } catch {} say('Saved data cleared; autosave resumes on the next change'); }], ['no']], false, true);
 }
 function newGraph() {
   openPopup('Start a new empty page?', [['yes', () => { pushHist(); nodes = []; wires = []; selN = new Set(); addNode('page', 0, 0); view = { x: -3, y: -2 }; changed(); say('New page'); }], ['no']]);
@@ -2757,7 +3075,7 @@ function drawWires(C) {
     wcache.items.forEach((it, ii) => {
       if (it.x1 < X0 - 1 || it.x0 > X1 || it.y1 < Y0 - 1 || it.y0 > Y1) return;
       const isLit = anyLit && lit(it.w);
-      traceClip(it.pts, X0, Y0, X1, Y1, (x, y, b) => { const k = (y - Y0) * WW + (x - X0); bits[k] |= b; if (src[k] && src[k] !== it.src) multi[k] = 1; src[k] = it.src; item[k] = ii; if (isLit) litA[k] = 1; });
+      traceClip(it.pts, X0, Y0, X1, Y1, (x, y, b) => { const k = (y - Y0) * WW + (x - X0); if (LOD && src[k] && src[k] !== it.src) bits[k] = 0; /* while panning, where wires cross the one drawn last keeps the cell, with its own line shape (no junction), as it does by colour when still */ bits[k] |= b; if (src[k] && src[k] !== it.src) multi[k] = 1; src[k] = it.src; item[k] = ii; if (isLit) litA[k] = 1; });
     });
     const items = wcache.items;
     for (let yy = 0; yy < HH; yy++) for (let xx = 0; xx < WW; xx++) {
@@ -2769,11 +3087,11 @@ function drawWires(C) {
   for (const c of extra) draw(c);
   { // the way a wire runs: small arrowheads along it while the pointer is on it, or while it is picked or traced
     const show = new Set(traceW || []); if (selW) show.add(selW); if (hov && hov.t === 'wire' && hov.w) show.add(hov.w);
-    if (show.size && !dragging) {
+    if (show.size && !dragging && !LOD) {
       const RR = nodes.filter(n => !isHid(n) && n.type !== "comment").map(n => { const g = shape(n.type, n); return [n.x, n.y, n.x + g.w, n.y + g.h]; });
       for (const w of show) {
         const a = byId(w.f[0]), b = byId(w.t[0]); if (!a || !b) continue; const po_ = pinPos(a, 'out', w.f[1]), pi_ = pinPos(b, 'in', w.t[1]); if (!po_ || !pi_) continue;
-        const pts = wcache.wpts.get(w); if (!pts) continue; const cells = []; let steps = 0;
+        const pts = wcache.wpts.get(w); if (!pts || pts.some(q => Math.abs(q[0]) > 20000 || Math.abs(q[1]) > 20000)) continue; const cells = []; let steps = 0;
         trace(pts, (x, y) => { if (!cells.length || cells[cells.length - 1][0] !== x || cells[cells.length - 1][1] !== y) cells.push([x, y]); });
         for (let k = cells.length < 12 ? Math.floor((cells.length - 1) / 2) : 3; k < cells.length - (cells.length < 12 ? 1 : 2); k += 6) { const [x, y] = cells[k], [nx, ny] = cells[k + 1], dx = Math.sign(nx - x), dy = Math.sign(ny - y), [sx, sy] = s2(x, y); if (sy < CY0 || sy >= CY1 || sx < 0 || sx >= COLS || (sx < GX && gpShown())) continue; put(sx, sy, dx > 0 ? (BORD ? '▸' : '>') : dx < 0 ? (BORD ? '◂' : '<') : dy > 0 ? (BORD ? '▾' : 'v') : (BORD ? '▴' : '^'), cl(C.bg, outCol(byId(w.f[0]), pinOf(byId(w.f[0]), 'out', w.f[1]), C))); steps++; }
       }
@@ -2787,7 +3105,7 @@ function drawBlock(n, C, g, sx, sy) { // only the frame is drawn, so whatever is
   const st = sel ? 'br sel' : over ? 'hv nb' : cl(C.bg, ln), hs = sel ? 'sel' : over ? 'hv nb' : cl(catc, ink(catc)), gl = BORD ? { tl: '┌', tr: '┐', bl: '└', br: '◢', h: '─', v: '│' } : { tl: '+', tr: '+', bl: '+', br: '#', h: '-', v: '|' };
   const txt = String(n.p.text || ''), head = ' ' + (txt || 'comment') + ' ';
   cput(sx, sy, gl.tl + gl.h.repeat(w - 2) + gl.tr, st);
-  cput(sx + 1, sy, head.slice(0, w - 2).padEnd(Math.min(w - 2, head.length)), hs);
+  { const hd = head.slice(0, w - 2).padEnd(Math.min(w - 2, head.length)); cput(sx + 1, sy, LOD ? ' '.repeat(hd.length) : hd, hs); } // while panning the coloured header stays, without its text
   for (let y = Math.max(sy + 1, CY0); y < Math.min(sy + h - 1, CY1); y++) { cput(sx, y, gl.v, st); cput(sx + w - 1, y, gl.v, st); }
   if (sy + h - 1 < CY1) cput(sx, sy + h - 1, gl.bl + gl.h.repeat(w - 2) + gl.br, st);
 }
@@ -2807,20 +3125,15 @@ function drawNode(n, C) {
   // a selected node is drawn in the engine's own selection colours (the same as highlighted text); one under the cursor in its hover colours
   const catc = C[CATCOL[d.cat]], body = C.body, over = hov && hov.n === n && !sel, hc = sel ? 'sel' : over ? 'hv nb' : cl(catc, ink(catc));
   cput(sx, sy, ' '.repeat(w), hc);
-  cput(sx + 2, sy, nodeTitle(n, d) + (n.c ? (BORD ? ' ▸' : ' >') : ''), hc);
+  if (!LOD) cput(sx + 2, sy, nodeTitle(n, d) + (n.c ? (BORD ? ' ▸' : ' >') : ''), hc);
   if (!LOD) { // top right: a dim four-letter word for what kind of node this is, and (when two or more pins have nothing plugged into them) an arrow that hides or shows them
     const room = w - 4 - (nodeTitle(n, d).length + (n.c ? 2 : 0)), spare = g.rows.reduce((a, r) => a + (r.i && !wired(n.id, r.i.n, 'in') ? 1 : 0) + (r.o && !wired(n.id, r.o.n, 'out') ? 1 : 0), 0);
     if (n.c || spare > 1) { const ax = sx + w - 2, ch = n.c ? (BORD ? '▸' : '>') : (BORD ? '▾' : 'v'); cput(ax, sy, ch, hc); if (ax >= GX || !gpShown()) region(ax, sy, 1, 1, { tap: () => toggleCollapse(new Set([n.id])) }); }
     if (room >= 6) cput(sx + w - 7 + (n.c || spare > 1 ? 0 : 3), sy, nodeTag(n), sel || over ? hc : cl(catc, C.dim));
   }
-  cput(sx, sy + g.h - 1, ' '.repeat(w), sel ? 'sel' : cl(C.border, C.bg));
-  if (LOD) { // while the view is dragged: only the name and the pins stay; no labels or values. The inside of a row is one plain run, so rows that look the same are drawn together
-    const flat = cl(body, C.fg), side = cl(body, C.dim);
-    g.rows.forEach((r, k) => {
-      const y = sy + 1 + k; cput(sx, y, ' '.repeat(w), flat);
-      cput(sx, y, r.i ? gl[r.i.k][wired(n.id, r.i.n, 'in') ? 1 : 0] : gl.v, side);
-      cput(sx + w - 1, y, r.o ? gl[r.o.k][wired(n.id, r.o.n, 'out') ? 1 : 0] : gl.v, side);
-    });
+  if (LOD) { // while the view is dragged: just the two coloured parts, the title bar and the body. No name, pins, borders or values; the body is plain blanks, so it is drawn as one tall box
+    const flat = cl(body, C.fg);
+    g.rows.forEach((r, k) => cput(sx, sy + 1 + k, ' '.repeat(w), flat));
     return;
   }
   const edgeC = sel ? 'br sel' : cl(body, C.border);
@@ -2975,7 +3288,7 @@ function widgetEntries() { // the Widget tab: one entry for each widget in the D
   for (const n of rootNodes()) if (isW(n) && n.type !== 'page' && n.type !== 'reroute' && T['ref_' + n.type]) { const r = T['ref_' + n.type]; T['@' + n.id] = { cat: 'ref', title: String(n.p.wid || T[n.type].title), tip: 'A reference to this ' + T[n.type].title + ' from the Designer', ins: r.ins, outs: r.outs, props: [], wref: n.id }; }
 }
 function palList(pd) { // the nodes the palette offers: this tab, or whatever matches the search from every tab
-  widgetEntries(); userEntries(); const all = Object.keys(T).filter(t => !T[t].hide && !WTYPES.has(t) && !(T[t].fn && T[t].ins.concat(T[t].outs).some(p => p.k === 'el')) && pd.fits(t)), q = pd.q.trim().toLowerCase();
+  widgetEntries(); userEntries(); const all = Object.keys(T).filter(t => !T[t].hide && !WTYPES.has(t) && T[t].cat !== 'page' && !(GS.length && (GFORBID.has(t) || T[t].one)) && !(T[t].one && deepNodes().some(n => n.type === t)) && !(T[t].fn && T[t].ins.concat(T[t].outs).some(p => p.k === 'el')) && pd.fits(t)), q = pd.q.trim().toLowerCase();
   if (!q) return all.filter(t => T[t].cat === pd.tab && (!pd.sub || subOf(t) === pd.sub)).sort((a, b) => !pd.sub && SUBS[pd.tab] ? subsOf(pd.tab).indexOf(subOf(a)) - subsOf(pd.tab).indexOf(subOf(b)) : 0);
   const words = q.split(/\s+/);
   return all.map(t => {
@@ -3016,7 +3329,7 @@ function drawPalette(C) {
     const i = k + pd.scroll, d = T[t], taken = d.one && nodes.some(n => n.type === t), yy = y + 4 + k;
     put(x + 2, yy, '█', cl(C.bg, C[CATCOL[d.cat]]));
     const lab = `${i === pd.sel ? '>' : ' '} ${d.title.padEnd(w - 18 - (!pd.q && SUBS[pd.tab] && !pd.sub ? 9 : 0))}`;
-    const z = button(x + 4, yy, `[${lab}${pd.q ? CATS.find(c => c[0] === d.cat)[1].padStart(6) : SUBS[pd.tab] && !pd.sub ? subOf(t).toLowerCase().slice(0, 9).padStart(9) : ''}]`.slice(0, w - 6), { on: i === pd.sel, tap: () => { if (!taken) placeNew(t); else say('A page has one Page node only'); } });
+    const z = button(x + 4, yy, `[${lab}${pd.q ? (CATS.find(c => c[0] === d.cat) || ['', d.cat[0].toUpperCase() + d.cat.slice(1)])[1].padStart(6) : SUBS[pd.tab] && !pd.sub ? subOf(t).toLowerCase().slice(0, 9).padStart(9) : ''}]`.slice(0, w - 6), { on: i === pd.sel, tap: () => { if (!taken) placeNew(t); else say('A page has one Page node only'); } });
     if (z.hot) tip = d.tip, tipKey = 'pal' + t;
   });
   if (!list.length) ui(x + 3, y + 5, pd.q ? 'No matching node' : 'No compatible nodes', 'd');
@@ -3162,7 +3475,7 @@ function nodeMenu(h, x, y) {
 }
 
 // ---------- drawing the page ----------
-const pageNoSound = () => true, pageNoSelURL = () => true, pageNoFill = () => LOD;
+const pageNoSound = () => true, pageNoFill = () => LOD;
 // no page is open until one is made or imported: the canvas says so and offers the two ways in
 function drawWelcome(C) {
   const lines = ['No page open', '', 'Create a new page, import a saved page,', 'or drop a page file onto this window'], w = 52, h = 9, x = Math.max(1, Math.floor((COLS - w) / 2)), y = Math.max(CY0 + 1, Math.floor((CY0 + CY1 - h) / 2));
@@ -3179,7 +3492,7 @@ let LOD = false, lodUntil = 0, lodView = { x: 0, y: 0, z: 1, t: 0 };
 function lodStep() {
   const now = performance.now();
   if (view.x !== lodView.x || view.y !== lodView.y || ZOOM !== lodView.z) { if (now - lodView.t < 220 && MODE === 'graph') lodUntil = now + 160; lodView = { x: view.x, y: view.y, z: ZOOM, t: now }; } // one jump is drawn in full; a drag is not
-  LOD = now < lodUntil;
+  LOD = now < lodUntil || (MODE === 'graph' && !!drag && drag.mode === 'move' && !!drag.org && !!drag.moved); // moving nodes is drawn plainly too, from the first step of the drag
 }
 function pageDraw() {
   lodStep();
@@ -3291,7 +3604,7 @@ function chord(e) { // 'space' or 'ctrl' for the command just pressed, else null
   if (spaceHeld && !e.ctrlKey && !e.metaKey && SPACEK.has(k)) return 'space';
   return null;
 }
-const WIKI_URL = '../wiki/index.html';
+const WIKI_URL = '../wiki/';
 function wikiTopic() { // what the pointer is over, as the name of a wiki section
   const m = mouse || [0, 0], x = m[0], y = m[1];
   if (palette) return 'add-node'; if (finder) return 'find-node'; if (ask) return 'overview';
@@ -3308,7 +3621,7 @@ function wikiTopic() { // what the pointer is over, as the name of a wiki sectio
   if (hov && hov.t === 'wire') return 'wires';
   return 'graph';
 }
-function openWiki() { const tp = wikiTopic(); SFX.select(); say('Wiki: ' + tp); window.open(WIKI_URL + '?goto=' + encodeURIComponent(tp), '_blank'); }
+function openWiki() { const tp = wikiTopic(); SFX.select(); say('Wiki: ' + tp); window.open(siteUrl(WIKI_URL) + '?goto=' + encodeURIComponent(tp), '_blank'); }
 addEventListener('keydown', e => { if (chord(e) === 'space' && e.key.toLowerCase() === 'q' && !(edit || typing(e) || (MODE === 'ascii' && AE.tool === 'text' && AE.caret))) { e.preventDefault(); e.stopImmediatePropagation(); openWiki(); } }, true);
 const pageReset = () => { if (hov) { hov = null; dirty = true; } };
 const pageOwns = (x, y) => inCanvas(x, y) && !(MODE === 'code' || MODE === 'undo'); // the read-only tabs leave drag-to-select to the engine
@@ -3376,7 +3689,7 @@ function pageDown(e, x, y) {
   gpSel = null; const [wx, wy] = w2(x, y), h = hitAt(wx, wy);
   e.preventDefault();
   grab = { id: e.pointerId }; try { el.setPointerCapture(e.pointerId); } catch {}
-  const base = { id: e.pointerId, cx: e.clientX, cy: e.clientY, moved: false, vx: view.x, vy: view.y, touch: e.pointerType !== 'mouse' };
+  const base = { id: e.pointerId, cx: e.clientX, cy: e.clientY, c0: cell(e), moved: false, vx: view.x, vy: view.y, touch: e.pointerType !== 'mouse' };
   if (h && h.t === 'pin' && e.altKey) { breakLinks(h.n.id, h.pin.n); grab = null; dirty = true; return true; } // alt-click a pin unplugs it
   if (h && h.t === 'pin') {
     selW = null;
@@ -3422,10 +3735,10 @@ function pageMove(e) {
   if (drag.mode === 'hw') return hwMove(e);
   if (drag.mode === 'dsdet') return detMove(e);
   const dxp = e.clientX - drag.cx, dyp = e.clientY - drag.cy;
-  if (!drag.moved && Math.hypot(dxp, dyp) < 4) return;
+  if (!drag.moved && (drag.mode === 'pan' && !drag.touch ? cell(e)[0] === drag.c0[0] && cell(e)[1] === drag.c0[1] && Math.hypot(dxp, dyp) < 4 * CW * fs : Math.hypot(dxp, dyp) < 4)) return; // a mouse pan starts as soon as the pointer is in another cell
   const first = !drag.moved; drag.moved = true; dragged = true; clearTimeout(drag.lp);
   const dx = Math.round(dxp / (CW * fs)), dy = Math.round(dyp / fs), [cx, cy] = cell(e), at = w2(cx, cy);
-  if (drag.mode === 'pan') { view.x = drag.vx - dx; view.y = drag.vy - dy; }
+  if (drag.mode === 'pan') { const [c0x, c0y] = drag.c0; view.x = drag.vx - (drag.touch ? dx : cx - c0x); view.y = drag.vy - (drag.touch ? dy : cy - c0y); } // with a mouse the graph moves exactly as many cells as the pointer has, so the cell under it stays the same
   else if (drag.mode === 'resize') { if (first) pushHist(); drag.n.p.bw = Math.max(14, drag.ow + dx); drag.n.p.bh = Math.max(3, drag.oh + dy); }
   else if (drag.mode === 'move') {
     if (first) pushHist();
@@ -3441,7 +3754,7 @@ function pageMove(e) {
   } else if (drag.mode === 'box') {
     drag.box.x1 = at[0]; drag.box.y1 = at[1];
     const b = drag.box, x0 = Math.min(b.x0, b.x1), x1 = Math.max(b.x0, b.x1), y0 = Math.min(b.y0, b.y1), y1 = Math.max(b.y0, b.y1);
-    selN = new Set([...drag.keep, ...nodes.filter(n => { if (isHid(n)) return false; const g = shape(n.type, n); return n.x <= x1 && n.x + g.w > x0 && n.y <= y1 && n.y + g.h > y0; }).map(n => n.id)]);
+    selN = new Set([...drag.keep, ...nodes.filter(n => { if (isHid(n)) return false; const g = shape(n.type, n); if (n.type === 'comment') return n.x >= x0 && n.x + g.w <= x1 + 1 && n.y >= y0 && n.y + g.h <= y1 + 1; return n.x <= x1 && n.x + g.w > x0 && n.y <= y1 && n.y + g.h > y0; }).map(n => n.id)]); // a frame joins only when the box holds all of it: dragging a frame carries everything inside it
   }
   dirty = true;
 }
@@ -3499,10 +3812,7 @@ addEventListener('wheel', e => {
   if (e.ctrlKey || e.metaKey || spaceHeld) { // Space + scroll, or a pinch on a trackpad
     zt = (zt && Math.abs(zt / ZOOM - 1) < 0.5 ? zt : ZOOM) * Math.exp(Math.max(-0.08, Math.min(0.08, -e.deltaY * (e.deltaMode === 1 ? 0.02 : 0.002)))); zoomTo(zt, e.clientX, e.clientY); return;
   }
-  const k = e.deltaMode === 1 ? fs : 1, dx = (e.shiftKey ? e.deltaY : e.deltaX) * k, dy = (e.shiftKey ? 0 : e.deltaY) * k;
-  wheel.x += dx / (fs * CW); wheel.y += dy / fs;
-  const rx = Math.trunc(wheel.x), ry = Math.trunc(wheel.y);
-  if (rx || ry) { wheel.x -= rx; wheel.y -= ry; view.x += rx; view.y += ry; viewMoved(); }
+  // the plain wheel does not scroll the graph: it is moved by dragging (Space, Ctrl or the middle button), and zoomed with Space or Ctrl + wheel
 }, { passive: false });
 const wheel = { x: 0, y: 0 }; let zt = 0;
 
@@ -4161,7 +4471,7 @@ function drawHier(C) { // the one hierarchy panel, in the graph and in the Desig
     const si = selId ? items.findIndex(q => (q.w || q.v || q.e) && (q.w || q.v || q.e).id === selId) : -1, rk = selId + ':' + vis + ':' + MODE;
     if (rk !== gpReveal) { gpReveal = rk; if (si >= 0 && vis > 0) { if (si < gpScroll) gpScroll = si; else if (si >= gpScroll + vis) gpScroll = si - vis + 1; } }
   }
-  gpScroll = Math.max(0, Math.min(Math.max(0, items.length - vis), gpScroll));
+  gpScroll = Math.max(0, Math.min(Math.max(0, items.length - vis), gpScroll)); gpItems = items.filter(q => q.w || q.v || q.e);
   const selT = new Set([...selN].map(byId).filter(isRef).map(r => { const t = refTarget(r); return t && t.id; }));
   gpRows = [];
   const dg = drag && drag.mode === 'panel' && drag.moved ? drag : null;
@@ -4196,6 +4506,25 @@ function drawHier(C) { // the one hierarchy panel, in the graph and in the Desig
     else dragTag(C, ok ? (dg.shift ? 'Set ' : 'Get ') + (dg.it.v.p.name || 'variable') : 'Drop it on the graph', ok);
   }
 }
+let gpFocus = false, gpItems = []; // the hierarchy was clicked last: the arrow keys walk its rows
+addEventListener('pointerdown', e => { try { gpFocus = hierOn() && cell(e)[0] < hierW(); } catch { gpFocus = false; } }, true);
+addEventListener('keydown', e => {
+  if (!gpFocus || !hierOn() || edit || palette || finder || ask || popOpen() || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || typing(e)) return;
+  const k = e.key; if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(k)) return;
+  const L = gpItems; if (!L.length) return; e.preventDefault(); e.stopImmediatePropagation();
+  const des = MODE === 'design', curId = des ? (selN.size === 1 ? [...selN][0] : null) : gpSel || (selN.size === 1 ? [...selN][0] : null), idOf = q => (q.w || q.v || q.e).id;
+  const i = L.findIndex(q => idOf(q) === curId), it0 = i >= 0 ? L[i] : null; let ni = i;
+  if (k === 'ArrowDown') ni = Math.min(L.length - 1, i + 1); else if (k === 'ArrowUp') ni = Math.max(0, i < 0 ? 0 : i - 1); else if (k === 'Home') ni = 0; else if (k === 'End') ni = L.length - 1;
+  else if (it0 && it0.w) { // right opens what is folded, left folds what is open, or goes up to the widget it sits in
+    const W = it0.w, has = W.type !== 'page' && kidsPin(W), folded = dsFold.has(W.id);
+    if (k === 'ArrowRight') { if (has && folded) dsFold.delete(W.id); else ni = Math.min(L.length - 1, i + 1); }
+    else if (has && !folded) dsFold.add(W.id); else for (let j = i - 1; j >= 0; j--) if (L[j].w && L[j].d < it0.d) { ni = j; break; }
+    dirty = true;
+  }
+  if (ni < 0) ni = 0; const it = L[ni]; if (ni === i && !(k === 'ArrowDown' && i < 0)) { gpReveal = null; return; }
+  if (it.w) { if (des) { selN = new Set([it.w.id]); selW = null; gpSel = null; } else gpSel = it.w.id; } else if (it.v) gpSel = it.v.id; else { gpSel = null; selN = new Set([it.e.id]); selW = null; }
+  gpReveal = null; dirty = true; SFX.soft();
+}, true);
 function gpDown(e, x, y) {
   if (edit) endEdit(); e.preventDefault();
   const r = gpRows.find(q => q.y === y); if (!r) return true;
@@ -4801,6 +5130,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
   const busy = pageFrame(0, now);
+  if ((dirty || busy) && LOD && now - drawn < 30) return; // while the view is dragged, about 30 frames a second is smooth enough, so every other animation frame is skipped
   if (dirty || busy || now - drawn >= 150) { dirty = false; drawn = now; paint(); } // the editor only needs the slow shimmer when idle
 }
 requestAnimationFrame(frame);
@@ -5032,7 +5362,7 @@ function ev(x) {
   if ('li' in x) { const L = String(ev(x.li[0]) ?? '').split('\\n'), i = Math.floor(asNum(ev(x.li[1])) || 0); return L[((i % L.length) + L.length) % L.length] ?? ''; }
   if ('sel' in x) return cmp(ev(x.sel[0]), x.sel[1], ev(x.sel[2])) ? ev(x.sel[3]) : ev(x.sel[4]);
   if ('ct' in x) return colourArt(String(ev(x.ct[0])), hexOf(ev(x.ct[1])), hexOf(ev(x.ct[2])), x.ct[3], hexOf(ev(x.ct[4])));
-  if ('tx' in x) { const t = String(ev(x.tx[0])), o = x.tx[1]; return o === 'upper' ? t.toUpperCase() : o === 'lower' ? t.toLowerCase() : o === 'length' ? t.length : o === 'trim' ? t.trim() : o === 'reverse' ? [...t].reverse().join('') : o === 'pad right' ? t.padEnd(x.tx[2], x.tx[3]) : o === 'pad left' ? t.padStart(x.tx[2], x.tx[3]) : t.trim().split(/\s+/)[0] || ''; }
+  if ('tx' in x) { const t = String(ev(x.tx[0])), o = x.tx[1]; return o === 'upper' ? t.toUpperCase() : o === 'lower' ? t.toLowerCase() : o === 'length' ? t.length : o === 'trim' ? t.trim() : o === 'reverse' ? [...t].reverse().join('') : o === 'pad right' ? t.padEnd(x.tx[2], x.tx[3]) : o === 'pad left' ? t.padStart(x.tx[2], x.tx[3]) : o === 'hex to compex' ? hexToCompex(t) : o === 'compex to hex' ? compexToHex(t) : t.trim().split(/\s+/)[0] || ''; }
   if ('pinfo' in x) {
     const p = x.pinfo;
     if (ready === '--') { const end = self.performance?.getEntriesByType?.('navigation')[0]?.domContentLoadedEventEnd; if (end) ready = Math.round(end) + ' ms'; }
@@ -5169,10 +5499,10 @@ function thRandomNice() {
 function thUndo() { const h = TH.hist.pop(); if (h) { FILL = h.f; VT = h.t; VL = h.l; applyVary(); setColours(h.c); SFX.scheme(); } }
 function themeLeave(keep) { // keep the theme and go back, or cancel
   let r = ''; try { r = sessionStorage.getItem('themeReturn') || ''; } catch {}
-  r = r || document.referrer || '../index.html';
+  r = r || document.referrer || '../';
   syncURL(); flushURL();
-  const base = r.split('#')[0];
-  location.href = keep ? base + location.hash : r.includes('#') ? r : base + origHash;
+  const base = siteUrl(r.split('#')[0]);
+  location.href = keep ? base + location.hash : r.includes('#') ? siteUrl(r) : base + origHash;
 }
 const thClamp = (v, a, z) => Math.max(a, Math.min(z, v));
 function thAct(op, idx, v) {
@@ -5196,7 +5526,7 @@ function thAct(op, idx, v) {
   else if (op === 'save preset') myPresetSave(v);
   else if (op === 'load my preset') { const q = myPresets()[Math.round(asNum(idx))]; if (q) thAct('load address', 0, q.a); }
   else if (op === 'delete my preset') { const a = myPresets(), i = Math.round(asNum(idx)); if (a[i]) { a.splice(i, 1); myPresetsSave(a); } }
-  else if (op === 'load address') { thHist(); wroteHash = ''; try { location.hash = '#' + String(v).replace(/^#/, '').trim(); } catch {} readURL(); syncURL(); }
+  else if (op === 'load address') { thHist(); wroteHash = ''; const t = String(v).replace(/^#/, '').trim(); try { location.hash = '#' + (/^[A-Za-z0-9_-]{8,}$/.test(t) ? '~' + t : t); } catch {} readURL(); syncURL(); } // (a saved preset from before the new code is an old packed code without its ~)
 }
 // your own presets: saved in a cookie (a few hundred bytes each, so about a dozen fit in the 4 KB a cookie holds), with a copy in local storage for when cookies are off or the page is a local file
 const MYP = { key: 'askey_presets', max: 12 };
@@ -5230,7 +5560,7 @@ function thGet(w) {
     case 'size numbers': return SELO.num ? 1 : 0; case 'size lines': return SELO.lines ? 1 : 0; case 'copy prompt': return SELO.ask ? 1 : 0; case 'scroll step': return SCROLLSTEP;
     case 'can undo': return TH.hist.length ? 1 : 0;
     case 'my preset names': return myPresets().map(q => q.n).join('\n'); case 'my preset count': return myPresets().length;
-    case 'my preset swatches': return myPresets().map(q => { try { const m = /(?:^|,)main:([0-9a-f]{3,8})/.exec(urlUnpack(q.a.replace(/^~/, ''))); return m ? m[1].slice(0, 6) : ''; } catch { return ''; } }).join('\n');
+    case 'my preset swatches': return myPresets().map(q => { try { const m = /(?:^|,)main:([0-9a-f]{3,8})/.exec(urlUnpack(q.a)); return m ? m[1].slice(0, 6) : ''; } catch { return ''; } }).join('\n');
   }
   return '';
 }
@@ -5260,7 +5590,8 @@ let CALLD = 0; // how deep Call Event nodes are nested (an event that calls itse
 function run(steps, keep) {
   if (!keep) for (const k in RC) delete RC[k]; // a click rolls the dice again
   for (let i = 0; i < (steps || []).length; i++) {
-    const s = steps[i];
+    let s = steps[i];
+    if (s.nameE && s.do === 'set') s = { ...s, name: String(ev(s.nameE) ?? '') }; // the variable came down a wire
     if (s.do === 'delay') { const A = ARGS; setTimeout(() => { const P0 = ARGS; ARGS = A; run(steps.slice(i + 1), true); ARGS = P0; relayout(); }, s.ms); return; }
     if (s.do === 'calc') { CALC[s.id] = ev(s.e); continue; }
     if (s.do === 'preset') {
@@ -5285,11 +5616,11 @@ function run(steps, keep) {
     } else if (s.do === 'link') {
       const url = String(ev(s.url)); SFX.select();
       if (url === ':back') { if (history.length > 1) history.back(); else location.href = location.pathname; } // Open Link with :back is the browser's Back button
-      else if (s.tab) window.open(url, '_blank', 'noopener');
+      else if (s.tab) window.open(siteUrl(url, true), '_blank', 'noopener');
       else if (/^\?goto=/.test(url) && SPEC.vars && SPEC.vars.view) { // a page with a variable called view moves to that entry in place: no reload, and Back still works
         viewGo(url);
       }
-      else setTimeout(() => { location.href = url; }, muted ? 0 : 140);
+      else setTimeout(() => { location.href = siteUrl(url, true); }, muted ? 0 : 140);
     } else if (s.do === 'popup') {
       openPopup(String(ev(s.q)).slice(0, 60), [['yes', () => { run(s.yes); relayout(); }], ['no', () => { run(s.no); relayout(); }]]);
       return; // the answer carries on from here
@@ -5373,7 +5704,7 @@ function imgAvg(m, c) {
   } catch { for (let k = 0; k < m.w * m.h; k++) out.push([128, 128, 128]); } // a picture from another site cannot be read: a plain grey stands in
   return AVGC[key] = out;
 }
-const hex2 = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+const cHex2 = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
 const IMGC = {}, IMGS = []; let ILAYER = null, IMGEL = [], imgRun = false;
 function imgInfo(src) { // what is known about a picture: loaded (natural size), failed, or still coming
   let c = IMGC[src]; if (c) return c; c = IMGC[src] = { ok: false, err: !src, nw: 0, nh: 0 };
@@ -5391,8 +5722,8 @@ function imgGeom(n, W) { // the box it takes, in cells: [width, height, frame wi
 }
 function syncImgs() { // after every frame: the pictures follow the grid (the same scroll as its rows)
   if (!IMGS.length && !ILAYER) return;
-  if (!ILAYER) { ILAYER = document.createElement('div'); ILAYER.style.cssText = 'position:absolute;left:0;top:0;width:100%;pointer-events:none;will-change:transform'; el.insertBefore(ILAYER, inner); inner.style.background = 'transparent'; }
-  if (ILAYER.style.transform !== inner.style.transform) ILAYER.style.transform = inner.style.transform;
+  if (!ILAYER) { ILAYER = document.createElement('div'); ILAYER.style.cssText = 'position:absolute;left:0;top:0;width:100%;pointer-events:none;will-change:transform'; el.insertBefore(ILAYER, RE.box); RE.box.style.background = 'transparent'; }
+  if (ILAYER.style.transform !== RE.box.style.transform) ILAYER.style.transform = RE.box.style.transform;
   const hh = ROWS + 'em'; if (ILAYER.style.height !== hh) ILAYER.style.height = hh;
   IMGS.forEach((m, i) => {
     let e = IMGEL[i]; if (!e) { e = IMGEL[i] = document.createElement('img'); e.draggable = false; e.alt = ''; e.style.cssText = 'position:absolute;display:block;max-width:none'; ILAYER.appendChild(e); }
@@ -5543,7 +5874,7 @@ function drawChoices(n, x, y, W, mine) {
 }
 const inputFilter = (n, t) => {
   t = t.replace(/[\r\n]/g, ''); if (n.allow === 'hex') t = t.replace(/[^0-9a-f#]/gi, '').toLowerCase(); else if (n.allow === 'digits') t = t.replace(/[^0-9.\-]/g, '');
-  return n.maxlen === 1 ? [...t].slice(-1).join('') : n.maxlen > 0 ? t.slice(0, n.maxlen) : t.slice(0, 200);
+  return n.maxlen === 1 ? [...t].slice(-1).join('') : n.maxlen > 0 ? t.slice(0, n.maxlen) : t.slice(0, n.grow ? 2000 : 200);
 };
 const OVR = {}; // Set Position nodes: where a named widget has been sent, over the spot the Designer gave it
 // a width or height set in the designer (the grabbers): the widget is laid out in that width, and takes at least that height
@@ -5588,7 +5919,7 @@ function lay_(n, x, y, W, go) {
       else if (typeof ask !== 'undefined' && ask && typeof BLUR !== 'undefined' && BLUR && g.c.ok) {
         const m = { src: str(n.src), fit: n.fit, w: iw, h: ih }, A = imgAvg(m, g.c), ch = ['░', '▒', '▓'];
         const opq = (n.op == null ? 100 : n.op) / 100, fl = imgFilterRGB(n.filter); // the blur shows the picture as it is drawn: filtered and at its opacity
-        A.forEach((rgb0, k) => { if (!rgb0) return; const rgb = fl(rgb0).map(v => Math.round(v * opq)); const col = rgb.map(hex2).join(''), dk = rgb.map(v => hex2(v * 0.45)).join(''); put(ax + g.fr + k % iw, y + g.fr + Math.floor(k / iw), ch[(k + Math.floor(k / iw)) % 3], `px:${dk}:${col} pp`); });
+        A.forEach((rgb0, k) => { if (!rgb0) return; const rgb = fl(rgb0).map(v => Math.round(v * opq)); const col = rgb.map(cHex2).join(''), dk = rgb.map(v => cHex2(v * 0.45)).join(''); put(ax + g.fr + k % iw, y + g.fr + Math.floor(k / iw), ch[(k + Math.floor(k / iw)) % 3], `px:${dk}:${col} pp`); });
       }
       else IMGS.push({ x: ax + g.fr, y: y + g.fr, w: iw, h: ih, src: str(n.src), fit: n.fit, op: n.op == null ? 100 : n.op, filter: IMGF[n.filter] || 'none', crisp: n.crisp, alt: n.alt || '', show: true });
       if (n.run && n.run.length) region(ax, y, g.w, g.h, { tap: bindLoop(() => { SFX.select(); run(n.run); relayout(); }) });
@@ -5653,17 +5984,20 @@ function lay_(n, x, y, W, go) {
   }
   if (n.t === 'input') {
     const live = edit && editNode === n, v = String(V[n.name] ?? ''), room = n.w;
+    const rows = n.grow ? Math.max(1, live ? Math.floor(v.length / room) + 1 : Math.ceil(v.length / room)) : 1; // a field that expands: as many rows as the whole text needs (one more while typing, for the caret)
     if (mine) {
       const lx = n.label ? n.label.length + 1 : 0;
       if (n.label) put(x, y, n.label, 'd');
-      const fv = live ? fieldView(v, room) : null, inner = fv ? fv.text : v.slice(0, room);
-      const on = region(x + lx, y, room + 2, 1, { keeps: true, tap: () => {
+      const fv = live ? fieldView(v, room, rows) : null, inner = fv ? fv.text : v.slice(0, room);
+      const on = region(x + lx, y, room + 2, rows, { keeps: true, tap: () => {
         editNode = n; startEdit('field', { filter: t => inputFilter(n, t), change: t => { V[n.name] = t; run(n.run, true); } });
         kb.value = buf = v; dirty = true;
       } }).hot;
-      put(x + lx, y, '[' + inner.padEnd(room) + ']', live || on ? 'hv' : ''); fieldRect(x + lx + 1, y, room, live); if (fv) fieldMark(x + lx + 1, y, room, fv);
+      if (rows > 1) { const all = fv ? fv.text : v; for (let r = 0; r < rows; r++) put(x + lx, y + r, '[' + all.slice(r * room, (r + 1) * room).padEnd(room) + ']', live || on ? 'hv' : ''); }
+      else put(x + lx, y, '[' + inner.padEnd(room) + ']', live || on ? 'hv' : '');
+      fieldRect(x + lx + 1, y, room, live, rows); if (fv) fieldMark(x + lx + 1, y, room, fv);
     }
-    return [n.label.length + 1 + room + 2, 1];
+    return [n.label.length + 1 + room + 2, rows];
   }
   if (n.t === 'progress') {
     const val = Math.max(0, Math.min(n.max, asNum(ev(n.value)) || 0)), fill = Math.round(val / n.max * n.w), lx = n.label ? n.label.length + 1 : 0;
@@ -5690,7 +6024,7 @@ function lay_(n, x, y, W, go) {
         else if (n.worn.shadow && ink(cx - 1, cy - 1)) put(ax + cx, y + cy, hh(cx, cy, 2) < 0.7 ? '░' : '▒', 'k');
         else if (rows[cy] && rows[cy][cx] && rows[cy][cx] !== ' ') put(ax + cx, y + cy, rows[cy][cx], (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic');
       }
-    } else if (mine && colr) { const ax = alignX(n.align, x, W, w), base = (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic'; rows0.forEach((l, i) => { const cs = ansiRow(l); let s = 0; while (s < cs.length) { let e = s; const f = cs[s][1], b = cs[s][2]; while (e < cs.length && cs[e][1] === f && cs[e][2] === b) e++; put(ax + s, y + i, cs.slice(s, e).map(q => q[0]).join(''), b ? `px:${b}:${f || b}${f ? '' : ' m'} ic` : f ? `fc:${f} ic` : base); s = e; } }); }
+    } else if (mine && colr) { const ax = alignX(n.align, x, W, w), base = (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic'; rows0.forEach((l, i) => { const cs = ansiRow(l); let s = 0; while (s < cs.length) { let e = s; const f = cs[s][1], b = cs[s][2]; while (e < cs.length && cs[e][1] === f && cs[e][2] === b) e++; put(ax + s, y + i, cs.slice(s, e).map(q => q[0]).join(''), b ? `px:${b}:${f || b}${f ? '' : ' m'} pp ic` : f ? `fc:${f} ic` : base); s = e; } }); }
     else if (mine) rows.forEach((l, i) => put(alignX(n.align, x, W, w), y + i, l, (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic'));
     return [w, n.worn ? rows.length + 1 : rows.length];
   }
@@ -5786,14 +6120,14 @@ for (const k in SPEC.vars || {}) { let d = SPEC.vars[k].d; if (SPEC.vars[k].save
 try { const g0 = new URLSearchParams(location.search).get('goto'); if (g0 && SPEC.vars && SPEC.vars.view) setVar('view', g0); } catch {} // a page with a variable called view opens at the entry named in ?goto= (the wiki uses this)
 run(SPEC.load);
 // ---- the Tree Panel: the page editor's hierarchy, on a page ----
-let TSCROLL = 0, TPAN = null;
+let TSCROLL = 0, TPAN = null, TVIS = [], TNODE = null, TCUR = '', TCURV = '', TFOCUS = false; // TFOCUS: the panel was clicked last, so the arrow keys move through it
 const treeFolds = n => { const m = {}; String(V[n.fv] ?? '').split(';').forEach(q => { const [k, v] = q.split('='); if (k) m[k] = +v; }); return m; };
 const treeOpen = n => V[n.ov] === undefined || V[n.ov] === '' ? true : !!(asNum(V[n.ov]) ?? 1);
 const treeW = n => treeOpen(n) ? Math.max(n.min, Math.min(n.max, Math.round(asNum(V[n.wv]) || 28))) : 0;
 function treeParse(n, pr = 'items') { // the items text becomes entries: a standalone row, or a section with the rows under it
   const src = String(ev(n[pr]) ?? ''), ck = '_s' + pr; if (n[ck] === src) return n['_e' + pr];
   const ent = []; let hd = null;
-  for (const l of src.split(/\\n|\n/)) { const f = l.split('\t'); if (f[0] === 'H') { hd = { head: 1, colour: f[1], id: f[2], label: f[3], rows: [] }; ent.push(hd); } else if (f[0] === 'R') { const r = { colour: f[2], d: +f[1] || 0, id: f[3], label: f[4], m: f[5] ? ',' + f[5] + ',' : '' }; r.kids = []; if (r.d > 1 && hd && hd.rows.length) hd.rows[hd.rows.length - 1].kids.push(r); else if (r.d > 0 && hd) hd.rows.push(r); else { hd = null; ent.push({ row: r }); } } }
+  for (const l of src.split(/\\n|\n/)) { const f = l.split('\t'); if (f[0] === 'H') { hd = { head: 1, colour: f[1], id: f[2], label: f[3], rows: [] }; ent.push(hd); } else if (f[0] === 'R') { const r = { colour: f[2], d: +f[1] || 0, id: f[3], label: f[4], m: f[5] ? ',' + f[5] + ',' : '' }; r.kids = []; if (r.d > 0 && hd) hd.rows.push(r); else { hd = null; ent.push({ row: r }); } } }
   n[ck] = src; n['_e' + pr] = ent; return ent;
 }
 function drawTree(n) {
@@ -5815,25 +6149,32 @@ function drawTree(n) {
   }
   else for (const e of treeParse(n)) {
     if (e.row) { rows.push({ r: e.row, d: 0, top: 1 }); continue; }
-    const st = fo[e.id] || 0, open = st === 1 || (st === 0 && (e.id === cur || e.rows.some(r => r.id === cur || r.m.includes(',' + cur + ',') || r.kids.some(k => k.id === cur))));
+    const st = fo[e.id] || 0, open = st === 1 || (st === 0 && (e.id === cur || e.rows.some(r => r.id === cur || r.m.includes(',' + cur + ','))));
     rows.push({ h: e, open });
-    if (open) e.rows.forEach((r, i) => {
-      const lastR = i === e.rows.length - 1, fst = fo[r.id] || 0, fopen = r.kids.length && (fst === 1 || (fst === 0 && (r.id === cur || r.m.includes(',' + cur + ',') || r.kids.some(k => k.id === cur))));
-      rows.push({ r, d: 1, last: lastR, fold: r.kids.length ? 1 : 0, fopen });
-      if (fopen) r.kids.forEach((k, j) => rows.push({ r: k, d: 2, last: j === r.kids.length - 1, up: [!lastR] }));
-    });
+    if (open) { // the rows under a section sit at any depth: a row with deeper rows after it folds them away
+      const R = e.rows, desc = i => { const o = []; for (let j = i + 1; j < R.length && R[j].d > R[i].d; j++) o.push(R[j]); return o; }; let hideBelow = 1e9;
+      R.forEach((r, i) => {
+        if (r.d > hideBelow) return; hideBelow = 1e9;
+        const ds = desc(i), k = ds.length > 0, fst = fo[r.id] || 0, fopen = k && (fst === 1 || (fst === 0 && (r.id === cur || r.m.includes(',' + cur + ',') || ds.some(q => q.id === cur || q.m.includes(',' + cur + ','))))),
+          more = lv => { for (let j = i + 1; j < R.length; j++) { if (R[j].d < lv) return false; if (R[j].d === lv) return true; } return false; }, up = [];
+        for (let kk = 0; kk < r.d - 1; kk++) up[kk] = more(kk + 1);
+        rows.push({ r, d: r.d, last: !more(r.d), fold: k ? 1 : 0, fopen, up });
+        if (k && !fopen) hideBelow = r.d;
+      });
+    }
   }
+  TVIS = rows; TNODE = n; TCURV = cur;
   const vis = Math.max(1, H - y0), over = rows.length > vis; TSCROLL = Math.max(0, Math.min(Math.max(0, rows.length - vis), TSCROLL));
   const ww = over ? w - 1 : w;
   rows.slice(TSCROLL, TSCROLL + vis).forEach((q, i) => {
     const y = y0 + i;
     if (q.h) {
-      const hot = region(ox, oy + y, ww - 3, 1, { tap: bindLoop(() => { SFX.select(); const m = treeFolds(n); m[q.h.id] = q.open ? 2 : 1; V[n.fv] = Object.entries(m).map(([k, v]) => k + '=' + v).join(';'); keepVar(n.fv); relayout(); }) }).hot;
-      hierBar(P, y, ww, { label: (q.open ? '▾ ' : '▸ ') + q.h.label, colour: q.h.colour, hot });
+      const hot = region(ox, oy + y, ww - 3, 1, { tap: bindLoop(() => { SFX.select(); TCUR = q.h.id; const m = treeFolds(n); m[q.h.id] = q.open ? 2 : 1; V[n.fv] = Object.entries(m).map(([k, v]) => k + '=' + v).join(';'); keepVar(n.fv); relayout(); }) }).hot;
+      hierBar(P, y, ww, { label: (q.open ? '▾ ' : '▸ ') + q.h.label, colour: q.h.colour, hot: hot || (TFOCUS && TCUR === q.h.id) });
     } else {
-      const r = q.r, hot = region(ox + 1, oy + y, ww - 4, 1, { tap: bindLoop(() => { SFX.select(); viewGo('?goto=' + r.id); }) }).hot;
-      if (q.fold) region(ox + 1, oy + y, 5, 1, { tap: bindLoop(() => { SFX.select(); const m = treeFolds(n); m[r.id] = q.fopen ? 2 : 1; V[n.fv] = Object.entries(m).map(([k, v]) => k + '=' + v).join(';'); keepVar(n.fv); relayout(); }) });
-      hierItem(P, y, ww, { on: r.id === cur || (!q.fold && (r.m || '').includes(',' + cur + ',')), up: q.up, kp: q.fold ? (q.fopen ? '▾' : '▸') : '', hot, stripe: r.colour, d: q.d, last: q.last, top: q.top, name: r.label });
+      const r = q.r, hot = region(ox + 1, oy + y, ww - 4, 1, { tap: bindLoop(() => { SFX.select(); TCUR = r.id; viewGo('?goto=' + r.id); }) }).hot;
+      if (q.fold) region(ox + 1, oy + y, 3 + q.d * 2, 1, { tap: bindLoop(() => { SFX.select(); TCUR = r.id; const m = treeFolds(n); m[r.id] = q.fopen ? 2 : 1; V[n.fv] = Object.entries(m).map(([k, v]) => k + '=' + v).join(';'); keepVar(n.fv); relayout(); }) });
+      hierItem(P, y, ww, { on: r.id === cur || (!q.fold && (r.m || '').includes(',' + cur + ',')), up: q.up, kp: q.fold ? (q.fopen ? '▾' : '▸') : '', hot: hot || (TFOCUS && TCUR === r.id), stripe: r.colour, d: q.d, last: q.last, top: q.top, name: r.label });
       if (fq0) { const lab = r.label.slice(0, Math.max(0, ww - 4 - 3)), lo = lab.toLowerCase(), on = new Array(lab.length).fill(false); for (const w_ of searchWords(fq0)) for (let k = lo.indexOf(w_); k >= 0; k = lo.indexOf(w_, k + 1)) for (let m = k; m < k + w_.length; m++) on[m] = true; for (let m = 0; m < lab.length; m++) if (on[m] && lab[m] !== ' ') P.put(3 + m, y, lab[m], `px:${U.acc}:${U.bg} pp`); } // the words of the search, lit in the title where they are
     }
   });
@@ -5848,6 +6189,27 @@ function drawTree(n) {
     for (let y = 0; y < H; y++) ui(ox + w - 1, oy + y, '│', z.hot ? 'a' : 'd');
   }
 }
+// keyboard through the Tree Panel once it has been clicked: up and down walk the rows, right and left open and fold, enter goes there
+addEventListener('pointerdown', e => { if (!TPAN) { TFOCUS = false; return; } const b = el.getBoundingClientRect(); TFOCUS = Math.floor((e.clientX - b.left) / (b.width / COLS)) < TPAN.w; dirty = true; }, true);
+addEventListener('keydown', e => {
+  if (!TFOCUS || !TPAN || !TNODE || ask || e.ctrlKey || e.metaKey || e.altKey || typing(e)) return;
+  const k = e.key; if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', 'Enter'].includes(k)) return;
+  const vis = TVIS; if (!vis.length) return; e.preventDefault(); e.stopImmediatePropagation();
+  const key = q => q.h ? q.h.id : q.r.id; let i = vis.findIndex(q => key(q) === TCUR); if (i < 0) i = Math.max(0, vis.findIndex(q => !q.h && q.r.id === TCURV));
+  const q = vis[i], setFold = (id, v) => { const m = treeFolds(TNODE); m[id] = v; V[TNODE.fv] = Object.entries(m).map(([a, b]) => a + '=' + b).join(';'); keepVar(TNODE.fv); relayout(); };
+  const page = Math.max(1, TPAN.vis - 1); let ni = i;
+  if (k === 'ArrowDown') ni = Math.min(vis.length - 1, i + 1); else if (k === 'ArrowUp') ni = Math.max(0, i - 1);
+  else if (k === 'PageDown') ni = Math.min(vis.length - 1, i + page); else if (k === 'PageUp') ni = Math.max(0, i - page);
+  else if (k === 'Home') ni = 0; else if (k === 'End') ni = vis.length - 1;
+  else if (k === 'ArrowRight') { if (q.h && !q.open) setFold(q.h.id, 1); else if (q.fold && !q.fopen) setFold(q.r.id, 1); else ni = Math.min(vis.length - 1, i + 1); }
+  else if (k === 'ArrowLeft') {
+    if (q.h && q.open) setFold(q.h.id, 2); else if (q.fold && q.fopen) setFold(q.r.id, 2);
+    else if (!q.h) { for (let j = i - 1; j >= 0; j--) if (vis[j].h || (vis[j].r && vis[j].d < q.d)) { ni = j; break; } }
+  }
+  else if (k === 'Enter') { if (q.h) setFold(q.h.id, q.open ? 2 : 1); else viewGo('?goto=' + q.r.id); }
+  if (ni !== i || !TCUR) { TCUR = key(vis[ni]); if (ni < TSCROLL) TSCROLL = ni; else if (ni >= TSCROLL + TPAN.vis) TSCROLL = ni - TPAN.vis + 1; SFX.soft(); }
+  dirty = true;
+}, true);
 addEventListener('wheel', e => { if (!TPAN) return; const b = el.getBoundingClientRect(), x = Math.floor((e.clientX - b.left) / (b.width / COLS)); if (x < TPAN.w && TPAN.total > TPAN.vis) { e.preventDefault(); TSCROLL += Math.sign(e.deltaY) * 3; dirty = true; } }, { passive: false });
 function viewGo(url) { try { history.pushState(null, '', url + location.hash); } catch {} gotoView(new URLSearchParams(url.slice(1)).get('goto')); }
 function gotoView(v) { setVar('view', v == null ? (SPEC.vars.view.d ?? '') : v); GOAL = 0; window.scrollTo(0, 0); relayout(); }
@@ -5887,9 +6249,9 @@ requestAnimationFrame(frame);
   quiet(() => { const C0 = cursor_; cursor_ = function () { if (LIVE()) return C0(); under = null; }; });
   for (const t of ['pointerdown', 'pointermove', 'pointerup', 'mousedown']) addEventListener(t, e => setCtrl(!!(e.ctrlKey || e.metaKey)), true);
   for (const t of ['keydown', 'keyup']) addEventListener(t, e => { if (e.key === 'Control' || e.key === 'Meta') { const v = t === 'keydown' || !!(e.ctrlKey || e.metaKey); setCtrl(v); post({ t: 'ctrl', on: v }); } }, true);
-  // the preview is for looking and picking, never for using: nothing the page does on a click may run 
+  // the preview is for looking and picking, never for using: nothing the page does on a click or a timer may run, until Page interaction is on 
   quiet(() => { const Z0 = region; region = (x, y, w, h, o = {}) => Z0(x, y, w, h, LIVE() ? o : { ...o, tap: null, hold: false, step: null, drag: null }); });
-  quiet(() => { const ALLOWED = () => new Set([SPEC.load, ...(SPEC.timers || []).map(t => t.run)]); const RUN0 = run; run = (steps, keep) => (LIVE() || keep === true || ALLOWED().has(steps)) ? RUN0(steps, keep) : undefined; });
+  quiet(() => { const ALLOWED = () => new Set([SPEC.load]); const RUN0 = run; run = (steps, keep) => (LIVE() || keep === true || ALLOWED().has(steps)) ? RUN0(steps, keep) : undefined; });
   const ORIGF = {};
   for (const f of ['tapAt', 'zoneDown', 'openPopup', 'pageDown', 'pageTap', 'pageMove', 'pageHit', 'pageOwns']) quiet(() => { const o = eval(f); ORIGF[f] = o; eval(f + ' = (...a) => LIVE() ? ORIGF["' + f + '"](...a) : false'); });
   const stopAll = e => { if (LIVE()) return; e.stopImmediatePropagation(); e.preventDefault(); };
@@ -5915,6 +6277,7 @@ requestAnimationFrame(frame);
       let rx = x; const w = r[0], al = n.align === 'page' ? SPEC.align : n.align;
       if (n.t === 'text' || n.t === 'art') rx = al === 'center' ? x + Math.floor((W - w) / 2) : al === 'right' ? x + W - w : x;
       else if (n.t === 'heading') rx = alignX(n.align, x, W, w);
+      else if (n.t === 'image' && !(n.sw > 0)) rx = alignX(n.align, x, W, w); // a picture lines up by its Align setting (one given a width in the designer sits in a box of that width)
       else if (n.t === 'button') rx = SPEC.align === 'center' && W < 1e4 ? x + Math.floor((W - w) / 2) : x;
       RECTS.push({ id: n.id, t: n.t, x: rx, y, w, h: r[1], sz: !!n.sz, abs: !!n.abs, box: ['box', 'row', 'showif', 'repeat', 'at'].includes(n.t) });
     }
