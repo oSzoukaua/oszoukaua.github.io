@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='25'/%3E%3Cg%3E%3Cpath d='M54.5 32H44'/%3E%3Cpath d='M54 37 43.7 34.2'/%3E%3Cpath d='M52.5 41.8 42.5 36.4'/%3E%3Cpath d='M50.2 46.2 40.8 38.5'/%3E%3Cpath d='M47 50.2 38.5 40.8'/%3E%3Cpath d='M43.1 53.4 36.4 42.5'/%3E%3Cpath d='M38.6 55.7 34.2 43.7'/%3E%3Cpath d='M33.8 56.9 32 44'/%3E%3Cpath d='M28.8 56.9 29.8 44'/%3E%3Cpath d='M23.9 55.7 27.6 43.7'/%3E%3Cpath d='M19.4 53.4 25.4 42.5'/%3E%3Cpath d='M15.5 50.2 23.5 40.8'/%3E%3Cpath d='M12.3 46.2 21.2 38.5'/%3E%3Cpath d='M10 41.8 19.5 36.4'/%3E%3Cpath d='M8.5 37 18.3 34.2'/%3E%3Cpath d='M8 32H18'/%3E%3Cpath d='M8.5 27 18.3 29.8'/%3E%3Cpath d='M10 22.2 19.5 27.6'/%3E%3Cpath d='M12.3 17.8 21.2 25.5'/%3E%3Cpath d='M15.5 13.8 23.5 23.2'/%3E%3Cpath d='M19.4 10.6 25.4 21.5'/%3E%3Cpath d='M23.9 8.3 27.6 20.3'/%3E%3Cpath d='M28.8 7.1 29.8 20'/%3E%3Cpath d='M33.8 7.1 32 20'/%3E%3Cpath d='M38.6 8.3 34.2 20.3'/%3E%3Cpath d='M43.1 10.6 36.4 21.5'/%3E%3Cpath d='M47 13.8 38.5 23.2'/%3E%3Cpath d='M50.2 17.8 40.8 25.5'/%3E%3Cpath d='M52.5 22.2 42.5 27.6'/%3E%3Cpath d='M54 27 43.7 29.8'/%3E%3C/g%3E%3C/svg%3E">
-<title>oSzoukaua's: Home page</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='50' font-family='monospace' font-size='56' font-weight='bold' fill='white' text-anchor='middle'%3EO%3C/text%3E%3C/svg%3E">
+<title>oSzu's: Home page</title>
 <style>
   :root { color-scheme:dark; --a:#c6ff00; --a2:#ff2e4d; --cur:#ff00ff; --bg:#050505; --mix:#00ff66;
     --sel:#ff2e4d; --selbr:#c3aef5; --selbt:#6fd3ff; --seld:#074b55; --sell:#c6ff00;
@@ -14,13 +14,16 @@
   pre { margin:0; width:max-content; font-family:"Courier New",Courier,monospace; line-height:1; touch-action:none; overflow:hidden; }
   .bg { color:var(--c3c3c3c, #3c3c3c); } .k { color:var(--c4a4a4a, #4a4a4a); }
   .m { color:var(--cur); font-weight:bold; } .g { color:var(--c6a6a6a, #6A6A6A); } .r { color:var(--a2); } .l { color:var(--a); } .hf { color:var(--sell); } .w { color:var(--cf2f2f2, #f2f2f2); font-weight:bold; } .d { color:var(--c6a6a6a, #6a6a6a); }
-  .hv { background:rgba(255,255,255,.14); color:var(--a2); font-weight:bold; }
+  .hv { background:var(--lit, rgba(255,255,255,.14)); color:var(--a2); font-weight:bold; }
   pre .cr { box-shadow:inset 2px 0 0 0 currentColor !important; }
-  .hw { background:rgba(255,255,255,.14); color:#fff; font-weight:bold; }
+  .hw { background:var(--lit, rgba(255,255,255,.14)); color:var(--litc, #fff); font-weight:bold; }
   pre div { height:1em; }
   #screen { position:relative; }
   #rows { position:absolute; left:0; top:0; width:100%; background:var(--bg); will-change:transform; }
   #rows > div { position:absolute; left:0; }
+  /* the rows are a closed box, and one clear sheet above them takes the pointer: the browser never has to look through thousands of letters to find what the mouse is on */
+  #rows { contain:layout paint style; pointer-events:none; }
+  #screen::after { content:""; position:absolute; inset:0; }
   /* each block of a row is a box of its own (its width is set from the script), so changing one never makes the browser lay out or paint the whole row again */
   #rows > div > span { display:inline-block; vertical-align:top; height:1em; contain:size layout style; }
   /* highlights are exactly one row tall: an inline background would follow the font's taller box */
@@ -64,12 +67,12 @@
   pre .br.sel { background:var(--selbr); }
   pre .ic.sel { background:var(--sell); }
   pre .bt.sel { background:var(--selbt); }
-  pre .o.sel { background:var(--seld); color:rgba(255,255,255,.45); }
+  pre .o.sel { background:var(--seld); color:var(--litd, rgba(255,255,255,.45)); }
   pre .m.sbh { color:var(--cur); } /* the cursor keeps its colour over the lit scrollbar */
   pre .m.sel { color:var(--cur); font-weight:bold; } /* the cursor keeps its colour, over the highlight */
   pre .m.hv, pre .m.hw { color:var(--cur); }
   .bl { opacity:.75; } /* blurred behind a popup: a quarter dimmer */
-  .num { color:#fff; font-weight:bold; }
+  .num { color:var(--litc, #fff); font-weight:bold; }
   /* underscores hang below their row, where a highlight hides them, so they sit a little higher */
   .u { position:relative; top:-.14em; }
   /* every non-ascii character gets a cell exactly one column wide, so a fallback font can't shift the row */
@@ -86,7 +89,7 @@
 <body>
 <pre id="screen"></pre>
 <input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typed value">
-<script type="application/json" id="graph">{"nodes":[{"id":1,"type":"page","x":0,"y":0,"p":{"title":"oSzoukaua's: Home page","brand":"oSzoukaua's:","sub":"{ pick a division }","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","shiftT":"theme editor","top":0,"bake":false,"ver":"V64","head":"brand","margin":8,"fit":"window","maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77,"chrome":"nodes","layout":"stack","tkeys":false}},{"id":2,"type":"model","x":0,"y":0,"p":{"wid":"Model","rainbow":true,"drag":true,"sw":0,"sh":0,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"}},{"id":3,"type":"shape","x":0,"y":0,"p":{"kind":"ring","spokes":28,"echo":true,"points":"1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1","edges":"0-1, 0-2, 0-3, 1-2, 1-3, 2-3"}},{"id":4,"type":"repeat","x":0,"y":0,"p":{"count":"8","wid":"Repeat: oSzu's:"}},{"id":5,"type":"line","x":0,"y":0,"p":{"x1":"0","y1":"0","x2":"10","y2":"5","from":"window","next":true,"style":"every 2nd","snap":"card centres","layer":"back","wid":"Line"}},{"id":6,"type":"box","x":0,"y":0,"p":{"wid":"Box: oSzu's:","title":"oSzu's:","caption":"Name","titleAt":"centre","display":false,"gap":0,"lit":"0","lights":false,"sw":12,"sh":7,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"}},{"id":7,"type":"screen","x":74,"y":0,"p":{}},{"id":8,"type":"math","x":46,"y":49,"p":{"a":"0","op":"*","b":"45","expr":"a * 2 + b"}},{"id":9,"type":"math","x":99,"y":49,"p":{"a":"0","op":"+","b":"-90","expr":"a * 2 + b"}},{"id":10,"type":"polar","x":152,"y":48,"p":{"angle":"0","rx":"10","ry":"5","cx":"0","cy":"0"}},{"id":11,"type":"listitem","x":99,"y":42,"p":{"index":"0","items":"-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14"}},{"id":12,"type":"listitem","x":99,"y":61,"p":{"index":"0","items":"37\\n37\\n37\\n45\\n45\\n53\\n53\\n53"}},{"id":13,"type":"math","x":152,"y":39,"p":{"a":"0","op":"+","b":"1","expr":"a * 2 + b"}},{"id":14,"type":"math","x":152,"y":59,"p":{"a":"0","op":"+","b":"3.5","expr":"a * 2 + b"}},{"id":15,"type":"select","x":205,"y":42,"p":{"a":"0","op":"==","b":"1","then":"1","else":"0"}},{"id":16,"type":"select","x":205,"y":54,"p":{"a":"0","op":"==","b":"1","then":"1","else":"0"}},{"id":17,"type":"listitem","x":205,"y":76,"p":{"index":"0","items":"BunPit\\nAnimation\\nDino\\nSlugYard\\nYummers\\nWiki\\nSheathLine\\nEditor"}},{"id":18,"type":"listitem","x":46,"y":58,"p":{"index":"0","items":"bunpit/index.html\\nhttps://example.com\\ndino/index.html\\nhttps://example.com\\nhttps://example.com\\nwiki/index.html\\nhttps://example.com\\neditor/index.html"}},{"id":19,"type":"listitem","x":46,"y":75,"p":{"index":"0","items":" ____\\n ____\\n   __o\\n ______\\n_/\\/\\_\\n ____ \\n _n__\\n[]--o"}},{"id":20,"type":"listitem","x":152,"y":71,"p":{"index":"0","items":"|____|\\n| |> |\\n _/ _|\\n| + oo |\\n\\    /\\n|wiki|\\n| () |\\n  \\ |"}},{"id":21,"type":"listitem","x":258,"y":66,"p":{"index":"0","items":"  ||\\n ----\\n \\_/|_\\n \\/  \\/\\n |__|\\n|____|\\n'----'\\n  [] "}},{"id":22,"type":"select","x":0,"y":89,"p":{"a":"0","op":"==","b":"1","then":"1","else":"22"}},{"id":23,"type":"link","x":69,"y":24,"p":{"url":"https://example.com","tab":false,"newtab":"no"}},{"id":24,"type":"join","x":99,"y":76,"p":{"a":"\\n","b":""}},{"id":25,"type":"join","x":152,"y":78,"p":{"a":"","b":"\\n"}},{"id":26,"type":"join","x":205,"y":70,"p":{"a":"","b":""}},{"id":27,"type":"join","x":258,"y":73,"p":{"a":"","b":"\\n"}},{"id":28,"type":"join","x":310,"y":70,"p":{"a":"","b":""}},{"id":29,"type":"art","x":0,"y":0,"p":{"wid":"Art","art":"","tone":"accent","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":31,"type":"text","x":0,"y":0,"p":{"wid":"Text: viewport","text":"","look":"plain","tone":"faint","align":"left","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":32,"type":"join","x":0,"y":101,"p":{"a":"viewport ","b":""}},{"id":33,"type":"text","x":0,"y":0,"p":{"wid":"Text: pixel ratio","text":"","look":"plain","tone":"faint","align":"left","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":34,"type":"join","x":0,"y":111,"p":{"a":"pixel ratio ","b":""}},{"id":35,"type":"text","x":0,"y":0,"p":{"wid":"Text: grid","text":"","look":"plain","tone":"faint","align":"left","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":36,"type":"join","x":0,"y":121,"p":{"a":"grid ","b":""}},{"id":37,"type":"text","x":0,"y":0,"p":{"wid":"Text: chars","text":"","look":"plain","tone":"faint","align":"left","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":38,"type":"join","x":0,"y":131,"p":{"a":"chars ","b":""}},{"id":39,"type":"text","x":0,"y":0,"p":{"wid":"Text: type size","text":"","look":"plain","tone":"faint","align":"left","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":40,"type":"join","x":0,"y":141,"p":{"a":"type ","b":""}},{"id":41,"type":"column","x":0,"y":0,"p":{"wid":"Column: viewport","gap":0,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":42,"type":"at","x":0,"y":0,"p":{"wid":"Place: viewport","x":"1","y":"4","w":"0","from":"window","anchor":"top-left","fill":"none","layer":"back"}},{"id":43,"type":"text","x":0,"y":0,"p":{"wid":"Text: page size","text":"","look":"plain","tone":"faint","align":"right","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":44,"type":"join","x":0,"y":151,"p":{"a":"page ","b":""}},{"id":45,"type":"text","x":0,"y":0,"p":{"wid":"Text: load time","text":"","look":"plain","tone":"faint","align":"right","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":46,"type":"join","x":0,"y":161,"p":{"a":"ready ","b":""}},{"id":47,"type":"text","x":0,"y":0,"p":{"wid":"Text: clock","text":"","look":"plain","tone":"faint","align":"right","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":48,"type":"join","x":0,"y":171,"p":{"a":"time ","b":""}},{"id":49,"type":"text","x":0,"y":0,"p":{"wid":"Text: name and variables","text":"","look":"plain","tone":"faint","align":"right","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":50,"type":"column","x":0,"y":0,"p":{"wid":"Column: page size","gap":0,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":51,"type":"at","x":0,"y":0,"p":{"wid":"Place: page size","x":"-4","y":"4","w":"0","from":"window-top-right","anchor":"top-right","fill":"none","layer":"back"}},{"id":52,"type":"art","x":0,"y":0,"p":{"wid":"Art: page code column","art":"","tone":"faint","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":53,"type":"at","x":0,"y":0,"p":{"wid":"Place: page code column","x":"1","y":"0","w":"0","from":"page-left","anchor":"left","fill":"none","layer":"back"}},{"id":54,"type":"screen","x":40,"y":24,"p":{}},{"id":55,"type":"row","x":0,"y":0,"p":{"wid":"Row: HTML5 2","gap":2,"rowgap":1,"sw":67,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":56,"type":"art","x":0,"y":0,"p":{"wid":"Art: HTML5 2","art":" \\=====/ \\n  \\ 5 /  \\n   \\_/   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":57,"type":"text","x":0,"y":0,"p":{"wid":"Text: HTML5 2","text":"HTML5","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":58,"type":"column","x":0,"y":0,"p":{"wid":"Column: HTML5 2","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":59,"type":"art","x":0,"y":0,"p":{"wid":"Art: UTF-8 2","art":"  [01]   \\n [10][11]\\n  [01]   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":60,"type":"text","x":0,"y":0,"p":{"wid":"Text: UTF-8 2","text":"UTF-8","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":61,"type":"column","x":0,"y":0,"p":{"wid":"Column: UTF-8 2","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":62,"type":"art","x":0,"y":0,"p":{"wid":"Art: NO COOKIES 2","art":"  .-/-.  \\n ( /   ) \\n  /-'-'  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":63,"type":"text","x":0,"y":0,"p":{"wid":"Text: NO COOKIES 2","text":"NO INVASIVE COOKIES","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":64,"type":"column","x":0,"y":0,"p":{"wid":"Column: NO COOKIES 2","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":65,"type":"art","x":0,"y":0,"p":{"wid":"Art: NO TRACKERS 2","art":"  _\\__   \\n \u003c_(\\)_> \\n      \\  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":66,"type":"text","x":0,"y":0,"p":{"wid":"Text: NO TRACKERS 2","text":"NO TRACKERS","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":67,"type":"column","x":0,"y":0,"p":{"wid":"Column: NO TRACKERS 2","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":68,"type":"art","x":0,"y":0,"p":{"wid":"Art: NO ID 2","art":"  +--/+  \\n  | / |  \\n  +/--+  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":69,"type":"text","x":0,"y":0,"p":{"wid":"Text: NO ID 2","text":"NO ID","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":70,"type":"column","x":0,"y":0,"p":{"wid":"Column: NO ID 2","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":71,"type":"showif","x":0,"y":0,"p":{"wid":"Show if: HTML5","a":"0","op":">=","b":"84"}},{"id":72,"type":"row","x":0,"y":0,"p":{"wid":"Row: HTML5","gap":2,"rowgap":1,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":73,"type":"art","x":0,"y":0,"p":{"wid":"Art: HTML5","art":" \\=====/ \\n  \\ 5 /  \\n   \\_/   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":74,"type":"text","x":0,"y":0,"p":{"wid":"Text: HTML5","text":"HTML5","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":75,"type":"column","x":0,"y":0,"p":{"wid":"Column: HTML5","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":76,"type":"art","x":0,"y":0,"p":{"wid":"Art: UTF-8","art":"  [01]   \\n [10][11]\\n  [01]   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":77,"type":"text","x":0,"y":0,"p":{"wid":"Text: UTF-8","text":"UTF-8","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":78,"type":"column","x":0,"y":0,"p":{"wid":"Column: UTF-8","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":79,"type":"art","x":0,"y":0,"p":{"wid":"Art: NO COOKIES","art":"  .-/-.  \\n ( /   ) \\n  /-'-'  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":80,"type":"text","x":0,"y":0,"p":{"wid":"Text: NO COOKIES","text":"NO INVASIVE COOKIES","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":81,"type":"column","x":0,"y":0,"p":{"wid":"Column: NO COOKIES","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":82,"type":"row","x":0,"y":0,"p":{"wid":"Row: NO TRACKERS","gap":2,"rowgap":1,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":83,"type":"art","x":0,"y":0,"p":{"wid":"Art: NO TRACKERS","art":"  _\\__   \\n \u003c_(\\)_> \\n      \\  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":84,"type":"text","x":0,"y":0,"p":{"wid":"Text: NO TRACKERS","text":"NO TRACKERS","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":85,"type":"column","x":0,"y":0,"p":{"wid":"Column: NO TRACKERS","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":86,"type":"art","x":0,"y":0,"p":{"wid":"Art: NO ID","art":"  +--/+  \\n  | / |  \\n  +/--+  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":87,"type":"text","x":0,"y":0,"p":{"wid":"Text: NO ID","text":"NO ID","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":88,"type":"column","x":0,"y":0,"p":{"wid":"Column: NO ID","gap":0,"sw":11,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":89,"type":"column","x":0,"y":0,"p":{"wid":"Column: HTML5 3","gap":0,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":90,"type":"showif","x":0,"y":0,"p":{"wid":"Show if: HTML5 2","a":"0","op":"\u003c","b":"84"}},{"id":91,"type":"space","x":0,"y":0,"p":{"rows":1}},{"id":92,"type":"text","x":0,"y":0,"p":{"wid":"Text: no third-party …","text":"no third-party files are loaded.","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":93,"type":"text","x":0,"y":0,"p":{"wid":"Text: (c) 2026 oSzouk…","text":"(c) 2026 oSzoukaua","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":94,"type":"column","x":0,"y":0,"p":{"wid":"Column: HTML5 4","gap":0,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":95,"type":"at","x":0,"y":0,"p":{"wid":"Place: HTML5","x":"0","y":"-2","w":"0","from":"page-bottom","anchor":"bottom","fill":"none","layer":"back"}},{"id":96,"type":"pv_viewport","x":42,"y":0,"p":{"what":"viewport"}},{"id":97,"type":"pv_pixel_ratio","x":103,"y":0,"p":{"what":"pixel ratio"}},{"id":98,"type":"pv_grid","x":138,"y":0,"p":{"what":"grid"}},{"id":99,"type":"pv_chars","x":166,"y":0,"p":{"what":"chars"}},{"id":100,"type":"pv_type_size","x":0,"y":15,"p":{"what":"type size"}},{"id":101,"type":"pv_page_size","x":33,"y":15,"p":{"what":"page size"}},{"id":102,"type":"pv_load_time","x":66,"y":15,"p":{"what":"load time"}},{"id":103,"type":"pv_clock","x":99,"y":15,"p":{"what":"clock"}},{"id":104,"type":"pv_name_and_variables","x":128,"y":15,"p":{"what":"name and variables"}},{"id":105,"type":"pv_page_code_column","x":0,"y":24,"p":{"what":"page code column"}},{"id":106,"type":"showif","x":0,"y":0,"p":{"wid":"Show if: viewport","a":"","op":"==","b":"1"}},{"id":107,"type":"showif","x":0,"y":0,"p":{"wid":"Show if: page size","a":"","op":"==","b":"1"}},{"id":108,"type":"ref_model","x":53,"y":87,"p":{"ref":"Model","rid":2}},{"id":109,"type":"ref_repeat","x":0,"y":61,"p":{"ref":"Repeat: oSzu's:","rid":4}},{"id":110,"type":"ref_box","x":258,"y":56,"p":{"ref":"Box: oSzu's:","rid":6}},{"id":111,"type":"ref_line","x":258,"y":46,"p":{"ref":"Line","rid":5}},{"id":112,"type":"ref_art","x":357,"y":70,"p":{"ref":"Art","rid":29}},{"id":113,"type":"ref_text","x":46,"y":101,"p":{"ref":"Text: viewport","rid":31}},{"id":114,"type":"ref_text","x":46,"y":111,"p":{"ref":"Text: pixel ratio","rid":33}},{"id":115,"type":"ref_text","x":46,"y":121,"p":{"ref":"Text: grid","rid":35}},{"id":116,"type":"ref_text","x":46,"y":131,"p":{"ref":"Text: chars","rid":37}},{"id":117,"type":"ref_text","x":46,"y":141,"p":{"ref":"Text: type size","rid":39}},{"id":118,"type":"ref_text","x":46,"y":151,"p":{"ref":"Text: page size","rid":43}},{"id":119,"type":"ref_text","x":46,"y":161,"p":{"ref":"Text: load time","rid":45}},{"id":120,"type":"ref_text","x":46,"y":171,"p":{"ref":"Text: clock","rid":47}},{"id":121,"type":"ref_text","x":0,"y":181,"p":{"ref":"Text: name and variables","rid":49}},{"id":122,"type":"ref_art","x":0,"y":191,"p":{"ref":"Art: page code column","rid":52}},{"id":123,"type":"ref_showif","x":0,"y":199,"p":{"ref":"Show if: HTML5","rid":71}},{"id":124,"type":"ref_showif","x":0,"y":208,"p":{"ref":"Show if: HTML5 2","rid":90}},{"id":125,"type":"ref_showif","x":0,"y":217,"p":{"ref":"Show if: viewport","rid":106}},{"id":126,"type":"ref_showif","x":0,"y":226,"p":{"ref":"Show if: page size","rid":107}},{"id":633,"type":"comment","x":-1,"y":-2,"p":{"text":"SHARED: variables, the page and values used by more than one section","color":"cyan","bw":187,"bh":35,"auto":true}},{"id":634,"type":"comment","x":-1,"y":37,"p":{"text":"VALUES: work out what drives Line, Box, Ascii Art, List Item","color":"main","bw":377,"bh":45,"auto":true}},{"id":635,"type":"comment","x":-1,"y":85,"p":{"text":"VALUES: work out what drives 3D Model","color":"main","bw":73,"bh":11,"auto":true}},{"id":636,"type":"comment","x":-1,"y":99,"p":{"text":"VALUES: work out what drives Text","color":"main","bw":70,"bh":7,"auto":true}},{"id":637,"type":"comment","x":-1,"y":109,"p":{"text":"VALUES: work out what drives Text","color":"main","bw":73,"bh":7,"auto":true}},{"id":638,"type":"comment","x":-1,"y":119,"p":{"text":"VALUES: work out what drives Text","color":"main","bw":66,"bh":7,"auto":true}},{"id":639,"type":"comment","x":-1,"y":129,"p":{"text":"VALUES: work out what drives Text","color":"main","bw":67,"bh":7,"auto":true}},{"id":640,"type":"comment","x":-1,"y":139,"p":{"text":"VALUES: work out what drives Text","color":"main","bw":71,"bh":7,"auto":true}},{"id":641,"type":"comment","x":-1,"y":149,"p":{"text":"VALUES: work out what drives Text","color":"main","bw":71,"bh":7,"auto":true}},{"id":642,"type":"comment","x":-1,"y":159,"p":{"text":"VALUES: work out what drives Text","color":"main","bw":71,"bh":7,"auto":true}},{"id":643,"type":"comment","x":-1,"y":169,"p":{"text":"VALUES: work out what drives Text","color":"main","bw":67,"bh":7,"auto":true}},{"id":644,"type":"comment","x":-1,"y":179,"p":{"text":"VALUES: what drives Text","color":"main","bw":34,"bh":7,"auto":true}},{"id":645,"type":"comment","x":-1,"y":189,"p":{"text":"VALUES: what drives Ascii Art","color":"main","bw":33,"bh":5,"auto":true}},{"id":646,"type":"comment","x":-1,"y":197,"p":{"text":"VALUES: what drives Show If","color":"main","bw":31,"bh":6,"auto":true}},{"id":647,"type":"comment","x":-1,"y":206,"p":{"text":"VALUES: what drives Show If","color":"main","bw":31,"bh":6,"auto":true}},{"id":648,"type":"comment","x":-1,"y":215,"p":{"text":"VALUES: what drives Show If","color":"main","bw":31,"bh":6,"auto":true}},{"id":649,"type":"comment","x":-1,"y":224,"p":{"text":"VALUES: what drives Show If","color":"main","bw":31,"bh":6,"auto":true}}],"wires":[{"f":[1,"content"],"t":[2,"in"]},{"f":[3,"model"],"t":[108,"model"]},{"f":[2,"next"],"t":[4,"in"]},{"f":[4,"children"],"t":[5,"in"]},{"f":[5,"next"],"t":[6,"in"]},{"f":[109,"index"],"t":[8,"a"]},{"f":[8,"out"],"t":[9,"a"]},{"f":[9,"out"],"t":[10,"angle"]},{"f":[7,"rx"],"t":[10,"rx"]},{"f":[7,"ry"],"t":[10,"ry"]},{"f":[7,"cx"],"t":[10,"cx"]},{"f":[7,"cy"],"t":[10,"cy"]},{"f":[109,"index"],"t":[11,"index"]},{"f":[109,"index"],"t":[12,"index"]},{"f":[7,"cx"],"t":[13,"a"]},{"f":[11,"item"],"t":[13,"b"]},{"f":[12,"item"],"t":[14,"a"]},{"f":[7,"wide"],"t":[15,"a"]},{"f":[10,"x"],"t":[15,"then"]},{"f":[13,"out"],"t":[15,"else"]},{"f":[7,"wide"],"t":[16,"a"]},{"f":[10,"y"],"t":[16,"then"]},{"f":[14,"out"],"t":[16,"else"]},{"f":[15,"out"],"t":[110,"x"]},{"f":[16,"out"],"t":[110,"y"]},{"f":[15,"out"],"t":[111,"x1"]},{"f":[16,"out"],"t":[111,"y1"]},{"f":[15,"out"],"t":[111,"x2"]},{"f":[16,"out"],"t":[111,"y2"]},{"f":[109,"index"],"t":[17,"index"]},{"f":[17,"item"],"t":[110,"caption"]},{"f":[109,"index"],"t":[18,"index"]},{"f":[18,"item"],"t":[23,"url"]},{"f":[109,"index"],"t":[19,"index"]},{"f":[19,"item"],"t":[24,"b"]},{"f":[109,"index"],"t":[20,"index"]},{"f":[20,"item"],"t":[26,"b"]},{"f":[109,"index"],"t":[21,"index"]},{"f":[21,"item"],"t":[28,"b"]},{"f":[7,"wide"],"t":[22,"a"]},{"f":[7,"cy"],"t":[22,"then"]},{"f":[7,"cx"],"t":[108,"x"]},{"f":[22,"out"],"t":[108,"y"]},{"f":[110,"onClick"],"t":[23,"in"]},{"f":[24,"out"],"t":[25,"a"]},{"f":[25,"out"],"t":[26,"a"]},{"f":[26,"out"],"t":[27,"a"]},{"f":[27,"out"],"t":[28,"a"]},{"f":[28,"out"],"t":[112,"art"]},{"f":[6,"children"],"t":[29,"in"]},{"f":[96,"value"],"t":[32,"b"]},{"f":[32,"out"],"t":[113,"text"]},{"f":[97,"value"],"t":[34,"b"]},{"f":[34,"out"],"t":[114,"text"]},{"f":[98,"value"],"t":[36,"b"]},{"f":[36,"out"],"t":[115,"text"]},{"f":[99,"value"],"t":[38,"b"]},{"f":[38,"out"],"t":[116,"text"]},{"f":[100,"value"],"t":[40,"b"]},{"f":[40,"out"],"t":[117,"text"]},{"f":[41,"children"],"t":[31,"in"]},{"f":[31,"next"],"t":[33,"in"]},{"f":[33,"next"],"t":[35,"in"]},{"f":[35,"next"],"t":[37,"in"]},{"f":[37,"next"],"t":[39,"in"]},{"f":[42,"children"],"t":[106,"in"]},{"f":[101,"value"],"t":[44,"b"]},{"f":[44,"out"],"t":[118,"text"]},{"f":[102,"value"],"t":[46,"b"]},{"f":[46,"out"],"t":[119,"text"]},{"f":[103,"value"],"t":[48,"b"]},{"f":[48,"out"],"t":[120,"text"]},{"f":[104,"value"],"t":[121,"text"]},{"f":[50,"children"],"t":[43,"in"]},{"f":[43,"next"],"t":[45,"in"]},{"f":[45,"next"],"t":[47,"in"]},{"f":[47,"next"],"t":[49,"in"]},{"f":[51,"children"],"t":[107,"in"]},{"f":[53,"children"],"t":[52,"in"]},{"f":[105,"value"],"t":[122,"art"]},{"f":[58,"children"],"t":[56,"in"]},{"f":[56,"next"],"t":[57,"in"]},{"f":[55,"children"],"t":[58,"in"]},{"f":[61,"children"],"t":[59,"in"]},{"f":[59,"next"],"t":[60,"in"]},{"f":[58,"next"],"t":[61,"in"]},{"f":[64,"children"],"t":[62,"in"]},{"f":[62,"next"],"t":[63,"in"]},{"f":[61,"next"],"t":[64,"in"]},{"f":[67,"children"],"t":[65,"in"]},{"f":[65,"next"],"t":[66,"in"]},{"f":[64,"next"],"t":[67,"in"]},{"f":[70,"children"],"t":[68,"in"]},{"f":[68,"next"],"t":[69,"in"]},{"f":[67,"next"],"t":[70,"in"]},{"f":[54,"cols"],"t":[123,"a"]},{"f":[71,"children"],"t":[55,"in"]},{"f":[75,"children"],"t":[73,"in"]},{"f":[73,"next"],"t":[74,"in"]},{"f":[72,"children"],"t":[75,"in"]},{"f":[78,"children"],"t":[76,"in"]},{"f":[76,"next"],"t":[77,"in"]},{"f":[75,"next"],"t":[78,"in"]},{"f":[81,"children"],"t":[79,"in"]},{"f":[79,"next"],"t":[80,"in"]},{"f":[78,"next"],"t":[81,"in"]},{"f":[85,"children"],"t":[83,"in"]},{"f":[83,"next"],"t":[84,"in"]},{"f":[82,"children"],"t":[85,"in"]},{"f":[88,"children"],"t":[86,"in"]},{"f":[86,"next"],"t":[87,"in"]},{"f":[85,"next"],"t":[88,"in"]},{"f":[89,"children"],"t":[72,"in"]},{"f":[72,"next"],"t":[82,"in"]},{"f":[54,"cols"],"t":[124,"a"]},{"f":[90,"children"],"t":[89,"in"]},{"f":[94,"children"],"t":[71,"in"]},{"f":[71,"next"],"t":[90,"in"]},{"f":[90,"next"],"t":[91,"in"]},{"f":[91,"next"],"t":[92,"in"]},{"f":[92,"next"],"t":[93,"in"]},{"f":[95,"children"],"t":[94,"in"]},{"f":[4,"next"],"t":[42,"in"]},{"f":[42,"next"],"t":[51,"in"]},{"f":[51,"next"],"t":[53,"in"]},{"f":[53,"next"],"t":[95,"in"]},{"f":[106,"children"],"t":[41,"in"]},{"f":[7,"wide"],"t":[125,"a"]},{"f":[107,"children"],"t":[50,"in"]},{"f":[7,"wide"],"t":[126,"a"]}],"nextId":650,"view":{"x":-2,"y":-1}}</script>
+<script type="application/json" id="graph">{"ed":"V22","nodes":[{"id":1,"type":"page","x":0,"y":0,"p":{"title":"oSzu's: Home page","brand":"oSzoukaua's:","sub":"{ pick a division }","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","shiftT":"theme editor","top":0,"bake":false,"ver":"V65","head":"brand","margin":8,"fit":"window","maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77,"chrome":"nodes","layout":"stack","tkeys":false}},{"id":2,"type":"model","x":0,"y":0,"p":{"wid":"Model","rainbow":true,"drag":true,"sw":0,"sh":0,"ox":0,"oy":0,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"}},{"id":3,"type":"shape","x":1,"y":249,"p":{"kind":"ring","spokes":28,"echo":true,"points":"1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1","edges":"0-1, 0-2, 0-3, 1-2, 1-3, 2-3"}},{"id":4,"type":"repeat","x":0,"y":0,"p":{"count":"8","wid":"Repeat: oSzu's:"}},{"id":5,"type":"line","x":0,"y":0,"p":{"x1":"0","y1":"0","x2":"10","y2":"5","from":"window","next":true,"style":"every 2nd","snap":"card centres","layer":"back","wid":"Line"}},{"id":6,"type":"box","x":0,"y":0,"p":{"wid":"Box: oSzu's:","title":"oSzu's:","caption":"Name","titleAt":"centre","display":false,"gap":0,"lit":"0","lights":false,"sw":12,"sh":7,"ox":0,"oy":0,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"}},{"id":8,"type":"math","x":26,"y":53,"p":{"a":"0","op":"*","b":"45","expr":"a * 2 + b"}},{"id":9,"type":"math","x":55,"y":52,"p":{"a":"0","op":"+","b":"-90","expr":"a * 2 + b"}},{"id":10,"type":"polar","x":84,"y":47,"p":{"angle":"0","rx":"10","ry":"5","cx":"0","cy":"0"}},{"id":11,"type":"listitem","x":55,"y":39,"p":{"index":"0","items":"-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14"}},{"id":12,"type":"listitem","x":55,"y":57,"p":{"index":"0","items":"37\\n37\\n37\\n45\\n45\\n53\\n53\\n53"}},{"id":13,"type":"math","x":84,"y":40,"p":{"a":"0","op":"+","b":"1","expr":"a * 2 + b"}},{"id":14,"type":"math","x":84,"y":56,"p":{"a":"0","op":"+","b":"3.5","expr":"a * 2 + b"}},{"id":15,"type":"select","x":113,"y":45,"p":{"a":"0","op":"==","b":"1","then":"1","else":"0"}},{"id":16,"type":"select","x":113,"y":52,"p":{"a":"0","op":"==","b":"1","then":"1","else":"0"}},{"id":17,"type":"listitem","x":113,"y":66,"p":{"index":"0","items":"BunPit\\nAnimation\\nDino\\nSlugYard\\nYummers\\nWiki\\nSheathLine\\nEditor"}},{"id":18,"type":"listitem","x":26,"y":49,"p":{"index":"0","items":"bunpit/index.html\\nhttps://example.com\\ndino/index.html\\nhttps://example.com\\nhttps://example.com\\nwiki/index.html\\nhttps://example.com\\neditor/index.html"}},{"id":19,"type":"listitem","x":26,"y":68,"p":{"index":"0","items":" ____\\n ____\\n   __o\\n ______\\n_/\\/\\_\\n ____ \\n _n__\\n[]--o"}},{"id":20,"type":"listitem","x":84,"y":63,"p":{"index":"0","items":"|____|\\n| |> |\\n _/ _|\\n| + oo |\\n\\    /\\n|wiki|\\n| () |\\n  \\ |"}},{"id":21,"type":"listitem","x":142,"y":60,"p":{"index":"0","items":"  ||\\n ----\\n \\_/|_\\n \\/  \\/\\n |__|\\n|____|\\n'----'\\n  [] "}},{"id":22,"type":"select","x":22,"y":81,"p":{"a":"0","op":"==","b":"1","then":"1","else":"22"}},{"id":23,"type":"link","x":1,"y":262,"p":{"url":"https://example.com","tab":false,"newtab":"no"}},{"id":24,"type":"join","x":55,"y":67,"p":{"a":"\\n","b":""}},{"id":25,"type":"join","x":84,"y":67,"p":{"a":"","b":"\\n"}},{"id":26,"type":"join","x":113,"y":62,"p":{"a":"","b":""}},{"id":27,"type":"join","x":142,"y":64,"p":{"a":"","b":"\\n"}},{"id":28,"type":"join","x":171,"y":62,"p":{"a":"","b":""}},{"id":29,"type":"art","x":0,"y":0,"p":{"wid":"Art","art":"","tone":"accent","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":31,"type":"text","x":0,"y":0,"p":{"wid":"Text: viewport","text":"","look":"plain","tone":"faint","align":"left","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":32,"type":"join","x":25,"y":93,"p":{"a":"viewport ","b":""}},{"id":33,"type":"text","x":0,"y":0,"p":{"wid":"Text: pixel ratio","text":"","look":"plain","tone":"faint","align":"left","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":34,"type":"join","x":28,"y":103,"p":{"a":"pixel ratio ","b":""}},{"id":35,"type":"text","x":0,"y":0,"p":{"wid":"Text: grid","text":"","look":"plain","tone":"faint","align":"left","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":36,"type":"join","x":21,"y":113,"p":{"a":"grid ","b":""}},{"id":37,"type":"text","x":0,"y":0,"p":{"wid":"Text: chars","text":"","look":"plain","tone":"faint","align":"left","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":38,"type":"join","x":22,"y":123,"p":{"a":"chars ","b":""}},{"id":39,"type":"text","x":0,"y":0,"p":{"wid":"Text: type size","text":"","look":"plain","tone":"faint","align":"left","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":40,"type":"join","x":26,"y":133,"p":{"a":"type ","b":""}},{"id":41,"type":"column","x":0,"y":0,"p":{"wid":"Column: viewport","gap":0,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":42,"type":"at","x":0,"y":0,"p":{"wid":"Place: viewport","x":"1","y":"4","w":"0","from":"window","anchor":"top-left","fill":"none","layer":"back"}},{"id":43,"type":"text","x":0,"y":0,"p":{"wid":"Text: page size","text":"","look":"plain","tone":"faint","align":"right","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":44,"type":"join","x":26,"y":143,"p":{"a":"page ","b":""}},{"id":45,"type":"text","x":0,"y":0,"p":{"wid":"Text: load time","text":"","look":"plain","tone":"faint","align":"right","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":46,"type":"join","x":26,"y":153,"p":{"a":"ready ","b":""}},{"id":47,"type":"text","x":0,"y":0,"p":{"wid":"Text: clock","text":"","look":"plain","tone":"faint","align":"right","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":48,"type":"join","x":22,"y":163,"p":{"a":"time ","b":""}},{"id":49,"type":"text","x":0,"y":0,"p":{"wid":"Text: name and variables","text":"","look":"plain","tone":"faint","align":"right","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":50,"type":"column","x":0,"y":0,"p":{"wid":"Column: page size","gap":0,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":51,"type":"at","x":0,"y":0,"p":{"wid":"Place: page size","x":"-4","y":"4","w":"0","from":"window-top-right","anchor":"top-right","fill":"none","layer":"back"}},{"id":52,"type":"art","x":0,"y":0,"p":{"wid":"Art: page code column","art":"","tone":"faint","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":53,"type":"at","x":0,"y":0,"p":{"wid":"Place: page code column","x":"1","y":"0","w":"0","from":"page-left","anchor":"left","fill":"none","layer":"back"}},{"id":55,"type":"row","x":0,"y":0,"p":{"wid":"Row: HTML5 2","gap":2,"rowgap":1,"sw":67,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":56,"type":"art","x":0,"y":0,"p":{"wid":"Art: HTML5 2","art":" \\=====/ \\n  \\ 5 /  \\n   \\_/   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":57,"type":"text","x":0,"y":0,"p":{"wid":"Text: HTML5 2","text":"HTML5","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":58,"type":"column","x":0,"y":0,"p":{"wid":"Column: HTML5 2","gap":0,"sw":11,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":59,"type":"art","x":0,"y":0,"p":{"wid":"Art: UTF-8 2","art":"  [01]   \\n [10][11]\\n  [01]   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":60,"type":"text","x":0,"y":0,"p":{"wid":"Text: UTF-8 2","text":"UTF-8","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":61,"type":"column","x":0,"y":0,"p":{"wid":"Column: UTF-8 2","gap":0,"sw":11,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":62,"type":"art","x":0,"y":0,"p":{"wid":"Art: NO COOKIES 2","art":"  .-/-.  \\n ( /   ) \\n  /-'-'  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":63,"type":"text","x":0,"y":0,"p":{"wid":"Text: NO COOKIES 2","text":"NO INVASIVE COOKIES","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":64,"type":"column","x":0,"y":0,"p":{"wid":"Column: NO COOKIES 2","gap":0,"sw":11,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":65,"type":"art","x":0,"y":0,"p":{"wid":"Art: NO TRACKERS 2","art":"  _\\__   \\n \u003c_(\\)_> \\n      \\  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":66,"type":"text","x":0,"y":0,"p":{"wid":"Text: NO TRACKERS 2","text":"NO TRACKERS","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":67,"type":"column","x":0,"y":0,"p":{"wid":"Column: NO TRACKERS 2","gap":0,"sw":11,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":68,"type":"art","x":0,"y":0,"p":{"wid":"Art: NO ID 2","art":"  +--/+  \\n  | / |  \\n  +/--+  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":69,"type":"text","x":0,"y":0,"p":{"wid":"Text: NO ID 2","text":"NO ID","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":70,"type":"column","x":0,"y":0,"p":{"wid":"Column: NO ID 2","gap":0,"sw":11,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":71,"type":"showif","x":0,"y":0,"p":{"wid":"Show if: HTML5","a":"0","op":">=","b":"84"}},{"id":72,"type":"row","x":0,"y":0,"p":{"wid":"Row: HTML5","gap":2,"rowgap":1,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":73,"type":"art","x":0,"y":0,"p":{"wid":"Art: HTML5","art":" \\=====/ \\n  \\ 5 /  \\n   \\_/   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":74,"type":"text","x":0,"y":0,"p":{"wid":"Text: HTML5","text":"HTML5","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":75,"type":"column","x":0,"y":0,"p":{"wid":"Column: HTML5","gap":0,"sw":11,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":76,"type":"art","x":0,"y":0,"p":{"wid":"Art: UTF-8","art":"  [01]   \\n [10][11]\\n  [01]   ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":77,"type":"text","x":0,"y":0,"p":{"wid":"Text: UTF-8","text":"UTF-8","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":78,"type":"column","x":0,"y":0,"p":{"wid":"Column: UTF-8","gap":0,"sw":11,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":79,"type":"art","x":0,"y":0,"p":{"wid":"Art: NO COOKIES","art":"  .-/-.  \\n ( /   ) \\n  /-'-'  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":80,"type":"text","x":0,"y":0,"p":{"wid":"Text: NO COOKIES","text":"NO INVASIVE COOKIES","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":81,"type":"column","x":0,"y":0,"p":{"wid":"Column: NO COOKIES","gap":0,"sw":11,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":82,"type":"row","x":0,"y":0,"p":{"wid":"Row: NO TRACKERS","gap":2,"rowgap":1,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":83,"type":"art","x":0,"y":0,"p":{"wid":"Art: NO TRACKERS","art":"  _\\__   \\n \u003c_(\\)_> \\n      \\  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":84,"type":"text","x":0,"y":0,"p":{"wid":"Text: NO TRACKERS","text":"NO TRACKERS","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":85,"type":"column","x":0,"y":0,"p":{"wid":"Column: NO TRACKERS","gap":0,"sw":11,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":86,"type":"art","x":0,"y":0,"p":{"wid":"Art: NO ID","art":"  +--/+  \\n  | / |  \\n  +/--+  ","tone":"quiet","align":"center","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":87,"type":"text","x":0,"y":0,"p":{"wid":"Text: NO ID","text":"NO ID","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":88,"type":"column","x":0,"y":0,"p":{"wid":"Column: NO ID","gap":0,"sw":11,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":89,"type":"column","x":0,"y":0,"p":{"wid":"Column: HTML5 3","gap":0,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":90,"type":"showif","x":0,"y":0,"p":{"wid":"Show if: HTML5 2","a":"0","op":"\u003c","b":"84"}},{"id":91,"type":"space","x":0,"y":0,"p":{"rows":1}},{"id":92,"type":"text","x":0,"y":0,"p":{"wid":"Text: no third-party …","text":"no third-party files are loaded.","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":93,"type":"text","x":0,"y":0,"p":{"wid":"Text: (c) 2026 oSzouk…","text":"(c) 2026 oSzoukaua","look":"plain","tone":"quiet","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":94,"type":"column","x":0,"y":0,"p":{"wid":"Column: HTML5 4","gap":0,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":95,"type":"at","x":0,"y":0,"p":{"wid":"Place: HTML5","x":"0","y":"-2","w":"0","from":"page-bottom","anchor":"bottom","fill":"none","layer":"back"}},{"id":106,"type":"showif","x":0,"y":0,"p":{"wid":"Show if: viewport","a":"","op":"==","b":"1"}},{"id":107,"type":"showif","x":0,"y":0,"p":{"wid":"Show if: page size","a":"","op":"==","b":"1"}},{"id":108,"type":"ref_model","x":51,"y":78,"p":{"ref":"Model","rid":2}},{"id":109,"type":"ref_repeat","x":1,"y":59,"p":{"ref":"Repeat: oSzu's:","rid":4}},{"id":110,"type":"ref_box","x":142,"y":53,"p":{"ref":"Box: oSzu's:","rid":6}},{"id":111,"type":"ref_line","x":142,"y":47,"p":{"ref":"Line","rid":5}},{"id":112,"type":"ref_art","x":196,"y":62,"p":{"ref":"Art","rid":29}},{"id":113,"type":"ref_text","x":50,"y":93,"p":{"ref":"Text: viewport","rid":31}},{"id":114,"type":"ref_text","x":53,"y":103,"p":{"ref":"Text: pixel ratio","rid":33}},{"id":115,"type":"ref_text","x":46,"y":113,"p":{"ref":"Text: grid","rid":35}},{"id":116,"type":"ref_text","x":47,"y":123,"p":{"ref":"Text: chars","rid":37}},{"id":117,"type":"ref_text","x":51,"y":133,"p":{"ref":"Text: type size","rid":39}},{"id":118,"type":"ref_text","x":51,"y":143,"p":{"ref":"Text: page size","rid":43}},{"id":119,"type":"ref_text","x":51,"y":153,"p":{"ref":"Text: load time","rid":45}},{"id":120,"type":"ref_text","x":47,"y":163,"p":{"ref":"Text: clock","rid":47}},{"id":121,"type":"ref_text","x":35,"y":173,"p":{"ref":"Text: name and variables","rid":49}},{"id":122,"type":"ref_art","x":33,"y":183,"p":{"ref":"Art: page code column","rid":52}},{"id":123,"type":"ref_showif","x":22,"y":191,"p":{"ref":"Show if: HTML5","rid":71}},{"id":124,"type":"ref_showif","x":22,"y":205,"p":{"ref":"Show if: HTML5 2","rid":90}},{"id":125,"type":"ref_showif","x":22,"y":225,"p":{"ref":"Show if: viewport","rid":106}},{"id":126,"type":"ref_showif","x":22,"y":240,"p":{"ref":"Show if: page size","rid":107}},{"id":634,"type":"comment","x":-1,"y":37,"p":{"text":"VALUES: work out what drives Line, Box, Ascii Art, List Item","color":"main","hex":"","bw":218,"bh":37,"auto":true}},{"id":635,"type":"comment","x":-1,"y":75,"p":{"text":"VALUES: work out what drives 3D Model","color":"main","hex":"","bw":73,"bh":15,"auto":true}},{"id":636,"type":"comment","x":-1,"y":91,"p":{"text":"VALUES: work out what drives Text","color":"main","hex":"","bw":76,"bh":9,"auto":true}},{"id":637,"type":"comment","x":-1,"y":101,"p":{"text":"VALUES: work out what drives Text","color":"main","hex":"","bw":82,"bh":9,"auto":true}},{"id":638,"type":"comment","x":-1,"y":111,"p":{"text":"VALUES: work out what drives Text","color":"main","hex":"","bw":68,"bh":9,"auto":true}},{"id":639,"type":"comment","x":-1,"y":121,"p":{"text":"VALUES: work out what drives Text","color":"main","hex":"","bw":70,"bh":9,"auto":true}},{"id":640,"type":"comment","x":-1,"y":131,"p":{"text":"VALUES: work out what drives Text","color":"main","hex":"","bw":78,"bh":9,"auto":true}},{"id":641,"type":"comment","x":-1,"y":141,"p":{"text":"VALUES: work out what drives Text","color":"main","hex":"","bw":78,"bh":9,"auto":true}},{"id":642,"type":"comment","x":-1,"y":151,"p":{"text":"VALUES: work out what drives Text","color":"main","hex":"","bw":78,"bh":9,"auto":true}},{"id":643,"type":"comment","x":-1,"y":161,"p":{"text":"VALUES: work out what drives Text","color":"main","hex":"","bw":70,"bh":9,"auto":true}},{"id":644,"type":"comment","x":-1,"y":171,"p":{"text":"VALUES: what drives Text","color":"main","hex":"","bw":71,"bh":9,"auto":true}},{"id":645,"type":"comment","x":-1,"y":181,"p":{"text":"VALUES: what drives Ascii Art","color":"main","hex":"","bw":66,"bh":7,"auto":true}},{"id":646,"type":"comment","x":-1,"y":189,"p":{"text":"VALUES: what drives Show If","color":"main","hex":"","bw":48,"bh":13,"auto":true}},{"id":647,"type":"comment","x":-1,"y":203,"p":{"text":"VALUES: what drives Show If","color":"main","hex":"","bw":50,"bh":13,"auto":true}},{"id":648,"type":"comment","x":-1,"y":217,"p":{"text":"VALUES: what drives Show If","color":"main","hex":"","bw":51,"bh":14,"auto":true}},{"id":649,"type":"comment","x":-1,"y":232,"p":{"text":"VALUES: what drives Show If","color":"main","hex":"","bw":52,"bh":14,"auto":true}},{"id":650,"type":"comment","x":-1,"y":247,"p":{"text":"ACTION: shape","color":"highlight","hex":"","auto":true,"bw":37,"bh":12}},{"id":651,"type":"comment","x":-1,"y":260,"p":{"text":"ACTION: link","color":"highlight","hex":"","auto":true,"bw":30,"bh":9}},{"id":652,"type":"screen","x":55,"y":43,"p":{}},{"id":653,"type":"screen","x":1,"y":77,"p":{}},{"id":654,"type":"pv_viewport","x":1,"y":94,"p":{"what":"viewport"}},{"id":655,"type":"pv_pixel_ratio","x":1,"y":104,"p":{"what":"pixel ratio"}},{"id":656,"type":"pv_grid","x":1,"y":114,"p":{"what":"grid"}},{"id":657,"type":"pv_chars","x":1,"y":124,"p":{"what":"chars"}},{"id":658,"type":"pv_type_size","x":1,"y":134,"p":{"what":"type size"}},{"id":659,"type":"pv_page_size","x":1,"y":144,"p":{"what":"page size"}},{"id":660,"type":"pv_load_time","x":1,"y":154,"p":{"what":"load time"}},{"id":661,"type":"pv_clock","x":1,"y":164,"p":{"what":"clock"}},{"id":662,"type":"pv_name_and_variables","x":1,"y":173,"p":{"what":"name and variables"}},{"id":663,"type":"pv_page_code_column","x":1,"y":183,"p":{"what":"page code column"}},{"id":664,"type":"screen","x":1,"y":191,"p":{}},{"id":665,"type":"screen","x":1,"y":205,"p":{}},{"id":666,"type":"screen","x":1,"y":219,"p":{}},{"id":667,"type":"screen","x":1,"y":234,"p":{}}],"wires":[{"f":[1,"content"],"t":[2,"in"]},{"f":[3,"model"],"t":[108,"model"]},{"f":[2,"next"],"t":[4,"in"]},{"f":[4,"children"],"t":[5,"in"]},{"f":[5,"next"],"t":[6,"in"]},{"f":[109,"index"],"t":[8,"a"]},{"f":[8,"out"],"t":[9,"a"]},{"f":[9,"out"],"t":[10,"angle"]},{"f":[652,"rx"],"t":[10,"rx"]},{"f":[652,"ry"],"t":[10,"ry"]},{"f":[652,"cx"],"t":[10,"cx"]},{"f":[652,"cy"],"t":[10,"cy"]},{"f":[109,"index"],"t":[11,"index"]},{"f":[109,"index"],"t":[12,"index"]},{"f":[652,"cx"],"t":[13,"a"]},{"f":[11,"item"],"t":[13,"b"]},{"f":[12,"item"],"t":[14,"a"]},{"f":[652,"wide"],"t":[15,"a"]},{"f":[10,"x"],"t":[15,"then"]},{"f":[13,"out"],"t":[15,"else"]},{"f":[652,"wide"],"t":[16,"a"]},{"f":[10,"y"],"t":[16,"then"]},{"f":[14,"out"],"t":[16,"else"]},{"f":[15,"out"],"t":[110,"x"]},{"f":[16,"out"],"t":[110,"y"]},{"f":[15,"out"],"t":[111,"x1"]},{"f":[16,"out"],"t":[111,"y1"]},{"f":[15,"out"],"t":[111,"x2"]},{"f":[16,"out"],"t":[111,"y2"]},{"f":[109,"index"],"t":[17,"index"]},{"f":[17,"item"],"t":[110,"caption"]},{"f":[109,"index"],"t":[18,"index"]},{"f":[18,"item"],"t":[23,"url"]},{"f":[109,"index"],"t":[19,"index"]},{"f":[19,"item"],"t":[24,"b"]},{"f":[109,"index"],"t":[20,"index"]},{"f":[20,"item"],"t":[26,"b"]},{"f":[109,"index"],"t":[21,"index"]},{"f":[21,"item"],"t":[28,"b"]},{"f":[653,"wide"],"t":[22,"a"]},{"f":[653,"cy"],"t":[22,"then"]},{"f":[653,"cx"],"t":[108,"x"]},{"f":[22,"out"],"t":[108,"y"]},{"f":[110,"onClick"],"t":[23,"in"]},{"f":[24,"out"],"t":[25,"a"]},{"f":[25,"out"],"t":[26,"a"]},{"f":[26,"out"],"t":[27,"a"]},{"f":[27,"out"],"t":[28,"a"]},{"f":[28,"out"],"t":[112,"art"]},{"f":[6,"children"],"t":[29,"in"]},{"f":[654,"value"],"t":[32,"b"]},{"f":[32,"out"],"t":[113,"text"]},{"f":[655,"value"],"t":[34,"b"]},{"f":[34,"out"],"t":[114,"text"]},{"f":[656,"value"],"t":[36,"b"]},{"f":[36,"out"],"t":[115,"text"]},{"f":[657,"value"],"t":[38,"b"]},{"f":[38,"out"],"t":[116,"text"]},{"f":[658,"value"],"t":[40,"b"]},{"f":[40,"out"],"t":[117,"text"]},{"f":[41,"children"],"t":[31,"in"]},{"f":[31,"next"],"t":[33,"in"]},{"f":[33,"next"],"t":[35,"in"]},{"f":[35,"next"],"t":[37,"in"]},{"f":[37,"next"],"t":[39,"in"]},{"f":[42,"children"],"t":[106,"in"]},{"f":[659,"value"],"t":[44,"b"]},{"f":[44,"out"],"t":[118,"text"]},{"f":[660,"value"],"t":[46,"b"]},{"f":[46,"out"],"t":[119,"text"]},{"f":[661,"value"],"t":[48,"b"]},{"f":[48,"out"],"t":[120,"text"]},{"f":[662,"value"],"t":[121,"text"]},{"f":[50,"children"],"t":[43,"in"]},{"f":[43,"next"],"t":[45,"in"]},{"f":[45,"next"],"t":[47,"in"]},{"f":[47,"next"],"t":[49,"in"]},{"f":[51,"children"],"t":[107,"in"]},{"f":[53,"children"],"t":[52,"in"]},{"f":[663,"value"],"t":[122,"art"]},{"f":[58,"children"],"t":[56,"in"]},{"f":[56,"next"],"t":[57,"in"]},{"f":[55,"children"],"t":[58,"in"]},{"f":[61,"children"],"t":[59,"in"]},{"f":[59,"next"],"t":[60,"in"]},{"f":[58,"next"],"t":[61,"in"]},{"f":[64,"children"],"t":[62,"in"]},{"f":[62,"next"],"t":[63,"in"]},{"f":[61,"next"],"t":[64,"in"]},{"f":[67,"children"],"t":[65,"in"]},{"f":[65,"next"],"t":[66,"in"]},{"f":[64,"next"],"t":[67,"in"]},{"f":[70,"children"],"t":[68,"in"]},{"f":[68,"next"],"t":[69,"in"]},{"f":[67,"next"],"t":[70,"in"]},{"f":[664,"cols"],"t":[123,"a"]},{"f":[71,"children"],"t":[55,"in"]},{"f":[75,"children"],"t":[73,"in"]},{"f":[73,"next"],"t":[74,"in"]},{"f":[72,"children"],"t":[75,"in"]},{"f":[78,"children"],"t":[76,"in"]},{"f":[76,"next"],"t":[77,"in"]},{"f":[75,"next"],"t":[78,"in"]},{"f":[81,"children"],"t":[79,"in"]},{"f":[79,"next"],"t":[80,"in"]},{"f":[78,"next"],"t":[81,"in"]},{"f":[85,"children"],"t":[83,"in"]},{"f":[83,"next"],"t":[84,"in"]},{"f":[82,"children"],"t":[85,"in"]},{"f":[88,"children"],"t":[86,"in"]},{"f":[86,"next"],"t":[87,"in"]},{"f":[85,"next"],"t":[88,"in"]},{"f":[89,"children"],"t":[72,"in"]},{"f":[72,"next"],"t":[82,"in"]},{"f":[665,"cols"],"t":[124,"a"]},{"f":[90,"children"],"t":[89,"in"]},{"f":[94,"children"],"t":[71,"in"]},{"f":[71,"next"],"t":[90,"in"]},{"f":[90,"next"],"t":[91,"in"]},{"f":[91,"next"],"t":[92,"in"]},{"f":[92,"next"],"t":[93,"in"]},{"f":[95,"children"],"t":[94,"in"]},{"f":[4,"next"],"t":[42,"in"]},{"f":[42,"next"],"t":[51,"in"]},{"f":[51,"next"],"t":[53,"in"]},{"f":[53,"next"],"t":[95,"in"]},{"f":[106,"children"],"t":[41,"in"]},{"f":[666,"wide"],"t":[125,"a"]},{"f":[107,"children"],"t":[50,"in"]},{"f":[667,"wide"],"t":[126,"a"]}],"nextId":668,"view":{"x":-2,"y":-1}}</script>
 <script id="render">
 
 // ===== RENDER ENGINE: takes the render string and draws it. nothing else: it does not know the grid, the page, the mouse or the theme =====
@@ -209,52 +212,52 @@ const BLOCK = 16;
 // only blank cells and upright lines are drawn together: the lines of a tall box sit a pixel off the rows' own rounding, which no one can see in
 // a blank or a vertical line but would show as a step in a row of letters
 const VLINE = /^[ │┃║]+$/;
-function decode(row, y, above) {
-  const blocks = [], segs = [], ids = new Uint16Array(V.cols);
-  let html = '', run = '', same = '', raw = '', shade = 0, x = 0, bs = [], segX = 0, ci = 0, S = null, cflat = false, chars = '';
-  // characters in a row with the same shade and kind share one wrapper
-  let low = false;
-  const group = () => {
-    if (!same) return;
-    const cells = same.replace(/[^\x00-\x7f]+/gu, s => s.replace(/[^\x00-\x7f]/gu, c => c === '·' || glyphFits(c) ? c : `<span class="cw">${c}</span>`)); // a glyph the font draws exactly one cell wide and one row tall needs no box of its own
-    const shaded = shade ? `<span class="v${shade}">${cells}</span>` : cells;
-    run += low ? `<span class="u">${shaded}</span>` : shaded;
-    same = '';
-  };
-  // each run is also kept as a record (where it starts in its block, how wide, its colour and html), so render() can see which ones repeat on the row below
-  const flush = () => {
-    group();
-    if (run) {
-      const tag = ci ? S.tag : '', h = ci ? tag + run + '</span>' : run;
-      html += h;
-      bs.push({ c: segX % BLOCK, w: x - segX, k: ci, t: tag, i: run, h, ok: ci > 0 && VLINE.test(raw) && !S.solo, r: ci > 0 && S.blk, len: 0, nx: false, top: null, n: 0, hn: '' });
-    }
-    run = ''; raw = ''; segX = x;
-  };
-  const colourTo = n => { flush(); ci = n; S = STY[n]; cflat = n > 0 && S.flat; };
-  const cells = (ch, n) => { // n cells of one character, in the current colour
-    const safe = ESC[ch] || ch, flat = ch === ' ' || cflat, under = ch === '_';
-    chars += n > 1 ? ch.repeat(n) : ch; ids.fill(ci, x, x + n);
-    for (let i = n; i > 0; i--, x++) {
-      if (x && x % BLOCK === 0) { flush(); blocks.push(html); segs.push(bs); html = ''; bs = []; }
-      const v = flat || !V.grain ? 0 : GRAIN[(y * 263 + x) % GRAIN.length];
-      if (v !== shade || under !== low) { group(); shade = v; low = under; }
-      same += safe; raw += ch;
-    }
-  };
-  for (let p = 0; p < row.length; p++) {
+// old: the same row as it was last drawn: a block whose cells are all the same is taken over as it is
+function decode(row, y, above, old) {
+  const ids = new Uint16Array(V.cols); let chars = '', x = 0, ci = 0;
+  for (let p = 0; p < row.length; p++) { // the string back into cells
     const c = row.charCodeAt(p);
-    if (c < P0 || c > TOP) cells(row[p], 1);
-    else if (c < R0) colourTo(c - P0);
-    else if (c < A0) cells(row[++p], c - R0);
-    else for (let n = c - A0; n > 0; n--) { // the cells above, with their colours
-      const id = above ? above.cells.ids[x] : 0;
-      if (id !== ci) colourTo(id);
-      cells(above ? above.cells.chars[x] : ' ', 1);
+    if (c >= P0 && c < R0 && c <= TOP) { ci = c - P0; continue; }
+    if (c < P0 || c > TOP) { chars += row[p]; ids[x++] = ci; }
+    else if (c < A0) { const n = c - R0, ch = row[++p]; chars += ch.repeat(n); ids.fill(ci, x, x + n); x += n; }
+    else { // the cells above, with their colours
+      const n = c - A0;
+      if (above) { chars += above.cells.chars.substr(x, n); ids.set(above.cells.ids.subarray(x, x + n), x); if (n) ci = ids[x + n - 1]; }
+      else { chars += ' '.repeat(n); ids.fill(0, x, x + n); if (n) ci = 0; }
+      x += n;
     }
   }
-  flush();
-  blocks.push(html); segs.push(bs);
+  const blocks = [], segs = [], total = x, oc = old && old.vt === V.grain && old.cells.chars.length === total && old.cells.ids.length === ids.length ? old.cells : null;
+  for (let b0 = 0, k = 0; b0 < total || !k; b0 += BLOCK, k++) {
+    const b1 = Math.min(total, b0 + BLOCK);
+    if (oc) {
+      let i = b0; while (i < b1 && ids[i] === oc.ids[i] && chars.charCodeAt(i) === oc.chars.charCodeAt(i)) i++;
+      if (i === b1) { blocks.push(old.blocks[k]); segs.push(old.segs[k]); continue; }
+    }
+    let html = ''; const bs = [];
+    for (let i = b0; i < b1;) { // a run of one colour
+      const from = i, id = ids[i], S = STY[id], flatS = id > 0 && S.flat; let run = '', same = '', shade = 0, low = false;
+      // characters in a row with the same shade and kind share one wrapper
+      const group = () => {
+        if (!same) return;
+        const cells = same.replace(/[^\x00-\x7f]+/gu, s => s.replace(/[^\x00-\x7f]/gu, c => c === '·' || glyphFits(c) ? c : `<span class="cw">${c}</span>`)); // a glyph the font draws exactly one cell wide and one row tall needs no box of its own
+        const shaded = shade ? `<span class="v${shade}">${cells}</span>` : cells;
+        run += low ? `<span class="u">${shaded}</span>` : shaded;
+        same = '';
+      };
+      for (; i < b1 && ids[i] === id; i++) {
+        const ch = chars[i], under = ch === '_', v = ch === ' ' || flatS || !V.grain ? 0 : GRAIN[(y * 263 + i) % GRAIN.length];
+        if (v !== shade || under !== low) { group(); shade = v; low = under; }
+        same += ESC[ch] || ch;
+      }
+      group();
+      // each run is also kept as a record (where it starts in its block, how wide, its colour and html), so mergeBand() can see which ones repeat on the row below
+      const tag = id ? S.tag : '', h = id ? tag + run + '</span>' : run;
+      html += h;
+      bs.push({ c: from % BLOCK, w: i - from, k: id, t: tag, i: run, h, x: chars.slice(from, i), p: !run.includes('<'), ok: id > 0 && VLINE.test(chars.slice(from, i)) && !S.solo, r: id > 0 && S.blk, len: 0, nx: false, top: null, n: 0, hn: '' });
+    }
+    blocks.push(html); segs.push(bs);
+  }
   return { blocks, segs, cells: { chars, ids } };
 }
 // draws the rows on screen. every row of the page is a line of its own, placed at its own height inside one block that is
@@ -319,6 +322,13 @@ function mergeBand(cs) {
   }
   return out;
 }
+// a block whose runs keep their colours and only change their letters: the letters are put into the text that is there, with nothing parsed or built again. false when that cannot be done
+function retext(el, now, was) {
+  if (!now || !was || now.length !== was.length || el.childNodes.length !== now.length) return false;
+  for (let j = 0; j < now.length; j++) if (now[j].t !== was[j].t || !now[j].p || !was[j].p) return false;
+  for (let j = 0; j < now.length; j++) if (now[j].x !== was[j].x) { const c = el.childNodes[j], t = now[j].k ? c.firstChild : c; if (!t || t.nodeType !== 3) return false; t.data = now[j].x; }
+  return true;
+}
 function draw(first, rows, view) {
   V = view;
   if (blockWidths()) for (const d of inner.children) { d._bk = ''; [...d.children].forEach((b, k) => { b.style.width = BW[k] + 'px'; }); }
@@ -332,10 +342,10 @@ function draw(first, rows, view) {
   // each row's decoded form is kept while its string stays the same and, if it copies from the row above, the cells above it stay the same
   const ents = new Array(rows.length);
   for (let i = 0; i < rows.length; i++) {
-    const prev = i ? ents[i - 1] : null, uses = COPYRE.test(rows[i]);
-    let c = DC.get(first + i);
+    const prev = i ? ents[i - 1] : null;
+    let c = DC.get(first + i); const uses = c && c.row === rows[i] ? c.uses : COPYRE.test(rows[i]);
     if (!c || c.row !== rows[i] || c.vt !== V.grain || (uses && c.up !== (prev && prev.cells))) {
-      const o = c; c = { row: rows[i], vt: V.grain, up: uses && prev ? prev.cells : null, ...decode(rows[i], first + i, prev) };
+      const o = c; c = { row: rows[i], uses, vt: V.grain, up: uses && prev ? prev.cells : null, ...decode(rows[i], first + i, prev, o) };
       if (o && o.cells.chars === c.cells.chars && o.cells.ids.every((v, k) => v === c.cells.ids[k])) c.cells = o.cells; // same cells as before: what copies from this row need not be drawn again
       DC.set(first + i, c);
     }
@@ -349,10 +359,10 @@ function draw(first, rows, view) {
       const shown = mergeBand(ents.slice(i0, i1));
       for (let i = i0; i < i1; i++) {
         const d = out[i], ay = first + i, blocks = shown[i - i0];
-        if (d._ay === ay && d._blocks && d.children.length === blocks.length) blocks.forEach((b, k) => { if (b !== d._blocks[k]) d.children[k].innerHTML = b; });
+        if (d._ay === ay && d._blocks && d.children.length === blocks.length) blocks.forEach((b, k) => { if (b !== d._blocks[k] && !retext(d.children[k], b === ents[i].blocks[k] && ents[i].segs[k], d._blocks[k] === d._ent0?.blocks[k] && d._ent0.segs[k])) d.children[k].innerHTML = b; });
         else d.innerHTML = blocks.map((b, k) => `<span style="width:${BW[k]}px">${b}</span>`).join('');
         if (d._ay !== ay) d.style.top = ay + 'em';
-        d._ay = ay; d._ent = ents[i]; d._blocks = blocks; d._bk = bk;
+        d._ay = ay; d._ent = d._ent0 = ents[i]; d._blocks = blocks; d._bk = bk;
       }
     }
     i0 = i1;
@@ -466,10 +476,18 @@ function layout(bar = NEEDBAR ? 4 * fs * CW : 0, retry = false) {
     vtop = Math.max(0, Math.min(vtop, ROWS - VIEW)) || 0; // (a hidden window measures 0 wide: that gave NaN here, and the page stayed blank for good)
     el.style.height = Math.min(VIEW, ROWS) * fs + 'px'; // only what fits is ever in the page
     // the last three columns that are fully on screen
-    BX = Math.min(COLS, Math.floor(full / (fs * CW) + 1e-6)) - 3; // (full was read before any style was written: reading it again here forces a reflow)
+    BX = Math.min(COLS, Math.floor(full / (fs * CW) + 1e-6)) - 1; // (full was read before any style was written: reading it again here forces a reflow)
   }
 }
-const put = (x, y, t, c) => { const g = G[y + pad], k = K[y + pad]; if (g) for (let i = 0; i < t.length; i++) if (x + i >= 0 && x + i < COLS) { g[x + i] = t[i]; k[x + i] = c; } };
+let C0 = 0, C1 = 1e9, WHOLE = false; // the rows being painted: only the ones on screen, unless something needs the whole page (a copy, a popup's blur, a highlight, a field)
+let LIVE = null, OVM = null; // the part of the page that moves by itself (see liveFrame), and, while the rest is drawn over it, where that is noted down
+const put = (x, y, t, c) => {
+  y += pad; if (y < C0 || y >= C1) return;
+  const g = G[y]; if (!g) return;
+  const k = K[y], e = Math.min(t.length, COLS - x); let i = x < 0 ? Math.ceil(-x) : 0;
+  if (OVM) for (const o of OVM) if (y >= o.y0 && y < o.y1) for (let q = Math.max(x + i, o.x0), z = Math.min(x + e, o.x1); q < z; q++) o.m[(y - o.y0) * o.w + q - o.x0] = 1;
+  for (; i < e; i++) { g[x + i] = t[i]; k[x + i] = c; }
+};
 const mid = (y, t, c) => put(Math.floor((COLS - t.length) / 2), y, t, c);
 
 // tiny chip sounds, made on the spot: square and triangle waves, no audio files
@@ -596,7 +614,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V64';
+const VERSION = 'V65';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -607,6 +625,7 @@ const BYTES = (document.documentElement.outerHTML || '').length;
 let ready = '--', frozenAt = null;
 let CHROME_OFF = false;
 function backdrop() {
+  TICKS |= 1;
   // version-session-random, one character per row down the left edge
   const top = Math.floor((ROWS - CODE.length) / 2) - pad;
   [...CODE].forEach((ch, i) => put(COLS >= 84 ? 1 : 0, top + i, ch, 'bg'));
@@ -621,11 +640,12 @@ function backdrop() {
     `chars ${COLS * ROWS}`,
     `type ${fs.toFixed(1)}px mono`
   ];
+  const more = pageReadouts(); LRO = more.join('\n');
   const right = [
     `page ${(BYTES / 1024).toFixed(1)} kb`,
     `ready ${ready}`,
     `time ${(frozen ? (frozenAt ||= new Date()) : (frozenAt = null, new Date())).toTimeString().slice(0, 8)}`, // held while frozen
-    ...pageReadouts()
+    ...more
   ];
   left.forEach((t, i) => put(1, 4 - pad + i, t, 'bg'));
   right.forEach((t, i) => put(COLS - 1 - (BAR ? 3 : 0) - t.length, 4 - pad + i, t, 'bg'));
@@ -709,17 +729,25 @@ function themeCheck() {
   if (tk === themeKey) return;
   themeKey = tk; CLS.clear(); styleFresh();
 }
-// one row. `ids` is filled with each cell's style number (a blank only shows its colour when highlighted, so otherwise it takes the one before it);
-// `up` and `upIds` are the row above's characters and style numbers, or null for the first row of the string
-function encodeRow(row, y, up, ids, upIds) {
-  const kr = K[y]; let cur = 0, curHl = false;
+// one row, `top` when it is the first of the string (it cannot copy from the row above). What every row was made of is kept (ENC): a row whose characters and styles
+// are the same as last time, under a row that is the same too, is the same string again. ids: each cell's style number (a blank only shows its colour when highlighted,
+// so otherwise it takes the one before it)
+const ENC = []; let encVer = 0;
+function encRow(y, top) {
+  let e = ENC[y]; if (!e || e.ids.length !== COLS) e = ENC[y] = { ids: new Uint16Array(COLS), ch: new Array(COLS).fill(''), str: null, ver: 0, up: -2 };
+  const gr = G[y], kr = K[y], ids = e.ids, row = e.ch; let cur = 0, curHl = false, lc = null, le = null, same = e.str !== null;
   for (let x = 0; x < COLS; x++) {
-    const e = idOf(kr[x] || '');
-    if (row[x] === ' ' && !e.hl && !curHl) { ids[x] = cur; continue; }
-    ids[x] = cur = e.n; curHl = e.hl;
+    const c = kr[x] || '', h = gr[x]; if (c !== lc) { lc = c; le = idOf(c); }
+    if (h !== ' ' || le.hl || curHl) { cur = le.n; curHl = le.hl; }
+    if (ids[x] !== cur) { ids[x] = cur; same = false; }
+    if (row[x] !== h) { row[x] = h; same = false; }
   }
+  if (!same) e.ver = ++encVer;
+  const ue = top ? null : ENC[y - 1], uv = ue ? ue.ver : -1;
+  if (same && e.up === uv) return e.str;
+  e.up = uv; const up = ue && ue.ch, upIds = ue && ue.ids;
   let out = '', ch = '', run = 0, shown = 0;
-  const put = () => { // writes the pending run of one character
+  const flush = () => { // writes the pending run of one character
     while (run) {
       const k = run > CAP ? CAP : run, c = ch.charCodeAt(0);
       out += k > 2 || (c >= P0 && c <= TOP) ? String.fromCharCode(R0 + k) + ch : ch.repeat(k);
@@ -730,33 +758,33 @@ function encodeRow(row, y, up, ids, upIds) {
     if (up) {
       let k = x; while (k < COLS && row[k] === up[k] && ids[k] === upIds[k]) k++;
       if (k - x >= 2 || (k > x && ids[x] !== shown)) { // the same as the cells above: one code, which also sets the colour for what follows
-        put();
+        flush();
         for (let m = k - x; m > 0; m -= CAP) out += String.fromCharCode(A0 + (m > CAP ? CAP : m));
         shown = ids[k - 1]; x = k; continue;
       }
     }
-    if (ids[x] !== shown) { put(); out += String.fromCharCode(P0 + (shown = ids[x])); }
-    if (row[x] !== ch) { put(); ch = row[x]; }
+    if (ids[x] !== shown) { flush(); out += String.fromCharCode(P0 + (shown = ids[x])); }
+    if (row[x] !== ch) { flush(); ch = row[x]; }
     run++; x++;
   }
-  put();
-  return out;
+  flush();
+  return e.str = out;
 }
 // the rows y0 up to y1 of the page, as strings. The numbering of styles is kept from one frame to the next, so a row that did not change gives the same string
-let bufA = null, bufB = null;
 function encodeWindow(y0, y1) {
   themeCheck();
   for (let pass = 0; ; pass++) {
     idsFull = false;
-    if (!bufA || bufA.length !== COLS) { bufA = new Uint16Array(COLS); bufB = new Uint16Array(COLS); }
-    const out = []; let cur = bufA, old = bufB;
-    for (let y = y0; y < y1; y++) { out.push(encodeRow(G[y], y, y > y0 ? G[y - 1] : null, cur, old)); const t = cur; cur = old; old = t; }
+    const out = []; for (let y = y0; y < y1; y++) out.push(encRow(y, y === y0));
     if (!idsFull || pass) return out;
     styleReset(); // more styles than codes: start the numbering again (the render engine draws everything once more)
   }
 }
+// a paint only fills the rows on screen: what reads the whole page (a copy) has all of it painted first
+function wholePage() { if (C0 > 0 || C1 < ROWS) { WHOLE = true; try { paint(); } finally { WHOLE = false; } dirty = true; } }
 // the string for copying: every style that is used goes in front, one code a line (the first is the plain text, then number 1, 2 ... in the order of their codes), then an empty line, so it makes sense on its own
 function encode() {
+  wholePage();
   const rows = encodeWindow(0, ROWS), map = new Map(), list = [RE.styles[0]];
   const fix = r => {
     let o = '';
@@ -812,13 +840,25 @@ function sizes() {
 
 // the string renderer's blank-cell rules, the paint order, and what every page gets for free
 let seenLines = lines;
+// every blank cell gets a faint dot. A class that has one (the cursor's cell, a lit button, a picture) keeps its blank: fillKind says which is which, once per class
+const FILLK = new Map(), FILL0 = new Map(); // FILL0: what a class was before a dot replaced it, so the cursor can still be put on a dotted cell without a full paint
+const fillKind = c => { let k = FILLK.get(c); if (k === undefined) { k = !c ? 1 : /\bim\b/.test(c) || /\b(hv|hw|sbh|pp)\b/.test(c) ? 0 : /\bsel\b/.test(c) ? 2 : 1; FILLK.set(c, k); } return k; };
+function fillCell(row, kr, x, y) {
+  if (row[x] !== ' ') return;
+  const c = kr[x], k = fillKind(c || '');
+  if (!k) return;
+  row[x] = FILL; kr[x] = k === 2 ? c + ' o' : 'o';
+  if (c && k === 1) FILL0.set(y * 65536 + x, c); else if (FILL0.size) FILL0.delete(y * 65536 + x);
+}
 function paint() {
   if (G.length !== ROWS || G[0].length !== COLS) {
     G = Array.from({ length: ROWS }, () => Array(COLS));
     K = Array.from({ length: ROWS }, () => Array(COLS));
   }
-  for (let y = 0; y < ROWS; y++) { G[y].fill(' '); K[y].fill(''); }
-  zones = []; fRects = []; uiColours(); // the controls are registered again as the page draws them
+  const all = WHOLE || ask || edit || sels().length > 0; C0 = all ? 0 : vtop; C1 = all ? ROWS : Math.min(ROWS, vtop + VIEW);
+  for (let y = C0; y < C1; y++) { G[y].fill(' '); K[y].fill(''); }
+  LIVE = OVM = null; LRO = ''; TICKS = edit ? 8 : 0;
+  zones = []; fRects = []; hoverRects = []; uiColours(); // the controls are registered again as the page draws them
   if (!CHROME_OFF) { backdrop(); footer(); } // a page may draw its own corner readouts and footer from nodes
   if (!noSound()) mid(3, soundLabel(), soundLit ? 'hv bt' : 'd bt');
   if (NAV[0]) mid(4, NAV[0], navLit ? 'hv bt' : 'd bt');
@@ -832,18 +872,24 @@ function paint() {
     for (let x = r.x0; x < Math.min(r.x1, COLS); x++) if (!/ sel\b/.test(row[x])) row[x] += ' sel'; // overlapping blocks are tinted once
   sizes(); drawCopy();
   scrollbar();
+  if (LIVE) liveKeep(all); OVM = null;
   cursor_();
   // every blank cell gets a faint dot, written into the string like anything else
-  const skipFill = noFill();
-  if (!skipFill) G.forEach((row, y) => row.forEach((ch, x) => {
-    if (ch !== ' ') return;
-    const c = K[y][x];
-    if (!c) { row[x] = FILL; K[y][x] = 'o'; }
-    else if (/\bim\b/.test(c)) return; // a picture shows through here: no dots over it
-    else if (!/\b(hv|hw|sbh|pp)\b/.test(c)) { row[x] = FILL; K[y][x] = /\bsel\b/.test(c) ? c + ' o' : 'o'; }
-  }));
+  const skipFill = noFill(); FILL0.clear();
+  if (!skipFill) for (let y = C0; y < C1; y++) {
+    const row = G[y], kr = K[y];
+    for (let x = 0; x < COLS; x++) {
+      if (row[x] !== ' ') continue;
+      const c = kr[x];
+      if (!c) { row[x] = FILL; kr[x] = 'o'; continue; } // (the common case: a blank with no class)
+      const k = fillKind(c); if (!k) continue;
+      row[x] = FILL; kr[x] = k === 2 ? c + ' o' : 'o'; if (k === 1) FILL0.set(y * 65536 + x, c);
+    }
+  }
   if (seenLines !== lines) { seenLines = lines; RE.clear(); } // `lines = []` anywhere means: draw everything again
-  RE.draw(vtop, encodeWindow(vtop, Math.min(ROWS, vtop + VIEW)), { cols: COLS, rows: ROWS, fs, cw: CW, grain: VARIETY ? VT : 0 }); // only the rows in the window are turned into a string
+  winRows = encodeWindow(vtop, Math.min(ROWS, vtop + VIEW)); winTop = vtop; winView = { cols: COLS, rows: ROWS, fs, cw: CW, grain: VARIETY ? VT : 0 };
+  RE.draw(vtop, winRows, winView); // only the rows in the window are turned into a string
+  tickMark();
   // a menu or box that opened, moved or closed under a still pointer changes what is under it: look again, and draw once more if it differs
   if (mouse && !down && !frozen && !ask && !grabbed()) { const z = zoneAt(mouse[0], mouse[1]), k = z ? z.key : null; if (k !== zh) { zh = k; dirty = true; } }
 }
@@ -852,20 +898,104 @@ function paint() {
 let barY = null, barHeld = false; // mouse height over the scrollbar, and whether it's pressed
 function cursor() { el.style.cursor = barY !== null || mouse ? 'none' : 'auto'; dirty = true; }
 let under = null; // what the cursor is covering
-function cursor_() {
-  under = null;
+function cursorSpot() { // where the cursor is and what it looks like, or null when there is none
   const onBar = barY !== null;
   const pc = typeof pageCursor === 'function' ? pageCursor() : null; // a page may pick the glyph, where it sits and its colours: { glyph, x, y, cls }
-  if (!onBar && !mouse && !pc) return;
+  if (!onBar && !mouse && !pc) return null;
   // * normally, O over anything clickable, X while holding on
   const zg = zd && zd.z.glyph || (mouse && !grabbed() && !ask ? zoneAt(...mouse)?.glyph : ''); // a zone can name its own pointer (the edge of a panel: ↔)
   const glyph = pc && pc.glyph || zg || (grabbed() || barHeld ? 'X' : ask ? (onBar || askAt >= 0 ? 'O' : '*') : onBar || overCode || (frozen ? mouse && (pageHit(...mouse) || zoneAt(...mouse)) : pageLit() || zh !== null) ? 'O' : '*');
-  const x = pc && pc.x !== undefined ? pc.x : onBar ? BX + 1 : mouse[0];
+  const x = pc && pc.x !== undefined ? pc.x : onBar ? BX : mouse[0];
   const y = pc && pc.y !== undefined ? pc.y + pad : onBar ? vtop + Math.floor(barY / fs) : mouse[1] + pad;
-  if (G[y] && x >= 0 && x < COLS) { // only a blank that would have been a dot counts as one: spaces in a lit button don't
-    const dot = G[y][x] === ' ' && !/\b(hv|hw|sbh|pp)\b/.test(K[y][x]);
-    under = { x, y, ch: dot ? FILL : G[y][x] }; G[y][x] = glyph; K[y][x] = pc && pc.cls ? pc.cls : /\b(sel|hv|hw|sbh)\b|px:/.test(K[y][x]) ? K[y][x] + (dot ? ' o m' : ' m') : 'm'; }
+  return { x, y, glyph, cls: pc && pc.cls };
 }
+function cursorPut(c) { // writes the cursor into the grid, on a cell as it was before the dots went in
+  if (!(G[c.y] && c.x >= 0 && c.x < COLS)) return;
+  const g0 = G[c.y][c.x], k0 = K[c.y][c.x] || '';
+  const dot = g0 === ' ' && !/\b(hv|hw|sbh|pp)\b/.test(k0); // only a blank that would have been a dot counts as one: spaces in a lit button don't
+  under = { x: c.x, y: c.y, ch: dot ? FILL : g0, g0, k0, glyph: c.glyph };
+  G[c.y][c.x] = c.glyph; K[c.y][c.x] = c.cls ? c.cls : /\b(sel|hv|hw|sbh)\b|px:/.test(k0) ? k0 + (dot ? ' o m' : ' m') : 'm';
+}
+function cursor_() { under = null; const c = cursorSpot(); if (c) cursorPut(c); }
+// A plain mouse move changes two cells: the one the cursor leaves and the one it lands on. When nothing else changed, only those rows are written again,
+// from the rows of the last paint; false means a full paint is needed.
+let winRows = null, winView = null, winTop = 0, hoverRects = [];
+const hoverSame = pm => { if (hoverRects.length && pm && mouse) for (const r of hoverRects) { const f = m => m[0] >= r[0] && m[0] < r[0] + r[2] && m[1] + pad >= r[1] && m[1] + pad < r[1] + r[3]; if (f(pm) !== f(mouse)) return false; } return true; }; // moving onto or off something with an onHover
+const inWin = y => y >= winTop && y < winTop + winRows.length;
+function cursorLift(skip) { // the cell the cursor leaves, as paint would have left it
+  const o = under; under = null; if (!o || !G[o.y]) return;
+  G[o.y][o.x] = o.g0; K[o.y][o.x] = o.k0; if (!skip) fillCell(G[o.y], K[o.y], o.x, o.y);
+}
+function cursorDrop(c, skip) { // the cell it lands on is first put back to what it was before its dot
+  if (!(G[c.y] && c.x >= 0 && c.x < COLS)) return;
+  const k = K[c.y][c.x] || '';
+  if (!skip && G[c.y][c.x] === FILL && (k === 'o' || k.endsWith(' o'))) { const was = FILL0.get(c.y * 65536 + c.x); G[c.y][c.x] = ' '; K[c.y][c.x] = was !== undefined ? was : k === 'o' ? '' : k.slice(0, -2); }
+  cursorPut(c);
+}
+function redraw(rows) { // writes these rows again, and the ones right under them (they may copy from them)
+  const end = winTop + winRows.length, need = new Set(); for (const y of rows) if (inWin(y)) { need.add(y); if (y + 1 < end) need.add(y + 1); }
+  idsFull = false;
+  for (const y of [...need].sort((p, q) => p - q)) winRows[y - winTop] = encRow(y, y === winTop);
+  if (idsFull) return false;
+  RE.draw(winTop, winRows, winView); return true;
+}
+function cursorFast(pm) {
+  if (!winRows || down || grab || zd || ask || barHeld || barY !== null || frozen || !mouse || !under || winTop !== vtop) return false;
+  if (typeof pageNoFast === 'function' && pageNoFast()) return false;
+  const c = cursorSpot(); if (!c || !(G[c.y] && c.x >= 0 && c.x < COLS) || !inWin(c.y) || !inWin(under.y) || !hoverSame(pm)) return false;
+  if (c.x === under.x && c.y === under.y && c.glyph === under.glyph && !c.cls) return true;
+  const skip = noFill(), rows = [under.y, c.y];
+  cursorLift(skip); cursorDrop(c, skip);
+  return redraw(rows);
+}
+// what the pointer did to the cursor: draw it again (a full paint when anything else may have changed)
+function cursorMoved(pm, was) {
+  el.style.cursor = barY !== null || mouse ? 'none' : 'auto';
+  if (was || dirty) dirty = true; else if (cursorFast(pm)) return; else if (grab && LIVE && LIVE.ok && !zd && !ask && barY === null && !barHeld && hoverSame(pm)) liveWant = true; else dirty = true;
+}
+// THE LIVE PARTS: what moves by itself (the 3D model, and a text that shows how it turns) while the rest of the page stands still. liveDraw(box, draw) draws one and
+// keeps what was under it; liveKeep, at the end of the same paint, keeps what the page drew over it. liveFrame then makes the next picture from those three,
+// without laying out or drawing the page. size() says how big it would be now: when that changes, the page around it may have to move, so it is painted in full
+let liveWant = false, LRO = '';
+function liveDraw(x0, y0, x1, y1, draw, size) { // the box in cells (y in rows of the grid): draw must stay inside it
+  if (LIVE === false) { draw(); return; }
+  const L = { x0: Math.max(0, x0), y0: Math.max(C0, y0), x1: Math.min(COLS, x1), y1: Math.min(C1, ROWS, y1), draw, size, was: size ? size() : '', g: [], k: [], over: [] };
+  L.w = Math.max(0, L.x1 - L.x0); L.h = Math.max(0, L.y1 - L.y0); L.m = new Uint8Array(L.w * L.h);
+  if (L.w && L.h && LIVE && LIVE.p.some(o => o.w && o.h && L.x0 < o.x1 && L.x1 > o.x0 && L.y0 < o.y1 && L.y1 > o.y0)) { LIVE = false; OVM = null; draw(); return; } // two that touch: painted in full, every time
+  for (let y = L.y0; y < L.y1; y++) { L.g.push(G[y].slice(L.x0, L.x1)); L.k.push(K[y].slice(L.x0, L.x1)); }
+  draw(); LIVE ||= { p: [], ok: false, top: vtop }; LIVE.p.push(L); OVM = LIVE.p;
+}
+function liveKeep(all) {
+  if (all) return;
+  for (const L of LIVE.p) {
+    if (BAR && BX >= L.x0 && BX < L.x1) for (let j = 0; j < L.h; j++) L.m[j * L.w + BX - L.x0] = 1;
+    for (let i = 0; i < L.m.length; i++) if (L.m[i]) { const y = L.y0 + Math.floor(i / L.w), x = L.x0 + i % L.w; L.over.push([y, x, G[y][x], K[y][x]]); }
+  }
+  LIVE.ok = true;
+}
+function liveFrame() {
+  if (!LIVE || !LIVE.ok || LIVE.top !== vtop || winTop !== vtop || ask || edit || sels().length) return false;
+  if (!CHROME_OFF && LRO !== pageReadouts().join('\n')) return false;
+  for (const L of LIVE.p) if (L.size && L.size() !== L.was) return false;
+  const P = LIVE.p.filter(L => L.w && L.h); if (!P.length) return true; // scrolled out of sight: nothing to draw
+  const skip = noFill(), rows = new Set(); if (under) rows.add(under.y);
+  cursorLift(skip);
+  for (const L of P) {
+    for (let j = 0; j < L.h; j++) { const g = G[L.y0 + j], k = K[L.y0 + j], a = L.g[j], b = L.k[j]; rows.add(L.y0 + j); for (let i = 0; i < L.w; i++) { g[L.x0 + i] = a[i]; k[L.x0 + i] = b[i]; } }
+    L.draw();
+    for (const [y, x, g, k] of L.over) { G[y][x] = g; K[y][x] = k; }
+    if (!skip) for (let y = L.y0; y < L.y1; y++) { const g = G[y], k = K[y]; for (let x = L.x0; x < L.x1; x++) if (g[x] === ' ') fillCell(g, k, x, y); }
+  }
+  const c = cursorSpot(); if (c) { rows.add(c.y); cursorDrop(c, skip); }
+  return redraw(rows);
+}
+// ...and after anything the reader does, whether or not it says it changed something
+for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu', 'keydown', 'keyup', 'input', 'wheel', 'touchstart', 'touchend', 'focus', 'blur', 'visibilitychange', 'hashchange', 'popstate', 'storage']) addEventListener(t, () => { dirty = true; }, { capture: true, passive: true });
+// WHAT TIME CHANGES: a paint notes which clocks it showed (1 the time of day, 2 a blink, 4 the time the page has been open, 8 a caret), and the page is painted again when one of them moves on
+let TICKS = 0; const T0_ = Date.now(), tickAts = [0, 0, 0, 0];
+const tickNow = i => i === 0 ? Math.floor(Date.now() / 1000) : i === 1 ? Math.floor(performance.now() / 900) : i === 2 ? Math.floor((Date.now() - (typeof T_OPEN === 'number' ? T_OPEN : T0_)) / 1000) : Math.floor(performance.now() / 500);
+const tickMark = () => { for (let i = 0; i < 4; i++) if (TICKS >> i & 1) tickAts[i] = tickNow(i); };
+const tickDue = () => { for (let i = 0; i < 4; i++) if (TICKS >> i & 1 && tickAts[i] !== tickNow(i)) return true; return false; };
 
 
 function cell(e) {
@@ -879,7 +1009,7 @@ const clearLit = () => { soundLit = navLit = false; zh = null; pageReset(); };
 function point(x, y) {
   // with a popup open, only its buttons light up
   if (ask) {
-    const i = popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
+    const i = popupAt(x, y);
     if (i >= 0 && i !== askAt) { askAt = i; dirty = true; SFX.hover(); } // moving off the buttons keeps the choice lit
     return;
   }
@@ -903,17 +1033,17 @@ const thumb = () => {
   return { n, size, room: track - size, max, pos: (track - size) * Math.max(0, Math.min(1, vtop / max)) };
 };
 function scrollbar() {
-  if (!BAR) return;
+  if (!BAR || (typeof SPEC !== 'undefined' && SPEC.noBar)) return; // a page with its own scroll slider does without this bar
   const { n, size, pos } = thumb(), top = 1 + Math.round(pos), first = vtop + HEAD;
   for (let r = 0; r < n; r++) {
     const y = first + r;
     if (!G[y]) continue;
-    const [text, c] = r === 0 ? ['/^\\', 'w'] : r === n - 1 ? ['\\v/', 'w'] : r >= top && r < top + size ? ['[#]', 'l'] : ['|.|', 'd'];
+    const [text, c] = r === 0 ? ['▲', 'w'] : r === n - 1 ? ['▼', 'w'] : r >= top && r < top + size ? ['█', 'l'] : ['│', 'd']; // the thin bar: one column
     const lit = !frozen && barY !== null && Math.floor(barY / fs) - HEAD === r;
-    for (let i = 0; i < 3; i++) { G[y][BX + i] = text[i]; K[y][BX + i] = lit ? 'sbh' : c; }
+    G[y][BX] = text; K[y][BX] = lit ? 'sbh' : c;
   }
 }
-const onBar = e => BAR && e.clientY >= HEAD * fs && e.clientX - el.getBoundingClientRect().left >= BX * fs * CW;
+const onBar = e => BAR && !(typeof SPEC !== 'undefined' && SPEC.noBar) && e.clientY >= HEAD * fs && e.clientX - el.getBoundingClientRect().left >= BX * fs * CW;
 const sbMove = y => { const { room, max } = thumb(); setTop((y / fs - HEAD - 1 - sbGrab) / Math.max(1, room) * max); };
 // the page never scrolls: this moves the window of rows that is drawn
 function setTop(v) {
@@ -971,11 +1101,13 @@ addEventListener('pointermove', e => {
   barY = null; last = e;
   if (grab && e.pointerId !== grab.id) return;
   if (zd && e.pointerId !== zd.id) return;
+  const was = dirty, pm = mouse; dirty = false;
   if (zd) zoneDrag(e);
   pageMove(e);
   mouse = e.pointerType === 'mouse' || !(tp && tp.mode === 'scroll') ? cell(e) : null;
   if (mouse && (!down || (e.pointerType !== 'mouse' && !grabbed()))) point(...mouse);
-  cursor();
+  if (e.pointerType !== 'mouse') { dirty = true; cursor(); return; }
+  const d1 = dirty; dirty = was || d1; cursorMoved(pm, was || d1);
 });
 addEventListener('pointerdown', e => {
   if (e.button || grabbed()) return;
@@ -1015,6 +1147,10 @@ function setColours(c, quiet) {
     // scale the text colour's own opacity (same look over the background when opaque, and fully clear at opacity 0)
     ink ? root.setProperty('--c' + grey, CSS.supports('color', 'rgb(from red r g b / alpha)') ? `rgb(from ${ink} r g b / calc(alpha * ${share / 100}))` : `color-mix(in srgb, ${ink} ${share}%, var(--bg))`) : root.removeProperty('--c' + grey);
   ink ? root.setProperty('--cf2f2f2', ink) : root.removeProperty('--cf2f2f2');
+  { // what is lit is lit with white; on a theme whose text is darker than its background, with the text colour, or it could not be seen
+    const six = h => (h || '').slice(0, 6), dark = c.text && c.bg && lum(six(c.text)) < lum(six(c.bg)), [r, g, b] = dark ? hexRGB(six(c.text)) : [];
+    for (const [k, v] of [['--lit', `rgba(${r},${g},${b},.16)`], ['--litc', ink], ['--litd', `rgba(${r},${g},${b},.45)`]]) dark ? root.setProperty(k, v) : root.removeProperty(k);
+  }
   // channel numbers, so shaded colours can be worked out per channel and keep the main colour's opacity
   const chan = h => [0, 2, 4].map(i => parseInt((h || '').slice(i, i + 2), 16) || 0);
   const [tr, tg, tb] = c.text ? chan(c.text) : [255, 255, 255], [mr, mg, mb] = chan(c.mix);
@@ -1121,13 +1257,22 @@ function urlUnpack1(code) {
   return parts.join(',');
 }
 let lastPlain = '';
-const urlPlain = () => lastPlain, urlCode = () => lastHash;
+let fullHash = '';
+const urlPlain = () => lastPlain, urlCode = () => fullHash || lastHash;
+const COOKIE = 'osz_settings';
+let cookieWas = null;
+let ckS = null, ckAt = 0; // document.cookie is slow to read: the text is kept for a moment, and thrown away whenever this page writes a cookie
+const cookies = () => { const t = performance.now(); if (ckS === null || t - ckAt > 250) { ckS = document.cookie; ckAt = t; } return ckS; };
+function saveSettings(v) { if (v === cookieWas) return; cookieWas = v; ckS = null; try { document.cookie = COOKIE + '=' + encodeURIComponent(v) + ';path=/;max-age=31536000;SameSite=Lax'; } catch {} }
+function loadSettings() { try { const m = cookies().split('; ').find(q => q.startsWith(COOKIE + '=')); return m ? decodeURIComponent(m.slice(COOKIE.length + 1)) : ''; } catch { return ''; } }
 function syncURL() {
   const parts = KEYS.map(k => `${k}:${COL[k] || 'none'}`);
   parts.push('sound:' + (muted ? 'false' : 'true'), 'fill:' + FILL.codePointAt(0).toString(16), 'grain:' + VT, 'shades:' + VL, 'blur:' + BLUR, 'selnum:' + SELO.num, 'sellines:' + SELO.lines, 'selask:' + SELO.ask, 'borderstyle:' + (BORD ? 'box' : 'text'), 'scrollstep:' + SCROLLSTEP, ...pageState());
-  parts.push(...passthru);
-  lastPlain = parts.join(',');
-  const h = '#' + urlPack(lastPlain);
+  const cut = KEYS.length, colours = parts.slice(0, cut), settings = parts.slice(cut); // the colours travel in the address; toggles and page state stay in a cookie
+  saveSettings(settings.join(','));
+  lastPlain = [...parts, ...passthru].join(',');
+  fullHash = '#' + urlPack(lastPlain);
+  const h = '#' + urlPack([...colours, ...passthru].join(','));
   if (h === lastHash) return;
   lastHash = h; clearTimeout(urlT); urlT = setTimeout(flushURL, 120); // history.replaceState is rate limited
 }
@@ -1137,9 +1282,11 @@ function flushURL() {
   wroteHash = lastHash;
   try { history.replaceState(history.state, '', lastHash); } catch {}
 }
-function readURL() {
-  if (location.hash === wroteHash) return;
-  let raw = ''; try { raw = decodeURIComponent(location.hash.slice(1)); } catch {}
+let cookieRead = false;
+function readURL(code) { // (code: read this instead of the page's own address)
+  const from = typeof code === 'string' ? code : location.hash;
+  if (from === wroteHash && cookieRead) return; cookieRead = true;
+  let raw = ''; try { raw = decodeURIComponent(from.slice(1)); } catch { raw = from.slice(1); }
   if (raw[0] === '~' || raw[0] === URLM) raw = urlUnpack(raw) ?? '';
   const own = new Set([...KEYS, 'sound', 'fill', 'grain', 'shades', 'blur', 'selnum', 'sellines', 'selask', 'borderstyle', 'scrollstep', SELKEY, ...PAGE_KEYS]), kv = {};
   passthru = [];
@@ -1149,6 +1296,10 @@ function readURL() {
     const k = m[1].toLowerCase(), key = ALIAS[k] || k;
     if (/^(?:[a-z]+_)?selection$/.test(key)) continue; // a selection from an older link: dropped, never carried on
     if (own.has(key)) kv[key] = m[2].toLowerCase().replace(/^#/, ''); else passthru.push(`${k}:${m[2]}`);
+  }
+  for (const part of loadSettings().split(',')) { // the toggles and page state come from the cookie
+    const m = /^\s*([a-z_]+)\s*:\s*(.*?)\s*$/i.exec(part), key = m && (ALIAS[m[1].toLowerCase()] || m[1].toLowerCase());
+    if (m && own.has(key) && !KEYS.includes(key)) kv[key] = m[2].toLowerCase().replace(/^#/, '');
   }
   const c = {};
   KEYS.forEach((k, i) => {
@@ -1174,7 +1325,7 @@ function readURL() {
 }
 addEventListener('hashchange', readURL);
 
-// hold Ctrl on its own to freeze the page. Space+S toggles sound; Space+T opens the theme editor (NAV[1], which defaults to openTheme)
+// hold Shift on its own to freeze the page. Space+S toggles sound; Space+T opens the theme editor (NAV[1], which defaults to openTheme)
 let frozen = false;
 // Space is held like a modifier: Space+T and Space+S are commands. (spaceHeld is true while it is down and the focus is not in a field)
 let spaceHeld = false;
@@ -1188,10 +1339,10 @@ addEventListener('keydown', e => {
   const key = (e.key || '').toLowerCase();
   if (key === 't' && spaceHeld && !e.ctrlKey && !e.metaKey && !e.altKey && !ask) { e.preventDefault(); NAV[1](); return; }
   if (key === 's' && spaceHeld && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleSound(); return; }
-  if (e.code === 'Space') { e.preventDefault(); } // no page jump. Space is a modifier now; holding Ctrl on its own freezes the page
-  if ((e.key === 'Control' || e.key === 'Meta') && !e.repeat) setFrozen(true);
+  if (e.code === 'Space') { e.preventDefault(); } // no page jump. Space is a modifier now; holding Shift on its own freezes the page
+  if (e.key === 'Shift' && !e.repeat) setFrozen(true);
 });
-addEventListener('keyup', e => { if (e.code === 'Space') e.preventDefault(); if (e.key === 'Control' || e.key === 'Meta') setFrozen(false); });
+addEventListener('keyup', e => { if (e.code === 'Space') e.preventDefault(); if (e.key === 'Shift') setFrozen(false); });
 addEventListener('blur', () => setFrozen(false));
 // Space+arrows move the cursor one cell at a time and Space+Enter clicks; letting go of Space puts the cursor back where the mouse is
 addEventListener('keydown', e => {
@@ -1255,6 +1406,7 @@ for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => 
 addEventListener('resize', () => { picked = null; extra = []; touchSel = false; syncURL(); });
 // exactly what is on screen inside the highlight, blur included, with the cursor lifted off
 function pickedText() {
+  wholePage();
   const page = G.map(row => row.slice());
   if (under && page[under.y]) page[under.y][under.x] = under.ch;
   // the box around every block: cells outside the blocks are filled with the background, so a paste keeps its alignment
@@ -1344,10 +1496,7 @@ function popupShape() {
   let at = x + Math.floor((w - labels.join('    ').length) / 2);
   return { x, y, w, h, buttons: labels.map(label => { const b = { x: at, y: y + 4, label }; at += label.length + 4; return b; }) };
 }
-const popupButton = e => {
-  const [x, y] = cell(e);
-  return popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
-};
+const popupAt = (x, y) => popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length), popupButton = e => popupAt(...cell(e)); // which of its buttons is there (-1: none)
 function popup() {
   if (!ask) return;
   const { x, y, w, h, buttons } = popupShape();
@@ -1557,6 +1706,11 @@ function startEdit(mode, o) {
   const r = mouse && fRects.find(q => !q.live && inField(q, mouse[0], mouse[1])); // the click that opened the field also places the caret
   if (r) fPend = Math.max(0, (r.rows > 1 ? (mouse[1] - r.y) * r.room : 0) + mouse[0] - r.x);
 }
+const oneLine = n => v => v.replace(/[\r\n]/g, '').slice(0, n); // the usual filter of a field: no line breaks, at most n characters
+function typeIn(v, o) { // start typing in a field that already holds v (all: with everything in it selected, so the first key replaces it)
+  startEdit('field', o); kb.value = buf = String(v ?? '');
+  if (o.all) { fPend = null; try { kb.setSelectionRange(0, kb.value.length); } catch {} }
+}
 function endEdit() { if (edit) { const o = editOpts; edit = null; kb.blur(); dirty = true; if (o && o.done) o.done(); } }
 kb.addEventListener('input', () => {
   if (!edit) return;
@@ -1615,7 +1769,7 @@ addEventListener('pointermove', e => {
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => { if (fDrag && e.pointerId === fDrag.id) fDrag = null; }, true);
 kb.addEventListener('blur', () => { if (edit) { const o = editOpts; edit = null; dirty = true; if (o && o.done) o.done(); } });
 // enter and esc finish typing, and are not passed on (so esc does not also leave the page)
-addEventListener('keydown', e => { if (edit && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); e.stopImmediatePropagation(); endEdit(); } }, true);
+addEventListener('keydown', e => { if (edit && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); e.stopImmediatePropagation(); const bx = editOpts && editOpts.box; endEdit(); if (bx && e.key === 'Enter' && cm) { closeCM(); SFX.soft(); } } }, true); // (Enter on the name a new variable or layer box opened with closes the box too)
 // up and down move the caret a row in a field that wraps over several rows (shift extends the selection)
 addEventListener('keydown', e => {
   if (!edit || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
@@ -1642,7 +1796,8 @@ function rgb2hsv(r, g, b) {
 }
 const hsvHex = (h, s, v) => hex(...hsv2rgb(h, s, v));
 const mixHex = (a, b, t) => { const x = hexRGB(a), y = hexRGB(b); return hex(...x.map((v, i) => v + (y[i] - v) * t)); };
-const lum = h => { const [r, g, b] = hexRGB(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const LUM = new Map(), lum = h => { let v = LUM.get(h); if (v === undefined) { if (LUM.size > 4000) LUM.clear(); LUM.set(h, v = lum_(h)); } return v; }; // (worked out once per colour)
+const lum_ = h => { const [r, g, b] = hexRGB(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const ink = h => ratio(h, 'ffffff') >= ratio(h, '000000') ? 'ffffff' : '000000';
 const px = c => `px:${c}:${c}`; // a cell painted any colour
@@ -1666,7 +1821,7 @@ const ui = (x, y, t, v = 'n', kind = '') => put(x, y, t, uc(v) + (kind ? ' ' + k
 
 // ---------- the controls ----------
 function button(x, y, label, o = {}) {
-  const z = region(x, y, label.length, 1, { tap: o.tap, keeps: o.keeps });
+  const z = region(x, y, label.length, 1, { tap: o.tap, keeps: o.keeps, label, tip: o.tip });
   ui(x, y, label, o.on || z.hot ? 'i' : 'd', 'bt');
   return z;
 }
@@ -1698,10 +1853,11 @@ function strip(o) {
   for (let i = 0; i < o.n; i++) put(o.x + i, o.y, '█', px(o.colour(i)));
   ui(o.x + o.at, o.y + 1, '^', 'n');
 }
+const dblEdges = () => BORD ? { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' } : { tl: '#', tr: '#', bl: '#', br: '#', h: '=', v: '#' };
 // a bordered box. display: true is a different frame (double lines, in the accent colour, with an inverted label)
 // for things that only show what something looks like, so they can't be mistaken for controls
 function box(b, title, o = {}) {
-  const e = o.display ? (BORD ? { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' } : { tl: '#', tr: '#', bl: '#', br: '#', h: '=', v: '#' }) : edges(), bc = (COL.border || '').slice(0, 6);
+  const e = o.display ? dblEdges() : edges(), bc = (COL.border || '').slice(0, 6);
   // the theme's own border colour (nudged lighter or darker if it would vanish against the background)
   const line = (x, y, t) => o.display ? ui(x, y, t, 'a', 'br') : !bc ? ui(x, y, t, 'd', 'br') : ratio(bc, U.bg) >= 1.6 ? put(x, y, t, 'br') : put(x, y, t, `px:${U.bg}:${legible(bc, U.bg, 1.6)} pp br`);
   line(b.x, b.y, e.tl + e.h.repeat(b.w - 2) + e.tr);
@@ -1735,14 +1891,14 @@ function hierItem(P, y, w, o) {
   if (kp && 1 + d * 2 < w - 4) P.put(1 + d * 2, y, kp, cls);
   P.put(lx, y, name.slice(0, Math.max(0, w - 4 - lx)), cls); // whatever does not fit is simply cut at the edge, even mid-word
   { const sm = o.side || '', at = lx + name.length + 2, room = w - 4 - at; if (sm && room > 0) P.put(at, y, sm.slice(0, room), on || hot ? cls : hcl(P.bg, P.dim)); }
-  if (mark && w - 3 - mark.length > lx) P.put(w - 3 - mark.length, y, mark, on || hot ? cls : hcl(P.bg, P.main));
+  if (mark && w - 4 - mark.length > lx) P.put(w - 4 - mark.length, y, mark, on || hot ? cls : hcl(P.bg, o.markc || P.main)); // the count sits right against the eye, in the colour of element references
 }
 
 // ===== PAGE =====
 
 // built by the oSzoukaua page editor. SPEC is the page; everything below it is the small interpreter that lays it out,
 // draws it with the engine's widgets and runs its events. edit SPEC by hand if you like, or re-import this file in the editor
-let SPEC = {"title":"oSzoukaua's: Home page","sub":"{ pick a division }","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","ver":"V64","hash":"","kids":[{"t":"model","p":{"wid":"Model","rainbow":true,"drag":true,"sw":0,"sh":0,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"},"shape":{"kind":"ring","spokes":28,"echo":true,"points":"1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1","edges":"0-1, 0-2, 0-3, 1-2, 1-3, 2-3"},"id":2,"wn":"Model","sz":1,"abs":{"x":{"scr":"cx"},"y":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"scr":"cy"},{"lit":"22"}]},"from":"window","anchor":"centre"}},{"t":"repeat","id":4,"n":{"lit":"8"},"kids":[{"t":"line","x1":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":[{"lit":"-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14"},{"idx":4}]},"+","a * 2 + b"]}]},"y1":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":[{"lit":"37\\n37\\n37\\n45\\n45\\n53\\n53\\n53"},{"idx":4}]},{"lit":"3.5"},"+","a * 2 + b"]}]},"x2":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":[{"lit":"-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14"},{"idx":4}]},"+","a * 2 + b"]}]},"y2":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":[{"lit":"37\\n37\\n37\\n45\\n45\\n53\\n53\\n53"},{"idx":4}]},{"lit":"3.5"},"+","a * 2 + b"]}]},"from":"window","next":true,"step":2,"snap":"card centres","layer":"back","id":5,"wn":"Line"},{"t":"box","title":{"lit":"oSzu's:"},"cap":{"li":[{"lit":"BunPit\\nAnimation\\nDino\\nSlugYard\\nYummers\\nWiki\\nSheathLine\\nEditor"},{"idx":4}]},"at":"centre","run":[{"do":"link","url":{"li":[{"lit":"bunpit/index.html\\nhttps://example.com\\ndino/index.html\\nhttps://example.com\\nhttps://example.com\\nwiki/index.html\\nhttps://example.com\\neditor/index.html"},{"idx":4}]},"tab":false}],"lights":false,"display":false,"gap":0,"kids":[{"t":"art","art":{"join":[{"join":[{"join":[{"join":[{"join":[{"lit":"\\n"},{"li":[{"lit":" ____\\n ____\\n   __o\\n ______\\n_/\\/\\_\\n ____ \\n _n__\\n[]--o"},{"idx":4}]}]},{"lit":"\\n"}]},{"li":[{"lit":"|____|\\n| |> |\\n _/ _|\\n| + oo |\\n\\    /\\n|wiki|\\n| () |\\n  \\ |"},{"idx":4}]}]},{"lit":"\\n"}]},{"li":[{"lit":"  ||\\n ----\\n \\_/|_\\n \\/  \\/\\n |__|\\n|____|\\n'----'\\n  [] "},{"idx":4}]}]},"tone":"accent","align":"center","id":29,"wn":"Art","sz":1}],"id":6,"wn":"Box: oSzu's:","sz":1,"sw":12,"sh":7,"abs":{"x":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":[{"lit":"-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14"},{"idx":4}]},"+","a * 2 + b"]}]},"y":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":[{"lit":"37\\n37\\n37\\n45\\n45\\n53\\n53\\n53"},{"idx":4}]},{"lit":"3.5"},"+","a * 2 + b"]}]},"from":"window","anchor":"centre"}}],"wn":"Repeat: oSzu's:"},{"t":"at","x":{"lit":"1"},"y":{"lit":"4"},"w":{"lit":"0"},"from":"window","anchor":"top-left","fill":"none","kids":[{"t":"showif","l":{"scr":"wide"},"op":"==","r":{"lit":"1"},"kids":[{"t":"column","gap":0,"kids":[{"t":"text","text":{"join":[{"lit":"viewport "},{"pinfo":"viewport"}]},"tone":"faint","align":"left","bar":"","col":"","find":"","id":31,"wn":"Text: viewport","sz":1},{"t":"text","text":{"join":[{"lit":"pixel ratio "},{"pinfo":"ratio"}]},"tone":"faint","align":"left","bar":"","col":"","find":"","id":33,"wn":"Text: pixel ratio","sz":1},{"t":"text","text":{"join":[{"lit":"grid "},{"pinfo":"grid"}]},"tone":"faint","align":"left","bar":"","col":"","find":"","id":35,"wn":"Text: grid","sz":1},{"t":"text","text":{"join":[{"lit":"chars "},{"pinfo":"chars"}]},"tone":"faint","align":"left","bar":"","col":"","find":"","id":37,"wn":"Text: chars","sz":1},{"t":"text","text":{"join":[{"lit":"type "},{"pinfo":"type"}]},"tone":"faint","align":"left","bar":"","col":"","find":"","id":39,"wn":"Text: type size","sz":1}],"id":41,"wn":"Column: viewport","sz":1}],"id":106,"wn":"Show if: viewport"}],"id":42,"wn":"Place: viewport","layer":"back"},{"t":"at","x":{"lit":"-4"},"y":{"lit":"4"},"w":{"lit":"0"},"from":"window-top-right","anchor":"top-right","fill":"none","kids":[{"t":"showif","l":{"scr":"wide"},"op":"==","r":{"lit":"1"},"kids":[{"t":"column","gap":0,"kids":[{"t":"text","text":{"join":[{"lit":"page "},{"pinfo":"size"}]},"tone":"faint","align":"right","bar":"","col":"","find":"","id":43,"wn":"Text: page size","sz":1},{"t":"text","text":{"join":[{"lit":"ready "},{"pinfo":"ready"}]},"tone":"faint","align":"right","bar":"","col":"","find":"","id":45,"wn":"Text: load time","sz":1},{"t":"text","text":{"join":[{"lit":"time "},{"pinfo":"time"}]},"tone":"faint","align":"right","bar":"","col":"","find":"","id":47,"wn":"Text: clock","sz":1},{"t":"text","text":{"pinfo":"more"},"tone":"faint","align":"right","bar":"","col":"","find":"","id":49,"wn":"Text: name and variables","sz":1}],"id":50,"wn":"Column: page size","sz":1}],"id":107,"wn":"Show if: page size"}],"id":51,"wn":"Place: page size","layer":"back"},{"t":"at","x":{"lit":"1"},"y":{"lit":"0"},"w":{"lit":"0"},"from":"page-left","anchor":"left","fill":"none","kids":[{"t":"art","art":{"pinfo":"codecol"},"tone":"faint","align":"left","id":52,"wn":"Art: page code column","sz":1}],"id":53,"wn":"Place: page code column","layer":"back"},{"t":"at","x":{"lit":"0"},"y":{"lit":"-2"},"w":{"lit":"0"},"from":"page-bottom","anchor":"bottom","fill":"none","kids":[{"t":"column","gap":0,"kids":[{"t":"showif","l":{"scr":"cols"},"op":">=","r":{"lit":"84"},"kids":[{"t":"row","gap":2,"rowgap":1,"kids":[{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":" \\=====/ \\n  \\ 5 /  \\n   \\_/   "},"tone":"quiet","align":"center","id":56,"wn":"Art: HTML5 2","sz":1},{"t":"text","text":{"lit":"HTML5"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":57,"wn":"Text: HTML5 2","sz":1}],"id":58,"wn":"Column: HTML5 2","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  [01]   \\n [10][11]\\n  [01]   "},"tone":"quiet","align":"center","id":59,"wn":"Art: UTF-8 2","sz":1},{"t":"text","text":{"lit":"UTF-8"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":60,"wn":"Text: UTF-8 2","sz":1}],"id":61,"wn":"Column: UTF-8 2","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  .-/-.  \\n ( /   ) \\n  /-'-'  "},"tone":"quiet","align":"center","id":62,"wn":"Art: NO COOKIES 2","sz":1},{"t":"text","text":{"lit":"NO INVASIVE COOKIES"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":63,"wn":"Text: NO COOKIES 2","sz":1}],"id":64,"wn":"Column: NO COOKIES 2","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  _\\__   \\n \u003c_(\\)_> \\n      \\  "},"tone":"quiet","align":"center","id":65,"wn":"Art: NO TRACKERS 2","sz":1},{"t":"text","text":{"lit":"NO TRACKERS"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":66,"wn":"Text: NO TRACKERS 2","sz":1}],"id":67,"wn":"Column: NO TRACKERS 2","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  +--/+  \\n  | / |  \\n  +/--+  "},"tone":"quiet","align":"center","id":68,"wn":"Art: NO ID 2","sz":1},{"t":"text","text":{"lit":"NO ID"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":69,"wn":"Text: NO ID 2","sz":1}],"id":70,"wn":"Column: NO ID 2","sz":1,"sw":11}],"id":55,"wn":"Row: HTML5 2","sz":1,"sw":67}],"id":71,"wn":"Show if: HTML5"},{"t":"showif","l":{"scr":"cols"},"op":"\u003c","r":{"lit":"84"},"kids":[{"t":"column","gap":0,"kids":[{"t":"row","gap":2,"rowgap":1,"kids":[{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":" \\=====/ \\n  \\ 5 /  \\n   \\_/   "},"tone":"quiet","align":"center","id":73,"wn":"Art: HTML5","sz":1},{"t":"text","text":{"lit":"HTML5"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":74,"wn":"Text: HTML5","sz":1}],"id":75,"wn":"Column: HTML5","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  [01]   \\n [10][11]\\n  [01]   "},"tone":"quiet","align":"center","id":76,"wn":"Art: UTF-8","sz":1},{"t":"text","text":{"lit":"UTF-8"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":77,"wn":"Text: UTF-8","sz":1}],"id":78,"wn":"Column: UTF-8","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  .-/-.  \\n ( /   ) \\n  /-'-'  "},"tone":"quiet","align":"center","id":79,"wn":"Art: NO COOKIES","sz":1},{"t":"text","text":{"lit":"NO INVASIVE COOKIES"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":80,"wn":"Text: NO COOKIES","sz":1}],"id":81,"wn":"Column: NO COOKIES","sz":1,"sw":11}],"id":72,"wn":"Row: HTML5","sz":1},{"t":"row","gap":2,"rowgap":1,"kids":[{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  _\\__   \\n \u003c_(\\)_> \\n      \\  "},"tone":"quiet","align":"center","id":83,"wn":"Art: NO TRACKERS","sz":1},{"t":"text","text":{"lit":"NO TRACKERS"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":84,"wn":"Text: NO TRACKERS","sz":1}],"id":85,"wn":"Column: NO TRACKERS","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  +--/+  \\n  | / |  \\n  +/--+  "},"tone":"quiet","align":"center","id":86,"wn":"Art: NO ID","sz":1},{"t":"text","text":{"lit":"NO ID"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":87,"wn":"Text: NO ID","sz":1}],"id":88,"wn":"Column: NO ID","sz":1,"sw":11}],"id":82,"wn":"Row: NO TRACKERS","sz":1}],"id":89,"wn":"Column: HTML5 3","sz":1}],"id":90,"wn":"Show if: HTML5 2"},{"t":"space","rows":1,"id":91},{"t":"text","text":{"lit":"no third-party files are loaded."},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":92,"wn":"Text: no third-party …","sz":1},{"t":"text","text":{"lit":"(c) 2026 oSzoukaua"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":93,"wn":"Text: (c) 2026 oSzouk…","sz":1}],"id":94,"wn":"Column: HTML5 4","sz":1}],"id":95,"wn":"Place: HTML5","layer":"back"}],"nochrome":true,"load":[],"brand":"oSzoukaua's:","head":"brand","margin":8,"fit":"window","th":false,"back":false,"top":0,"maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77,"model":{"kind":"ring","spokes":28,"echo":true,"rainbow":true,"drag":true,"wire":null},"layers":["back","normal"],"vars":{},"events":{},"onTheme":null,"tab":null,"keys":[],"timers":[]};
+let SPEC = {"title":"oSzu's: Home page","sub":"{ pick a division }","width":60,"gap":1,"align":"center","preset":0,"fill":"","theme":"theme/index.html","ver":"V65","hash":"","kids":[{"t":"model","p":{"wid":"Model","rainbow":true,"drag":true,"sw":0,"sh":0,"ox":0,"oy":0,"place":"absolute","px":"0","py":"0","from":"window","anchor":"centre","layer":"normal"},"shape":{"kind":"ring","spokes":28,"echo":true,"points":"1,1,1; -1,-1,1; -1,1,-1; 1,-1,-1","edges":"0-1, 0-2, 0-3, 1-2, 1-3, 2-3"},"id":2,"wn":"Model","sz":1,"abs":{"x":{"scr":"cx"},"y":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"scr":"cy"},{"lit":"22"}]},"from":"window","anchor":"centre"}},{"t":"repeat","id":4,"n":{"lit":"8"},"kids":[{"t":"line","x1":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":[{"lit":"-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14"},{"idx":4}]},"+","a * 2 + b"]}]},"y1":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":[{"lit":"37\\n37\\n37\\n45\\n45\\n53\\n53\\n53"},{"idx":4}]},{"lit":"3.5"},"+","a * 2 + b"]}]},"x2":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":[{"lit":"-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14"},{"idx":4}]},"+","a * 2 + b"]}]},"y2":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":[{"lit":"37\\n37\\n37\\n45\\n45\\n53\\n53\\n53"},{"idx":4}]},{"lit":"3.5"},"+","a * 2 + b"]}]},"from":"window","next":true,"step":2,"snap":"card centres","layer":"back","id":5,"wn":"Line"},{"t":"box","title":{"lit":"oSzu's:"},"cap":{"li":[{"lit":"BunPit\\nAnimation\\nDino\\nSlugYard\\nYummers\\nWiki\\nSheathLine\\nEditor"},{"idx":4}]},"at":"centre","run":[{"do":"link","url":{"li":[{"lit":"bunpit/index.html\\nhttps://example.com\\ndino/index.html\\nhttps://example.com\\nhttps://example.com\\nwiki/index.html\\nhttps://example.com\\neditor/index.html"},{"idx":4}]},"tab":false}],"lights":false,"display":false,"gap":0,"kids":[{"t":"art","art":{"join":[{"join":[{"join":[{"join":[{"join":[{"lit":"\\n"},{"li":[{"lit":" ____\\n ____\\n   __o\\n ______\\n_/\\/\\_\\n ____ \\n _n__\\n[]--o"},{"idx":4}]}]},{"lit":"\\n"}]},{"li":[{"lit":"|____|\\n| |> |\\n _/ _|\\n| + oo |\\n\\    /\\n|wiki|\\n| () |\\n  \\ |"},{"idx":4}]}]},{"lit":"\\n"}]},{"li":[{"lit":"  ||\\n ----\\n \\_/|_\\n \\/  \\/\\n |__|\\n|____|\\n'----'\\n  [] "},{"idx":4}]}]},"tone":"accent","align":"center","id":29,"wn":"Art","sz":1}],"id":6,"wn":"Box: oSzu's:","sz":1,"sw":12,"sh":7,"abs":{"x":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"x"},{"math":[{"scr":"cx"},{"li":[{"lit":"-14\\n0\\n14\\n-7\\n7\\n-14\\n0\\n14"},{"idx":4}]},"+","a * 2 + b"]}]},"y":{"sel":[{"scr":"wide"},"==",{"lit":"1"},{"pol":[{"math":[{"math":[{"idx":4},{"lit":"45"},"*","a * 2 + b"]},{"lit":"-90"},"+","a * 2 + b"]},{"scr":"rx"},{"scr":"ry"},{"scr":"cx"},{"scr":"cy"}],"o":"y"},{"math":[{"li":[{"lit":"37\\n37\\n37\\n45\\n45\\n53\\n53\\n53"},{"idx":4}]},{"lit":"3.5"},"+","a * 2 + b"]}]},"from":"window","anchor":"centre"}}],"wn":"Repeat: oSzu's:"},{"t":"at","x":{"lit":"1"},"y":{"lit":"4"},"w":{"lit":"0"},"from":"window","anchor":"top-left","fill":"none","kids":[{"t":"showif","l":{"scr":"wide"},"op":"==","r":{"lit":"1"},"kids":[{"t":"column","gap":0,"kids":[{"t":"text","text":{"join":[{"lit":"viewport "},{"pinfo":"viewport"}]},"tone":"faint","align":"left","bar":"","col":"","find":"","id":31,"wn":"Text: viewport","sz":1},{"t":"text","text":{"join":[{"lit":"pixel ratio "},{"pinfo":"ratio"}]},"tone":"faint","align":"left","bar":"","col":"","find":"","id":33,"wn":"Text: pixel ratio","sz":1},{"t":"text","text":{"join":[{"lit":"grid "},{"pinfo":"grid"}]},"tone":"faint","align":"left","bar":"","col":"","find":"","id":35,"wn":"Text: grid","sz":1},{"t":"text","text":{"join":[{"lit":"chars "},{"pinfo":"chars"}]},"tone":"faint","align":"left","bar":"","col":"","find":"","id":37,"wn":"Text: chars","sz":1},{"t":"text","text":{"join":[{"lit":"type "},{"pinfo":"type"}]},"tone":"faint","align":"left","bar":"","col":"","find":"","id":39,"wn":"Text: type size","sz":1}],"id":41,"wn":"Column: viewport","sz":1}],"id":106,"wn":"Show if: viewport"}],"id":42,"wn":"Place: viewport","layer":"back"},{"t":"at","x":{"lit":"-4"},"y":{"lit":"4"},"w":{"lit":"0"},"from":"window-top-right","anchor":"top-right","fill":"none","kids":[{"t":"showif","l":{"scr":"wide"},"op":"==","r":{"lit":"1"},"kids":[{"t":"column","gap":0,"kids":[{"t":"text","text":{"join":[{"lit":"page "},{"pinfo":"size"}]},"tone":"faint","align":"right","bar":"","col":"","find":"","id":43,"wn":"Text: page size","sz":1},{"t":"text","text":{"join":[{"lit":"ready "},{"pinfo":"ready"}]},"tone":"faint","align":"right","bar":"","col":"","find":"","id":45,"wn":"Text: load time","sz":1},{"t":"text","text":{"join":[{"lit":"time "},{"pinfo":"time"}]},"tone":"faint","align":"right","bar":"","col":"","find":"","id":47,"wn":"Text: clock","sz":1},{"t":"text","text":{"pinfo":"more"},"tone":"faint","align":"right","bar":"","col":"","find":"","id":49,"wn":"Text: name and variables","sz":1}],"id":50,"wn":"Column: page size","sz":1}],"id":107,"wn":"Show if: page size"}],"id":51,"wn":"Place: page size","layer":"back"},{"t":"at","x":{"lit":"1"},"y":{"lit":"0"},"w":{"lit":"0"},"from":"page-left","anchor":"left","fill":"none","kids":[{"t":"art","art":{"pinfo":"codecol"},"tone":"faint","align":"left","id":52,"wn":"Art: page code column","sz":1}],"id":53,"wn":"Place: page code column","layer":"back"},{"t":"at","x":{"lit":"0"},"y":{"lit":"-2"},"w":{"lit":"0"},"from":"page-bottom","anchor":"bottom","fill":"none","kids":[{"t":"column","gap":0,"kids":[{"t":"showif","l":{"scr":"cols"},"op":">=","r":{"lit":"84"},"kids":[{"t":"row","gap":2,"rowgap":1,"kids":[{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":" \\=====/ \\n  \\ 5 /  \\n   \\_/   "},"tone":"quiet","align":"center","id":56,"wn":"Art: HTML5 2","sz":1},{"t":"text","text":{"lit":"HTML5"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":57,"wn":"Text: HTML5 2","sz":1}],"id":58,"wn":"Column: HTML5 2","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  [01]   \\n [10][11]\\n  [01]   "},"tone":"quiet","align":"center","id":59,"wn":"Art: UTF-8 2","sz":1},{"t":"text","text":{"lit":"UTF-8"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":60,"wn":"Text: UTF-8 2","sz":1}],"id":61,"wn":"Column: UTF-8 2","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  .-/-.  \\n ( /   ) \\n  /-'-'  "},"tone":"quiet","align":"center","id":62,"wn":"Art: NO COOKIES 2","sz":1},{"t":"text","text":{"lit":"NO INVASIVE COOKIES"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":63,"wn":"Text: NO COOKIES 2","sz":1}],"id":64,"wn":"Column: NO COOKIES 2","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  _\\__   \\n \u003c_(\\)_> \\n      \\  "},"tone":"quiet","align":"center","id":65,"wn":"Art: NO TRACKERS 2","sz":1},{"t":"text","text":{"lit":"NO TRACKERS"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":66,"wn":"Text: NO TRACKERS 2","sz":1}],"id":67,"wn":"Column: NO TRACKERS 2","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  +--/+  \\n  | / |  \\n  +/--+  "},"tone":"quiet","align":"center","id":68,"wn":"Art: NO ID 2","sz":1},{"t":"text","text":{"lit":"NO ID"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":69,"wn":"Text: NO ID 2","sz":1}],"id":70,"wn":"Column: NO ID 2","sz":1,"sw":11}],"id":55,"wn":"Row: HTML5 2","sz":1,"sw":67}],"id":71,"wn":"Show if: HTML5"},{"t":"showif","l":{"scr":"cols"},"op":"\u003c","r":{"lit":"84"},"kids":[{"t":"column","gap":0,"kids":[{"t":"row","gap":2,"rowgap":1,"kids":[{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":" \\=====/ \\n  \\ 5 /  \\n   \\_/   "},"tone":"quiet","align":"center","id":73,"wn":"Art: HTML5","sz":1},{"t":"text","text":{"lit":"HTML5"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":74,"wn":"Text: HTML5","sz":1}],"id":75,"wn":"Column: HTML5","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  [01]   \\n [10][11]\\n  [01]   "},"tone":"quiet","align":"center","id":76,"wn":"Art: UTF-8","sz":1},{"t":"text","text":{"lit":"UTF-8"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":77,"wn":"Text: UTF-8","sz":1}],"id":78,"wn":"Column: UTF-8","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  .-/-.  \\n ( /   ) \\n  /-'-'  "},"tone":"quiet","align":"center","id":79,"wn":"Art: NO COOKIES","sz":1},{"t":"text","text":{"lit":"NO INVASIVE COOKIES"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":80,"wn":"Text: NO COOKIES","sz":1}],"id":81,"wn":"Column: NO COOKIES","sz":1,"sw":11}],"id":72,"wn":"Row: HTML5","sz":1},{"t":"row","gap":2,"rowgap":1,"kids":[{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  _\\__   \\n \u003c_(\\)_> \\n      \\  "},"tone":"quiet","align":"center","id":83,"wn":"Art: NO TRACKERS","sz":1},{"t":"text","text":{"lit":"NO TRACKERS"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":84,"wn":"Text: NO TRACKERS","sz":1}],"id":85,"wn":"Column: NO TRACKERS","sz":1,"sw":11},{"t":"column","gap":0,"kids":[{"t":"art","art":{"lit":"  +--/+  \\n  | / |  \\n  +/--+  "},"tone":"quiet","align":"center","id":86,"wn":"Art: NO ID","sz":1},{"t":"text","text":{"lit":"NO ID"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":87,"wn":"Text: NO ID","sz":1}],"id":88,"wn":"Column: NO ID","sz":1,"sw":11}],"id":82,"wn":"Row: NO TRACKERS","sz":1}],"id":89,"wn":"Column: HTML5 3","sz":1}],"id":90,"wn":"Show if: HTML5 2"},{"t":"space","rows":1,"id":91},{"t":"text","text":{"lit":"no third-party files are loaded."},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":92,"wn":"Text: no third-party …","sz":1},{"t":"text","text":{"lit":"(c) 2026 oSzoukaua"},"tone":"quiet","align":"center","bar":"","col":"","find":"","id":93,"wn":"Text: (c) 2026 oSzouk…","sz":1}],"id":94,"wn":"Column: HTML5 4","sz":1}],"id":95,"wn":"Place: HTML5","layer":"back"}],"nochrome":true,"load":[],"brand":"oSzoukaua's:","head":"brand","margin":8,"fit":"window","th":false,"back":false,"top":0,"maxfont":14,"gw":84,"gh":68,"wideAt":620,"ngw":44,"ngh":77,"model":{"kind":"ring","spokes":28,"echo":true,"rainbow":true,"drag":true,"wire":null},"layers":["back","normal"],"gone":[],"etypes":{"Model":"model","Repeat: oSzu's:":"repeat","Line":"line","Box: oSzu's:":"box","Art":"art","Text: viewport":"text","Text: pixel ratio":"text","Text: grid":"text","Text: chars":"text","Text: type size":"text","Column: viewport":"column","Place: viewport":"at","Text: page size":"text","Text: load time":"text","Text: clock":"text","Text: name and variables":"text","Column: page size":"column","Place: page size":"at","Art: page code column":"art","Place: page code column":"at","Row: HTML5 2":"row","Art: HTML5 2":"art","Text: HTML5 2":"text","Column: HTML5 2":"column","Art: UTF-8 2":"art","Text: UTF-8 2":"text","Column: UTF-8 2":"column","Art: NO COOKIES 2":"art","Text: NO COOKIES 2":"text","Column: NO COOKIES 2":"column","Art: NO TRACKERS 2":"art","Text: NO TRACKERS 2":"text","Column: NO TRACKERS 2":"column","Art: NO ID 2":"art","Text: NO ID 2":"text","Column: NO ID 2":"column","Show if: HTML5":"showif","Row: HTML5":"row","Art: HTML5":"art","Text: HTML5":"text","Column: HTML5":"column","Art: UTF-8":"art","Text: UTF-8":"text","Column: UTF-8":"column","Art: NO COOKIES":"art","Text: NO COOKIES":"text","Column: NO COOKIES":"column","Row: NO TRACKERS":"row","Art: NO TRACKERS":"art","Text: NO TRACKERS":"text","Column: NO TRACKERS":"column","Art: NO ID":"art","Text: NO ID":"text","Column: NO ID":"column","Column: HTML5 3":"column","Show if: HTML5 2":"showif","Text: no third-party …":"text","Text: (c) 2026 oSzouk…":"text","Column: HTML5 4":"column","Place: HTML5":"at","Show if: viewport":"showif","Show if: page size":"showif"},"noBar":0,"vars":{},"events":{},"onTheme":null,"tab":null,"keys":[],"timers":[]};
 SELKEY = SPEC.back ? 'theme_selection' : 'page_selection'; // a page that goes back keeps the page it came from's own selection
 if (SPEC.theme) THEME_URL = SPEC.theme; // Space+T (the engine's) opens the theme editor, wherever this page says it is
 const pageColours = () => { if (SPEC.th) thColours(); }, pageResize = () => {}, pageTap = () => {};
@@ -1751,7 +1907,7 @@ const LOGO = { x: 0, y: 0 }; let LOGO_AT = false, LAYER = 'normal', ABS = null, 
 // ===== the 3D Model node: a wireframe you can grab and fling, ported from the home page =====
 const MODEL = SPEC.model ? { on: true, ...SPEC.model } : { on: false };
 const logoAt = LOGO; let spin = 0, hover = -1, logoLit = false, w = [0, 0, 0];
-const boxAt = () => -1, OVERSTEER_K = 25, OVERSTEER_ZETA = 0.38; // spring stiffness, and damping (1 = no overshoot, lower swings further)
+const OVERSTEER_K = 25, OVERSTEER_ZETA = 0.38; // spring stiffness, and damping (1 = no overshoot, lower swings further)
 // orientation is a quaternion [w, x, y, z]; turns are rotation vectors (axis * angle) in screen space
 const qmul = ([a, b, c, d], [e, f, g, h]) => [a*e - b*f - c*g - d*h, a*f + b*e + c*h - d*g, a*g - b*h + c*e + d*f, a*h + b*g - c*f + d*e];
 const qexp = ([x, y, z]) => {
@@ -1960,6 +2116,7 @@ function m3dMove(e) {
   aim(e);
 }
 function m3dFrame(dt, now) {
+  let moved = false; // only the model needs drawing again
   spin += 0.4 * dt;
   wander(dt);
   const spinning = !grab && free;
@@ -1982,7 +2139,7 @@ function m3dFrame(dt, now) {
     const k = darting ? 18 : OVERSTEER_K, c = 2 * OVERSTEER_ZETA * Math.sqrt(k);
     w = w.map((v, i) => v + (k * err[i] - c * v) * dt);
     turn(w.map(v => v * dt));
-    if (Math.hypot(...w) > 0.01 || Math.hypot(...err) > 0.01) dirty = true; // draw every frame while moving
+    if (Math.hypot(...w) > 0.01 || Math.hypot(...err) > 0.01) moved = true; // draw every frame while moving
     else w = [0, 0, 0];
   }
   // how fast the logo is really turning, smoothed, in radians per second
@@ -1997,16 +2154,21 @@ function m3dFrame(dt, now) {
   else if (hot && speed < RAINBOW_OFF) hot = false;
   const was = heat;
   heat = Math.max(0, Math.min(1, heat + (hot ? dt * 4 : -dt * 1.5)));
-  if (heat || was) dirty = true;
+  if (heat || was) moved = true;
   // the echo rings dissolve between FADE_FROM and FADE_TO; while any rainbow shows they are fully gone
   const goal = Math.max(0, Math.min(1, (speed - FADE_FROM) / (FADE_TO - FADE_FROM)));
   fade = heat > 0 ? 1 : fade + (goal - fade) * Math.min(1, dt * 2.5);
   shimmer(heat);
-  return spinning || Math.hypot(...w) > 0.01;
+  return moved || spinning || Math.hypot(...w) > 0.01;
 }
 
 const onLogo = (x, y) => MODEL.on && Math.hypot((x + 0.5 - LOGO.x - 22) * CW, y + 0.5 - LOGO.y - 13) <= 13.5;
-const m3dDraw = () => { if (MODEL.on && LOGO_AT) logo(); };
+// how far the model can reach from its middle, in rows: the furthest point, pulled up to its largest by the perspective
+const M3D_R = (() => { let r = 22; if (MODEL.wire) r = Math.max(1, ...MODEL.wire.points.map(p => Math.hypot(...p.slice(0, 3).map(Number)))); return r < 55 ? Math.ceil(r * 60 / Math.sqrt(3600 - r * r)) + 2 : 0; })();
+const m3dDraw = () => {
+  if (!(MODEL.on && LOGO_AT)) return; if (!M3D_R || !LIVETEXT) { LIVE = false; logo(); return; }
+  const cx = LOGO.x + 22, cy = LOGO.y + pad + 13, rx = Math.ceil(M3D_R / CW); liveDraw(cx - rx, cy - M3D_R, cx + rx, cy + M3D_R, logo);
+};
 PAGE_KEYS = ['logo'];
 const pageState = () => ['logo:' + (emblem ? 'emblem' : 'spokes')];
 const pageRead = kv => { if (kv.logo) emblem = kv.logo === 'emblem'; };
@@ -2025,6 +2187,7 @@ const pageFrame = (dt, now) => MODEL.on ? m3dFrame(dt, now) : false;
 const V = {}, RC = {}, CALC = {}; // RC: random values, kept until the next click so a page does not flicker
 const asNum = v => typeof v === 'number' ? v : (v !== '' && v != null && isFinite(+v)) ? +v : NaN;
 CHROME_OFF = !!SPEC.nochrome;
+let POSR = false; // an expression asked where an element is
 const T_OPEN = Date.now(), POS = {}, HOVQ = [], BASE_TITLE = document.title; // POS: where each named widget was last laid out [x, y, w, h]
 let GOAL = null; // the row a Scroll To is gliding towards
 let FORCELAY = 0;
@@ -2098,8 +2261,15 @@ const toGrid = v => {
   return mkGrid(s.split(SEP).map(l => Arr.from(l.split('|').map(c => asVal(c.trim())))));
 };
 // a variable's declaration is { t: type, c: single | array | map | grid, k: key type }
+// d.lay is the tree of layers of a variable that has them: [{ t: type, d: default, lay: [layers of its own] }]. Side by side they are the columns of a table; a layer with layers of its own holds a table in each cell
+const layCell = (L, x) => L.lay ? coerceLay(L.lay, x) : coerceT(L.t, x);
+const coerceLay = (lay, v) => {
+  if (lay.length === 1 && !lay[0].lay) return Arr.from(toArr(v).map(x => coerceT(lay[0].t, x)));
+  return mkGrid(toGrid(v).map(r => { const row = Arr.from(r.map((x, j) => layCell(lay[Math.min(j, lay.length - 1)], x))); for (let j = row.length; j < lay.length; j++) row.push(layCell(lay[j], lay[j].d)); return row; }));
+};
 const coerceV = (d, v) => {
   const bx = d.c || 'single';
+  if (d.lay) return coerceLay(d.lay, v);
   if (bx === 'single') return coerceT(d.t, v);
   if (bx === 'array') return Arr.from(toArr(v).map(x => coerceT(d.t, x)));
   if (bx === 'map') { const M = new KMap(); toMap(v).forEach((x, k) => M.set(coerceT(d.k || 'text', k), coerceT(d.t, x))); return M; }
@@ -2109,14 +2279,14 @@ const serV = v => v instanceof Map ? JSON.stringify([...v]) : Array.isArray(v) ?
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const shuf = (L, r) => { const a = Arr.from(L); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const sortA = L => Arr.from(L).sort((a, b) => { const x = asNum(a), y = asNum(b); return !isNaN(x) && !isNaN(y) ? x - y : String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0; });
-const SINGLE_OPS = ['set', 'add', 'toggle', 'append line'];
-// Set Variable on a container: the op changes a copy, which becomes the variable
+const SINGLE_OPS = ['set', 'add', 'subtract', 'multiply', 'divide', 'toggle', 'append line'];
+// Variable Operation on a container: the op changes a copy, which becomes the variable
 function containerSet(d, cur, op, v, i, c) {
   const t = d.t || 'text', el = x => coerceT(t, x), nth = (n, q) => { const m = Math.trunc(asNum(q)) || 0; return m < 0 ? n + m : m; };
   if (d.c === 'array') {
     const L = toArr(cur), n = L.length, at = nth(n, i);
     if (op === 'add' || op === 'add item') L.push(el(v));
-    else if (op === 'append array') toArr(v).forEach(x => L.push(el(x)));
+    else if (op === 'append list') toArr(v).forEach(x => L.push(el(x)));
     else if (op === 'insert at') L.splice(Math.max(0, Math.min(n, at)), 0, el(v));
     else if (op === 'set at') { if (at >= 0) { while (L.length <= at) L.push(coerceT(t, '')); L[at] = el(v); } }
     else if (op === 'remove at') { if (at >= 0 && at < n) L.splice(at, 1); }
@@ -2132,9 +2302,9 @@ function containerSet(d, cur, op, v, i, c) {
     if (op === 'set key' || op === 'add') M.set(k, el(v)); else if (op === 'remove key') M.delete(k); else if (op === 'clear') M.clear();
     return M;
   }
-  const G = toGrid(cur).map(r => Arr.from(r)), r = nth(G.length, i), q = nth(Math.max(1, ...G.map(x => x.length)), c);
-  if (op === 'set cell') { if (r >= 0 && q >= 0) { while (G.length <= r) G.push(new Arr()); while (G[r].length <= q) G[r].push(coerceT(t, '')); G[r][q] = el(v); } }
-  else if (op === 'add row' || op === 'add') G.push(Arr.from(toArr(v).map(el)));
+  const G = toGrid(cur).map(r => Arr.from(r)), r = nth(G.length, i), q = nth(Math.max(1, ...G.map(x => x.length)), c), col = j => d.lay ? d.lay[Math.min(Math.max(0, j), d.lay.length - 1)] : null, cel = (j, x) => col(j) ? layCell(col(j), x) : el(x);
+  if (op === 'set cell') { if (r >= 0 && q >= 0) { while (G.length <= r) G.push(new Arr()); while (G[r].length <= q) G[r].push(cel(G[r].length, col(G[r].length) ? col(G[r].length).d : '')); G[r][q] = cel(q, v); } }
+  else if (op === 'add row' || op === 'add') G.push(Arr.from(toArr(v).map((x, j) => cel(j, x))));
   else if (op === 'remove row') { if (r >= 0 && r < G.length) G.splice(r, 1); }
   else if (op === 'clear') G.length = 0;
   return mkGrid(G);
@@ -2207,9 +2377,23 @@ function arrayOp(k, op, A, I, C, Vv, ex, rc, pin) {
     default: return G;
   }
 }
+function saveText(name, text, mime) { try { const u = URL.createObjectURL(new Blob([text], mime ? { type: mime } : {})), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } catch {} } // a file for the visitor to keep
+const EVL = Symbol('lines'), toS = v => v == null ? '' : String(v), EVK = Symbol('kind'), EVKEYS = ['cache', 'mk2', 'br2', 'vm', 'lit', 'var', 'join', 'arg', 'clock', 'idx', 'lf', 'glr', 'gl', 'li', 'sel', 'ct', 'tx', 'pinfo', 'scrl', 'pick', 'ar', 'rnd', 'math', 'scr', 'cmpv', 'lg', 'clamp', 'asel', 'gasr', 'epos', 'cookie', 'fres', 'codev', 'remap', 'fmt', 'tt', 'th', 'thel', 'bcol', 'rgbc', 'hsvc', 'mixc', 'pol']; // which kind of expression an object is, found once
 function ev(x) {
   if (x == null) return '';
   if (typeof x !== 'object') return x;
+  let k_ = x[EVK]; if (k_ === undefined && !Array.isArray(x)) { k_ = ''; for (const q of EVKEYS) if (q in x) { k_ = q; break; } x[EVK] = k_; }
+  switch (k_) { // the common ones are answered here; the rest are below
+    case 'lit': return x.lit;
+    case 'var': return x.var in V ? V[x.var] : 0;
+    case 'join': { let o = ''; for (const q of x.join) o += toS(ev(q)); return o; }
+    case 'sel': return cmp(ev(x.sel[0]), x.sel[1], ev(x.sel[2])) ? ev(x.sel[3]) : ev(x.sel[4]);
+    case 'scr': return SCR()[x.scr] ?? 0;
+    case 'idx': return LOOP[x.idx] ?? 0;
+    case 'math': if (x.math[2] !== 'expression') return mathop(x.math[2], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0); break;
+    case 'cmpv': return cmp(ev(x.cmpv[0]), x.cmpv[1], ev(x.cmpv[2])) ? 1 : 0;
+    case 'li': { const t = String(ev(x.li[0]) ?? ''), h = x[EVL], L = h && h.t === t ? h.L : (x[EVL] = { t, L: t.split('\\n') }).L, i = Math.floor(asNum(ev(x.li[1])) || 0); return L[((i % L.length) + L.length) % L.length] ?? ''; }
+  }
   if ('cache' in x) return CALC[x.cache] ?? '';
   if ('mk2' in x) return vfmt(asNum(ev(x.mk2[0])) || 0, asNum(ev(x.mk2[1])) || 0);
   if ('br2' in x) return vparse(ev(x.br2[0]))[x.br2[1] === 'x' ? 0 : 1];
@@ -2219,41 +2403,55 @@ function ev(x) {
       : op === 'length' ? Math.round(Math.hypot(...A) * 1e6) / 1e6 : op === 'dot' ? Math.round((A[0] * B[0] + A[1] * B[1]) * 1e6) / 1e6 : op === 'distance' ? Math.round(Math.hypot(A[0] - B[0], A[1] - B[1]) * 1e6) / 1e6
       : (() => { const l = Math.hypot(...A); return l ? vfmt(A[0] / l, A[1] / l) : vfmt(0, 0); })();
   }
-  if ('lit' in x) return x.lit;
-  if ('var' in x) return x.var in V ? V[x.var] : 0;
-  if ('join' in x) return x.join.map(ev).join('');
   if ('arg' in x) return ARGS[x.arg] ?? '';
-  if ('clock' in x) { const d = new Date(), p2 = n => String(n).padStart(2, '0'), t = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), dt = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); return x.clock === 'time' ? t : x.clock === 'date' ? dt : x.clock === 'date time' ? dt + ' ' + t : x.clock === 'blink' ? (Math.floor(performance.now() / 900) % 2 === 0 ? 1 : 0) : x.clock === 'time open' ? p2(Math.floor((Date.now() - T_OPEN) / 60000)) + ':' + p2(Math.floor((Date.now() - T_OPEN) / 1000) % 60) : Math.floor((Date.now() - T_OPEN) / 1000); }
-  if ('idx' in x) return LOOP[x.idx] ?? 0;
+  if ('clock' in x) { TICKS |= x.clock === 'blink' ? 2 : x.clock === 'time' || x.clock === 'date' || x.clock === 'date time' ? 1 : 4; const d = new Date(), p2 = n => String(n).padStart(2, '0'), t = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), dt = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); return x.clock === 'time' ? t : x.clock === 'date' ? dt : x.clock === 'date time' ? dt + ' ' + t : x.clock === 'blink' ? (Math.floor(performance.now() / 900) % 2 === 0 ? 1 : 0) : x.clock === 'time open' ? p2(Math.floor((Date.now() - T_OPEN) / 60000)) + ':' + p2(Math.floor((Date.now() - T_OPEN) / 1000) % 60) : Math.floor((Date.now() - T_OPEN) / 1000); }
   if ('lf' in x) { // Filter List: a search over lines of name|key|words
     const q = searchTerms(ev(x.lf[1]), x.lf[4]), named = !!x.lf[4], hits = [];
     if (q.some(t => !t.neg)) for (const ln of lines_(ev(x.lf[0]))) { if (searchHit(ln, q, named)) hits.push(ln.split('|')); }
     const top = hits.slice(0, x.lf[3] || 12);
     return x.lf[2] === 'count' ? hits.length : x.lf[2] === 'keys' ? top.map(h => h[1] ?? '').join('\\n') : top.map(h => h[0]).join('\\n');
   }
-  if ('li' in x) { const L = String(ev(x.li[0]) ?? '').split('\\n'), i = Math.floor(asNum(ev(x.li[1])) || 0); return L[((i % L.length) + L.length) % L.length] ?? ''; }
-  if ('sel' in x) return cmp(ev(x.sel[0]), x.sel[1], ev(x.sel[2])) ? ev(x.sel[3]) : ev(x.sel[4]);
+  if ('glr' in x) { // a layer as a variable of its own: the variable's name, then the path of layers down to it
+    const b = String(ev(x.glr[0]) ?? ''), k = b.indexOf('\u0001'), name = k < 0 ? b : b.slice(0, k), path = k < 0 ? [] : b.slice(k + 1).split('/'), d = SPEC.vars && SPEC.vars[name]; let L = d && d.lay;
+    for (const t of path) { if (!L) break; L = (L[(parseInt(t) || 0) - 1] || {}).lay; }
+    if (!L || !L.length || x.glr[1] === null || x.glr[1] === undefined) return b; // nothing under it, or no index: passed through as it is
+    return name + '\u0001' + [...path, String((Math.trunc(asNum(ev(x.glr[1]))) || 0) + 1)].join('/');
+  }
+  if ('gl' in x) { // what a layer holds: all of its values
+    const b = String(ev(x.gl[0]) ?? ''), k = b.indexOf('\u0001'), nm = k < 0 ? b : b.slice(0, k), d = (SPEC.vars && SPEC.vars[nm]) || null, V0 = V[nm]; if (!d || !d.lay || k < 0) return V0 === undefined ? '' : V0;
+    const walk = (lay, tbl, ts) => {
+      if (!ts.length) return tbl; const j = (parseInt(ts[0]) || 0) - 1; if (j < 0 || j >= lay.length) return '';
+      const plain = lay.length === 1 && !lay[0].lay, rows = plain ? toArr(tbl) : toGrid(tbl), cell = r => plain ? r : (r ? r[j] : ''), rest = ts.slice(1), sub = lay[j].lay, col = Arr.from(rows.map(cell));
+      return rest.length && sub ? Arr.from(col.map(c => walk(sub, c, rest))) : col;
+    };
+    return walk(d.lay, V0, b.slice(k + 1).split('/'));
+  }
   if ('ct' in x) return colourArt(String(ev(x.ct[0])), hexOf(ev(x.ct[1])), hexOf(ev(x.ct[2])), x.ct[3], hexOf(ev(x.ct[4])));
   if ('tx' in x) { const t = String(ev(x.tx[0])), o = x.tx[1]; return o === 'upper' ? t.toUpperCase() : o === 'lower' ? t.toLowerCase() : o === 'length' ? t.length : o === 'trim' ? t.trim() : o === 'reverse' ? [...t].reverse().join('') : o === 'pad right' ? t.padEnd(x.tx[2], x.tx[3]) : o === 'pad left' ? t.padStart(x.tx[2], x.tx[3]) : o === 'hex to compex' ? hexToCompex(t) : o === 'compex to hex' ? compexToHex(t) : t.trim().split(/\s+/)[0] || ''; }
   if ('pinfo' in x) {
-    const p = x.pinfo;
+    const p = x.pinfo; if (p === 'time') TICKS |= 1;
     if (ready === '--') { const end = self.performance?.getEntriesByType?.('navigation')[0]?.domContentLoadedEventEnd; if (end) ready = Math.round(end) + ' ms'; }
     return p === 'viewport' ? innerWidth + 'x' + innerHeight : p === 'ratio' ? String(+(self.devicePixelRatio || 1).toFixed(2)) : p === 'grid' ? COLS + 'x' + ROWS : p === 'chars' ? COLS * ROWS : p === 'type' ? fs.toFixed(1) + 'px mono'
       : p === 'size' ? (BYTES / 1024).toFixed(1) + ' kb' : p === 'ready' ? ready : p === 'time' ? (frozen ? (frozenAt ||= new Date()) : (frozenAt = null, new Date())).toTimeString().slice(0, 8)
       : p === 'code' ? CODE : p === 'codecol' ? [...CODE].join('\n') : p === 'version' ? VERSION : p === 'page' ? SPEC.title : p === 'url' ? (urlPlain() || (syncURL(), urlPlain())).replace(/,/g, ', ') : p === 'urlcode' ? urlCode() : pageReadouts().join('\n');
   }
-  if ('scrl' in x) { const [w, off, pin] = x.scrl, p = POS[w], mx = Math.max(0, ROWS - VIEW), at = vtop + off; return pin === 'y' ? vtop : pin === 'frac' ? (mx ? Math.max(0, Math.min(1, vtop / mx)) : 0) : pin === 'top' ? (p ? p[1] : 0) : pin === 'inview' ? (p && at >= p[1] && at < p[1] + p[3] ? 1 : 0) : (p && at >= p[1] ? 1 : 0); }
+  if ('scrl' in x) { POSR = true; const [w, off, pin] = x.scrl, p = POS[w], mx = Math.max(0, ROWS - VIEW), at = vtop + off; return pin === 'y' ? vtop : pin === 'frac' ? (mx ? Math.max(0, Math.min(1, vtop / mx)) : 0) : pin === 'top' ? (p ? p[1] : 0) : pin === 'inview' ? (p && at >= p[1] && at < p[1] + p[3] ? 1 : 0) : (p && at >= p[1] ? 1 : 0); }
   if ('pick' in x) { // Pick One: an item of an array chosen at random, once per click, and the number it chose
     const L = Array.isArray(x.pick) ? x.pick : toArr(ev(x.pick)), key = x.id + JSON.stringify(LOOP), i = L.length ? Math.floor((RC[key] ??= Math.random()) * L.length) : 0;
     return x.pin === 'index' ? i : x.pin === 'array' ? L : x.pin === 'length' ? L.length : (L[i] ?? '');
   }
   if ('ar' in x) { const q = x.ar; return arrayOp(q.k, q.o, ev(q.a), ev(q.i), q.c ? ev(q.c) : 0, ev(q.v), q.x, q.id + JSON.stringify(LOOP) + q.o, x.pin); }
-  if ('rnd' in x) return (RC[x.id + JSON.stringify(LOOP)] ??= rndv(x)); if (0) { const a = asNum(ev(x.rnd[0])) || 0, b = asNum(ev(x.rnd[1])) || 0, lo = Math.min(a, b), hi = Math.max(a, b); return lo + Math.floor(Math.random() * (hi - lo + 1)); }
-  if ('math' in x) return x.math[2] === 'expression' ? Math.round(calcExpr(x.math[3], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0) * 1e6) / 1e6 : mathop(x.math[2], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0);
-  if ('scr' in x) return SCR()[x.scr] ?? 0;
-  if ('cmpv' in x) return cmp(ev(x.cmpv[0]), x.cmpv[1], ev(x.cmpv[2])) ? 1 : 0;
+  if ('rnd' in x) return (RC[x.id + JSON.stringify(LOOP)] ??= rndv(x));
+  if ('math' in x) return Math.round(calcExpr(x.math[3], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0) * 1e6) / 1e6; // (an expression: the other operations are above)
   if ('lg' in x) { const a = truthy(ev(x.lg[0])), b = truthy(ev(x.lg[1])), o = x.lg[2]; return (o === 'and' ? a && b : o === 'or' ? a || b : o === 'xor' ? a !== b : o === 'nand' ? !(a && b) : o === 'nor' ? !(a || b) : !a) ? 1 : 0; }
   if ('clamp' in x) { const [v, lo, hi] = x.clamp.map(q => asNum(ev(q)) || 0); return Math.max(Math.min(lo, hi), Math.min(Math.max(lo, hi), v)); }
+  if ('asel' in x) return ASEL[x.asel] ?? '';
+  if ('gasr' in x) return GASR[x.gasr] ?? '';
+  if ('epos' in x) { POSR = true; const q = POS[typeof x.epos === 'object' ? String(ev(x.epos) ?? '') : x.epos]; return q ? { width: q[2], height: q[3], x: q[0], y: q[1] }[x.pin] ?? 0 : 0; }
+  if ('cookie' in x) { const all = cookies().split('; ').filter(Boolean).map(q => { const i = q.indexOf('='); return [decodeURIComponent(q.slice(0, i)), decodeURIComponent(q.slice(i + 1))]; });
+    if (x.cookie === null) return all.map(q => q[0]).join('\n'); const k = String(ev(x.cookie)), f = all.find(q => q[0] === k); return x.pin === 'exists' ? (f ? 1 : 0) : f ? f[1] : ''; }
+  if ('fres' in x) return (FRES[x.fres] || {})[x.pin === 'file' ? 'file' : x.pin === 'done' ? 'done' : 'text'] ?? '';
+  if ('codev' in x) { const r = CODERES[x.codev]; return r ? r[x.pin] ?? '' : coerceV(x.d, x.d.d); } // (an output holds its default until the code has run)
   if ('remap' in x) { const [v, a1, a2, b1, b2] = x.remap.map(q => asNum(ev(q)) || 0); return a2 === a1 ? b1 : Math.round((b1 + (v - a1) / (a2 - a1) * (b2 - b1)) * 1e6) / 1e6; }
   if ('fmt' in x) { const v = asNum(ev(x.fmt[0])) || 0, s = v.toFixed(x.fmt[1]); return x.fmt[2] ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s; }
   if ('tt' in x) { const a = String(ev(x.tt[0])).toLowerCase(), b = String(ev(x.tt[1])).toLowerCase(), o = x.tt[2]; return (o === 'contains' ? a.includes(b) : o === 'starts with' ? a.startsWith(b) : o === 'ends with' ? a.endsWith(b) : a === b) ? 1 : 0; }
@@ -2402,14 +2600,17 @@ function thAct(op, idx, v) {
 }
 // your own presets: saved in a cookie (a few hundred bytes each, so about a dozen fit in the 4 KB a cookie holds), with a copy in local storage for when cookies are off or the page is a local file
 const MYP = { key: 'askey_presets', max: 12 };
+let mypC = null, mypAt = 0; // the list is kept for a moment (the theme page asks for it every frame)
 function myPresets() {
+  const t0 = performance.now(); if (mypC && t0 - mypAt < 500) return mypC.slice();
   let raw = '';
-  try { const m = document.cookie.split('; ').find(c => c.startsWith(MYP.key + '=')); if (m) raw = decodeURIComponent(m.slice(MYP.key.length + 1)); } catch {}
+  try { const m = cookies().split('; ').find(c => c.startsWith(MYP.key + '=')); if (m) raw = decodeURIComponent(m.slice(MYP.key.length + 1)); } catch {}
   if (!raw) try { raw = localStorage.getItem(MYP.key) || ''; } catch {}
-  try { const a = JSON.parse(raw); return Array.isArray(a) ? a.filter(q => q && typeof q.n === 'string' && typeof q.a === 'string') : []; } catch { return []; }
+  let r = []; try { const a = JSON.parse(raw); if (Array.isArray(a)) r = a.filter(q => q && typeof q.n === 'string' && typeof q.a === 'string'); } catch {}
+  mypC = r; mypAt = t0; return r.slice();
 }
 function myPresetsSave(a) {
-  const raw = JSON.stringify(a);
+  const raw = JSON.stringify(a); mypC = null; ckS = null;
   try { document.cookie = MYP.key + '=' + encodeURIComponent(raw) + '; max-age=31536000; path=/; SameSite=Lax'; } catch {}
   try { localStorage.setItem(MYP.key, raw); } catch {}
 }
@@ -2447,8 +2648,11 @@ function thElem(i, pin) { // one element of the theme, by number
 const thReadouts = () => [`preset ${TH.preset < 0 ? 'none' : TH.preset}`, `fill ${FILL}`, `grain ${VT} shades ${VL}`, `blur ${BLUR ? 'on' : 'off'}`, `borders ${BORD ? 'on' : 'off'}`];
 // On Key nodes: a key (Escape, Tab, a letter or digit) runs its chain. nothing runs while a field is being typed in or a popup is open
 if ((SPEC.keys || []).length && !SPEC.design) addEventListener('keydown', e => {
-  if (edit || e.ctrlKey || e.metaKey || e.altKey || ask) return;
-  const k = SPEC.keys.find(q => q.key.toLowerCase() === e.key.toLowerCase() && (q.shift === 'any' || (q.shift === 'yes') === e.shiftKey));
+  if (edit || ask) return;
+  const k = SPEC.keys.find(q => { // a keybind is a key, with ctrl, alt, shift or meta in front of it for a compound one: ctrl+shift+k
+    const parts = q.key.toLowerCase().split('+'), key = parts.pop() || '+', has = m => parts.includes(m);
+    return (key === 'space' ? ' ' : key) === e.key.toLowerCase() && has('ctrl') === e.ctrlKey && has('alt') === e.altKey && has('meta') === e.metaKey && (has('shift') ? e.shiftKey : q.shift === 'any' || (q.shift === 'yes') === e.shiftKey);
+  });
   if (!k || (e.key.length === 1 && typing(e))) return;
   if (e.key === 'Tab' || e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault(); // a key a page listens for does not also scroll it
   run(k.run); relayout();
@@ -2456,7 +2660,27 @@ if ((SPEC.keys || []).length && !SPEC.design) addEventListener('keydown', e => {
 if (SPEC.back && !SPEC.design) NAV = ['', () => themeLeave(true)];
 
 // ---------- events: a list of steps, run in order ----------
+// Custom Code: the code sees every input by its name, as the type the pin has, and every output as a variable it may set. What it returns goes to the outputs too: an object
+// with their names in it fills those, anything else is the first one. A list comes as a plain array, a vector as [x, y], a boolean as true or false
+const CODEF = new WeakMap(), jsList = v => Array.isArray(v) ? Array.from(v, jsList) : v;
+const codeIn = (d, v) => { const r = coerceV(d, v); return d.lay ? jsList(r) : d.t === 'boolean' ? !!r : d.t === 'vector2' ? vparse(r) : r; };
+const codeOut = (d, v) => {
+  if (d.lay) return coerceV(d, v);
+  if (d.t === 'vector2' && v && typeof v === 'object') return vfmt(asNum(v[0] ?? v.x) || 0, asNum(v[1] ?? v.y) || 0);
+  if (Array.isArray(v)) return v.some(Array.isArray) ? toGrid(v) : Arr.from(v);
+  return coerceT(d.t, v && typeof v === 'object' ? JSON.stringify(v) : d.t === 'text' && typeof v === 'boolean' ? String(v) : v);
+};
+const codeRef = name => { const d = (SPEC.vars && SPEC.vars[name]) || { t: 'text', d: '' }; return { name, get value() { return codeIn(d, V[name] ?? d.d); }, set value(v) { if (name && SPEC.vars && SPEC.vars[name]) setVar(name, codeOut(d, v)); } }; }; // a passthrough input: the caller's variable itself
+function codeRun(s) {
+  const I = s.ins || [], O = s.outs || [], keep = O.map(o => coerceV(o, o.d));
+  try {
+    let f = CODEF.get(s); if (!f) CODEF.set(s, f = new Function(...I.map(q => q.n), (O.length ? 'let ' + O.map(q => q.n).join(', ') + ';' : '') + 'return [(() => {\n' + s.src + '\n})(), [' + O.map(q => q.n).join(', ') + ']];'));
+    const [r, set] = f(...I.map(q => q.ref ? codeRef(String(ev(q.e) ?? '')) : codeIn(q, ev(q.e)))), named = r && typeof r === 'object' && !Array.isArray(r) && O.some(q => q.n in r);
+    CODERES[s.id] = O.map((q, i) => { let v = set[i]; if (named) { if (q.n in r) v = r[q.n]; } else if (i === 0 && r !== undefined) v = r; return v === undefined ? keep[i] : codeOut(q, v); });
+  } catch (er) { CODERES[s.id] = keep; try { console.warn('Custom Code: ' + er.message); } catch {} }
+}
 const ONCE = {}; // Do Once nodes: whether each is open (true) or shut
+const ASEL = {}, GASR = {}, FRES = {}, CODERES = {}; // what the last File Dialog gave, and what each Custom Code node last returned
 let ARGS = []; // the values the running Custom Event was called with
 let CALLD = 0; // how deep Call Event nodes are nested (an event that calls itself stops at 40)
 function run(steps, keep) {
@@ -2472,18 +2696,31 @@ function run(steps, keep) {
       else { const [f, t, l] = EXTRA[pn]; FILL = f; VT = t; VL = l; applyVary(); setColours(schemeObj(pn), true); lines = []; dirty = true; }
     } else if (s.do === 'theme') thAct(s.op, ev(s.index), ev(s.value))
     else if (s.do === 'call') { for (const k in RC) delete RC[k]; const A = (s.args || []).map(a => ev(a)), P0 = ARGS; ARGS = A; if ((CALLD += 1) < 40) run(SPEC.events[s.name] || [], true); CALLD -= 1; ARGS = P0; }
+    else if (s.do === 'reset') { for (const k of s.names || []) { const d = SPEC.vars && SPEC.vars[k]; if (d) V[k] = coerceV(d, d.d); } } // a function's own variables start over
     else if (s.do === 'set') {
       const v = ev(s.value), def = (SPEC.vars && SPEC.vars[s.name]) || {}, ty = def.t || 'text';
-      if (s.once) { let seen = false; try { seen = sessionStorage.getItem('once:' + s.once); sessionStorage.setItem('once:' + s.once, '1'); } catch {} if (seen) continue; }
       if (def.c && def.c !== 'single') { if (s.op === 'set') V[s.name] = coerceV(def, v); else if (!SINGLE_OPS.includes(s.op) || s.op === 'add') V[s.name] = containerSet(def, V[s.name], s.op, v, ev(s.index), ev(s.col)); }
       else if (!SINGLE_OPS.includes(s.op)) { /* an array op on a single value does nothing */ }
       else if (s.op === 'append line') V[s.name] = [...String(V[s.name] ?? '').split('\n').filter(Boolean), String(v)].slice(-(s.keep || 4)).join('\n');
       else if (s.op === 'add') V[s.name] = ty === 'vector2' ? vfmt(vparse(V[s.name])[0] + vparse(v)[0], vparse(V[s.name])[1] + vparse(v)[1]) : coerceT(ty === 'text' ? 'float' : ty, (asNum(V[s.name]) || 0) + (asNum(v) || 0));
+      else if (s.op === 'subtract') V[s.name] = ty === 'vector2' ? vfmt(vparse(V[s.name])[0] - vparse(v)[0], vparse(V[s.name])[1] - vparse(v)[1]) : coerceT(ty === 'text' ? 'float' : ty, (asNum(V[s.name]) || 0) - (asNum(v) || 0));
+      else if (s.op === 'multiply') V[s.name] = coerceT(ty === 'text' ? 'float' : ty, (asNum(V[s.name]) || 0) * (asNum(v) || 0));
+      else if (s.op === 'divide') V[s.name] = coerceT(ty === 'text' ? 'float' : ty, asNum(v) ? (asNum(V[s.name]) || 0) / asNum(v) : (asNum(V[s.name]) || 0));
       else if (s.op === 'toggle') V[s.name] = V[s.name] ? 0 : 1;
       else V[s.name] = coerceT(ty, v);
       keepVar(s.name);
     } else if (s.do === 'scroll') {
       const p = POS[s.w]; GOAL = s.w ? Math.max(0, (p ? p[1] : 0) - (s.off | 0)) : 0; dirty = true;
+    } else if (s.do === 'gone') { const w = typeof s.w === 'object' ? String(ev(s.w) ?? '') : s.w; if (s.on) GONE.add(w); else GONE.delete(w); dirty = true;
+    } else if (s.do === 'getas') { const nm = typeof s.el === 'object' ? String(ev(s.el) ?? '') : s.el, ty = (SPEC.etypes || {})[nm]; if (ty === s.as) { ASEL[s.id] = nm; GASR[s.id] = ''; run(s.ok, true); } else { ASEL[s.id] = ''; GASR[s.id] = nm ? nm + ' is a ' + (ty || 'unknown kind') + ', not a ' + s.as : 'no element'; run(s.no, true); }
+    } else if (s.do === 'cookie') { try { const k = encodeURIComponent(String(ev(s.key))); ckS = null; document.cookie = s.op === 'del' ? k + '=;path=/;max-age=0' : k + '=' + encodeURIComponent(String(ev(s.value) ?? '')) + ';path=/;max-age=' + Math.round((s.days || 30) * 86400) + ';SameSite=Lax'; } catch {}
+    } else if (s.do === 'code') { codeRun(s);
+    } else if (s.do === 'file') { // the steps after it wait for the dialog to finish
+      const A = ARGS, rest = steps.slice(i + 1), go = r => { FRES[s.id] = r; const P0 = ARGS; ARGS = A; run(rest, true); ARGS = P0; relayout(); };
+      if (s.mode === 'save') { saveText(String(ev(s.name) || 'file.txt'), String(ev(s.text) ?? '')); go({ file: String(ev(s.name) || ''), text: '', done: 1 }); return; }
+      const inp = document.createElement('input'); inp.type = 'file'; if (s.accept) inp.accept = s.accept; let over = false; const end = r => { if (over) return; over = true; go(r); };
+      inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (!f) return end({ file: '', text: '', done: 0 }); f.text().then(t => end({ file: f.name, text: t, done: 1 }), () => end({ file: f.name, text: '', done: 0 })); });
+      inp.addEventListener('cancel', () => end({ file: '', text: '', done: 0 })); inp.click(); return;
     } else if (s.do === 'title') { document.title = String(ev(s.text)) || BASE_TITLE;
     } else if (s.do === 'link') {
       const url = String(ev(s.url)); SFX.select();
@@ -2503,9 +2740,9 @@ function run(steps, keep) {
     } else if (s.do === 'once') { const open = ONCE[s.id] === undefined ? !s.closed : ONCE[s.id]; if (open) { ONCE[s.id] = false; run(s.run, true); }
     } else if (s.do === 'oncereset') { ONCE[s.id] = true;
     } else if (s.do === 'sound') toggleSound();
-    else if (s.do === 'pos') { if (s.reset) delete OVR[s.w]; else OVR[s.w] = { x: asNum(ev(s.x)) || 0, y: asNum(ev(s.y)) || 0 }; }
+    else if (s.do === 'pos') { const w = typeof s.w === 'object' ? String(ev(s.w) ?? '') : s.w; if (s.reset) delete OVR[w]; else OVR[w] = { x: asNum(ev(s.x)) || 0, y: asNum(ev(s.y)) || 0 }; }
     else if (s.do === 'alert') { openPopup(String(ev(s.q)).slice(0, 60), [['ok', () => { run(steps.slice(i + 1), true); relayout(); }]]); return; }
-    else if (s.do === 'download') { try { const u = URL.createObjectURL(new Blob([String(ev(s.text) ?? '')], { type: s.mime || 'text/plain' })), a = document.createElement('a'); a.href = u; a.download = s.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } catch {} }
+    else if (s.do === 'download') saveText(s.name, String(ev(s.text) ?? ''), s.mime || 'text/plain');
     else if (s.do === 'copy') copyString(String(ev(s.text)).replace(/\\n/g, '\n'));
   }
 }
@@ -2513,7 +2750,38 @@ function relayout() { layout(); dirty = true; }
 
 // ---------- layout: every element is measured, then placed. text wraps, rows wrap, boxes hold a stack ----------
 const TONE = { normal: '', dim: 'd', accent: 'l', alert: 'r', bright: 'w', highlight: 'sel', faint: 'bg', quiet: 'k' };
+const WRAPS = new Map(); // text -> { width: its lines }
+// marks inside a Text: [[target|words]] makes the words a link, [[*|words]] makes them bright. The marks are taken out before the text is wrapped, and where the words ended up is kept
+const MARKRE = /\[\[([^\[\]|\n]+)\|(.+?)\]\](?!\])/g, unmark = s => s.includes('[[') ? s.replace(MARKRE, '$2') : s;
+const hangText = (s, W, k) => s.split('\n').flatMap(p => { const a = wrapText(p, W); if (a.length < 2) return a; return [a[0], ...wrapText(p.slice(a[0].length).trimStart(), W - k).map(l => ' '.repeat(k) + l)]; }); // lines after the first start k cells in
+function textLines(n, W) { // the lines of a Text, and its marked words: { x, y, t, to, k }
+  const raw = str(n.text); if (n._tr === raw && n._tw === W) return n._tl;
+  const k = Math.max(0, Math.min(W >> 1, n.hang | 0)), src = unmark(raw), lines = k ? hangText(src, W, k) : wrapText(src, W), marks = [];
+  if (src !== raw) {
+    const L = []; let m, cut = 0; MARKRE.lastIndex = 0; while ((m = MARKRE.exec(raw))) { L.push({ a: m.index - cut, z: m.index - cut + m[2].length, to: m[1] }); cut += m[0].length - m[2].length; }
+    let p = 0, q = 0; lines.forEach((l, y) => { // the same letters in the same order: only spaces and line breaks were dropped where a line was cut
+      const x0 = l.length - l.trimStart().length, c = l.slice(x0); if (!c) return; while (p < src.length && src[p] !== c[0]) p++;
+      for (let i = q; i < L.length && L[i].a < p + c.length; i++) { const a = Math.max(L[i].a, p), z = Math.min(L[i].z, p + c.length); if (z > a) marks.push({ x: x0 + a - p, y, t: src.slice(a, z), to: L[i].to, k: i }); if (L[i].z <= p + c.length) q = i + 1; }
+      p += c.length;
+    });
+  }
+  n._tr = raw; n._tw = W; return n._tl = { lines, marks };
+}
+function drawMark(q, x, y, x0, y0) { // one marked stretch, at x, y; (x0, y0: its element, so all stretches of one link light up together)
+  if (q.to === '*') return void put(x, y, q.t, 'w');
+  put(x, y, q.t, region(x, y, q.t.length, 1, { key: 'lk' + x0 + ',' + y0 + ',' + q.k, tap: () => { SFX.select(); follow(q.to); relayout(); } }).hot ? 'hv bt' : 'l bt');
+}
+function artMarks(n, raw) { // the same marks in a piece of art: { s: the art without them, m: where they are }
+  if (n._ar === raw) return n._am; const m = []; let k = 0; n._ar = raw;
+  raw.split('\n').forEach((l, y) => { for (const q of l.matchAll(MARKRE)) m.push({ x: vis(unmark(l.slice(0, q.index))).length, y, t: q[2], to: q[1], k: k++ }); });
+  return n._am = { s: unmark(raw), m };
+}
+const follow = t => run([{ do: 'link', url: /[\/.:?#]/.test(t) ? t : '?goto=' + t }]);
 const wrapText = (s, W) => {
+  let m = WRAPS.get(s); if (!m) { if (WRAPS.size > 600) WRAPS.clear(); WRAPS.set(s, m = new Map()); }
+  let r = m.get(W); if (!r) { if (m.size > 8) m.clear(); m.set(W, r = wrap_(s, W)); } return r;
+};
+const wrap_ = (s, W) => {
   const out = [];
   for (const line of s.split('\n')) {
     let cur = '';
@@ -2621,7 +2889,7 @@ function imgLoop() { syncImgs(); requestAnimationFrame(imgLoop); }
 function nat(n, W) {
   if (n.t === 'image' && !(n.sw > 0)) return imgGeom(n, W).w;
   if (n.sw > 0 && n.t !== 'at' && !(n.abs && ABS !== n)) return n.sw; // a width set in the designer
-  if (n.t === 'text') return n.bar ? W : Math.min(W, Math.max(0, ...str(n.text).split('\n').map(l => l.length))); // (a bar runs the whole way across)
+  if (n.t === 'text') return n.bar ? W : Math.min(W, Math.max(0, ...unmark(str(n.text)).split('\n').map(l => l.length))); // (a bar runs the whole way across)
   if (n.t === 'button') return str(n.label).length + 4;
   if (n.t === 'slider') return sliderW(n);
   if (n.t === 'box') return n.w > 0 ? Math.min(W, n.w) : Math.min(W, Math.max(tstr(n.title).length + 6, ...(n.kids.length ? n.kids.map(k => nat(k, W - 4) + 4) : [8])));
@@ -2636,7 +2904,7 @@ function nat(n, W) {
   if (n.t === 'input') return Math.min(W, n.label.length + 1 + n.w + 2);
   if (n.t === 'progress') return Math.min(W, (n.label ? n.label.length + 1 : 0) + n.w + (n.pct === false ? 0 : 7));
   if (n.t === 'list') return Math.min(W, Math.max(0, ...listItems(n).map(l => l.length + 2)));
-  if (n.t === 'art') return Math.min(W, Math.max(0, ...vis(str(n.art)).split('\n').map(l => l.length)));
+  if (n.t === 'art') return Math.min(W, Math.max(0, ...vis(unmark(str(n.art))).split('\n').map(l => l.length)));
   if (n.t === 'at' || n.abs && ABS !== n) return 0;
   if (n.t === 'model') return 44;
   if (n.t === 'line') return 0;
@@ -2648,7 +2916,7 @@ function nat(n, W) {
 function boxCard(n, x, y, w, h) {
   const lit = !!(n.lit && truthy(ev(n.lit))), click = n.run && n.run.length, on = click || n.lights ? region(x, y, w, h, { tap: click ? bindLoop(() => { SFX.select(); run(n.run); relayout(); }) : undefined, key: 'b' + x + ',' + y }).hot : false;
   // (the hover sound comes from the pointer moving onto the zone, so it is not played again here)
-  const e = lit && !on ? (BORD ? { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' } : { tl: '#', tr: '#', bl: '#', br: '#', h: '=', v: '#' }) : edges(), iw = w - 2, cls = (on ? 'hv' : lit ? 'l' : 'g') + ' an br', title = tstr(n.title).slice(0, iw - 2), cap = n.cap ? str(n.cap).slice(0, iw - 2) : '';
+  const e = lit && !on ? dblEdges() : edges(), iw = w - 2, cls = (on ? 'hv' : lit ? 'l' : 'g') + ' an br', title = tstr(n.title).slice(0, iw - 2), cap = n.cap ? str(n.cap).slice(0, iw - 2) : '';
   const pos = t => n.at === 'centre' ? 1 + Math.floor((iw - t.length) / 2) : 2;
   const rule = (t, a, b) => { const l = pos(t) - 1; return a + e.h.repeat(l) + t + e.h.repeat(iw - t.length - l) + b; };
   for (let rw = 0; rw < h; rw++) {
@@ -2684,8 +2952,9 @@ function trackOf(n) { // the colour of the bar at 0 to 1
   return t => mixHex(U.bg, U.acc, t);
 }
 function drawSlider(n, x, y, mine) {
+  if (n.scroll) { n = { ...n, min: 0, max: 100, step: 1, name: '\u0000scroll' }; V[n.name] = Math.round(vtop / thumb().max * 100); } // a slider tied to the page: its value is how far down the page is, and moving it scrolls
   const st = n.step > 0 ? n.step : 1, val = asNum(V[n.name]) || 0, span = n.max - n.min || 1, lo = Math.min(n.min, n.max), hi = Math.max(n.min, n.max), frac = (val - n.min) / span;
-  const to = v => { v = clampi(Math.round(v / st) * st, lo, hi); setVar(n.name, Math.round(v * 1e6) / 1e6); run(n.run, true); };
+  const to = n.name === '\u0000scroll' ? v => setTop(clampi(Math.round(v), 0, 100) / 100 * thumb().max) : v => { v = clampi(Math.round(v / st) * st, lo, hi); setVar(n.name, Math.round(v * 1e6) / 1e6); run(n.run, true); };
   if (mine) {
     const col = trackOf(n);
     if (n.marker === 'caret') { // a bar of colour with a ^ under the chosen cell (a hue strip)
@@ -2709,7 +2978,9 @@ function drawPad(n, x, y, mine) {
   }
   if (mine) {
     const C = ['tl', 'tr', 'bl', 'br'].map(k => hexRGB(six(n[k] ? ev(n[k]) : '000000'))), lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-    const colour = (i, j) => { const u = i / Math.max(1, w - 1), v = j / Math.max(1, h - 1); return hex(...lerp(lerp(C[0], C[1], u), lerp(C[2], C[3], u), v)); };
+    const mix = (i, j) => { const u = i / Math.max(1, w - 1), v = j / Math.max(1, h - 1); return hex(...lerp(lerp(C[0], C[1], u), lerp(C[2], C[3], u), v)); };
+    const pk = C.join() + '|' + w + '|' + h; if (n._pk !== pk) { n._pk = pk; n._pc = new Map(); } // its colours, kept while its corners are the same
+    const colour = (i, j) => { const k = j * 4096 + i; let c = n._pc.get(k); if (c === undefined) n._pc.set(k, c = mix(i, j)); return c; };
     const fx = ((asNum(V[n.xn]) || 0) - n.x0) / (n.x1 - n.x0 || 1), fy = ((asNum(V[n.yn]) || 0) - n.y0) / (n.y1 - n.y0 || 1), st = n.step > 0 ? n.step : 1;
     const q = (f, a, b) => Math.round(Math.round((a + (b - a) * f) / st) * st * 1e6) / 1e6;
     xyPad({ x, y, w, h, colour, at: [clampi(Math.round(fx * (w - 1)), 0, w - 1), clampi(Math.round(fy * (h - 1)), 0, h - 1)], mark: n.mark ? six(ev(n.mark)) : 'ffffff',
@@ -2748,6 +3019,7 @@ const inputFilter = (n, t) => {
   t = t.replace(/[\r\n]/g, ''); if (n.allow === 'hex') t = t.replace(/[^0-9a-f#]/gi, '').toLowerCase(); else if (n.allow === 'digits') t = t.replace(/[^0-9.\-]/g, '');
   return n.maxlen === 1 ? [...t].slice(-1).join('') : n.maxlen > 0 ? t.slice(0, n.maxlen) : t.slice(0, n.grow ? 2000 : 200);
 };
+const GONE = new Set(SPEC.gone || []); // elements taken out of the page by Destroy Element (or not yet made by Create Element)
 const OVR = {}; // Set Position nodes: where a named widget has been sent, over the spot the Designer gave it
 // a width or height set in the designer (the grabbers): the widget is laid out in that width, and takes at least that height
 function laySized(n, x, y, W, go) {
@@ -2766,12 +3038,27 @@ function laySized(n, x, y, W, go) {
   const r = lay_(n._sz, x, y, sw > 0 ? sw : W, go);
   return [sw > 0 ? sw : r[0], sh > 0 ? Math.max(r[1], sh) : r[1]];
 }
+// with a 3D model on the page, 'name and variables' shows how it is turning: a plain text made of that is drawn again with the model (liveDraw). Anywhere else (a condition, a
+// button ...) it could change anything, so such a page has no live parts and is painted in full
+const LIVETEXT = (() => {
+  if (!MODEL.on) return false; const T_ = '"pinfo":"more"', count = o => JSON.stringify(o ?? '').split(T_).length - 1; let here = 0;
+  const walk = o => { if (!o || typeof o !== 'object') return; if (o.t === 'text' && count(o.text) && !o.run && !o.hov && !o.find && !o.bar) { o._lv = 1; here += count(o.text); } for (const k in o) walk(o[k]); };
+  const all = count(SPEC.kids); if (all) walk(SPEC.kids); return all === here;
+})();
+function layLive(n, x, y, W) {
+  const A = ABS, L = LAYER, g = GAPO, f = FORCELAY, h = lay_(n, x, y, W, false)[1]; let r;
+  const at = bindLoop(fn => { const o = [ABS, LAYER, GAPO, FORCELAY]; ABS = A; LAYER = L; GAPO = g; FORCELAY = f; try { return fn(); } finally { [ABS, LAYER, GAPO, FORCELAY] = o; } });
+  liveDraw(x, y + pad, x + W, y + h + pad, () => at(() => { r = lay_(n, x, y, W, true); }), () => at(() => str(n.text).split('\n').map(l => l.length).join()));
+  return r;
+}
 function lay(n, x, y, W, go) {
+  if ((n.ox || n.oy) && !n._nudged && !(n.abs && ABS !== n)) { n._nudged = 1; try { const r = lay(n, x + (n.ox | 0), y + (n.oy | 0), W, go); return r; } finally { n._nudged = 0; } } // moved from its place in the flow: it keeps its slot, and is drawn nudged
+  if (n.wn && GONE.has(n.wn) && !SPEC.design) return [0, 0];
   if (go && n.hov && n._hw && !SPEC.design && (n.layer || 'normal') === LAYER) { // the pointer moving onto it runs onHover (once per visit to it)
     const m = typeof mouse !== 'undefined' && mouse && !frozen ? mouse : null, hot = !!m && m[0] >= x && m[0] < x + n._hw && m[1] + pad >= y && m[1] + pad < y + n._hh;
-    if (hot && !n._hov) HOVQ.push(n.hov); n._hov = hot;
+    hoverRects.push([x, y, n._hw, n._hh]); if (hot && !n._hov) HOVQ.push(n.hov); n._hov = hot;
   }
-  const r = (n.sw > 0 || n.sh > 0) && !(n.abs && ABS !== n) && !(n.wn && OVR[n.wn] && ABS !== n) ? laySized(n, x, y, W, go) : lay_(n, x, y, W, go);
+  const r = (n.sw > 0 || n.sh > 0) && !(n.abs && ABS !== n) && !(n.wn && OVR[n.wn] && ABS !== n) ? laySized(n, x, y, W, go) : go && n._lv && LIVETEXT && !(n.abs && ABS !== n) && !(n.wn && OVR[n.wn] && ABS !== n) && (FORCELAY || (n.layer || 'normal') === LAYER) ? layLive(n, x, y, W) : lay_(n, x, y, W, go);
   if (n.hov && !go) { n._hw = r[0]; n._hh = r[1]; }
   if (n.wn && !(n.abs && ABS !== n) && n.t !== 'at') POS[n.wn] = [x, y, r[0], r[1]];
   return r;
@@ -2802,11 +3089,12 @@ function lay_(n, x, y, W, go) {
   if (n.t === 'space') return [W, Math.max(0, n.rows | 0)];
   if (n.t === 'rule') { if (mine) put(x, y, (n.ch || '─').repeat(W).slice(0, W), 'd'); return [W, 1]; }
   if (n.t === 'text') {
-    const lines = wrapText(str(n.text), W), w = Math.max(...lines.map(l => l.length)), al = n.align === 'page' ? SPEC.align : n.align;
+    const { lines, marks } = textLines(n, W), w = Math.max(...lines.map(l => l.length)), al = n.align === 'page' ? SPEC.align : n.align;
     if (mine) { // bar: a colour (six hex digits) filling the whole width behind the words; col: the colour of the words
       const hx = v => /^[0-9a-f]{6}$/i.test(String(v || '')) ? String(v).toLowerCase() : '', bar = hx(n.bar), col = hx(n.col);
       const tc = (n.lit && truthy(ev(n.lit))) ? 'hv' : bar ? `px:${bar}:${ink(bar)} pp` : col ? `px:${U.bg}:${col} pp` : TONE[n.tone] || '';
       lines.forEach((l, i) => put(x + (al === 'center' ? Math.floor((W - l.length) / 2) : al === 'right' ? W - l.length : 0), y + i, bar ? l.padEnd(W) : l, tc));
+      for (const q of marks) drawMark(q, x + q.x + (al === 'center' ? Math.floor((W - lines[q.y].length) / 2) : al === 'right' ? W - lines[q.y].length : 0), y + q.y, x, y);
       const fw = n.find ? searchWords(V[n.find]) : []; // words of a search, lit wherever they are in the text
       if (fw.length) lines.forEach((l, i) => { const lo = l.toLowerCase(), x0 = x + (al === 'center' ? Math.floor((W - l.length) / 2) : al === 'right' ? W - l.length : 0), on = new Array(l.length).fill(false); for (const q of fw) for (let k = lo.indexOf(q); k >= 0; k = lo.indexOf(q, k + 1)) for (let m = k; m < k + q.length; m++) on[m] = true; for (let m = 0; m < l.length; m++) if (on[m] && l[m] !== ' ') put(x0 + m, y + i, l[m], `px:${U.acc}:${U.bg} pp`); });
     }
@@ -2862,8 +3150,7 @@ function lay_(n, x, y, W, go) {
       if (n.label) put(x, y, n.label, 'd');
       const fv = live ? fieldView(v, room, rows) : null, inner = fv ? fv.text : v.slice(0, room);
       const on = region(x + lx, y, room + 2, rows, { keeps: true, tap: () => {
-        editNode = n; startEdit('field', { filter: t => inputFilter(n, t), change: t => { V[n.name] = t; run(n.run, true); } });
-        kb.value = buf = v; dirty = true;
+        editNode = n; typeIn(v, { filter: t => inputFilter(n, t), change: t => { V[n.name] = t; run(n.run, true); } });
       } }).hot;
       if (rows > 1) { const all = fv ? fv.text : v; for (let r = 0; r < rows; r++) put(x + lx, y + r, '[' + all.slice(r * room, (r + 1) * room).padEnd(room) + ']', live || on ? 'hv' : ''); }
       else put(x + lx, y, '[' + inner.padEnd(room) + ']', live || on ? 'hv' : '');
@@ -2886,7 +3173,7 @@ function lay_(n, x, y, W, go) {
     return [nat(n, W), r];
   }
   if (n.t === 'art') {
-    const raw = str(n.art), colr = raw.includes('\x1b['), rows0 = raw.split('\n'), rows = colr ? rows0.map(vis) : rows0, w = Math.max(0, ...rows.map(l => l.length));
+    const full = str(n.art), am = full.includes('[[') ? artMarks(n, full) : null, raw = am ? am.s : full, colr = raw.includes('\x1b['), rows0 = raw.split('\n'), rows = colr ? rows0.map(vis) : rows0, w = Math.max(0, ...rows.map(l => l.length));
     if (mine && n.worn) { // a stencil that has been used: it wears away toward the bottom edge, throws a shadow and collects specks of dirt (the same every visit)
       const ax = alignX(n.align, x, W, w), H = rows.length, ink = (cx, cy) => /[#█]/.test(rows[cy]?.[cx] || ' '), k = (n.worn.wear || 0) / 30, sp = (n.worn.specks || 0) / 100;
       const hh = (a, b, c = 0) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -2898,6 +3185,7 @@ function lay_(n, x, y, W, go) {
       }
     } else if (mine && colr) { const ax = alignX(n.align, x, W, w), base = (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic'; rows0.forEach((l, i) => { const cs = ansiRow(l); let s = 0; while (s < cs.length) { let e = s; const f = cs[s][1], b = cs[s][2]; while (e < cs.length && cs[e][1] === f && cs[e][2] === b) e++; put(ax + s, y + i, cs.slice(s, e).map(q => q[0]).join(''), b ? `px:${b}:${f || b}${f ? '' : ' m'} pp ic` : f ? `fc:${f} ic` : base); s = e; } }); }
     else if (mine) rows.forEach((l, i) => put(alignX(n.align, x, W, w), y + i, l, (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic'));
+    if (mine && am) for (const q of am.m) drawMark(q, alignX(n.align, x, W, w) + q.x, y + q.y, x, y);
     return [w, n.worn ? rows.length + 1 : rows.length];
   }
   if (n.t === 'tree') { if (go && LAYER === 'front') drawTree(n); return [0, 0]; }
@@ -2967,10 +3255,10 @@ function pageLayout(vw) {
   { const tp = SPEC.kids.find(k => k.t === 'tree'), dw = tp ? treeW(tp) : 0; if (tp) { X0 = dw + 3; CW_ = Math.max(10, Math.min(SPEC.width | 0 || 60, seen - X0 - 3)); } } // a tree panel at the left: the page sits to its right
   top0 = SPEC.top > 0 ? SPEC.top : X0 >= 26 ? 6 : 10; // the faint readouts sit in the corners: on a narrow window the content starts below them
   pad = 0; ROWS = tall; ABSB = 0; LOGO_AT = false; SNAP = null; SNAP = scrNow(); SNAP.rows = ROWS;
-  const m = SPEC.margin ?? 17, flow = stack(SPEC.kids, X0, top0, CW_, false);
+  POSR = false; const m = SPEC.margin ?? 17, flow = stack(SPEC.kids, X0, top0, CW_, false);
   ROWS = Math.max(tall, fit && !WIDE ? SPEC.ngh : 0, (flow ? top0 + flow + m : 0), ABSB ? ABSB + m : 0);
   if (fit && !WIDE) pad = Math.floor((ROWS - SPEC.ngh) / 2); // a narrow window: the page sits in the middle of the height
-  ABSB = 0; stack(SPEC.kids, X0, top0, CW_, false); // measured again, now the rows are known (Screen nodes can read them)
+  if (ROWS !== tall || pad || POSR) { ABSB = 0; stack(SPEC.kids, X0, top0, CW_, false); } // measured again, now the rows are known (Screen nodes can read them); not when they are what was assumed
 }
 function pageDraw() {
   IMGS.length = 0;
@@ -3016,6 +3304,11 @@ function drawTree(n) {
   if (n.title) { ui(ox + 1, oy + y0, (fq0 ? 'SEARCH: ' + hits0.length + ' found' : n.title).slice(0, w - 3), 'w'); y0++; }
   // the rows to show: sections fold (0 follows the page being read, 1 opened by the reader, 2 closed by the reader)
   const fo = treeFolds(n), rows = [], fq = n.qv && String(V[n.qv] ?? '').trim();
+  if (n._lc !== cur) { /* the page changed: a section the reader closed opens again if the page now being read is in it */
+    n._lc = cur; let ch = false; const rev = id => { if (fo[id] === 2) { delete fo[id]; ch = true; } };
+    for (const e of treeParse(n)) if (e.rows) { const R = e.rows, has = r => r.id === cur || r.m.includes(',' + cur + ','); if (e.id === cur || R.some(has)) rev(e.id); R.forEach((r, i) => { if (has(r)) rev(r.id); for (let j = i + 1; j < R.length && R[j].d > r.d; j++) if (has(R[j])) { rev(r.id); break; } }); }
+    if (ch) { V[n.fv] = Object.entries(fo).map(([k, v]) => k + '=' + v).join(';'); keepVar(n.fv); }
+  }
   if (fq) { // a search is typed: the matches take the place of the tree
     hits0.forEach(e => rows.push({ r: e.row, d: 0, top: 1 }));
   }
@@ -3093,10 +3386,10 @@ if (SPEC.tab) document.addEventListener('visibilitychange', () => { run(document
 addEventListener('wheel', () => { GOAL = null; }, { passive: true });
 addEventListener('touchstart', () => { GOAL = null; }, { passive: true });
 addEventListener('keydown', () => { if (!edit) editNode = null; }, true);
-layout(); readURL();
+layout(); readURL(); if (SPEC.design && SPEC.hash) readURL(SPEC.hash); // (the Designer's preview has no address of its own)
 if (SPEC.th) { thFind(); if (SPEC.onTheme) run(SPEC.onTheme, true); addEventListener('hashchange', () => { thFind(); if (SPEC.onTheme) run(SPEC.onTheme, true); dirty = true; }); }
 syncURL(); paint();
-let prev = performance.now(), drawn = prev;
+let prev = performance.now(), drawn = prev, full = prev;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now;
@@ -3104,7 +3397,8 @@ function frame(now) {
   while (HOVQ.length) { run(HOVQ.shift(), true); relayout(); }
   if (GOAL !== null) { const g = Math.min(GOAL, Math.max(0, ROWS - VIEW)), d = g - vtop; if (Math.abs(d) < 2) { setTop(g); GOAL = null; } else setTop(vtop + Math.sign(d) * Math.max(1, Math.round(Math.abs(d) * 0.18))); dirty = true; }
   const busy = pageFrame(dt, now);
-  if (dirty || busy || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
+  if (dirty || tickDue() || now - full >= (ready === '--' ? 48 : 1000)) { dirty = liveWant = false; drawn = full = now; paint(); } // something changed, or a clock on the page moved on (and once a second regardless)
+  else if (LOGO_AT && (busy || liveWant || now - drawn >= 48)) { liveWant = false; drawn = now; if (!liveFrame()) { full = now; paint(); } } // only the model moved (its spokes creep round even at rest)
 }
 requestAnimationFrame(frame);
 

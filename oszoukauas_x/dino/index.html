@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='32' cy='32' r='25'/%3E%3Cg%3E%3Cpath d='M54.5 32H44'/%3E%3Cpath d='M54 37 43.7 34.2'/%3E%3Cpath d='M52.5 41.8 42.5 36.4'/%3E%3Cpath d='M50.2 46.2 40.8 38.5'/%3E%3Cpath d='M47 50.2 38.5 40.8'/%3E%3Cpath d='M43.1 53.4 36.4 42.5'/%3E%3Cpath d='M38.6 55.7 34.2 43.7'/%3E%3Cpath d='M33.8 56.9 32 44'/%3E%3Cpath d='M28.8 56.9 29.8 44'/%3E%3Cpath d='M23.9 55.7 27.6 43.7'/%3E%3Cpath d='M19.4 53.4 25.4 42.5'/%3E%3Cpath d='M15.5 50.2 23.5 40.8'/%3E%3Cpath d='M12.3 46.2 21.2 38.5'/%3E%3Cpath d='M10 41.8 19.5 36.4'/%3E%3Cpath d='M8.5 37 18.3 34.2'/%3E%3Cpath d='M8 32H18'/%3E%3Cpath d='M8.5 27 18.3 29.8'/%3E%3Cpath d='M10 22.2 19.5 27.6'/%3E%3Cpath d='M12.3 17.8 21.2 25.5'/%3E%3Cpath d='M15.5 13.8 23.5 23.2'/%3E%3Cpath d='M19.4 10.6 25.4 21.5'/%3E%3Cpath d='M23.9 8.3 27.6 20.3'/%3E%3Cpath d='M28.8 7.1 29.8 20'/%3E%3Cpath d='M33.8 7.1 32 20'/%3E%3Cpath d='M38.6 8.3 34.2 20.3'/%3E%3Cpath d='M43.1 10.6 36.4 21.5'/%3E%3Cpath d='M47 13.8 38.5 23.2'/%3E%3Cpath d='M50.2 17.8 40.8 25.5'/%3E%3Cpath d='M52.5 22.2 42.5 27.6'/%3E%3Cpath d='M54 27 43.7 29.8'/%3E%3C/g%3E%3C/svg%3E">
-<title>Dino</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext x='32' y='50' font-family='monospace' font-size='56' font-weight='bold' fill='white' text-anchor='middle'%3EO%3C/text%3E%3C/svg%3E">
+<title>oSzu's: Dino</title>
 <style>
   :root { color-scheme:dark; --a:#c6ff00; --a2:#ff2e4d; --cur:#ff00ff; --bg:#050505; --mix:#00ff66;
     --sel:#ff2e4d; --selbr:#c3aef5; --selbt:#6fd3ff; --seld:#074b55; --sell:#c6ff00;
@@ -14,13 +14,16 @@
   pre { margin:0; width:max-content; font-family:"Courier New",Courier,monospace; line-height:1; touch-action:none; overflow:hidden; }
   .bg { color:var(--c3c3c3c, #3c3c3c); } .k { color:var(--c4a4a4a, #4a4a4a); }
   .m { color:var(--cur); font-weight:bold; } .g { color:var(--c6a6a6a, #6A6A6A); } .r { color:var(--a2); } .l { color:var(--a); } .hf { color:var(--sell); } .w { color:var(--cf2f2f2, #f2f2f2); font-weight:bold; } .d { color:var(--c6a6a6a, #6a6a6a); }
-  .hv { background:rgba(255,255,255,.14); color:var(--a2); font-weight:bold; }
+  .hv { background:var(--lit, rgba(255,255,255,.14)); color:var(--a2); font-weight:bold; }
   pre .cr { box-shadow:inset 2px 0 0 0 currentColor !important; }
-  .hw { background:rgba(255,255,255,.14); color:#fff; font-weight:bold; }
+  .hw { background:var(--lit, rgba(255,255,255,.14)); color:var(--litc, #fff); font-weight:bold; }
   pre div { height:1em; }
   #screen { position:relative; }
   #rows { position:absolute; left:0; top:0; width:100%; background:var(--bg); will-change:transform; }
   #rows > div { position:absolute; left:0; }
+  /* the rows are a closed box, and one clear sheet above them takes the pointer: the browser never has to look through thousands of letters to find what the mouse is on */
+  #rows { contain:layout paint style; pointer-events:none; }
+  #screen::after { content:""; position:absolute; inset:0; }
   /* each block of a row is a box of its own (its width is set from the script), so changing one never makes the browser lay out or paint the whole row again */
   #rows > div > span { display:inline-block; vertical-align:top; height:1em; contain:size layout style; }
   /* highlights are exactly one row tall: an inline background would follow the font's taller box */
@@ -64,12 +67,12 @@
   pre .br.sel { background:var(--selbr); }
   pre .ic.sel { background:var(--sell); }
   pre .bt.sel { background:var(--selbt); }
-  pre .o.sel { background:var(--seld); color:rgba(255,255,255,.45); }
+  pre .o.sel { background:var(--seld); color:var(--litd, rgba(255,255,255,.45)); }
   pre .m.sbh { color:var(--cur); } /* the cursor keeps its colour over the lit scrollbar */
   pre .m.sel { color:var(--cur); font-weight:bold; } /* the cursor keeps its colour, over the highlight */
   pre .m.hv, pre .m.hw { color:var(--cur); }
   .bl { opacity:.75; } /* blurred behind a popup: a quarter dimmer */
-  .num { color:#fff; font-weight:bold; }
+  .num { color:var(--litc, #fff); font-weight:bold; }
   /* underscores hang below their row, where a highlight hides them, so they sit a little higher */
   .u { position:relative; top:-.14em; }
   /* every non-ascii character gets a cell exactly one column wide, so a fallback font can't shift the row */
@@ -86,7 +89,7 @@
 <body>
 <pre id="screen"></pre>
 <input id="kb" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typed value">
-<script type="application/json" id="graph">{"nodes":[{"id":1,"type":"page","x":0,"y":0,"p":{"title":"Dino","brand":"oSzoukaua's:","sub":"{ no internet }","width":96,"gap":1,"align":"left","preset":0,"fill":"","theme":"../theme/index.html","shiftT":"theme editor","top":0,"bake":false,"ver":"V11","head":"brand","margin":0,"fit":"window","maxfont":14,"gw":100,"gh":40,"wideAt":620,"ngw":44,"ngh":44,"chrome":"nodes"}},{"id":2,"type":"variable","x":0,"y":0,"p":{"name":"run","type":"integer","box":"single","ktype":"text","default":"0","save":false}},{"id":3,"type":"variable","x":0,"y":0,"p":{"name":"dy","type":"float","box":"single","ktype":"text","default":"0","save":false}},{"id":4,"type":"variable","x":0,"y":0,"p":{"name":"vy","type":"float","box":"single","ktype":"text","default":"0","save":false}},{"id":5,"type":"variable","x":0,"y":0,"p":{"name":"cx","type":"float","box":"single","ktype":"text","default":"400","save":false}},{"id":6,"type":"variable","x":0,"y":0,"p":{"name":"ct","type":"integer","box":"single","ktype":"text","default":"1","save":false}},{"id":7,"type":"variable","x":0,"y":0,"p":{"name":"dist","type":"float","box":"single","ktype":"text","default":"0","save":false}},{"id":8,"type":"variable","x":0,"y":0,"p":{"name":"spd","type":"float","box":"single","ktype":"text","default":"1","save":false}},{"id":9,"type":"variable","x":0,"y":0,"p":{"name":"fr","type":"integer","box":"single","ktype":"text","default":"0","save":false}},{"id":10,"type":"variable","x":0,"y":0,"p":{"name":"hi","type":"integer","box":"single","ktype":"text","default":"0","save":true}},{"id":11,"type":"screen","x":35,"y":11,"p":{}},{"id":12,"type":"math","x":205,"y":128,"p":{"a":"0","op":"/","b":"5","expr":"a * 2 + b"}},{"id":13,"type":"math","x":254,"y":131,"p":{"a":"0","op":"floor","b":"0","expr":"a * 2 + b"}},{"id":14,"type":"random","x":0,"y":39,"p":{"a":0,"b":45}},{"id":15,"type":"math","x":51,"y":38,"p":{"a":"0","op":"+","b":"1","expr":"a * 2 + b"}},{"id":16,"type":"setvar","x":101,"y":43,"p":{"name":"cx","op":"set","value":"1","index":"0","col":"0","keep":4,"once":false}},{"id":17,"type":"random","x":101,"y":36,"p":{"a":1,"b":3}},{"id":18,"type":"setvar","x":160,"y":39,"p":{"name":"ct","op":"set","value":"1","index":"0","col":"0","keep":4,"once":false}},{"id":19,"type":"event","x":51,"y":46,"p":{"name":"spawn","args":"0"}},{"id":20,"type":"setvar","x":46,"y":56,"p":{"name":"run","op":"set","value":"1","index":"0","col":"0","keep":4,"once":false}},{"id":21,"type":"setvar","x":106,"y":56,"p":{"name":"dy","op":"set","value":"0","index":"0","col":"0","keep":4,"once":false}},{"id":22,"type":"setvar","x":165,"y":56,"p":{"name":"vy","op":"set","value":"0","index":"0","col":"0","keep":4,"once":false}},{"id":23,"type":"setvar","x":224,"y":56,"p":{"name":"dist","op":"set","value":"0","index":"0","col":"0","keep":4,"once":false}},{"id":24,"type":"setvar","x":283,"y":56,"p":{"name":"spd","op":"set","value":"1","index":"0","col":"0","keep":4,"once":false}},{"id":25,"type":"setvar","x":342,"y":56,"p":{"name":"fr","op":"set","value":"0","index":"0","col":"0","keep":4,"once":false}},{"id":26,"type":"callevent","x":402,"y":56,"p":{"name":"spawn","args":"0"}},{"id":27,"type":"event","x":0,"y":56,"p":{"name":"reset","args":"0"}},{"id":28,"type":"setvar","x":46,"y":78,"p":{"name":"vy","op":"add","value":"-0.17","index":"0","col":"0","keep":4,"once":false}},{"id":29,"type":"setvar","x":106,"y":78,"p":{"name":"dy","op":"add","value":"1","index":"0","col":"0","keep":4,"once":false}},{"id":30,"type":"math","x":106,"y":69,"p":{"a":"0","op":"-","b":"1","expr":"a * 2 + b"}},{"id":31,"type":"setvar","x":165,"y":74,"p":{"name":"cx","op":"add","value":"1","index":"0","col":"0","keep":4,"once":false}},{"id":32,"type":"setvar","x":224,"y":74,"p":{"name":"dist","op":"add","value":"1","index":"0","col":"0","keep":4,"once":false}},{"id":33,"type":"setvar","x":283,"y":74,"p":{"name":"fr","op":"add","value":"1","index":"0","col":"0","keep":4,"once":false}},{"id":34,"type":"event","x":0,"y":78,"p":{"name":"physics","args":"0"}},{"id":35,"type":"branch","x":46,"y":91,"p":{"a":"0","op":"\u003c=","b":"0"}},{"id":36,"type":"setvar","x":96,"y":91,"p":{"name":"dy","op":"set","value":"0","index":"0","col":"0","keep":4,"once":false}},{"id":37,"type":"setvar","x":155,"y":91,"p":{"name":"vy","op":"set","value":"0","index":"0","col":"0","keep":4,"once":false}},{"id":38,"type":"event","x":0,"y":91,"p":{"name":"floor","args":"0"}},{"id":39,"type":"branch","x":46,"y":104,"p":{"a":"0","op":"\u003c","b":"2.4"}},{"id":40,"type":"setvar","x":96,"y":104,"p":{"name":"spd","op":"add","value":"0.002","index":"0","col":"0","keep":4,"once":false}},{"id":41,"type":"event","x":0,"y":104,"p":{"name":"speedup","args":"0"}},{"id":42,"type":"branch","x":46,"y":117,"p":{"a":"0","op":"\u003c","b":"-10"}},{"id":43,"type":"callevent","x":96,"y":117,"p":{"name":"spawn","args":"0"}},{"id":44,"type":"event","x":0,"y":117,"p":{"name":"respawn","args":"0"}},{"id":45,"type":"select","x":0,"y":130,"p":{"a":"0","op":"==","b":"3","then":"9","else":"4"}},{"id":46,"type":"select","x":102,"y":145,"p":{"a":"0","op":"==","b":"2","then":"3.5","else":"2.5"}},{"id":47,"type":"compare","x":102,"y":137,"p":{"a":"0","op":"\u003c","b":"15"}},{"id":48,"type":"math","x":53,"y":128,"p":{"a":"0","op":"+","b":"1","expr":"a * 2 + b"}},{"id":49,"type":"compare","x":102,"y":128,"p":{"a":"0","op":">","b":"11"}},{"id":50,"type":"logic","x":155,"y":133,"p":{"a":"1","op":"and","b":"1"}},{"id":51,"type":"compare","x":155,"y":142,"p":{"a":"0","op":"\u003c","b":"0"}},{"id":52,"type":"logic","x":205,"y":137,"p":{"a":"1","op":"and","b":"1"}},{"id":53,"type":"branch","x":254,"y":142,"p":{"a":"0","op":"==","b":"1"}},{"id":54,"type":"setvar","x":304,"y":142,"p":{"name":"run","op":"set","value":"2","index":"0","col":"0","keep":4,"once":false}},{"id":55,"type":"math","x":304,"y":133,"p":{"a":"0","op":"max","b":"1","expr":"a * 2 + b"}},{"id":56,"type":"setvar","x":363,"y":138,"p":{"name":"hi","op":"set","value":"1","index":"0","col":"0","keep":4,"once":false}},{"id":57,"type":"event","x":205,"y":145,"p":{"name":"collide","args":"0"}},{"id":58,"type":"branch","x":46,"y":162,"p":{"a":"0","op":"==","b":"1"}},{"id":59,"type":"branch","x":96,"y":157,"p":{"a":"0","op":"==","b":"0"}},{"id":60,"type":"setvar","x":146,"y":157,"p":{"name":"vy","op":"set","value":"1.7","index":"0","col":"0","keep":4,"once":false}},{"id":61,"type":"callevent","x":96,"y":167,"p":{"name":"reset","args":"0"}},{"id":62,"type":"event","x":0,"y":162,"p":{"name":"jump","args":"0"}},{"id":63,"type":"branch","x":86,"y":176,"p":{"a":"0","op":"==","b":"1"}},{"id":64,"type":"callevent","x":136,"y":176,"p":{"name":"physics","args":"0"}},{"id":65,"type":"callevent","x":181,"y":176,"p":{"name":"floor","args":"0"}},{"id":66,"type":"callevent","x":226,"y":176,"p":{"name":"speedup","args":"0"}},{"id":67,"type":"callevent","x":270,"y":176,"p":{"name":"respawn","args":"0"}},{"id":68,"type":"callevent","x":315,"y":176,"p":{"name":"collide","args":"0"}},{"id":69,"type":"interval","x":0,"y":176,"p":{"secs":0.05,"secs2":0}},{"id":70,"type":"onkey","x":0,"y":187,"p":{"key":" ","shift":"any"}},{"id":71,"type":"callevent","x":45,"y":187,"p":{"name":"jump","args":"0"}},{"id":72,"type":"onkey","x":0,"y":197,"p":{"key":"ArrowUp","shift":"any"}},{"id":73,"type":"callevent","x":45,"y":197,"p":{"name":"jump","args":"0"}},{"id":74,"type":"onkey","x":0,"y":207,"p":{"key":"Enter","shift":"any"}},{"id":75,"type":"callevent","x":45,"y":207,"p":{"name":"jump","args":"0"}},{"id":76,"type":"button","x":0,"y":0,"p":{"wid":"Button: JUMP","label":"  JUMP  ","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":77,"type":"callevent","x":0,"y":26,"p":{"name":"jump","args":"0"}},{"id":78,"type":"at","x":0,"y":0,"p":{"wid":"Place: JUMP","x":"0","y":"-3","w":"0","from":"window-bottom","anchor":"bottom","fill":"none","layer":"normal"}},{"id":79,"type":"text","x":0,"y":0,"p":{"wid":"Text: hi","text":"","look":"plain","tone":"dim","align":"right","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":80,"type":"textop","x":0,"y":219,"p":{"text":"hello","op":"pad left","n":5,"ch":"0"}},{"id":81,"type":"join","x":54,"y":217,"p":{"a":"HI ","b":""}},{"id":82,"type":"textop","x":0,"y":226,"p":{"text":"hello","op":"pad left","n":5,"ch":"0"}},{"id":83,"type":"join","x":54,"y":224,"p":{"a":"   ","b":""}},{"id":84,"type":"join","x":101,"y":219,"p":{"a":"You clicked ","b":""}},{"id":85,"type":"at","x":0,"y":0,"p":{"wid":"Place: hi","x":"-3","y":"6","w":"0","from":"window-top-right","anchor":"top-right","fill":"none","layer":"normal"}},{"id":86,"type":"math","x":0,"y":235,"p":{"a":"0","op":"*","b":"0.3","expr":"a * 2 + b"}},{"id":87,"type":"math","x":50,"y":235,"p":{"a":"0","op":"+","b":"0","expr":"a * 2 + b"}},{"id":88,"type":"math","x":50,"y":244,"p":{"a":"0","op":"+","b":"24","expr":"a * 2 + b"}},{"id":89,"type":"math","x":99,"y":238,"p":{"a":"0","op":"%","b":"1","expr":"a * 2 + b"}},{"id":90,"type":"art","x":0,"y":0,"p":{"wid":"Art","art":"   .--.   \\n .(    ). \\n  '-__-'  ","tone":"faint","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":91,"type":"math","x":149,"y":237,"p":{"a":"0","op":"-","b":"1","expr":"a * 2 + b"}},{"id":92,"type":"at","x":0,"y":0,"p":{"wid":"Place","x":"0","y":"-9","w":"0","from":"window-left","anchor":"top-left","fill":"none","layer":"normal"}},{"id":93,"type":"math","x":0,"y":254,"p":{"a":"0","op":"*","b":"0.3","expr":"a * 2 + b"}},{"id":94,"type":"math","x":50,"y":254,"p":{"a":"0","op":"+","b":"55","expr":"a * 2 + b"}},{"id":95,"type":"math","x":50,"y":263,"p":{"a":"0","op":"+","b":"24","expr":"a * 2 + b"}},{"id":96,"type":"math","x":99,"y":257,"p":{"a":"0","op":"%","b":"1","expr":"a * 2 + b"}},{"id":97,"type":"art","x":0,"y":0,"p":{"wid":"Art 2","art":"   .--.   \\n .(    ). \\n  '-__-'  ","tone":"faint","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":98,"type":"math","x":149,"y":256,"p":{"a":"0","op":"-","b":"1","expr":"a * 2 + b"}},{"id":99,"type":"at","x":0,"y":0,"p":{"wid":"Place 2","x":"0","y":"-6","w":"0","from":"window-left","anchor":"top-left","fill":"none","layer":"normal"}},{"id":100,"type":"math","x":0,"y":275,"p":{"a":"0","op":"floor","b":"0","expr":"a * 2 + b"}},{"id":101,"type":"math","x":50,"y":275,"p":{"a":"0","op":"%","b":"24","expr":"a * 2 + b"}},{"id":102,"type":"math","x":99,"y":273,"p":{"a":"0","op":"-","b":"1","expr":"a * 2 + b"}},{"id":103,"type":"art","x":0,"y":0,"p":{"wid":"Art 3","art":"────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\\n.   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   ","tone":"dim","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":104,"type":"at","x":0,"y":0,"p":{"wid":"Place 3","x":"0","y":"2","w":"0","from":"window-left","anchor":"top-left","fill":"none","layer":"normal"}},{"id":105,"type":"select","x":0,"y":290,"p":{"a":"0","op":"==","b":"2","then":" ▐▌ \\n▐▐▌▌\\n▐▐▌▌\\n ▐▌ ","else":" ▐▌   ▐▌ \\n▐▐▌▌ ▐▐▌▌\\n ▐▌   ▐▌ "}},{"id":106,"type":"select","x":53,"y":285,"p":{"a":"0","op":"==","b":"1","then":" ▐▌ \\n▐▐▌▌\\n ▐▌ ","else":"0"}},{"id":107,"type":"art","x":0,"y":0,"p":{"wid":"Art 4","art":"","tone":"alert","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":108,"type":"at","x":0,"y":0,"p":{"wid":"Place 4","x":"0","y":"2","w":"0","from":"window-left","anchor":"bottom-left","fill":"none","layer":"normal"}},{"id":109,"type":"math","x":0,"y":307,"p":{"a":"0","op":"%","b":"8","expr":"a * 2 + b"}},{"id":110,"type":"select","x":50,"y":307,"p":{"a":"0","op":"\u003c","b":"4","then":"      ▄████▄ \\n      █▀█████\\n ▌    ██▀▀▀▀\\n ██▄▄▄███▀▀  \\n  ▀██████▀   \\n   █▌ ▐█     ","else":"      ▄████▄ \\n      █▀█████\\n ▌    ██▀▀▀▀\\n ██▄▄▄███▀▀  \\n  ▀██████▀   \\n   ▐█ █▌     "}},{"id":111,"type":"select","x":102,"y":302,"p":{"a":"0","op":"==","b":"2","then":"      ▄████▄ \\n      █x█████\\n ▌    ██▀▀▀▀\\n ██▄▄▄███▀▀  \\n  ▀██████▀   \\n   █▌ ▐█     ","else":"0"}},{"id":112,"type":"art","x":0,"y":0,"p":{"wid":"Art 5","art":"","tone":"accent","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":113,"type":"math","x":0,"y":322,"p":{"a":"0","op":"round","b":"0","expr":"a * 2 + b"}},{"id":114,"type":"math","x":50,"y":321,"p":{"a":"2","op":"-","b":"1","expr":"a * 2 + b"}},{"id":115,"type":"at","x":0,"y":0,"p":{"wid":"Place 5","x":"8","y":"0","w":"0","from":"window-left","anchor":"bottom-left","fill":"none","layer":"normal"}},{"id":116,"type":"column","x":0,"y":0,"p":{"wid":"Column: G A M E O V E R","gap":0,"sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":117,"type":"showif","x":0,"y":0,"p":{"wid":"Show if: G A M E O V E R","a":"0","op":"==","b":"2"}},{"id":118,"type":"text","x":0,"y":0,"p":{"wid":"Text: G A M E O V E R","text":"G A M E   O V E R","look":"plain","tone":"alert","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":119,"type":"showif","x":0,"y":0,"p":{"wid":"Show if: press SPACE or …","a":"0","op":"!=","b":"1"}},{"id":120,"type":"text","x":0,"y":0,"p":{"wid":"Text: press SPACE or …","text":"press SPACE or the up arrow to run","look":"plain","tone":"dim","align":"center","bar":"","col":"","find":"","lit":"0","sw":0,"sh":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":121,"type":"at","x":0,"y":0,"p":{"wid":"Place: G A M E O V E R","x":"0","y":"-6","w":"0","from":"window-middle","anchor":"centre","fill":"none","layer":"normal"}},{"id":122,"type":"ref_button","x":0,"y":332,"p":{"ref":"Button: JUMP","rid":76}},{"id":123,"type":"ref_text","x":147,"y":219,"p":{"ref":"Text: hi","rid":79}},{"id":124,"type":"ref_at","x":198,"y":237,"p":{"ref":"Place","rid":92}},{"id":125,"type":"ref_at","x":198,"y":256,"p":{"ref":"Place 2","rid":99}},{"id":126,"type":"ref_at","x":149,"y":273,"p":{"ref":"Place 3","rid":104}},{"id":127,"type":"ref_art","x":106,"y":285,"p":{"ref":"Art 4","rid":107}},{"id":128,"type":"ref_at","x":0,"y":341,"p":{"ref":"Place 4","rid":108}},{"id":129,"type":"ref_art","x":155,"y":302,"p":{"ref":"Art 5","rid":112}},{"id":130,"type":"ref_at","x":99,"y":319,"p":{"ref":"Place 5","rid":115}},{"id":131,"type":"ref_showif","x":0,"y":351,"p":{"ref":"Show if: G A M E O V E R","rid":117}},{"id":132,"type":"ref_showif","x":0,"y":360,"p":{"ref":"Show if: press SPACE or …","rid":119}},{"id":133,"type":"getvar","x":99,"y":11,"p":{"name":"run"}},{"id":134,"type":"getvar","x":70,"y":0,"p":{"name":"dy"}},{"id":135,"type":"getvar","x":0,"y":0,"p":{"name":"vy"}},{"id":136,"type":"getvar","x":105,"y":0,"p":{"name":"cx"}},{"id":137,"type":"getvar","x":0,"y":11,"p":{"name":"ct"}},{"id":138,"type":"getvar","x":64,"y":11,"p":{"name":"dist"}},{"id":139,"type":"getvar","x":35,"y":0,"p":{"name":"spd"}},{"id":140,"type":"getvar","x":134,"y":11,"p":{"name":"fr"}},{"id":141,"type":"getvar","x":140,"y":0,"p":{"name":"hi"}},{"id":954,"type":"comment","x":-1,"y":-2,"p":{"text":"SHARED: variables, the page and values used by more than one section (run, dy, vy, cx, ct, dist…","color":"cyan","bw":167,"bh":32,"auto":true}},{"id":955,"type":"comment","x":-1,"y":34,"p":{"text":"CUSTOM EVENT 'spawn' (runs when called): sets cx, sets ct","color":"highlight","bw":193,"bh":17,"auto":true}},{"id":956,"type":"comment","x":-1,"y":54,"p":{"text":"CUSTOM EVENT 'reset' (runs when called): sets run, sets dy, sets vy, sets dist, sets spd, and m…","color":"highlight","bw":426,"bh":10,"auto":true}},{"id":957,"type":"comment","x":-1,"y":67,"p":{"text":"CUSTOM EVENT 'physics' (runs when called): sets vy, sets dy, sets cx, sets dist, sets fr","color":"highlight","bw":316,"bh":19,"auto":true}},{"id":958,"type":"comment","x":-1,"y":89,"p":{"text":"CUSTOM EVENT 'floor' (runs when called): tests a condition, sets dy, sets vy","color":"highlight","bw":188,"bh":10,"auto":true}},{"id":959,"type":"comment","x":-1,"y":102,"p":{"text":"CUSTOM EVENT 'speedup' (runs when called): tests a condition, sets spd","color":"highlight","bw":129,"bh":10,"auto":true}},{"id":960,"type":"comment","x":-1,"y":115,"p":{"text":"CUSTOM EVENT 'respawn' (runs when called): tests a condition, calls spawn","color":"highlight","bw":120,"bh":8,"auto":true}},{"id":961,"type":"comment","x":-1,"y":126,"p":{"text":"CUSTOM EVENT 'collide' (runs when called): tests a condition, sets run, sets hi","color":"highlight","bw":396,"bh":26,"auto":true}},{"id":962,"type":"comment","x":-1,"y":155,"p":{"text":"CUSTOM EVENT 'jump' (runs when called): tests a condition, sets vy, calls reset","color":"highlight","bw":179,"bh":16,"auto":true}},{"id":963,"type":"comment","x":-1,"y":174,"p":{"text":"ON TIMER (every 0.05s): tests a condition, calls physics, calls floor, calls speedup, calls res…","color":"highlight","bw":339,"bh":8,"auto":true}},{"id":964,"type":"comment","x":-1,"y":185,"p":{"text":"ON KEY ' ': calls jump","color":"highlight","bw":69,"bh":7,"auto":true}},{"id":965,"type":"comment","x":-1,"y":195,"p":{"text":"ON KEY 'ArrowUp': calls jump","color":"highlight","bw":69,"bh":7,"auto":true}},{"id":966,"type":"comment","x":-1,"y":205,"p":{"text":"ON KEY 'Enter': calls jump","color":"highlight","bw":69,"bh":7,"auto":true}},{"id":967,"type":"comment","x":-1,"y":215,"p":{"text":"VALUES: work out what drives Text","color":"main","bw":167,"bh":15,"auto":true}},{"id":968,"type":"comment","x":-1,"y":233,"p":{"text":"VALUES: work out what drives Place At","color":"main","bw":218,"bh":16,"auto":true}},{"id":969,"type":"comment","x":-1,"y":252,"p":{"text":"VALUES: work out what drives Place At","color":"main","bw":218,"bh":16,"auto":true}},{"id":970,"type":"comment","x":-1,"y":271,"p":{"text":"VALUES: work out what drives Place At","color":"main","bw":169,"bh":9,"auto":true}},{"id":971,"type":"comment","x":-1,"y":283,"p":{"text":"VALUES: work out what drives Ascii Art","color":"main","bw":126,"bh":14,"auto":true}},{"id":972,"type":"comment","x":-1,"y":300,"p":{"text":"VALUES: work out what drives Ascii Art","color":"main","bw":175,"bh":14,"auto":true}},{"id":973,"type":"comment","x":-1,"y":317,"p":{"text":"VALUES: work out what drives Place At","color":"main","bw":119,"bh":10,"auto":true}},{"id":974,"type":"comment","x":-1,"y":330,"p":{"text":"VALUES: what drives Button","color":"main","bw":30,"bh":6,"auto":true}},{"id":975,"type":"comment","x":-1,"y":339,"p":{"text":"VALUES: what drives Place At","color":"main","bw":32,"bh":7,"auto":true}},{"id":976,"type":"comment","x":-1,"y":349,"p":{"text":"VALUES: what drives Show If","color":"main","bw":34,"bh":6,"auto":true}},{"id":977,"type":"comment","x":-1,"y":358,"p":{"text":"VALUES: what drives Show If","color":"main","bw":35,"bh":6,"auto":true}}],"wires":[{"f":[138,"value"],"t":[12,"a"]},{"f":[12,"out"],"t":[13,"a"]},{"f":[11,"cols"],"t":[15,"a"]},{"f":[14,"out"],"t":[15,"b"]},{"f":[15,"out"],"t":[16,"value"]},{"f":[17,"out"],"t":[18,"value"]},{"f":[19,"then"],"t":[16,"in"]},{"f":[16,"then"],"t":[18,"in"]},{"f":[27,"then"],"t":[20,"in"]},{"f":[20,"then"],"t":[21,"in"]},{"f":[21,"then"],"t":[22,"in"]},{"f":[22,"then"],"t":[23,"in"]},{"f":[23,"then"],"t":[24,"in"]},{"f":[24,"then"],"t":[25,"in"]},{"f":[25,"then"],"t":[26,"in"]},{"f":[135,"value"],"t":[29,"value"]},{"f":[139,"value"],"t":[30,"b"]},{"f":[30,"out"],"t":[31,"value"]},{"f":[139,"value"],"t":[32,"value"]},{"f":[34,"then"],"t":[28,"in"]},{"f":[28,"then"],"t":[29,"in"]},{"f":[29,"then"],"t":[31,"in"]},{"f":[31,"then"],"t":[32,"in"]},{"f":[32,"then"],"t":[33,"in"]},{"f":[134,"value"],"t":[35,"a"]},{"f":[35,"yes"],"t":[36,"in"]},{"f":[36,"then"],"t":[37,"in"]},{"f":[38,"then"],"t":[35,"in"]},{"f":[139,"value"],"t":[39,"a"]},{"f":[39,"yes"],"t":[40,"in"]},{"f":[41,"then"],"t":[39,"in"]},{"f":[136,"value"],"t":[42,"a"]},{"f":[42,"yes"],"t":[43,"in"]},{"f":[44,"then"],"t":[42,"in"]},{"f":[137,"value"],"t":[45,"a"]},{"f":[137,"value"],"t":[46,"a"]},{"f":[136,"value"],"t":[47,"a"]},{"f":[136,"value"],"t":[48,"a"]},{"f":[45,"out"],"t":[48,"b"]},{"f":[48,"out"],"t":[49,"a"]},{"f":[47,"out"],"t":[50,"a"]},{"f":[49,"out"],"t":[50,"b"]},{"f":[134,"value"],"t":[51,"a"]},{"f":[46,"out"],"t":[51,"b"]},{"f":[50,"out"],"t":[52,"a"]},{"f":[51,"out"],"t":[52,"b"]},{"f":[52,"out"],"t":[53,"a"]},{"f":[141,"value"],"t":[55,"a"]},{"f":[13,"out"],"t":[55,"b"]},{"f":[55,"out"],"t":[56,"value"]},{"f":[53,"yes"],"t":[54,"in"]},{"f":[54,"then"],"t":[56,"in"]},{"f":[57,"then"],"t":[53,"in"]},{"f":[133,"value"],"t":[58,"a"]},{"f":[134,"value"],"t":[59,"a"]},{"f":[59,"yes"],"t":[60,"in"]},{"f":[58,"yes"],"t":[59,"in"]},{"f":[58,"no"],"t":[61,"in"]},{"f":[62,"then"],"t":[58,"in"]},{"f":[133,"value"],"t":[63,"a"]},{"f":[63,"yes"],"t":[64,"in"]},{"f":[64,"then"],"t":[65,"in"]},{"f":[65,"then"],"t":[66,"in"]},{"f":[66,"then"],"t":[67,"in"]},{"f":[67,"then"],"t":[68,"in"]},{"f":[69,"then"],"t":[63,"in"]},{"f":[70,"then"],"t":[71,"in"]},{"f":[72,"then"],"t":[73,"in"]},{"f":[74,"then"],"t":[75,"in"]},{"f":[122,"onClick"],"t":[77,"in"]},{"f":[78,"children"],"t":[76,"in"]},{"f":[141,"value"],"t":[80,"in"]},{"f":[80,"out"],"t":[81,"b"]},{"f":[13,"out"],"t":[82,"in"]},{"f":[82,"out"],"t":[83,"b"]},{"f":[81,"out"],"t":[84,"a"]},{"f":[83,"out"],"t":[84,"b"]},{"f":[84,"out"],"t":[123,"text"]},{"f":[85,"children"],"t":[79,"in"]},{"f":[138,"value"],"t":[86,"a"]},{"f":[86,"out"],"t":[87,"a"]},{"f":[11,"cols"],"t":[88,"a"]},{"f":[87,"out"],"t":[89,"a"]},{"f":[88,"out"],"t":[89,"b"]},{"f":[11,"cols"],"t":[91,"a"]},{"f":[89,"out"],"t":[91,"b"]},{"f":[91,"out"],"t":[124,"x"]},{"f":[92,"children"],"t":[90,"in"]},{"f":[138,"value"],"t":[93,"a"]},{"f":[93,"out"],"t":[94,"a"]},{"f":[11,"cols"],"t":[95,"a"]},{"f":[94,"out"],"t":[96,"a"]},{"f":[95,"out"],"t":[96,"b"]},{"f":[11,"cols"],"t":[98,"a"]},{"f":[96,"out"],"t":[98,"b"]},{"f":[98,"out"],"t":[125,"x"]},{"f":[99,"children"],"t":[97,"in"]},{"f":[138,"value"],"t":[100,"a"]},{"f":[100,"out"],"t":[101,"a"]},{"f":[101,"out"],"t":[102,"b"]},{"f":[102,"out"],"t":[126,"x"]},{"f":[104,"children"],"t":[103,"in"]},{"f":[137,"value"],"t":[105,"a"]},{"f":[137,"value"],"t":[106,"a"]},{"f":[105,"out"],"t":[106,"else"]},{"f":[106,"out"],"t":[127,"art"]},{"f":[136,"value"],"t":[128,"x"]},{"f":[108,"children"],"t":[107,"in"]},{"f":[140,"value"],"t":[109,"a"]},{"f":[109,"out"],"t":[110,"a"]},{"f":[133,"value"],"t":[111,"a"]},{"f":[110,"out"],"t":[111,"else"]},{"f":[111,"out"],"t":[129,"art"]},{"f":[134,"value"],"t":[113,"a"]},{"f":[113,"out"],"t":[114,"b"]},{"f":[114,"out"],"t":[130,"y"]},{"f":[115,"children"],"t":[112,"in"]},{"f":[133,"value"],"t":[131,"a"]},{"f":[117,"children"],"t":[118,"in"]},{"f":[133,"value"],"t":[132,"a"]},{"f":[119,"children"],"t":[120,"in"]},{"f":[116,"children"],"t":[117,"in"]},{"f":[117,"next"],"t":[119,"in"]},{"f":[121,"children"],"t":[116,"in"]},{"f":[1,"content"],"t":[78,"in"]},{"f":[78,"next"],"t":[85,"in"]},{"f":[85,"next"],"t":[92,"in"]},{"f":[92,"next"],"t":[99,"in"]},{"f":[99,"next"],"t":[104,"in"]},{"f":[104,"next"],"t":[108,"in"]},{"f":[108,"next"],"t":[115,"in"]},{"f":[115,"next"],"t":[121,"in"]}],"nextId":978,"view":{"x":-2,"y":-1}}</script>
+<script type="application/json" id="graph">{"ed":"V22","nodes":[{"id":1,"type":"page","x":0,"y":0,"p":{"title":"oSzu's: Dino","brand":"oSzoukaua's:","sub":"{ no internet }","width":96,"gap":1,"align":"left","preset":0,"fill":"","theme":"../theme/index.html","shiftT":"theme editor","top":0,"bake":false,"ver":"V12","head":"brand","margin":0,"fit":"window","maxfont":14,"gw":100,"gh":40,"wideAt":620,"ngw":44,"ngh":44,"chrome":"nodes"}},{"id":2,"type":"variable","x":0,"y":0,"p":{"name":"run","type":"integer","default":"0","ref":false,"save":false,"ktype":"text"}},{"id":3,"type":"variable","x":0,"y":0,"p":{"name":"dy","type":"float","default":"0","ref":false,"save":false,"ktype":"text"}},{"id":4,"type":"variable","x":0,"y":0,"p":{"name":"vy","type":"float","default":"0","ref":false,"save":false,"ktype":"text"}},{"id":5,"type":"variable","x":0,"y":0,"p":{"name":"cx","type":"float","default":"400","ref":false,"save":false,"ktype":"text"}},{"id":6,"type":"variable","x":0,"y":0,"p":{"name":"ct","type":"integer","default":"1","ref":false,"save":false,"ktype":"text"}},{"id":7,"type":"variable","x":0,"y":0,"p":{"name":"dist","type":"float","default":"0","ref":false,"save":false,"ktype":"text"}},{"id":8,"type":"variable","x":0,"y":0,"p":{"name":"spd","type":"float","default":"1","ref":false,"save":false,"ktype":"text"}},{"id":9,"type":"variable","x":0,"y":0,"p":{"name":"fr","type":"integer","default":"0","ref":false,"save":false,"ktype":"text"}},{"id":10,"type":"variable","x":0,"y":0,"p":{"name":"hi","type":"integer","default":"0","ref":false,"save":true,"ktype":"text"}},{"id":12,"type":"math","x":150,"y":137,"p":{"a":"0","op":"/","b":"5","expr":"a * 2 + b"}},{"id":13,"type":"math","x":178,"y":136,"p":{"a":"0","op":"floor","b":"0","expr":"a * 2 + b"}},{"id":14,"type":"random","x":1,"y":49,"p":{"a":0,"b":45}},{"id":15,"type":"math","x":30,"y":38,"p":{"a":"0","op":"+","b":"1","expr":"a * 2 + b"}},{"id":16,"type":"setvar","x":58,"y":36,"p":{"op":"set","isel":"no","value":"1","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":17,"type":"random","x":63,"y":41,"p":{"a":1,"b":3}},{"id":18,"type":"setvar","x":92,"y":36,"p":{"op":"set","isel":"no","value":"1","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":19,"type":"event","x":1,"y":36,"p":{"name":"spawn","args":"0","t1":"text","pn1":"","t2":"text","pn2":"","t3":"text","pn3":"","t4":"text","pn4":"","t5":"text","pn5":"","t6":"text","pn6":"","t7":"text","pn7":"","t8":"text","pn8":"","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":20,"type":"setvar","x":30,"y":58,"p":{"op":"set","isel":"no","value":"1","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":21,"type":"setvar","x":64,"y":58,"p":{"op":"set","isel":"no","value":"0","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":22,"type":"setvar","x":98,"y":58,"p":{"op":"set","isel":"no","value":"0","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":23,"type":"setvar","x":132,"y":58,"p":{"op":"set","isel":"no","value":"0","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":24,"type":"setvar","x":166,"y":58,"p":{"op":"set","isel":"no","value":"1","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":25,"type":"setvar","x":200,"y":58,"p":{"op":"set","isel":"no","value":"0","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":26,"type":"callevent","x":234,"y":58,"p":{"name":"spawn","args":"0","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":27,"type":"event","x":1,"y":58,"p":{"name":"reset","args":"0","t1":"text","pn1":"","t2":"text","pn2":"","t3":"text","pn3":"","t4":"text","pn4":"","t5":"text","pn5":"","t6":"text","pn6":"","t7":"text","pn7":"","t8":"text","pn8":"","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":28,"type":"setvar","x":32,"y":69,"p":{"op":"add","isel":"no","value":"-0.17","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":29,"type":"setvar","x":66,"y":69,"p":{"op":"add","isel":"no","value":"1","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":30,"type":"math","x":72,"y":74,"p":{"a":"0","op":"-","b":"1","expr":"a * 2 + b"}},{"id":31,"type":"setvar","x":100,"y":69,"p":{"op":"add","isel":"no","value":"1","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":32,"type":"setvar","x":134,"y":69,"p":{"op":"add","isel":"no","value":"1","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":33,"type":"setvar","x":168,"y":69,"p":{"op":"add","isel":"no","value":"1","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":34,"type":"event","x":1,"y":69,"p":{"name":"physics","args":"0","t1":"text","pn1":"","t2":"text","pn2":"","t3":"text","pn3":"","t4":"text","pn4":"","t5":"text","pn5":"","t6":"text","pn6":"","t7":"text","pn7":"","t8":"text","pn8":"","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":35,"type":"branch","x":30,"y":86,"p":{"a":"0","op":"\u003c=","b":"0"}},{"id":36,"type":"setvar","x":58,"y":86,"p":{"op":"set","isel":"no","value":"0","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":37,"type":"setvar","x":92,"y":86,"p":{"op":"set","isel":"no","value":"0","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":38,"type":"event","x":1,"y":86,"p":{"name":"floor","args":"0","t1":"text","pn1":"","t2":"text","pn2":"","t3":"text","pn3":"","t4":"text","pn4":"","t5":"text","pn5":"","t6":"text","pn6":"","t7":"text","pn7":"","t8":"text","pn8":"","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":39,"type":"branch","x":32,"y":100,"p":{"a":"0","op":"\u003c","b":"2.4"}},{"id":40,"type":"setvar","x":60,"y":100,"p":{"op":"add","isel":"no","value":"0.002","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":41,"type":"event","x":1,"y":100,"p":{"name":"speedup","args":"0","t1":"text","pn1":"","t2":"text","pn2":"","t3":"text","pn3":"","t4":"text","pn4":"","t5":"text","pn5":"","t6":"text","pn6":"","t7":"text","pn7":"","t8":"text","pn8":"","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":42,"type":"branch","x":32,"y":114,"p":{"a":"0","op":"\u003c","b":"-10"}},{"id":43,"type":"callevent","x":60,"y":114,"p":{"name":"spawn","args":"0","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":44,"type":"event","x":1,"y":114,"p":{"name":"respawn","args":"0","t1":"text","pn1":"","t2":"text","pn2":"","t3":"text","pn3":"","t4":"text","pn4":"","t5":"text","pn5":"","t6":"text","pn6":"","t7":"text","pn7":"","t8":"text","pn8":"","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":45,"type":"select","x":29,"y":138,"p":{"a":"0","op":"==","b":"3","then":"9","else":"4"}},{"id":46,"type":"select","x":85,"y":144,"p":{"a":"0","op":"==","b":"2","then":"3.5","else":"2.5"}},{"id":47,"type":"compare","x":87,"y":129,"p":{"a":"0","op":"\u003c","b":"15"}},{"id":48,"type":"math","x":59,"y":137,"p":{"a":"0","op":"+","b":"1","expr":"a * 2 + b"}},{"id":49,"type":"compare","x":87,"y":137,"p":{"a":"0","op":">","b":"11"}},{"id":50,"type":"logic","x":116,"y":129,"p":{"a":"1","op":"and","b":"1"}},{"id":51,"type":"compare","x":115,"y":137,"p":{"a":"0","op":"\u003c","b":"0"}},{"id":52,"type":"logic","x":144,"y":129,"p":{"a":"1","op":"and","b":"1"}},{"id":53,"type":"branch","x":172,"y":128,"p":{"a":"0","op":"==","b":"1"}},{"id":54,"type":"setvar","x":200,"y":128,"p":{"op":"set","isel":"no","value":"2","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":55,"type":"math","x":206,"y":133,"p":{"a":"0","op":"max","b":"1","expr":"a * 2 + b"}},{"id":56,"type":"setvar","x":234,"y":128,"p":{"op":"set","isel":"no","value":"1","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":57,"type":"event","x":1,"y":128,"p":{"name":"collide","args":"0","t1":"text","pn1":"","t2":"text","pn2":"","t3":"text","pn3":"","t4":"text","pn4":"","t5":"text","pn5":"","t6":"text","pn6":"","t7":"text","pn7":"","t8":"text","pn8":"","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":58,"type":"branch","x":29,"y":156,"p":{"a":"0","op":"==","b":"1"}},{"id":59,"type":"branch","x":57,"y":156,"p":{"a":"0","op":"==","b":"0"}},{"id":60,"type":"setvar","x":85,"y":156,"p":{"op":"set","isel":"no","value":"1.7","index":"0","col":"0","keep":4,"name":"","once":false}},{"id":61,"type":"callevent","x":29,"y":164,"p":{"name":"reset","args":"0","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":62,"type":"event","x":1,"y":156,"p":{"name":"jump","args":"0","t1":"text","pn1":"","t2":"text","pn2":"","t3":"text","pn3":"","t4":"text","pn4":"","t5":"text","pn5":"","t6":"text","pn6":"","t7":"text","pn7":"","t8":"text","pn8":"","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":63,"type":"branch","x":51,"y":172,"p":{"a":"0","op":"==","b":"1"}},{"id":64,"type":"callevent","x":79,"y":172,"p":{"name":"physics","args":"0","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":65,"type":"callevent","x":107,"y":172,"p":{"name":"floor","args":"0","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":66,"type":"callevent","x":133,"y":172,"p":{"name":"speedup","args":"0","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":67,"type":"callevent","x":161,"y":172,"p":{"name":"respawn","args":"0","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":68,"type":"callevent","x":189,"y":172,"p":{"name":"collide","args":"0","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":69,"type":"interval","x":1,"y":172,"p":{"secs":0.05,"secs2":0}},{"id":70,"type":"onkey","x":1,"y":186,"p":{"key":" ","shift":"any"}},{"id":71,"type":"callevent","x":25,"y":186,"p":{"name":"jump","args":"0","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":72,"type":"onkey","x":1,"y":196,"p":{"key":"ArrowUp","shift":"any"}},{"id":73,"type":"callevent","x":25,"y":196,"p":{"name":"jump","args":"0","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":74,"type":"onkey","x":1,"y":206,"p":{"key":"Enter","shift":"any"}},{"id":75,"type":"callevent","x":25,"y":206,"p":{"name":"jump","args":"0","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":76,"type":"button","x":0,"y":0,"p":{"wid":"Button: JUMP","label":"  JUMP  ","lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":77,"type":"callevent","x":1,"y":375,"p":{"name":"jump","args":"0","m1":"val","m2":"val","m3":"val","m4":"val","m5":"val","m6":"val","m7":"val","m8":"val"}},{"id":78,"type":"at","x":0,"y":0,"p":{"wid":"Place: JUMP","x":"0","y":"-3","w":"0","from":"window-bottom","anchor":"bottom","fill":"none","layer":"normal"}},{"id":79,"type":"text","x":0,"y":0,"p":{"wid":"Text: hi","text":"","look":"plain","tone":"dim","align":"right","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":80,"type":"textop","x":21,"y":217,"p":{"text":"hello","op":"pad left","n":5,"ch":"0"}},{"id":81,"type":"join","x":51,"y":217,"p":{"a":"HI ","b":""}},{"id":82,"type":"textop","x":21,"y":223,"p":{"text":"hello","op":"pad left","n":5,"ch":"0"}},{"id":83,"type":"join","x":51,"y":221,"p":{"a":"   ","b":""}},{"id":84,"type":"join","x":76,"y":218,"p":{"a":"You clicked ","b":""}},{"id":85,"type":"at","x":0,"y":0,"p":{"wid":"Place: hi","x":"-3","y":"6","w":"0","from":"window-top-right","anchor":"top-right","fill":"none","layer":"normal"}},{"id":86,"type":"math","x":21,"y":235,"p":{"a":"0","op":"*","b":"0.3","expr":"a * 2 + b"}},{"id":87,"type":"math","x":48,"y":238,"p":{"a":"0","op":"+","b":"0","expr":"a * 2 + b"}},{"id":88,"type":"math","x":48,"y":243,"p":{"a":"0","op":"+","b":"24","expr":"a * 2 + b"}},{"id":89,"type":"math","x":75,"y":239,"p":{"a":"0","op":"%","b":"1","expr":"a * 2 + b"}},{"id":90,"type":"art","x":0,"y":0,"p":{"wid":"Art","art":"   .--.   \\n .(    ). \\n  '-__-'  ","tone":"faint","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":91,"type":"math","x":102,"y":237,"p":{"a":"0","op":"-","b":"1","expr":"a * 2 + b"}},{"id":92,"type":"at","x":0,"y":0,"p":{"wid":"Place","x":"0","y":"-9","w":"0","from":"window-left","anchor":"top-left","fill":"none","layer":"normal"}},{"id":93,"type":"math","x":21,"y":258,"p":{"a":"0","op":"*","b":"0.3","expr":"a * 2 + b"}},{"id":94,"type":"math","x":48,"y":261,"p":{"a":"0","op":"+","b":"55","expr":"a * 2 + b"}},{"id":95,"type":"math","x":48,"y":266,"p":{"a":"0","op":"+","b":"24","expr":"a * 2 + b"}},{"id":96,"type":"math","x":75,"y":262,"p":{"a":"0","op":"%","b":"1","expr":"a * 2 + b"}},{"id":97,"type":"art","x":0,"y":0,"p":{"wid":"Art 2","art":"   .--.   \\n .(    ). \\n  '-__-'  ","tone":"faint","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":98,"type":"math","x":102,"y":260,"p":{"a":"0","op":"-","b":"1","expr":"a * 2 + b"}},{"id":99,"type":"at","x":0,"y":0,"p":{"wid":"Place 2","x":"0","y":"-6","w":"0","from":"window-left","anchor":"top-left","fill":"none","layer":"normal"}},{"id":100,"type":"math","x":21,"y":281,"p":{"a":"0","op":"floor","b":"0","expr":"a * 2 + b"}},{"id":101,"type":"math","x":48,"y":281,"p":{"a":"0","op":"%","b":"24","expr":"a * 2 + b"}},{"id":102,"type":"math","x":75,"y":280,"p":{"a":"0","op":"-","b":"1","expr":"a * 2 + b"}},{"id":103,"type":"art","x":0,"y":0,"p":{"wid":"Art 3","art":"────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\\n.   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   ","tone":"dim","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":104,"type":"at","x":0,"y":0,"p":{"wid":"Place 3","x":"0","y":"2","w":"0","from":"window-left","anchor":"top-left","fill":"none","layer":"normal"}},{"id":105,"type":"select","x":21,"y":295,"p":{"a":"0","op":"==","b":"2","then":" ▐▌ \\n▐▐▌▌\\n▐▐▌▌\\n ▐▌ ","else":" ▐▌   ▐▌ \\n▐▐▌▌ ▐▐▌▌\\n ▐▌   ▐▌ "}},{"id":106,"type":"select","x":50,"y":292,"p":{"a":"0","op":"==","b":"1","then":" ▐▌ \\n▐▐▌▌\\n ▐▌ ","else":"0"}},{"id":107,"type":"art","x":0,"y":0,"p":{"wid":"Art 4","art":"","tone":"alert","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":108,"type":"at","x":0,"y":0,"p":{"wid":"Place 4","x":"0","y":"2","w":"0","from":"window-left","anchor":"bottom-left","fill":"none","layer":"normal"}},{"id":109,"type":"math","x":21,"y":311,"p":{"a":"0","op":"%","b":"8","expr":"a * 2 + b"}},{"id":110,"type":"select","x":48,"y":311,"p":{"a":"0","op":"\u003c","b":"4","then":"      ▄████▄ \\n      █▀█████\\n ▌    ██▀▀▀▀\\n ██▄▄▄███▀▀  \\n  ▀██████▀   \\n   █▌ ▐█     ","else":"      ▄████▄ \\n      █▀█████\\n ▌    ██▀▀▀▀\\n ██▄▄▄███▀▀  \\n  ▀██████▀   \\n   ▐█ █▌     "}},{"id":111,"type":"select","x":77,"y":308,"p":{"a":"0","op":"==","b":"2","then":"      ▄████▄ \\n      █x█████\\n ▌    ██▀▀▀▀\\n ██▄▄▄███▀▀  \\n  ▀██████▀   \\n   █▌ ▐█     ","else":"0"}},{"id":112,"type":"art","x":0,"y":0,"p":{"wid":"Art 5","art":"","tone":"accent","align":"left","finish":"clean","wear":30,"shadow":true,"specks":2,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":113,"type":"math","x":21,"y":325,"p":{"a":"0","op":"round","b":"0","expr":"a * 2 + b"}},{"id":114,"type":"math","x":48,"y":324,"p":{"a":"2","op":"-","b":"1","expr":"a * 2 + b"}},{"id":115,"type":"at","x":0,"y":0,"p":{"wid":"Place 5","x":"8","y":"0","w":"0","from":"window-left","anchor":"bottom-left","fill":"none","layer":"normal"}},{"id":116,"type":"column","x":0,"y":0,"p":{"wid":"Column: G A M E O V E R","gap":0,"sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":117,"type":"showif","x":0,"y":0,"p":{"wid":"Show if: G A M E O V E R","a":"0","op":"==","b":"2"}},{"id":118,"type":"text","x":0,"y":0,"p":{"wid":"Text: G A M E O V E R","text":"G A M E   O V E R","look":"plain","tone":"alert","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":119,"type":"showif","x":0,"y":0,"p":{"wid":"Show if: press SPACE or …","a":"0","op":"!=","b":"1"}},{"id":120,"type":"text","x":0,"y":0,"p":{"wid":"Text: press SPACE or …","text":"press SPACE or the up arrow to run","look":"plain","tone":"dim","align":"center","bar":"","col":"","find":"","hang":0,"lit":"0","sw":0,"sh":0,"ox":0,"oy":0,"place":"flow","px":"0","py":"0","from":"page","anchor":"top-left","layer":"normal"}},{"id":121,"type":"at","x":0,"y":0,"p":{"wid":"Place: G A M E O V E R","x":"0","y":"-6","w":"0","from":"window-middle","anchor":"centre","fill":"none","layer":"normal"}},{"id":122,"type":"ref_button","x":1,"y":335,"p":{"ref":"Button: JUMP","rid":76}},{"id":123,"type":"ref_text","x":101,"y":218,"p":{"ref":"Text: hi","rid":79}},{"id":124,"type":"ref_at","x":129,"y":237,"p":{"ref":"Place","rid":92}},{"id":125,"type":"ref_at","x":129,"y":260,"p":{"ref":"Place 2","rid":99}},{"id":126,"type":"ref_at","x":102,"y":280,"p":{"ref":"Place 3","rid":104}},{"id":127,"type":"ref_art","x":79,"y":292,"p":{"ref":"Art 4","rid":107}},{"id":128,"type":"ref_at","x":21,"y":345,"p":{"ref":"Place 4","rid":108}},{"id":129,"type":"ref_art","x":106,"y":308,"p":{"ref":"Art 5","rid":112}},{"id":130,"type":"ref_at","x":75,"y":323,"p":{"ref":"Place 5","rid":115}},{"id":131,"type":"ref_showif","x":21,"y":356,"p":{"ref":"Show if: G A M E O V E R","rid":117}},{"id":132,"type":"ref_showif","x":21,"y":366,"p":{"ref":"Show if: press SPACE or …","rid":119}},{"id":955,"type":"comment","x":-1,"y":34,"p":{"text":"CUSTOM EVENT 'spawn' (runs when called): sets cx, sets ct","color":"highlight","hex":"","bw":126,"bh":21,"auto":true}},{"id":956,"type":"comment","x":-1,"y":56,"p":{"text":"CUSTOM EVENT 'reset' (runs when called): sets run, sets dy, sets vy, sets dist, sets spd, and m…","color":"highlight","hex":"","bw":263,"bh":10,"auto":true}},{"id":957,"type":"comment","x":-1,"y":67,"p":{"text":"CUSTOM EVENT 'physics' (runs when called): sets vy, sets dy, sets cx, sets dist, sets fr","color":"highlight","hex":"","bw":202,"bh":16,"auto":true}},{"id":958,"type":"comment","x":-1,"y":84,"p":{"text":"CUSTOM EVENT 'floor' (runs when called): tests a condition, sets dy, sets vy","color":"highlight","hex":"","bw":126,"bh":13,"auto":true}},{"id":959,"type":"comment","x":-1,"y":98,"p":{"text":"CUSTOM EVENT 'speedup' (runs when called): tests a condition, sets spd","color":"highlight","hex":"","bw":94,"bh":13,"auto":true}},{"id":960,"type":"comment","x":-1,"y":112,"p":{"text":"CUSTOM EVENT 'respawn' (runs when called): tests a condition, calls spawn","color":"highlight","hex":"","bw":89,"bh":13,"auto":true}},{"id":961,"type":"comment","x":-1,"y":126,"p":{"text":"CUSTOM EVENT 'collide' (runs when called): tests a condition, sets run, sets hi","color":"highlight","hex":"","bw":268,"bh":27,"auto":true}},{"id":962,"type":"comment","x":-1,"y":154,"p":{"text":"CUSTOM EVENT 'jump' (runs when called): tests a condition, sets vy, calls reset","color":"highlight","hex":"","bw":119,"bh":15,"auto":true}},{"id":963,"type":"comment","x":-1,"y":170,"p":{"text":"ON TIMER (every 0.05s): tests a condition, calls physics, calls floor, calls speedup, calls res…","color":"highlight","hex":"","bw":220,"bh":13,"auto":true}},{"id":964,"type":"comment","x":-1,"y":184,"p":{"text":"ON KEY ' ': calls jump","color":"highlight","hex":"","bw":53,"bh":9,"auto":true}},{"id":965,"type":"comment","x":-1,"y":194,"p":{"text":"ON KEY 'ArrowUp': calls jump","color":"highlight","hex":"","bw":53,"bh":9,"auto":true}},{"id":966,"type":"comment","x":-1,"y":204,"p":{"text":"ON KEY 'Enter': calls jump","color":"highlight","hex":"","bw":53,"bh":9,"auto":true}},{"id":967,"type":"comment","x":-1,"y":214,"p":{"text":"VALUES: work out what drives Text","color":"main","hex":"","bw":123,"bh":17,"auto":true}},{"id":968,"type":"comment","x":-1,"y":232,"p":{"text":"VALUES: work out what drives Place At","color":"main","hex":"","bw":151,"bh":22,"auto":true}},{"id":969,"type":"comment","x":-1,"y":255,"p":{"text":"VALUES: work out what drives Place At","color":"main","hex":"","bw":151,"bh":22,"auto":true}},{"id":970,"type":"comment","x":-1,"y":278,"p":{"text":"VALUES: work out what drives Place At","color":"main","hex":"","bw":124,"bh":10,"auto":true}},{"id":971,"type":"comment","x":-1,"y":289,"p":{"text":"VALUES: work out what drives Ascii Art","color":"main","hex":"","bw":101,"bh":15,"auto":true}},{"id":972,"type":"comment","x":-1,"y":305,"p":{"text":"VALUES: work out what drives Ascii Art","color":"main","hex":"","bw":128,"bh":15,"auto":true}},{"id":973,"type":"comment","x":-1,"y":321,"p":{"text":"VALUES: work out what drives Place At","color":"main","hex":"","bw":97,"bh":11,"auto":true}},{"id":974,"type":"comment","x":-1,"y":333,"p":{"text":"VALUES: what drives Button","color":"main","hex":"","bw":30,"bh":8,"auto":true}},{"id":975,"type":"comment","x":-1,"y":342,"p":{"text":"VALUES: what drives Place At","color":"main","hex":"","bw":43,"bh":10,"auto":true}},{"id":976,"type":"comment","x":-1,"y":353,"p":{"text":"VALUES: what drives Show If","color":"main","hex":"","bw":57,"bh":9,"auto":true}},{"id":977,"type":"comment","x":-1,"y":363,"p":{"text":"VALUES: what drives Show If","color":"main","hex":"","bw":58,"bh":9,"auto":true}},{"id":978,"type":"comment","x":-1,"y":373,"p":{"text":"ACTION: callevent","color":"highlight","hex":"","auto":true,"bw":29,"bh":7}},{"id":979,"type":"getvar","x":122,"y":141,"p":{"isel":"no","name":"dist"}},{"id":980,"type":"screen","x":2,"y":41,"p":{}},{"id":981,"type":"getvar","x":38,"y":74,"p":{"isel":"no","name":"vy"}},{"id":982,"type":"getvar","x":44,"y":77,"p":{"isel":"no","name":"spd"}},{"id":983,"type":"getvar","x":2,"y":91,"p":{"isel":"no","name":"dy"}},{"id":984,"type":"getvar","x":4,"y":105,"p":{"isel":"no","name":"spd"}},{"id":985,"type":"getvar","x":4,"y":119,"p":{"isel":"no","name":"cx"}},{"id":986,"type":"getvar","x":1,"y":143,"p":{"isel":"no","name":"ct"}},{"id":987,"type":"getvar","x":59,"y":128,"p":{"isel":"no","name":"cx"}},{"id":988,"type":"getvar","x":87,"y":141,"p":{"isel":"no","name":"dy"}},{"id":989,"type":"getvar","x":178,"y":133,"p":{"isel":"no","name":"hi"}},{"id":990,"type":"getvar","x":1,"y":161,"p":{"isel":"no","name":"run"}},{"id":991,"type":"getvar","x":29,"y":161,"p":{"isel":"no","name":"dy"}},{"id":992,"type":"getvar","x":23,"y":177,"p":{"isel":"no","name":"run"}},{"id":993,"type":"getvar","x":1,"y":216,"p":{"isel":"no","name":"hi"}},{"id":994,"type":"getvar","x":1,"y":234,"p":{"isel":"no","name":"dist"}},{"id":995,"type":"screen","x":21,"y":243,"p":{}},{"id":996,"type":"getvar","x":1,"y":257,"p":{"isel":"no","name":"dist"}},{"id":997,"type":"screen","x":21,"y":266,"p":{}},{"id":998,"type":"getvar","x":1,"y":280,"p":{"isel":"no","name":"dist"}},{"id":999,"type":"getvar","x":1,"y":291,"p":{"isel":"no","name":"ct"}},{"id":1000,"type":"getvar","x":1,"y":344,"p":{"isel":"no","name":"cx"}},{"id":1001,"type":"getvar","x":1,"y":310,"p":{"isel":"no","name":"fr"}},{"id":1002,"type":"getvar","x":48,"y":307,"p":{"isel":"no","name":"run"}},{"id":1003,"type":"getvar","x":1,"y":324,"p":{"isel":"no","name":"dy"}},{"id":1004,"type":"getvar","x":1,"y":355,"p":{"isel":"no","name":"run"}},{"id":1005,"type":"getvar","x":1,"y":365,"p":{"isel":"no","name":"run"}}],"wires":[{"f":[979,"value"],"t":[12,"a"]},{"f":[12,"out"],"t":[13,"a"]},{"f":[980,"cols"],"t":[15,"a"]},{"f":[14,"out"],"t":[15,"b"]},{"f":[15,"out"],"t":[16,"value"]},{"f":[17,"out"],"t":[18,"value"]},{"f":[19,"then"],"t":[16,"in"]},{"f":[16,"then"],"t":[18,"in"]},{"f":[27,"then"],"t":[20,"in"]},{"f":[20,"then"],"t":[21,"in"]},{"f":[21,"then"],"t":[22,"in"]},{"f":[22,"then"],"t":[23,"in"]},{"f":[23,"then"],"t":[24,"in"]},{"f":[24,"then"],"t":[25,"in"]},{"f":[25,"then"],"t":[26,"in"]},{"f":[981,"value"],"t":[29,"value"]},{"f":[982,"value"],"t":[30,"b"]},{"f":[30,"out"],"t":[31,"value"]},{"f":[982,"value"],"t":[32,"value"]},{"f":[34,"then"],"t":[28,"in"]},{"f":[28,"then"],"t":[29,"in"]},{"f":[29,"then"],"t":[31,"in"]},{"f":[31,"then"],"t":[32,"in"]},{"f":[32,"then"],"t":[33,"in"]},{"f":[983,"value"],"t":[35,"a"]},{"f":[35,"yes"],"t":[36,"in"]},{"f":[36,"then"],"t":[37,"in"]},{"f":[38,"then"],"t":[35,"in"]},{"f":[984,"value"],"t":[39,"a"]},{"f":[39,"yes"],"t":[40,"in"]},{"f":[41,"then"],"t":[39,"in"]},{"f":[985,"value"],"t":[42,"a"]},{"f":[42,"yes"],"t":[43,"in"]},{"f":[44,"then"],"t":[42,"in"]},{"f":[986,"value"],"t":[45,"a"]},{"f":[986,"value"],"t":[46,"a"]},{"f":[987,"value"],"t":[47,"a"]},{"f":[987,"value"],"t":[48,"a"]},{"f":[45,"out"],"t":[48,"b"]},{"f":[48,"out"],"t":[49,"a"]},{"f":[47,"out"],"t":[50,"a"]},{"f":[49,"out"],"t":[50,"b"]},{"f":[988,"value"],"t":[51,"a"]},{"f":[46,"out"],"t":[51,"b"]},{"f":[50,"out"],"t":[52,"a"]},{"f":[51,"out"],"t":[52,"b"]},{"f":[52,"out"],"t":[53,"a"]},{"f":[989,"value"],"t":[55,"a"]},{"f":[13,"out"],"t":[55,"b"]},{"f":[55,"out"],"t":[56,"value"]},{"f":[53,"yes"],"t":[54,"in"]},{"f":[54,"then"],"t":[56,"in"]},{"f":[57,"then"],"t":[53,"in"]},{"f":[990,"value"],"t":[58,"a"]},{"f":[991,"value"],"t":[59,"a"]},{"f":[59,"yes"],"t":[60,"in"]},{"f":[58,"yes"],"t":[59,"in"]},{"f":[58,"no"],"t":[61,"in"]},{"f":[62,"then"],"t":[58,"in"]},{"f":[992,"value"],"t":[63,"a"]},{"f":[63,"yes"],"t":[64,"in"]},{"f":[64,"then"],"t":[65,"in"]},{"f":[65,"then"],"t":[66,"in"]},{"f":[66,"then"],"t":[67,"in"]},{"f":[67,"then"],"t":[68,"in"]},{"f":[69,"then"],"t":[63,"in"]},{"f":[70,"then"],"t":[71,"in"]},{"f":[72,"then"],"t":[73,"in"]},{"f":[74,"then"],"t":[75,"in"]},{"f":[122,"onClick"],"t":[77,"in"]},{"f":[78,"children"],"t":[76,"in"]},{"f":[993,"value"],"t":[80,"in"]},{"f":[80,"out"],"t":[81,"b"]},{"f":[13,"out"],"t":[82,"in"]},{"f":[82,"out"],"t":[83,"b"]},{"f":[81,"out"],"t":[84,"a"]},{"f":[83,"out"],"t":[84,"b"]},{"f":[84,"out"],"t":[123,"text"]},{"f":[85,"children"],"t":[79,"in"]},{"f":[994,"value"],"t":[86,"a"]},{"f":[86,"out"],"t":[87,"a"]},{"f":[995,"cols"],"t":[88,"a"]},{"f":[87,"out"],"t":[89,"a"]},{"f":[88,"out"],"t":[89,"b"]},{"f":[995,"cols"],"t":[91,"a"]},{"f":[89,"out"],"t":[91,"b"]},{"f":[91,"out"],"t":[124,"x"]},{"f":[92,"children"],"t":[90,"in"]},{"f":[996,"value"],"t":[93,"a"]},{"f":[93,"out"],"t":[94,"a"]},{"f":[997,"cols"],"t":[95,"a"]},{"f":[94,"out"],"t":[96,"a"]},{"f":[95,"out"],"t":[96,"b"]},{"f":[997,"cols"],"t":[98,"a"]},{"f":[96,"out"],"t":[98,"b"]},{"f":[98,"out"],"t":[125,"x"]},{"f":[99,"children"],"t":[97,"in"]},{"f":[998,"value"],"t":[100,"a"]},{"f":[100,"out"],"t":[101,"a"]},{"f":[101,"out"],"t":[102,"b"]},{"f":[102,"out"],"t":[126,"x"]},{"f":[104,"children"],"t":[103,"in"]},{"f":[999,"value"],"t":[105,"a"]},{"f":[999,"value"],"t":[106,"a"]},{"f":[105,"out"],"t":[106,"else"]},{"f":[106,"out"],"t":[127,"art"]},{"f":[1000,"value"],"t":[128,"x"]},{"f":[108,"children"],"t":[107,"in"]},{"f":[1001,"value"],"t":[109,"a"]},{"f":[109,"out"],"t":[110,"a"]},{"f":[1002,"value"],"t":[111,"a"]},{"f":[110,"out"],"t":[111,"else"]},{"f":[111,"out"],"t":[129,"art"]},{"f":[1003,"value"],"t":[113,"a"]},{"f":[113,"out"],"t":[114,"b"]},{"f":[114,"out"],"t":[130,"y"]},{"f":[115,"children"],"t":[112,"in"]},{"f":[1004,"value"],"t":[131,"a"]},{"f":[117,"children"],"t":[118,"in"]},{"f":[1005,"value"],"t":[132,"a"]},{"f":[119,"children"],"t":[120,"in"]},{"f":[116,"children"],"t":[117,"in"]},{"f":[117,"next"],"t":[119,"in"]},{"f":[121,"children"],"t":[116,"in"]},{"f":[1,"content"],"t":[78,"in"]},{"f":[78,"next"],"t":[85,"in"]},{"f":[85,"next"],"t":[92,"in"]},{"f":[92,"next"],"t":[99,"in"]},{"f":[99,"next"],"t":[104,"in"]},{"f":[104,"next"],"t":[108,"in"]},{"f":[108,"next"],"t":[115,"in"]},{"f":[115,"next"],"t":[121,"in"]}],"nextId":1006,"view":{"x":-2,"y":-1}}</script>
 <script id="render">
 
 // ===== RENDER ENGINE: takes the render string and draws it. nothing else: it does not know the grid, the page, the mouse or the theme =====
@@ -209,52 +212,52 @@ const BLOCK = 16;
 // only blank cells and upright lines are drawn together: the lines of a tall box sit a pixel off the rows' own rounding, which no one can see in
 // a blank or a vertical line but would show as a step in a row of letters
 const VLINE = /^[ │┃║]+$/;
-function decode(row, y, above) {
-  const blocks = [], segs = [], ids = new Uint16Array(V.cols);
-  let html = '', run = '', same = '', raw = '', shade = 0, x = 0, bs = [], segX = 0, ci = 0, S = null, cflat = false, chars = '';
-  // characters in a row with the same shade and kind share one wrapper
-  let low = false;
-  const group = () => {
-    if (!same) return;
-    const cells = same.replace(/[^\x00-\x7f]+/gu, s => s.replace(/[^\x00-\x7f]/gu, c => c === '·' || glyphFits(c) ? c : `<span class="cw">${c}</span>`)); // a glyph the font draws exactly one cell wide and one row tall needs no box of its own
-    const shaded = shade ? `<span class="v${shade}">${cells}</span>` : cells;
-    run += low ? `<span class="u">${shaded}</span>` : shaded;
-    same = '';
-  };
-  // each run is also kept as a record (where it starts in its block, how wide, its colour and html), so render() can see which ones repeat on the row below
-  const flush = () => {
-    group();
-    if (run) {
-      const tag = ci ? S.tag : '', h = ci ? tag + run + '</span>' : run;
-      html += h;
-      bs.push({ c: segX % BLOCK, w: x - segX, k: ci, t: tag, i: run, h, ok: ci > 0 && VLINE.test(raw) && !S.solo, r: ci > 0 && S.blk, len: 0, nx: false, top: null, n: 0, hn: '' });
-    }
-    run = ''; raw = ''; segX = x;
-  };
-  const colourTo = n => { flush(); ci = n; S = STY[n]; cflat = n > 0 && S.flat; };
-  const cells = (ch, n) => { // n cells of one character, in the current colour
-    const safe = ESC[ch] || ch, flat = ch === ' ' || cflat, under = ch === '_';
-    chars += n > 1 ? ch.repeat(n) : ch; ids.fill(ci, x, x + n);
-    for (let i = n; i > 0; i--, x++) {
-      if (x && x % BLOCK === 0) { flush(); blocks.push(html); segs.push(bs); html = ''; bs = []; }
-      const v = flat || !V.grain ? 0 : GRAIN[(y * 263 + x) % GRAIN.length];
-      if (v !== shade || under !== low) { group(); shade = v; low = under; }
-      same += safe; raw += ch;
-    }
-  };
-  for (let p = 0; p < row.length; p++) {
+// old: the same row as it was last drawn: a block whose cells are all the same is taken over as it is
+function decode(row, y, above, old) {
+  const ids = new Uint16Array(V.cols); let chars = '', x = 0, ci = 0;
+  for (let p = 0; p < row.length; p++) { // the string back into cells
     const c = row.charCodeAt(p);
-    if (c < P0 || c > TOP) cells(row[p], 1);
-    else if (c < R0) colourTo(c - P0);
-    else if (c < A0) cells(row[++p], c - R0);
-    else for (let n = c - A0; n > 0; n--) { // the cells above, with their colours
-      const id = above ? above.cells.ids[x] : 0;
-      if (id !== ci) colourTo(id);
-      cells(above ? above.cells.chars[x] : ' ', 1);
+    if (c >= P0 && c < R0 && c <= TOP) { ci = c - P0; continue; }
+    if (c < P0 || c > TOP) { chars += row[p]; ids[x++] = ci; }
+    else if (c < A0) { const n = c - R0, ch = row[++p]; chars += ch.repeat(n); ids.fill(ci, x, x + n); x += n; }
+    else { // the cells above, with their colours
+      const n = c - A0;
+      if (above) { chars += above.cells.chars.substr(x, n); ids.set(above.cells.ids.subarray(x, x + n), x); if (n) ci = ids[x + n - 1]; }
+      else { chars += ' '.repeat(n); ids.fill(0, x, x + n); if (n) ci = 0; }
+      x += n;
     }
   }
-  flush();
-  blocks.push(html); segs.push(bs);
+  const blocks = [], segs = [], total = x, oc = old && old.vt === V.grain && old.cells.chars.length === total && old.cells.ids.length === ids.length ? old.cells : null;
+  for (let b0 = 0, k = 0; b0 < total || !k; b0 += BLOCK, k++) {
+    const b1 = Math.min(total, b0 + BLOCK);
+    if (oc) {
+      let i = b0; while (i < b1 && ids[i] === oc.ids[i] && chars.charCodeAt(i) === oc.chars.charCodeAt(i)) i++;
+      if (i === b1) { blocks.push(old.blocks[k]); segs.push(old.segs[k]); continue; }
+    }
+    let html = ''; const bs = [];
+    for (let i = b0; i < b1;) { // a run of one colour
+      const from = i, id = ids[i], S = STY[id], flatS = id > 0 && S.flat; let run = '', same = '', shade = 0, low = false;
+      // characters in a row with the same shade and kind share one wrapper
+      const group = () => {
+        if (!same) return;
+        const cells = same.replace(/[^\x00-\x7f]+/gu, s => s.replace(/[^\x00-\x7f]/gu, c => c === '·' || glyphFits(c) ? c : `<span class="cw">${c}</span>`)); // a glyph the font draws exactly one cell wide and one row tall needs no box of its own
+        const shaded = shade ? `<span class="v${shade}">${cells}</span>` : cells;
+        run += low ? `<span class="u">${shaded}</span>` : shaded;
+        same = '';
+      };
+      for (; i < b1 && ids[i] === id; i++) {
+        const ch = chars[i], under = ch === '_', v = ch === ' ' || flatS || !V.grain ? 0 : GRAIN[(y * 263 + i) % GRAIN.length];
+        if (v !== shade || under !== low) { group(); shade = v; low = under; }
+        same += ESC[ch] || ch;
+      }
+      group();
+      // each run is also kept as a record (where it starts in its block, how wide, its colour and html), so mergeBand() can see which ones repeat on the row below
+      const tag = id ? S.tag : '', h = id ? tag + run + '</span>' : run;
+      html += h;
+      bs.push({ c: from % BLOCK, w: i - from, k: id, t: tag, i: run, h, x: chars.slice(from, i), p: !run.includes('<'), ok: id > 0 && VLINE.test(chars.slice(from, i)) && !S.solo, r: id > 0 && S.blk, len: 0, nx: false, top: null, n: 0, hn: '' });
+    }
+    blocks.push(html); segs.push(bs);
+  }
   return { blocks, segs, cells: { chars, ids } };
 }
 // draws the rows on screen. every row of the page is a line of its own, placed at its own height inside one block that is
@@ -319,6 +322,13 @@ function mergeBand(cs) {
   }
   return out;
 }
+// a block whose runs keep their colours and only change their letters: the letters are put into the text that is there, with nothing parsed or built again. false when that cannot be done
+function retext(el, now, was) {
+  if (!now || !was || now.length !== was.length || el.childNodes.length !== now.length) return false;
+  for (let j = 0; j < now.length; j++) if (now[j].t !== was[j].t || !now[j].p || !was[j].p) return false;
+  for (let j = 0; j < now.length; j++) if (now[j].x !== was[j].x) { const c = el.childNodes[j], t = now[j].k ? c.firstChild : c; if (!t || t.nodeType !== 3) return false; t.data = now[j].x; }
+  return true;
+}
 function draw(first, rows, view) {
   V = view;
   if (blockWidths()) for (const d of inner.children) { d._bk = ''; [...d.children].forEach((b, k) => { b.style.width = BW[k] + 'px'; }); }
@@ -332,10 +342,10 @@ function draw(first, rows, view) {
   // each row's decoded form is kept while its string stays the same and, if it copies from the row above, the cells above it stay the same
   const ents = new Array(rows.length);
   for (let i = 0; i < rows.length; i++) {
-    const prev = i ? ents[i - 1] : null, uses = COPYRE.test(rows[i]);
-    let c = DC.get(first + i);
+    const prev = i ? ents[i - 1] : null;
+    let c = DC.get(first + i); const uses = c && c.row === rows[i] ? c.uses : COPYRE.test(rows[i]);
     if (!c || c.row !== rows[i] || c.vt !== V.grain || (uses && c.up !== (prev && prev.cells))) {
-      const o = c; c = { row: rows[i], vt: V.grain, up: uses && prev ? prev.cells : null, ...decode(rows[i], first + i, prev) };
+      const o = c; c = { row: rows[i], uses, vt: V.grain, up: uses && prev ? prev.cells : null, ...decode(rows[i], first + i, prev, o) };
       if (o && o.cells.chars === c.cells.chars && o.cells.ids.every((v, k) => v === c.cells.ids[k])) c.cells = o.cells; // same cells as before: what copies from this row need not be drawn again
       DC.set(first + i, c);
     }
@@ -349,10 +359,10 @@ function draw(first, rows, view) {
       const shown = mergeBand(ents.slice(i0, i1));
       for (let i = i0; i < i1; i++) {
         const d = out[i], ay = first + i, blocks = shown[i - i0];
-        if (d._ay === ay && d._blocks && d.children.length === blocks.length) blocks.forEach((b, k) => { if (b !== d._blocks[k]) d.children[k].innerHTML = b; });
+        if (d._ay === ay && d._blocks && d.children.length === blocks.length) blocks.forEach((b, k) => { if (b !== d._blocks[k] && !retext(d.children[k], b === ents[i].blocks[k] && ents[i].segs[k], d._blocks[k] === d._ent0?.blocks[k] && d._ent0.segs[k])) d.children[k].innerHTML = b; });
         else d.innerHTML = blocks.map((b, k) => `<span style="width:${BW[k]}px">${b}</span>`).join('');
         if (d._ay !== ay) d.style.top = ay + 'em';
-        d._ay = ay; d._ent = ents[i]; d._blocks = blocks; d._bk = bk;
+        d._ay = ay; d._ent = d._ent0 = ents[i]; d._blocks = blocks; d._bk = bk;
       }
     }
     i0 = i1;
@@ -466,10 +476,18 @@ function layout(bar = NEEDBAR ? 4 * fs * CW : 0, retry = false) {
     vtop = Math.max(0, Math.min(vtop, ROWS - VIEW)) || 0; // (a hidden window measures 0 wide: that gave NaN here, and the page stayed blank for good)
     el.style.height = Math.min(VIEW, ROWS) * fs + 'px'; // only what fits is ever in the page
     // the last three columns that are fully on screen
-    BX = Math.min(COLS, Math.floor(full / (fs * CW) + 1e-6)) - 3; // (full was read before any style was written: reading it again here forces a reflow)
+    BX = Math.min(COLS, Math.floor(full / (fs * CW) + 1e-6)) - 1; // (full was read before any style was written: reading it again here forces a reflow)
   }
 }
-const put = (x, y, t, c) => { const g = G[y + pad], k = K[y + pad]; if (g) for (let i = 0; i < t.length; i++) if (x + i >= 0 && x + i < COLS) { g[x + i] = t[i]; k[x + i] = c; } };
+let C0 = 0, C1 = 1e9, WHOLE = false; // the rows being painted: only the ones on screen, unless something needs the whole page (a copy, a popup's blur, a highlight, a field)
+let LIVE = null, OVM = null; // the part of the page that moves by itself (see liveFrame), and, while the rest is drawn over it, where that is noted down
+const put = (x, y, t, c) => {
+  y += pad; if (y < C0 || y >= C1) return;
+  const g = G[y]; if (!g) return;
+  const k = K[y], e = Math.min(t.length, COLS - x); let i = x < 0 ? Math.ceil(-x) : 0;
+  if (OVM) for (const o of OVM) if (y >= o.y0 && y < o.y1) for (let q = Math.max(x + i, o.x0), z = Math.min(x + e, o.x1); q < z; q++) o.m[(y - o.y0) * o.w + q - o.x0] = 1;
+  for (; i < e; i++) { g[x + i] = t[i]; k[x + i] = c; }
+};
 const mid = (y, t, c) => put(Math.floor((COLS - t.length) / 2), y, t, c);
 
 // tiny chip sounds, made on the spot: square and triangle waves, no audio files
@@ -596,7 +614,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V11';
+const VERSION = 'V12';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -607,6 +625,7 @@ const BYTES = (document.documentElement.outerHTML || '').length;
 let ready = '--', frozenAt = null;
 let CHROME_OFF = false;
 function backdrop() {
+  TICKS |= 1;
   // version-session-random, one character per row down the left edge
   const top = Math.floor((ROWS - CODE.length) / 2) - pad;
   [...CODE].forEach((ch, i) => put(COLS >= 84 ? 1 : 0, top + i, ch, 'bg'));
@@ -621,11 +640,12 @@ function backdrop() {
     `chars ${COLS * ROWS}`,
     `type ${fs.toFixed(1)}px mono`
   ];
+  const more = pageReadouts(); LRO = more.join('\n');
   const right = [
     `page ${(BYTES / 1024).toFixed(1)} kb`,
     `ready ${ready}`,
     `time ${(frozen ? (frozenAt ||= new Date()) : (frozenAt = null, new Date())).toTimeString().slice(0, 8)}`, // held while frozen
-    ...pageReadouts()
+    ...more
   ];
   left.forEach((t, i) => put(1, 4 - pad + i, t, 'bg'));
   right.forEach((t, i) => put(COLS - 1 - (BAR ? 3 : 0) - t.length, 4 - pad + i, t, 'bg'));
@@ -709,17 +729,25 @@ function themeCheck() {
   if (tk === themeKey) return;
   themeKey = tk; CLS.clear(); styleFresh();
 }
-// one row. `ids` is filled with each cell's style number (a blank only shows its colour when highlighted, so otherwise it takes the one before it);
-// `up` and `upIds` are the row above's characters and style numbers, or null for the first row of the string
-function encodeRow(row, y, up, ids, upIds) {
-  const kr = K[y]; let cur = 0, curHl = false;
+// one row, `top` when it is the first of the string (it cannot copy from the row above). What every row was made of is kept (ENC): a row whose characters and styles
+// are the same as last time, under a row that is the same too, is the same string again. ids: each cell's style number (a blank only shows its colour when highlighted,
+// so otherwise it takes the one before it)
+const ENC = []; let encVer = 0;
+function encRow(y, top) {
+  let e = ENC[y]; if (!e || e.ids.length !== COLS) e = ENC[y] = { ids: new Uint16Array(COLS), ch: new Array(COLS).fill(''), str: null, ver: 0, up: -2 };
+  const gr = G[y], kr = K[y], ids = e.ids, row = e.ch; let cur = 0, curHl = false, lc = null, le = null, same = e.str !== null;
   for (let x = 0; x < COLS; x++) {
-    const e = idOf(kr[x] || '');
-    if (row[x] === ' ' && !e.hl && !curHl) { ids[x] = cur; continue; }
-    ids[x] = cur = e.n; curHl = e.hl;
+    const c = kr[x] || '', h = gr[x]; if (c !== lc) { lc = c; le = idOf(c); }
+    if (h !== ' ' || le.hl || curHl) { cur = le.n; curHl = le.hl; }
+    if (ids[x] !== cur) { ids[x] = cur; same = false; }
+    if (row[x] !== h) { row[x] = h; same = false; }
   }
+  if (!same) e.ver = ++encVer;
+  const ue = top ? null : ENC[y - 1], uv = ue ? ue.ver : -1;
+  if (same && e.up === uv) return e.str;
+  e.up = uv; const up = ue && ue.ch, upIds = ue && ue.ids;
   let out = '', ch = '', run = 0, shown = 0;
-  const put = () => { // writes the pending run of one character
+  const flush = () => { // writes the pending run of one character
     while (run) {
       const k = run > CAP ? CAP : run, c = ch.charCodeAt(0);
       out += k > 2 || (c >= P0 && c <= TOP) ? String.fromCharCode(R0 + k) + ch : ch.repeat(k);
@@ -730,33 +758,33 @@ function encodeRow(row, y, up, ids, upIds) {
     if (up) {
       let k = x; while (k < COLS && row[k] === up[k] && ids[k] === upIds[k]) k++;
       if (k - x >= 2 || (k > x && ids[x] !== shown)) { // the same as the cells above: one code, which also sets the colour for what follows
-        put();
+        flush();
         for (let m = k - x; m > 0; m -= CAP) out += String.fromCharCode(A0 + (m > CAP ? CAP : m));
         shown = ids[k - 1]; x = k; continue;
       }
     }
-    if (ids[x] !== shown) { put(); out += String.fromCharCode(P0 + (shown = ids[x])); }
-    if (row[x] !== ch) { put(); ch = row[x]; }
+    if (ids[x] !== shown) { flush(); out += String.fromCharCode(P0 + (shown = ids[x])); }
+    if (row[x] !== ch) { flush(); ch = row[x]; }
     run++; x++;
   }
-  put();
-  return out;
+  flush();
+  return e.str = out;
 }
 // the rows y0 up to y1 of the page, as strings. The numbering of styles is kept from one frame to the next, so a row that did not change gives the same string
-let bufA = null, bufB = null;
 function encodeWindow(y0, y1) {
   themeCheck();
   for (let pass = 0; ; pass++) {
     idsFull = false;
-    if (!bufA || bufA.length !== COLS) { bufA = new Uint16Array(COLS); bufB = new Uint16Array(COLS); }
-    const out = []; let cur = bufA, old = bufB;
-    for (let y = y0; y < y1; y++) { out.push(encodeRow(G[y], y, y > y0 ? G[y - 1] : null, cur, old)); const t = cur; cur = old; old = t; }
+    const out = []; for (let y = y0; y < y1; y++) out.push(encRow(y, y === y0));
     if (!idsFull || pass) return out;
     styleReset(); // more styles than codes: start the numbering again (the render engine draws everything once more)
   }
 }
+// a paint only fills the rows on screen: what reads the whole page (a copy) has all of it painted first
+function wholePage() { if (C0 > 0 || C1 < ROWS) { WHOLE = true; try { paint(); } finally { WHOLE = false; } dirty = true; } }
 // the string for copying: every style that is used goes in front, one code a line (the first is the plain text, then number 1, 2 ... in the order of their codes), then an empty line, so it makes sense on its own
 function encode() {
+  wholePage();
   const rows = encodeWindow(0, ROWS), map = new Map(), list = [RE.styles[0]];
   const fix = r => {
     let o = '';
@@ -812,13 +840,25 @@ function sizes() {
 
 // the string renderer's blank-cell rules, the paint order, and what every page gets for free
 let seenLines = lines;
+// every blank cell gets a faint dot. A class that has one (the cursor's cell, a lit button, a picture) keeps its blank: fillKind says which is which, once per class
+const FILLK = new Map(), FILL0 = new Map(); // FILL0: what a class was before a dot replaced it, so the cursor can still be put on a dotted cell without a full paint
+const fillKind = c => { let k = FILLK.get(c); if (k === undefined) { k = !c ? 1 : /\bim\b/.test(c) || /\b(hv|hw|sbh|pp)\b/.test(c) ? 0 : /\bsel\b/.test(c) ? 2 : 1; FILLK.set(c, k); } return k; };
+function fillCell(row, kr, x, y) {
+  if (row[x] !== ' ') return;
+  const c = kr[x], k = fillKind(c || '');
+  if (!k) return;
+  row[x] = FILL; kr[x] = k === 2 ? c + ' o' : 'o';
+  if (c && k === 1) FILL0.set(y * 65536 + x, c); else if (FILL0.size) FILL0.delete(y * 65536 + x);
+}
 function paint() {
   if (G.length !== ROWS || G[0].length !== COLS) {
     G = Array.from({ length: ROWS }, () => Array(COLS));
     K = Array.from({ length: ROWS }, () => Array(COLS));
   }
-  for (let y = 0; y < ROWS; y++) { G[y].fill(' '); K[y].fill(''); }
-  zones = []; fRects = []; uiColours(); // the controls are registered again as the page draws them
+  const all = WHOLE || ask || edit || sels().length > 0; C0 = all ? 0 : vtop; C1 = all ? ROWS : Math.min(ROWS, vtop + VIEW);
+  for (let y = C0; y < C1; y++) { G[y].fill(' '); K[y].fill(''); }
+  LIVE = OVM = null; LRO = ''; TICKS = edit ? 8 : 0;
+  zones = []; fRects = []; hoverRects = []; uiColours(); // the controls are registered again as the page draws them
   if (!CHROME_OFF) { backdrop(); footer(); } // a page may draw its own corner readouts and footer from nodes
   if (!noSound()) mid(3, soundLabel(), soundLit ? 'hv bt' : 'd bt');
   if (NAV[0]) mid(4, NAV[0], navLit ? 'hv bt' : 'd bt');
@@ -832,18 +872,24 @@ function paint() {
     for (let x = r.x0; x < Math.min(r.x1, COLS); x++) if (!/ sel\b/.test(row[x])) row[x] += ' sel'; // overlapping blocks are tinted once
   sizes(); drawCopy();
   scrollbar();
+  if (LIVE) liveKeep(all); OVM = null;
   cursor_();
   // every blank cell gets a faint dot, written into the string like anything else
-  const skipFill = noFill();
-  if (!skipFill) G.forEach((row, y) => row.forEach((ch, x) => {
-    if (ch !== ' ') return;
-    const c = K[y][x];
-    if (!c) { row[x] = FILL; K[y][x] = 'o'; }
-    else if (/\bim\b/.test(c)) return; // a picture shows through here: no dots over it
-    else if (!/\b(hv|hw|sbh|pp)\b/.test(c)) { row[x] = FILL; K[y][x] = /\bsel\b/.test(c) ? c + ' o' : 'o'; }
-  }));
+  const skipFill = noFill(); FILL0.clear();
+  if (!skipFill) for (let y = C0; y < C1; y++) {
+    const row = G[y], kr = K[y];
+    for (let x = 0; x < COLS; x++) {
+      if (row[x] !== ' ') continue;
+      const c = kr[x];
+      if (!c) { row[x] = FILL; kr[x] = 'o'; continue; } // (the common case: a blank with no class)
+      const k = fillKind(c); if (!k) continue;
+      row[x] = FILL; kr[x] = k === 2 ? c + ' o' : 'o'; if (k === 1) FILL0.set(y * 65536 + x, c);
+    }
+  }
   if (seenLines !== lines) { seenLines = lines; RE.clear(); } // `lines = []` anywhere means: draw everything again
-  RE.draw(vtop, encodeWindow(vtop, Math.min(ROWS, vtop + VIEW)), { cols: COLS, rows: ROWS, fs, cw: CW, grain: VARIETY ? VT : 0 }); // only the rows in the window are turned into a string
+  winRows = encodeWindow(vtop, Math.min(ROWS, vtop + VIEW)); winTop = vtop; winView = { cols: COLS, rows: ROWS, fs, cw: CW, grain: VARIETY ? VT : 0 };
+  RE.draw(vtop, winRows, winView); // only the rows in the window are turned into a string
+  tickMark();
   // a menu or box that opened, moved or closed under a still pointer changes what is under it: look again, and draw once more if it differs
   if (mouse && !down && !frozen && !ask && !grabbed()) { const z = zoneAt(mouse[0], mouse[1]), k = z ? z.key : null; if (k !== zh) { zh = k; dirty = true; } }
 }
@@ -852,20 +898,104 @@ function paint() {
 let barY = null, barHeld = false; // mouse height over the scrollbar, and whether it's pressed
 function cursor() { el.style.cursor = barY !== null || mouse ? 'none' : 'auto'; dirty = true; }
 let under = null; // what the cursor is covering
-function cursor_() {
-  under = null;
+function cursorSpot() { // where the cursor is and what it looks like, or null when there is none
   const onBar = barY !== null;
   const pc = typeof pageCursor === 'function' ? pageCursor() : null; // a page may pick the glyph, where it sits and its colours: { glyph, x, y, cls }
-  if (!onBar && !mouse && !pc) return;
+  if (!onBar && !mouse && !pc) return null;
   // * normally, O over anything clickable, X while holding on
   const zg = zd && zd.z.glyph || (mouse && !grabbed() && !ask ? zoneAt(...mouse)?.glyph : ''); // a zone can name its own pointer (the edge of a panel: ↔)
   const glyph = pc && pc.glyph || zg || (grabbed() || barHeld ? 'X' : ask ? (onBar || askAt >= 0 ? 'O' : '*') : onBar || overCode || (frozen ? mouse && (pageHit(...mouse) || zoneAt(...mouse)) : pageLit() || zh !== null) ? 'O' : '*');
-  const x = pc && pc.x !== undefined ? pc.x : onBar ? BX + 1 : mouse[0];
+  const x = pc && pc.x !== undefined ? pc.x : onBar ? BX : mouse[0];
   const y = pc && pc.y !== undefined ? pc.y + pad : onBar ? vtop + Math.floor(barY / fs) : mouse[1] + pad;
-  if (G[y] && x >= 0 && x < COLS) { // only a blank that would have been a dot counts as one: spaces in a lit button don't
-    const dot = G[y][x] === ' ' && !/\b(hv|hw|sbh|pp)\b/.test(K[y][x]);
-    under = { x, y, ch: dot ? FILL : G[y][x] }; G[y][x] = glyph; K[y][x] = pc && pc.cls ? pc.cls : /\b(sel|hv|hw|sbh)\b|px:/.test(K[y][x]) ? K[y][x] + (dot ? ' o m' : ' m') : 'm'; }
+  return { x, y, glyph, cls: pc && pc.cls };
 }
+function cursorPut(c) { // writes the cursor into the grid, on a cell as it was before the dots went in
+  if (!(G[c.y] && c.x >= 0 && c.x < COLS)) return;
+  const g0 = G[c.y][c.x], k0 = K[c.y][c.x] || '';
+  const dot = g0 === ' ' && !/\b(hv|hw|sbh|pp)\b/.test(k0); // only a blank that would have been a dot counts as one: spaces in a lit button don't
+  under = { x: c.x, y: c.y, ch: dot ? FILL : g0, g0, k0, glyph: c.glyph };
+  G[c.y][c.x] = c.glyph; K[c.y][c.x] = c.cls ? c.cls : /\b(sel|hv|hw|sbh)\b|px:/.test(k0) ? k0 + (dot ? ' o m' : ' m') : 'm';
+}
+function cursor_() { under = null; const c = cursorSpot(); if (c) cursorPut(c); }
+// A plain mouse move changes two cells: the one the cursor leaves and the one it lands on. When nothing else changed, only those rows are written again,
+// from the rows of the last paint; false means a full paint is needed.
+let winRows = null, winView = null, winTop = 0, hoverRects = [];
+const hoverSame = pm => { if (hoverRects.length && pm && mouse) for (const r of hoverRects) { const f = m => m[0] >= r[0] && m[0] < r[0] + r[2] && m[1] + pad >= r[1] && m[1] + pad < r[1] + r[3]; if (f(pm) !== f(mouse)) return false; } return true; }; // moving onto or off something with an onHover
+const inWin = y => y >= winTop && y < winTop + winRows.length;
+function cursorLift(skip) { // the cell the cursor leaves, as paint would have left it
+  const o = under; under = null; if (!o || !G[o.y]) return;
+  G[o.y][o.x] = o.g0; K[o.y][o.x] = o.k0; if (!skip) fillCell(G[o.y], K[o.y], o.x, o.y);
+}
+function cursorDrop(c, skip) { // the cell it lands on is first put back to what it was before its dot
+  if (!(G[c.y] && c.x >= 0 && c.x < COLS)) return;
+  const k = K[c.y][c.x] || '';
+  if (!skip && G[c.y][c.x] === FILL && (k === 'o' || k.endsWith(' o'))) { const was = FILL0.get(c.y * 65536 + c.x); G[c.y][c.x] = ' '; K[c.y][c.x] = was !== undefined ? was : k === 'o' ? '' : k.slice(0, -2); }
+  cursorPut(c);
+}
+function redraw(rows) { // writes these rows again, and the ones right under them (they may copy from them)
+  const end = winTop + winRows.length, need = new Set(); for (const y of rows) if (inWin(y)) { need.add(y); if (y + 1 < end) need.add(y + 1); }
+  idsFull = false;
+  for (const y of [...need].sort((p, q) => p - q)) winRows[y - winTop] = encRow(y, y === winTop);
+  if (idsFull) return false;
+  RE.draw(winTop, winRows, winView); return true;
+}
+function cursorFast(pm) {
+  if (!winRows || down || grab || zd || ask || barHeld || barY !== null || frozen || !mouse || !under || winTop !== vtop) return false;
+  if (typeof pageNoFast === 'function' && pageNoFast()) return false;
+  const c = cursorSpot(); if (!c || !(G[c.y] && c.x >= 0 && c.x < COLS) || !inWin(c.y) || !inWin(under.y) || !hoverSame(pm)) return false;
+  if (c.x === under.x && c.y === under.y && c.glyph === under.glyph && !c.cls) return true;
+  const skip = noFill(), rows = [under.y, c.y];
+  cursorLift(skip); cursorDrop(c, skip);
+  return redraw(rows);
+}
+// what the pointer did to the cursor: draw it again (a full paint when anything else may have changed)
+function cursorMoved(pm, was) {
+  el.style.cursor = barY !== null || mouse ? 'none' : 'auto';
+  if (was || dirty) dirty = true; else if (cursorFast(pm)) return; else if (grab && LIVE && LIVE.ok && !zd && !ask && barY === null && !barHeld && hoverSame(pm)) liveWant = true; else dirty = true;
+}
+// THE LIVE PARTS: what moves by itself (the 3D model, and a text that shows how it turns) while the rest of the page stands still. liveDraw(box, draw) draws one and
+// keeps what was under it; liveKeep, at the end of the same paint, keeps what the page drew over it. liveFrame then makes the next picture from those three,
+// without laying out or drawing the page. size() says how big it would be now: when that changes, the page around it may have to move, so it is painted in full
+let liveWant = false, LRO = '';
+function liveDraw(x0, y0, x1, y1, draw, size) { // the box in cells (y in rows of the grid): draw must stay inside it
+  if (LIVE === false) { draw(); return; }
+  const L = { x0: Math.max(0, x0), y0: Math.max(C0, y0), x1: Math.min(COLS, x1), y1: Math.min(C1, ROWS, y1), draw, size, was: size ? size() : '', g: [], k: [], over: [] };
+  L.w = Math.max(0, L.x1 - L.x0); L.h = Math.max(0, L.y1 - L.y0); L.m = new Uint8Array(L.w * L.h);
+  if (L.w && L.h && LIVE && LIVE.p.some(o => o.w && o.h && L.x0 < o.x1 && L.x1 > o.x0 && L.y0 < o.y1 && L.y1 > o.y0)) { LIVE = false; OVM = null; draw(); return; } // two that touch: painted in full, every time
+  for (let y = L.y0; y < L.y1; y++) { L.g.push(G[y].slice(L.x0, L.x1)); L.k.push(K[y].slice(L.x0, L.x1)); }
+  draw(); LIVE ||= { p: [], ok: false, top: vtop }; LIVE.p.push(L); OVM = LIVE.p;
+}
+function liveKeep(all) {
+  if (all) return;
+  for (const L of LIVE.p) {
+    if (BAR && BX >= L.x0 && BX < L.x1) for (let j = 0; j < L.h; j++) L.m[j * L.w + BX - L.x0] = 1;
+    for (let i = 0; i < L.m.length; i++) if (L.m[i]) { const y = L.y0 + Math.floor(i / L.w), x = L.x0 + i % L.w; L.over.push([y, x, G[y][x], K[y][x]]); }
+  }
+  LIVE.ok = true;
+}
+function liveFrame() {
+  if (!LIVE || !LIVE.ok || LIVE.top !== vtop || winTop !== vtop || ask || edit || sels().length) return false;
+  if (!CHROME_OFF && LRO !== pageReadouts().join('\n')) return false;
+  for (const L of LIVE.p) if (L.size && L.size() !== L.was) return false;
+  const P = LIVE.p.filter(L => L.w && L.h); if (!P.length) return true; // scrolled out of sight: nothing to draw
+  const skip = noFill(), rows = new Set(); if (under) rows.add(under.y);
+  cursorLift(skip);
+  for (const L of P) {
+    for (let j = 0; j < L.h; j++) { const g = G[L.y0 + j], k = K[L.y0 + j], a = L.g[j], b = L.k[j]; rows.add(L.y0 + j); for (let i = 0; i < L.w; i++) { g[L.x0 + i] = a[i]; k[L.x0 + i] = b[i]; } }
+    L.draw();
+    for (const [y, x, g, k] of L.over) { G[y][x] = g; K[y][x] = k; }
+    if (!skip) for (let y = L.y0; y < L.y1; y++) { const g = G[y], k = K[y]; for (let x = L.x0; x < L.x1; x++) if (g[x] === ' ') fillCell(g, k, x, y); }
+  }
+  const c = cursorSpot(); if (c) { rows.add(c.y); cursorDrop(c, skip); }
+  return redraw(rows);
+}
+// ...and after anything the reader does, whether or not it says it changed something
+for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'click', 'contextmenu', 'keydown', 'keyup', 'input', 'wheel', 'touchstart', 'touchend', 'focus', 'blur', 'visibilitychange', 'hashchange', 'popstate', 'storage']) addEventListener(t, () => { dirty = true; }, { capture: true, passive: true });
+// WHAT TIME CHANGES: a paint notes which clocks it showed (1 the time of day, 2 a blink, 4 the time the page has been open, 8 a caret), and the page is painted again when one of them moves on
+let TICKS = 0; const T0_ = Date.now(), tickAts = [0, 0, 0, 0];
+const tickNow = i => i === 0 ? Math.floor(Date.now() / 1000) : i === 1 ? Math.floor(performance.now() / 900) : i === 2 ? Math.floor((Date.now() - (typeof T_OPEN === 'number' ? T_OPEN : T0_)) / 1000) : Math.floor(performance.now() / 500);
+const tickMark = () => { for (let i = 0; i < 4; i++) if (TICKS >> i & 1) tickAts[i] = tickNow(i); };
+const tickDue = () => { for (let i = 0; i < 4; i++) if (TICKS >> i & 1 && tickAts[i] !== tickNow(i)) return true; return false; };
 
 
 function cell(e) {
@@ -879,7 +1009,7 @@ const clearLit = () => { soundLit = navLit = false; zh = null; pageReset(); };
 function point(x, y) {
   // with a popup open, only its buttons light up
   if (ask) {
-    const i = popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
+    const i = popupAt(x, y);
     if (i >= 0 && i !== askAt) { askAt = i; dirty = true; SFX.hover(); } // moving off the buttons keeps the choice lit
     return;
   }
@@ -903,17 +1033,17 @@ const thumb = () => {
   return { n, size, room: track - size, max, pos: (track - size) * Math.max(0, Math.min(1, vtop / max)) };
 };
 function scrollbar() {
-  if (!BAR) return;
+  if (!BAR || (typeof SPEC !== 'undefined' && SPEC.noBar)) return; // a page with its own scroll slider does without this bar
   const { n, size, pos } = thumb(), top = 1 + Math.round(pos), first = vtop + HEAD;
   for (let r = 0; r < n; r++) {
     const y = first + r;
     if (!G[y]) continue;
-    const [text, c] = r === 0 ? ['/^\\', 'w'] : r === n - 1 ? ['\\v/', 'w'] : r >= top && r < top + size ? ['[#]', 'l'] : ['|.|', 'd'];
+    const [text, c] = r === 0 ? ['▲', 'w'] : r === n - 1 ? ['▼', 'w'] : r >= top && r < top + size ? ['█', 'l'] : ['│', 'd']; // the thin bar: one column
     const lit = !frozen && barY !== null && Math.floor(barY / fs) - HEAD === r;
-    for (let i = 0; i < 3; i++) { G[y][BX + i] = text[i]; K[y][BX + i] = lit ? 'sbh' : c; }
+    G[y][BX] = text; K[y][BX] = lit ? 'sbh' : c;
   }
 }
-const onBar = e => BAR && e.clientY >= HEAD * fs && e.clientX - el.getBoundingClientRect().left >= BX * fs * CW;
+const onBar = e => BAR && !(typeof SPEC !== 'undefined' && SPEC.noBar) && e.clientY >= HEAD * fs && e.clientX - el.getBoundingClientRect().left >= BX * fs * CW;
 const sbMove = y => { const { room, max } = thumb(); setTop((y / fs - HEAD - 1 - sbGrab) / Math.max(1, room) * max); };
 // the page never scrolls: this moves the window of rows that is drawn
 function setTop(v) {
@@ -971,11 +1101,13 @@ addEventListener('pointermove', e => {
   barY = null; last = e;
   if (grab && e.pointerId !== grab.id) return;
   if (zd && e.pointerId !== zd.id) return;
+  const was = dirty, pm = mouse; dirty = false;
   if (zd) zoneDrag(e);
   pageMove(e);
   mouse = e.pointerType === 'mouse' || !(tp && tp.mode === 'scroll') ? cell(e) : null;
   if (mouse && (!down || (e.pointerType !== 'mouse' && !grabbed()))) point(...mouse);
-  cursor();
+  if (e.pointerType !== 'mouse') { dirty = true; cursor(); return; }
+  const d1 = dirty; dirty = was || d1; cursorMoved(pm, was || d1);
 });
 addEventListener('pointerdown', e => {
   if (e.button || grabbed()) return;
@@ -1015,6 +1147,10 @@ function setColours(c, quiet) {
     // scale the text colour's own opacity (same look over the background when opaque, and fully clear at opacity 0)
     ink ? root.setProperty('--c' + grey, CSS.supports('color', 'rgb(from red r g b / alpha)') ? `rgb(from ${ink} r g b / calc(alpha * ${share / 100}))` : `color-mix(in srgb, ${ink} ${share}%, var(--bg))`) : root.removeProperty('--c' + grey);
   ink ? root.setProperty('--cf2f2f2', ink) : root.removeProperty('--cf2f2f2');
+  { // what is lit is lit with white; on a theme whose text is darker than its background, with the text colour, or it could not be seen
+    const six = h => (h || '').slice(0, 6), dark = c.text && c.bg && lum(six(c.text)) < lum(six(c.bg)), [r, g, b] = dark ? hexRGB(six(c.text)) : [];
+    for (const [k, v] of [['--lit', `rgba(${r},${g},${b},.16)`], ['--litc', ink], ['--litd', `rgba(${r},${g},${b},.45)`]]) dark ? root.setProperty(k, v) : root.removeProperty(k);
+  }
   // channel numbers, so shaded colours can be worked out per channel and keep the main colour's opacity
   const chan = h => [0, 2, 4].map(i => parseInt((h || '').slice(i, i + 2), 16) || 0);
   const [tr, tg, tb] = c.text ? chan(c.text) : [255, 255, 255], [mr, mg, mb] = chan(c.mix);
@@ -1121,13 +1257,22 @@ function urlUnpack1(code) {
   return parts.join(',');
 }
 let lastPlain = '';
-const urlPlain = () => lastPlain, urlCode = () => lastHash;
+let fullHash = '';
+const urlPlain = () => lastPlain, urlCode = () => fullHash || lastHash;
+const COOKIE = 'osz_settings';
+let cookieWas = null;
+let ckS = null, ckAt = 0; // document.cookie is slow to read: the text is kept for a moment, and thrown away whenever this page writes a cookie
+const cookies = () => { const t = performance.now(); if (ckS === null || t - ckAt > 250) { ckS = document.cookie; ckAt = t; } return ckS; };
+function saveSettings(v) { if (v === cookieWas) return; cookieWas = v; ckS = null; try { document.cookie = COOKIE + '=' + encodeURIComponent(v) + ';path=/;max-age=31536000;SameSite=Lax'; } catch {} }
+function loadSettings() { try { const m = cookies().split('; ').find(q => q.startsWith(COOKIE + '=')); return m ? decodeURIComponent(m.slice(COOKIE.length + 1)) : ''; } catch { return ''; } }
 function syncURL() {
   const parts = KEYS.map(k => `${k}:${COL[k] || 'none'}`);
   parts.push('sound:' + (muted ? 'false' : 'true'), 'fill:' + FILL.codePointAt(0).toString(16), 'grain:' + VT, 'shades:' + VL, 'blur:' + BLUR, 'selnum:' + SELO.num, 'sellines:' + SELO.lines, 'selask:' + SELO.ask, 'borderstyle:' + (BORD ? 'box' : 'text'), 'scrollstep:' + SCROLLSTEP, ...pageState());
-  parts.push(...passthru);
-  lastPlain = parts.join(',');
-  const h = '#' + urlPack(lastPlain);
+  const cut = KEYS.length, colours = parts.slice(0, cut), settings = parts.slice(cut); // the colours travel in the address; toggles and page state stay in a cookie
+  saveSettings(settings.join(','));
+  lastPlain = [...parts, ...passthru].join(',');
+  fullHash = '#' + urlPack(lastPlain);
+  const h = '#' + urlPack([...colours, ...passthru].join(','));
   if (h === lastHash) return;
   lastHash = h; clearTimeout(urlT); urlT = setTimeout(flushURL, 120); // history.replaceState is rate limited
 }
@@ -1137,9 +1282,11 @@ function flushURL() {
   wroteHash = lastHash;
   try { history.replaceState(history.state, '', lastHash); } catch {}
 }
-function readURL() {
-  if (location.hash === wroteHash) return;
-  let raw = ''; try { raw = decodeURIComponent(location.hash.slice(1)); } catch {}
+let cookieRead = false;
+function readURL(code) { // (code: read this instead of the page's own address)
+  const from = typeof code === 'string' ? code : location.hash;
+  if (from === wroteHash && cookieRead) return; cookieRead = true;
+  let raw = ''; try { raw = decodeURIComponent(from.slice(1)); } catch { raw = from.slice(1); }
   if (raw[0] === '~' || raw[0] === URLM) raw = urlUnpack(raw) ?? '';
   const own = new Set([...KEYS, 'sound', 'fill', 'grain', 'shades', 'blur', 'selnum', 'sellines', 'selask', 'borderstyle', 'scrollstep', SELKEY, ...PAGE_KEYS]), kv = {};
   passthru = [];
@@ -1149,6 +1296,10 @@ function readURL() {
     const k = m[1].toLowerCase(), key = ALIAS[k] || k;
     if (/^(?:[a-z]+_)?selection$/.test(key)) continue; // a selection from an older link: dropped, never carried on
     if (own.has(key)) kv[key] = m[2].toLowerCase().replace(/^#/, ''); else passthru.push(`${k}:${m[2]}`);
+  }
+  for (const part of loadSettings().split(',')) { // the toggles and page state come from the cookie
+    const m = /^\s*([a-z_]+)\s*:\s*(.*?)\s*$/i.exec(part), key = m && (ALIAS[m[1].toLowerCase()] || m[1].toLowerCase());
+    if (m && own.has(key) && !KEYS.includes(key)) kv[key] = m[2].toLowerCase().replace(/^#/, '');
   }
   const c = {};
   KEYS.forEach((k, i) => {
@@ -1174,7 +1325,7 @@ function readURL() {
 }
 addEventListener('hashchange', readURL);
 
-// hold Ctrl on its own to freeze the page. Space+S toggles sound; Space+T opens the theme editor (NAV[1], which defaults to openTheme)
+// hold Shift on its own to freeze the page. Space+S toggles sound; Space+T opens the theme editor (NAV[1], which defaults to openTheme)
 let frozen = false;
 // Space is held like a modifier: Space+T and Space+S are commands. (spaceHeld is true while it is down and the focus is not in a field)
 let spaceHeld = false;
@@ -1188,10 +1339,10 @@ addEventListener('keydown', e => {
   const key = (e.key || '').toLowerCase();
   if (key === 't' && spaceHeld && !e.ctrlKey && !e.metaKey && !e.altKey && !ask) { e.preventDefault(); NAV[1](); return; }
   if (key === 's' && spaceHeld && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); toggleSound(); return; }
-  if (e.code === 'Space') { e.preventDefault(); } // no page jump. Space is a modifier now; holding Ctrl on its own freezes the page
-  if ((e.key === 'Control' || e.key === 'Meta') && !e.repeat) setFrozen(true);
+  if (e.code === 'Space') { e.preventDefault(); } // no page jump. Space is a modifier now; holding Shift on its own freezes the page
+  if (e.key === 'Shift' && !e.repeat) setFrozen(true);
 });
-addEventListener('keyup', e => { if (e.code === 'Space') e.preventDefault(); if (e.key === 'Control' || e.key === 'Meta') setFrozen(false); });
+addEventListener('keyup', e => { if (e.code === 'Space') e.preventDefault(); if (e.key === 'Shift') setFrozen(false); });
 addEventListener('blur', () => setFrozen(false));
 // Space+arrows move the cursor one cell at a time and Space+Enter clicks; letting go of Space puts the cursor back where the mouse is
 addEventListener('keydown', e => {
@@ -1255,6 +1406,7 @@ for (const type of ['pointerup', 'pointercancel']) addEventListener(type, () => 
 addEventListener('resize', () => { picked = null; extra = []; touchSel = false; syncURL(); });
 // exactly what is on screen inside the highlight, blur included, with the cursor lifted off
 function pickedText() {
+  wholePage();
   const page = G.map(row => row.slice());
   if (under && page[under.y]) page[under.y][under.x] = under.ch;
   // the box around every block: cells outside the blocks are filled with the background, so a paste keeps its alignment
@@ -1344,10 +1496,7 @@ function popupShape() {
   let at = x + Math.floor((w - labels.join('    ').length) / 2);
   return { x, y, w, h, buttons: labels.map(label => { const b = { x: at, y: y + 4, label }; at += label.length + 4; return b; }) };
 }
-const popupButton = e => {
-  const [x, y] = cell(e);
-  return popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length);
-};
+const popupAt = (x, y) => popupShape().buttons.findIndex(b => y + pad === b.y && x >= b.x && x < b.x + b.label.length), popupButton = e => popupAt(...cell(e)); // which of its buttons is there (-1: none)
 function popup() {
   if (!ask) return;
   const { x, y, w, h, buttons } = popupShape();
@@ -1557,6 +1706,11 @@ function startEdit(mode, o) {
   const r = mouse && fRects.find(q => !q.live && inField(q, mouse[0], mouse[1])); // the click that opened the field also places the caret
   if (r) fPend = Math.max(0, (r.rows > 1 ? (mouse[1] - r.y) * r.room : 0) + mouse[0] - r.x);
 }
+const oneLine = n => v => v.replace(/[\r\n]/g, '').slice(0, n); // the usual filter of a field: no line breaks, at most n characters
+function typeIn(v, o) { // start typing in a field that already holds v (all: with everything in it selected, so the first key replaces it)
+  startEdit('field', o); kb.value = buf = String(v ?? '');
+  if (o.all) { fPend = null; try { kb.setSelectionRange(0, kb.value.length); } catch {} }
+}
 function endEdit() { if (edit) { const o = editOpts; edit = null; kb.blur(); dirty = true; if (o && o.done) o.done(); } }
 kb.addEventListener('input', () => {
   if (!edit) return;
@@ -1615,7 +1769,7 @@ addEventListener('pointermove', e => {
 for (const type of ['pointerup', 'pointercancel']) addEventListener(type, e => { if (fDrag && e.pointerId === fDrag.id) fDrag = null; }, true);
 kb.addEventListener('blur', () => { if (edit) { const o = editOpts; edit = null; dirty = true; if (o && o.done) o.done(); } });
 // enter and esc finish typing, and are not passed on (so esc does not also leave the page)
-addEventListener('keydown', e => { if (edit && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); e.stopImmediatePropagation(); endEdit(); } }, true);
+addEventListener('keydown', e => { if (edit && (e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); e.stopImmediatePropagation(); const bx = editOpts && editOpts.box; endEdit(); if (bx && e.key === 'Enter' && cm) { closeCM(); SFX.soft(); } } }, true); // (Enter on the name a new variable or layer box opened with closes the box too)
 // up and down move the caret a row in a field that wraps over several rows (shift extends the selection)
 addEventListener('keydown', e => {
   if (!edit || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
@@ -1642,7 +1796,8 @@ function rgb2hsv(r, g, b) {
 }
 const hsvHex = (h, s, v) => hex(...hsv2rgb(h, s, v));
 const mixHex = (a, b, t) => { const x = hexRGB(a), y = hexRGB(b); return hex(...x.map((v, i) => v + (y[i] - v) * t)); };
-const lum = h => { const [r, g, b] = hexRGB(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const LUM = new Map(), lum = h => { let v = LUM.get(h); if (v === undefined) { if (LUM.size > 4000) LUM.clear(); LUM.set(h, v = lum_(h)); } return v; }; // (worked out once per colour)
+const lum_ = h => { const [r, g, b] = hexRGB(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const ink = h => ratio(h, 'ffffff') >= ratio(h, '000000') ? 'ffffff' : '000000';
 const px = c => `px:${c}:${c}`; // a cell painted any colour
@@ -1666,7 +1821,7 @@ const ui = (x, y, t, v = 'n', kind = '') => put(x, y, t, uc(v) + (kind ? ' ' + k
 
 // ---------- the controls ----------
 function button(x, y, label, o = {}) {
-  const z = region(x, y, label.length, 1, { tap: o.tap, keeps: o.keeps });
+  const z = region(x, y, label.length, 1, { tap: o.tap, keeps: o.keeps, label, tip: o.tip });
   ui(x, y, label, o.on || z.hot ? 'i' : 'd', 'bt');
   return z;
 }
@@ -1698,10 +1853,11 @@ function strip(o) {
   for (let i = 0; i < o.n; i++) put(o.x + i, o.y, '█', px(o.colour(i)));
   ui(o.x + o.at, o.y + 1, '^', 'n');
 }
+const dblEdges = () => BORD ? { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' } : { tl: '#', tr: '#', bl: '#', br: '#', h: '=', v: '#' };
 // a bordered box. display: true is a different frame (double lines, in the accent colour, with an inverted label)
 // for things that only show what something looks like, so they can't be mistaken for controls
 function box(b, title, o = {}) {
-  const e = o.display ? (BORD ? { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' } : { tl: '#', tr: '#', bl: '#', br: '#', h: '=', v: '#' }) : edges(), bc = (COL.border || '').slice(0, 6);
+  const e = o.display ? dblEdges() : edges(), bc = (COL.border || '').slice(0, 6);
   // the theme's own border colour (nudged lighter or darker if it would vanish against the background)
   const line = (x, y, t) => o.display ? ui(x, y, t, 'a', 'br') : !bc ? ui(x, y, t, 'd', 'br') : ratio(bc, U.bg) >= 1.6 ? put(x, y, t, 'br') : put(x, y, t, `px:${U.bg}:${legible(bc, U.bg, 1.6)} pp br`);
   line(b.x, b.y, e.tl + e.h.repeat(b.w - 2) + e.tr);
@@ -1735,14 +1891,14 @@ function hierItem(P, y, w, o) {
   if (kp && 1 + d * 2 < w - 4) P.put(1 + d * 2, y, kp, cls);
   P.put(lx, y, name.slice(0, Math.max(0, w - 4 - lx)), cls); // whatever does not fit is simply cut at the edge, even mid-word
   { const sm = o.side || '', at = lx + name.length + 2, room = w - 4 - at; if (sm && room > 0) P.put(at, y, sm.slice(0, room), on || hot ? cls : hcl(P.bg, P.dim)); }
-  if (mark && w - 3 - mark.length > lx) P.put(w - 3 - mark.length, y, mark, on || hot ? cls : hcl(P.bg, P.main));
+  if (mark && w - 4 - mark.length > lx) P.put(w - 4 - mark.length, y, mark, on || hot ? cls : hcl(P.bg, o.markc || P.main)); // the count sits right against the eye, in the colour of element references
 }
 
 // ===== PAGE =====
 
 // built by the oSzoukaua page editor. SPEC is the page; everything below it is the small interpreter that lays it out,
 // draws it with the engine's widgets and runs its events. edit SPEC by hand if you like, or re-import this file in the editor
-let SPEC = {"title":"Dino","sub":"{ no internet }","width":96,"gap":1,"align":"left","preset":0,"fill":"","theme":"../theme/index.html","ver":"V11","hash":"","kids":[{"t":"at","x":{"lit":"0"},"y":{"lit":"-3"},"w":{"lit":"0"},"from":"window-bottom","anchor":"bottom","fill":"none","kids":[{"t":"button","label":{"lit":"  JUMP  "},"lit":null,"run":[{"do":"call","name":"jump","args":[]}],"id":76,"wn":"Button: JUMP","sz":1}],"id":78,"wn":"Place: JUMP"},{"t":"at","x":{"lit":"-3"},"y":{"lit":"6"},"w":{"lit":"0"},"from":"window-top-right","anchor":"top-right","fill":"none","kids":[{"t":"text","text":{"join":[{"join":[{"lit":"HI "},{"tx":[{"var":"hi"},"pad left",5,"0"]}]},{"join":[{"lit":"   "},{"tx":[{"math":[{"math":[{"var":"dist"},{"lit":"5"},"/","a * 2 + b"]},{"lit":"0"},"floor","a * 2 + b"]},"pad left",5,"0"]}]}]},"tone":"dim","align":"right","bar":"","col":"","find":"","id":79,"wn":"Text: hi","sz":1}],"id":85,"wn":"Place: hi"},{"t":"at","x":{"math":[{"scr":"cols"},{"math":[{"math":[{"math":[{"var":"dist"},{"lit":"0.3"},"*","a * 2 + b"]},{"lit":"0"},"+","a * 2 + b"]},{"math":[{"scr":"cols"},{"lit":"24"},"+","a * 2 + b"]},"%","a * 2 + b"]},"-","a * 2 + b"]},"y":{"lit":"-9"},"w":{"lit":"0"},"from":"window-left","anchor":"top-left","fill":"none","kids":[{"t":"art","art":{"lit":"   .--.   \\n .(    ). \\n  '-__-'  "},"tone":"faint","align":"left","id":90,"wn":"Art","sz":1}],"id":92,"wn":"Place"},{"t":"at","x":{"math":[{"scr":"cols"},{"math":[{"math":[{"math":[{"var":"dist"},{"lit":"0.3"},"*","a * 2 + b"]},{"lit":"55"},"+","a * 2 + b"]},{"math":[{"scr":"cols"},{"lit":"24"},"+","a * 2 + b"]},"%","a * 2 + b"]},"-","a * 2 + b"]},"y":{"lit":"-6"},"w":{"lit":"0"},"from":"window-left","anchor":"top-left","fill":"none","kids":[{"t":"art","art":{"lit":"   .--.   \\n .(    ). \\n  '-__-'  "},"tone":"faint","align":"left","id":97,"wn":"Art 2","sz":1}],"id":99,"wn":"Place 2"},{"t":"at","x":{"math":[{"lit":"0"},{"math":[{"math":[{"var":"dist"},{"lit":"0"},"floor","a * 2 + b"]},{"lit":"24"},"%","a * 2 + b"]},"-","a * 2 + b"]},"y":{"lit":"2"},"w":{"lit":"0"},"from":"window-left","anchor":"top-left","fill":"none","kids":[{"t":"art","art":{"lit":"────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\\n.   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   "},"tone":"dim","align":"left","id":103,"wn":"Art 3","sz":1}],"id":104,"wn":"Place 3"},{"t":"at","x":{"var":"cx"},"y":{"lit":"2"},"w":{"lit":"0"},"from":"window-left","anchor":"bottom-left","fill":"none","kids":[{"t":"art","art":{"sel":[{"var":"ct"},"==",{"lit":"1"},{"lit":" ▐▌ \\n▐▐▌▌\\n ▐▌ "},{"sel":[{"var":"ct"},"==",{"lit":"2"},{"lit":" ▐▌ \\n▐▐▌▌\\n▐▐▌▌\\n ▐▌ "},{"lit":" ▐▌   ▐▌ \\n▐▐▌▌ ▐▐▌▌\\n ▐▌   ▐▌ "}]}]},"tone":"alert","align":"left","id":107,"wn":"Art 4","sz":1}],"id":108,"wn":"Place 4"},{"t":"at","x":{"lit":"8"},"y":{"math":[{"lit":"2"},{"math":[{"var":"dy"},{"lit":"0"},"round","a * 2 + b"]},"-","a * 2 + b"]},"w":{"lit":"0"},"from":"window-left","anchor":"bottom-left","fill":"none","kids":[{"t":"art","art":{"sel":[{"var":"run"},"==",{"lit":"2"},{"lit":"      ▄████▄ \\n      █x█████\\n ▌    ██▀▀▀▀\\n ██▄▄▄███▀▀  \\n  ▀██████▀   \\n   █▌ ▐█     "},{"sel":[{"math":[{"var":"fr"},{"lit":"8"},"%","a * 2 + b"]},"\u003c",{"lit":"4"},{"lit":"      ▄████▄ \\n      █▀█████\\n ▌    ██▀▀▀▀\\n ██▄▄▄███▀▀  \\n  ▀██████▀   \\n   █▌ ▐█     "},{"lit":"      ▄████▄ \\n      █▀█████\\n ▌    ██▀▀▀▀\\n ██▄▄▄███▀▀  \\n  ▀██████▀   \\n   ▐█ █▌     "}]}]},"tone":"accent","align":"left","id":112,"wn":"Art 5","sz":1}],"id":115,"wn":"Place 5"},{"t":"at","x":{"lit":"0"},"y":{"lit":"-6"},"w":{"lit":"0"},"from":"window-middle","anchor":"centre","fill":"none","kids":[{"t":"column","gap":0,"kids":[{"t":"showif","l":{"var":"run"},"op":"==","r":{"lit":"2"},"kids":[{"t":"text","text":{"lit":"G A M E   O V E R"},"tone":"alert","align":"center","bar":"","col":"","find":"","id":118,"wn":"Text: G A M E O V E R","sz":1}],"id":117,"wn":"Show if: G A M E O V E R"},{"t":"showif","l":{"var":"run"},"op":"!=","r":{"lit":"1"},"kids":[{"t":"text","text":{"lit":"press SPACE or the up arrow to run"},"tone":"dim","align":"center","bar":"","col":"","find":"","id":120,"wn":"Text: press SPACE or …","sz":1}],"id":119,"wn":"Show if: press SPACE or …"}],"id":116,"wn":"Column: G A M E O V E R","sz":1}],"id":121,"wn":"Place: G A M E O V E R"}],"nochrome":true,"load":[],"brand":"oSzoukaua's:","head":"brand","margin":0,"fit":"window","th":false,"back":false,"top":0,"maxfont":14,"gw":100,"gh":40,"wideAt":620,"ngw":44,"ngh":44,"layers":["normal"],"vars":{"run":{"t":"integer","d":"0","save":false,"c":"single","k":"text"},"dy":{"t":"float","d":"0","save":false,"c":"single","k":"text"},"vy":{"t":"float","d":"0","save":false,"c":"single","k":"text"},"cx":{"t":"float","d":"400","save":false,"c":"single","k":"text"},"ct":{"t":"integer","d":"1","save":false,"c":"single","k":"text"},"dist":{"t":"float","d":"0","save":false,"c":"single","k":"text"},"spd":{"t":"float","d":"1","save":false,"c":"single","k":"text"},"fr":{"t":"integer","d":"0","save":false,"c":"single","k":"text"},"hi":{"t":"integer","d":"0","save":true,"c":"single","k":"text"}},"events":{"spawn":[{"do":"set","name":"cx","op":"set","value":{"math":[{"scr":"cols"},{"rnd":[{"lit":"0"},{"lit":"45"}],"id":14},"+","a * 2 + b"]},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0},{"do":"set","name":"ct","op":"set","value":{"rnd":[{"lit":"1"},{"lit":"3"}],"id":17},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0}],"reset":[{"do":"set","name":"run","op":"set","value":{"lit":"1"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0},{"do":"set","name":"dy","op":"set","value":{"lit":"0"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0},{"do":"set","name":"vy","op":"set","value":{"lit":"0"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0},{"do":"set","name":"dist","op":"set","value":{"lit":"0"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0},{"do":"set","name":"spd","op":"set","value":{"lit":"1"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0},{"do":"set","name":"fr","op":"set","value":{"lit":"0"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0},{"do":"call","name":"spawn","args":[]}],"physics":[{"do":"set","name":"vy","op":"add","value":{"lit":"-0.17"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0},{"do":"set","name":"dy","op":"add","value":{"var":"vy"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0},{"do":"set","name":"cx","op":"add","value":{"math":[{"lit":"0"},{"var":"spd"},"-","a * 2 + b"]},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0},{"do":"set","name":"dist","op":"add","value":{"var":"spd"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0},{"do":"set","name":"fr","op":"add","value":{"lit":"1"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0}],"floor":[{"do":"if","l":{"var":"dy"},"op":"\u003c=","r":{"lit":"0"},"yes":[{"do":"set","name":"dy","op":"set","value":{"lit":"0"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0},{"do":"set","name":"vy","op":"set","value":{"lit":"0"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0}],"no":[]}],"speedup":[{"do":"if","l":{"var":"spd"},"op":"\u003c","r":{"lit":"2.4"},"yes":[{"do":"set","name":"spd","op":"add","value":{"lit":"0.002"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0}],"no":[]}],"respawn":[{"do":"if","l":{"var":"cx"},"op":"\u003c","r":{"lit":"-10"},"yes":[{"do":"call","name":"spawn","args":[]}],"no":[]}],"collide":[{"do":"if","l":{"lg":[{"lg":[{"cmpv":[{"var":"cx"},"\u003c",{"lit":"15"}]},{"cmpv":[{"math":[{"var":"cx"},{"sel":[{"var":"ct"},"==",{"lit":"3"},{"lit":"9"},{"lit":"4"}]},"+","a * 2 + b"]},">",{"lit":"11"}]},"and"]},{"cmpv":[{"var":"dy"},"\u003c",{"sel":[{"var":"ct"},"==",{"lit":"2"},{"lit":"3.5"},{"lit":"2.5"}]}]},"and"]},"op":"==","r":{"lit":"1"},"yes":[{"do":"set","name":"run","op":"set","value":{"lit":"2"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0},{"do":"set","name":"hi","op":"set","value":{"math":[{"var":"hi"},{"math":[{"math":[{"var":"dist"},{"lit":"5"},"/","a * 2 + b"]},{"lit":"0"},"floor","a * 2 + b"]},"max","a * 2 + b"]},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0}],"no":[]}],"jump":[{"do":"if","l":{"var":"run"},"op":"==","r":{"lit":"1"},"yes":[{"do":"if","l":{"var":"dy"},"op":"==","r":{"lit":"0"},"yes":[{"do":"set","name":"vy","op":"set","value":{"lit":"1.7"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4,"once":0}],"no":[]}],"no":[{"do":"call","name":"reset","args":[]}]}]},"onTheme":null,"tab":null,"keys":[{"key":" ","shift":"any","run":[{"do":"call","name":"jump","args":[]}]},{"key":"ArrowUp","shift":"any","run":[{"do":"call","name":"jump","args":[]}]},{"key":"Enter","shift":"any","run":[{"do":"call","name":"jump","args":[]}]}],"timers":[{"secs":0.05,"max":0,"run":[{"do":"if","l":{"var":"run"},"op":"==","r":{"lit":"1"},"yes":[{"do":"call","name":"physics","args":[]},{"do":"call","name":"floor","args":[]},{"do":"call","name":"speedup","args":[]},{"do":"call","name":"respawn","args":[]},{"do":"call","name":"collide","args":[]}],"no":[]}]}]};
+let SPEC = {"title":"oSzu's: Dino","sub":"{ no internet }","width":96,"gap":1,"align":"left","preset":0,"fill":"","theme":"../theme/index.html","ver":"V12","hash":"","kids":[{"t":"at","x":{"lit":"0"},"y":{"lit":"-3"},"w":{"lit":"0"},"from":"window-bottom","anchor":"bottom","fill":"none","kids":[{"t":"button","label":{"lit":"  JUMP  "},"lit":null,"run":[{"do":"call","name":"jump","args":[]}],"id":76,"wn":"Button: JUMP","sz":1}],"id":78,"wn":"Place: JUMP"},{"t":"at","x":{"lit":"-3"},"y":{"lit":"6"},"w":{"lit":"0"},"from":"window-top-right","anchor":"top-right","fill":"none","kids":[{"t":"text","text":{"join":[{"join":[{"lit":"HI "},{"tx":[{"var":"hi"},"pad left",5,"0"]}]},{"join":[{"lit":"   "},{"tx":[{"math":[{"math":[{"var":"dist"},{"lit":"5"},"/","a * 2 + b"]},{"lit":"0"},"floor","a * 2 + b"]},"pad left",5,"0"]}]}]},"tone":"dim","align":"right","bar":"","col":"","find":"","id":79,"wn":"Text: hi","sz":1}],"id":85,"wn":"Place: hi"},{"t":"at","x":{"math":[{"scr":"cols"},{"math":[{"math":[{"math":[{"var":"dist"},{"lit":"0.3"},"*","a * 2 + b"]},{"lit":"0"},"+","a * 2 + b"]},{"math":[{"scr":"cols"},{"lit":"24"},"+","a * 2 + b"]},"%","a * 2 + b"]},"-","a * 2 + b"]},"y":{"lit":"-9"},"w":{"lit":"0"},"from":"window-left","anchor":"top-left","fill":"none","kids":[{"t":"art","art":{"lit":"   .--.   \\n .(    ). \\n  '-__-'  "},"tone":"faint","align":"left","id":90,"wn":"Art","sz":1}],"id":92,"wn":"Place"},{"t":"at","x":{"math":[{"scr":"cols"},{"math":[{"math":[{"math":[{"var":"dist"},{"lit":"0.3"},"*","a * 2 + b"]},{"lit":"55"},"+","a * 2 + b"]},{"math":[{"scr":"cols"},{"lit":"24"},"+","a * 2 + b"]},"%","a * 2 + b"]},"-","a * 2 + b"]},"y":{"lit":"-6"},"w":{"lit":"0"},"from":"window-left","anchor":"top-left","fill":"none","kids":[{"t":"art","art":{"lit":"   .--.   \\n .(    ). \\n  '-__-'  "},"tone":"faint","align":"left","id":97,"wn":"Art 2","sz":1}],"id":99,"wn":"Place 2"},{"t":"at","x":{"math":[{"lit":"0"},{"math":[{"math":[{"var":"dist"},{"lit":"0"},"floor","a * 2 + b"]},{"lit":"24"},"%","a * 2 + b"]},"-","a * 2 + b"]},"y":{"lit":"2"},"w":{"lit":"0"},"from":"window-left","anchor":"top-left","fill":"none","kids":[{"t":"art","art":{"lit":"────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────\\n.   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   .   ·      ▁     ·   .   "},"tone":"dim","align":"left","id":103,"wn":"Art 3","sz":1}],"id":104,"wn":"Place 3"},{"t":"at","x":{"var":"cx"},"y":{"lit":"2"},"w":{"lit":"0"},"from":"window-left","anchor":"bottom-left","fill":"none","kids":[{"t":"art","art":{"sel":[{"var":"ct"},"==",{"lit":"1"},{"lit":" ▐▌ \\n▐▐▌▌\\n ▐▌ "},{"sel":[{"var":"ct"},"==",{"lit":"2"},{"lit":" ▐▌ \\n▐▐▌▌\\n▐▐▌▌\\n ▐▌ "},{"lit":" ▐▌   ▐▌ \\n▐▐▌▌ ▐▐▌▌\\n ▐▌   ▐▌ "}]}]},"tone":"alert","align":"left","id":107,"wn":"Art 4","sz":1}],"id":108,"wn":"Place 4"},{"t":"at","x":{"lit":"8"},"y":{"math":[{"lit":"2"},{"math":[{"var":"dy"},{"lit":"0"},"round","a * 2 + b"]},"-","a * 2 + b"]},"w":{"lit":"0"},"from":"window-left","anchor":"bottom-left","fill":"none","kids":[{"t":"art","art":{"sel":[{"var":"run"},"==",{"lit":"2"},{"lit":"      ▄████▄ \\n      █x█████\\n ▌    ██▀▀▀▀\\n ██▄▄▄███▀▀  \\n  ▀██████▀   \\n   █▌ ▐█     "},{"sel":[{"math":[{"var":"fr"},{"lit":"8"},"%","a * 2 + b"]},"\u003c",{"lit":"4"},{"lit":"      ▄████▄ \\n      █▀█████\\n ▌    ██▀▀▀▀\\n ██▄▄▄███▀▀  \\n  ▀██████▀   \\n   █▌ ▐█     "},{"lit":"      ▄████▄ \\n      █▀█████\\n ▌    ██▀▀▀▀\\n ██▄▄▄███▀▀  \\n  ▀██████▀   \\n   ▐█ █▌     "}]}]},"tone":"accent","align":"left","id":112,"wn":"Art 5","sz":1}],"id":115,"wn":"Place 5"},{"t":"at","x":{"lit":"0"},"y":{"lit":"-6"},"w":{"lit":"0"},"from":"window-middle","anchor":"centre","fill":"none","kids":[{"t":"column","gap":0,"kids":[{"t":"showif","l":{"var":"run"},"op":"==","r":{"lit":"2"},"kids":[{"t":"text","text":{"lit":"G A M E   O V E R"},"tone":"alert","align":"center","bar":"","col":"","find":"","id":118,"wn":"Text: G A M E O V E R","sz":1}],"id":117,"wn":"Show if: G A M E O V E R"},{"t":"showif","l":{"var":"run"},"op":"!=","r":{"lit":"1"},"kids":[{"t":"text","text":{"lit":"press SPACE or the up arrow to run"},"tone":"dim","align":"center","bar":"","col":"","find":"","id":120,"wn":"Text: press SPACE or …","sz":1}],"id":119,"wn":"Show if: press SPACE or …"}],"id":116,"wn":"Column: G A M E O V E R","sz":1}],"id":121,"wn":"Place: G A M E O V E R"}],"nochrome":true,"load":[],"brand":"oSzoukaua's:","head":"brand","margin":0,"fit":"window","th":false,"back":false,"top":0,"maxfont":14,"gw":100,"gh":40,"wideAt":620,"ngw":44,"ngh":44,"layers":["normal"],"gone":[],"etypes":{"Button: JUMP":"button","Place: JUMP":"at","Text: hi":"text","Place: hi":"at","Art":"art","Place":"at","Art 2":"art","Place 2":"at","Art 3":"art","Place 3":"at","Art 4":"art","Place 4":"at","Art 5":"art","Place 5":"at","Column: G A M E O V E R":"column","Show if: G A M E O V E R":"showif","Text: G A M E O V E R":"text","Show if: press SPACE or …":"showif","Text: press SPACE or …":"text","Place: G A M E O V E R":"at"},"noBar":0,"vars":{"run":{"t":"integer","d":"0","save":false,"c":"single"},"dy":{"t":"float","d":"0","save":false,"c":"single"},"vy":{"t":"float","d":"0","save":false,"c":"single"},"cx":{"t":"float","d":"400","save":false,"c":"single"},"ct":{"t":"integer","d":"1","save":false,"c":"single"},"dist":{"t":"float","d":"0","save":false,"c":"single"},"spd":{"t":"float","d":"1","save":false,"c":"single"},"fr":{"t":"integer","d":"0","save":false,"c":"single"},"hi":{"t":"integer","d":"0","save":true,"c":"single"}},"events":{"spawn":[{"do":"set","name":"","op":"set","value":{"math":[{"scr":"cols"},{"rnd":[{"lit":"0"},{"lit":"45"}],"id":14},"+","a * 2 + b"]},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4},{"do":"set","name":"","op":"set","value":{"rnd":[{"lit":"1"},{"lit":"3"}],"id":17},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4}],"reset":[{"do":"set","name":"","op":"set","value":{"lit":"1"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4},{"do":"set","name":"","op":"set","value":{"lit":"0"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4},{"do":"set","name":"","op":"set","value":{"lit":"0"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4},{"do":"set","name":"","op":"set","value":{"lit":"0"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4},{"do":"set","name":"","op":"set","value":{"lit":"1"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4},{"do":"set","name":"","op":"set","value":{"lit":"0"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4},{"do":"call","name":"spawn","args":[]}],"physics":[{"do":"set","name":"","op":"add","value":{"lit":"-0.17"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4},{"do":"set","name":"","op":"add","value":{"var":"vy"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4},{"do":"set","name":"","op":"add","value":{"math":[{"lit":"0"},{"var":"spd"},"-","a * 2 + b"]},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4},{"do":"set","name":"","op":"add","value":{"var":"spd"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4},{"do":"set","name":"","op":"add","value":{"lit":"1"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4}],"floor":[{"do":"if","l":{"var":"dy"},"op":"\u003c=","r":{"lit":"0"},"yes":[{"do":"set","name":"","op":"set","value":{"lit":"0"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4},{"do":"set","name":"","op":"set","value":{"lit":"0"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4}],"no":[]}],"speedup":[{"do":"if","l":{"var":"spd"},"op":"\u003c","r":{"lit":"2.4"},"yes":[{"do":"set","name":"","op":"add","value":{"lit":"0.002"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4}],"no":[]}],"respawn":[{"do":"if","l":{"var":"cx"},"op":"\u003c","r":{"lit":"-10"},"yes":[{"do":"call","name":"spawn","args":[]}],"no":[]}],"collide":[{"do":"if","l":{"lg":[{"lg":[{"cmpv":[{"var":"cx"},"\u003c",{"lit":"15"}]},{"cmpv":[{"math":[{"var":"cx"},{"sel":[{"var":"ct"},"==",{"lit":"3"},{"lit":"9"},{"lit":"4"}]},"+","a * 2 + b"]},">",{"lit":"11"}]},"and"]},{"cmpv":[{"var":"dy"},"\u003c",{"sel":[{"var":"ct"},"==",{"lit":"2"},{"lit":"3.5"},{"lit":"2.5"}]}]},"and"]},"op":"==","r":{"lit":"1"},"yes":[{"do":"set","name":"","op":"set","value":{"lit":"2"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4},{"do":"set","name":"","op":"set","value":{"math":[{"var":"hi"},{"math":[{"math":[{"var":"dist"},{"lit":"5"},"/","a * 2 + b"]},{"lit":"0"},"floor","a * 2 + b"]},"max","a * 2 + b"]},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4}],"no":[]}],"jump":[{"do":"if","l":{"var":"run"},"op":"==","r":{"lit":"1"},"yes":[{"do":"if","l":{"var":"dy"},"op":"==","r":{"lit":"0"},"yes":[{"do":"set","name":"","op":"set","value":{"lit":"1.7"},"index":{"lit":"0"},"col":{"lit":"0"},"keep":4}],"no":[]}],"no":[{"do":"call","name":"reset","args":[]}]}]},"onTheme":null,"tab":null,"keys":[{"key":" ","shift":"any","run":[{"do":"call","name":"jump","args":[]}]},{"key":"ArrowUp","shift":"any","run":[{"do":"call","name":"jump","args":[]}]},{"key":"Enter","shift":"any","run":[{"do":"call","name":"jump","args":[]}]}],"timers":[{"secs":0.05,"max":0,"run":[{"do":"if","l":{"var":"run"},"op":"==","r":{"lit":"1"},"yes":[{"do":"call","name":"physics","args":[]},{"do":"call","name":"floor","args":[]},{"do":"call","name":"speedup","args":[]},{"do":"call","name":"respawn","args":[]},{"do":"call","name":"collide","args":[]}],"no":[]}]}]};
 SELKEY = SPEC.back ? 'theme_selection' : 'page_selection'; // a page that goes back keeps the page it came from's own selection
 if (SPEC.theme) THEME_URL = SPEC.theme; // Space+T (the engine's) opens the theme editor, wherever this page says it is
 const pageColours = () => { if (SPEC.th) thColours(); }, pageResize = () => {}, pageTap = () => {};
@@ -1757,6 +1913,7 @@ const pageReadouts = () => SPEC.th ? thReadouts() : [`page ${SPEC.title}`, ...Ob
 const V = {}, RC = {}, CALC = {}; // RC: random values, kept until the next click so a page does not flicker
 const asNum = v => typeof v === 'number' ? v : (v !== '' && v != null && isFinite(+v)) ? +v : NaN;
 CHROME_OFF = !!SPEC.nochrome;
+let POSR = false; // an expression asked where an element is
 const T_OPEN = Date.now(), POS = {}, HOVQ = [], BASE_TITLE = document.title; // POS: where each named widget was last laid out [x, y, w, h]
 let GOAL = null; // the row a Scroll To is gliding towards
 let FORCELAY = 0;
@@ -1830,8 +1987,15 @@ const toGrid = v => {
   return mkGrid(s.split(SEP).map(l => Arr.from(l.split('|').map(c => asVal(c.trim())))));
 };
 // a variable's declaration is { t: type, c: single | array | map | grid, k: key type }
+// d.lay is the tree of layers of a variable that has them: [{ t: type, d: default, lay: [layers of its own] }]. Side by side they are the columns of a table; a layer with layers of its own holds a table in each cell
+const layCell = (L, x) => L.lay ? coerceLay(L.lay, x) : coerceT(L.t, x);
+const coerceLay = (lay, v) => {
+  if (lay.length === 1 && !lay[0].lay) return Arr.from(toArr(v).map(x => coerceT(lay[0].t, x)));
+  return mkGrid(toGrid(v).map(r => { const row = Arr.from(r.map((x, j) => layCell(lay[Math.min(j, lay.length - 1)], x))); for (let j = row.length; j < lay.length; j++) row.push(layCell(lay[j], lay[j].d)); return row; }));
+};
 const coerceV = (d, v) => {
   const bx = d.c || 'single';
+  if (d.lay) return coerceLay(d.lay, v);
   if (bx === 'single') return coerceT(d.t, v);
   if (bx === 'array') return Arr.from(toArr(v).map(x => coerceT(d.t, x)));
   if (bx === 'map') { const M = new KMap(); toMap(v).forEach((x, k) => M.set(coerceT(d.k || 'text', k), coerceT(d.t, x))); return M; }
@@ -1841,14 +2005,14 @@ const serV = v => v instanceof Map ? JSON.stringify([...v]) : Array.isArray(v) ?
 const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const shuf = (L, r) => { const a = Arr.from(L); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const sortA = L => Arr.from(L).sort((a, b) => { const x = asNum(a), y = asNum(b); return !isNaN(x) && !isNaN(y) ? x - y : String(a) < String(b) ? -1 : String(a) > String(b) ? 1 : 0; });
-const SINGLE_OPS = ['set', 'add', 'toggle', 'append line'];
-// Set Variable on a container: the op changes a copy, which becomes the variable
+const SINGLE_OPS = ['set', 'add', 'subtract', 'multiply', 'divide', 'toggle', 'append line'];
+// Variable Operation on a container: the op changes a copy, which becomes the variable
 function containerSet(d, cur, op, v, i, c) {
   const t = d.t || 'text', el = x => coerceT(t, x), nth = (n, q) => { const m = Math.trunc(asNum(q)) || 0; return m < 0 ? n + m : m; };
   if (d.c === 'array') {
     const L = toArr(cur), n = L.length, at = nth(n, i);
     if (op === 'add' || op === 'add item') L.push(el(v));
-    else if (op === 'append array') toArr(v).forEach(x => L.push(el(x)));
+    else if (op === 'append list') toArr(v).forEach(x => L.push(el(x)));
     else if (op === 'insert at') L.splice(Math.max(0, Math.min(n, at)), 0, el(v));
     else if (op === 'set at') { if (at >= 0) { while (L.length <= at) L.push(coerceT(t, '')); L[at] = el(v); } }
     else if (op === 'remove at') { if (at >= 0 && at < n) L.splice(at, 1); }
@@ -1864,9 +2028,9 @@ function containerSet(d, cur, op, v, i, c) {
     if (op === 'set key' || op === 'add') M.set(k, el(v)); else if (op === 'remove key') M.delete(k); else if (op === 'clear') M.clear();
     return M;
   }
-  const G = toGrid(cur).map(r => Arr.from(r)), r = nth(G.length, i), q = nth(Math.max(1, ...G.map(x => x.length)), c);
-  if (op === 'set cell') { if (r >= 0 && q >= 0) { while (G.length <= r) G.push(new Arr()); while (G[r].length <= q) G[r].push(coerceT(t, '')); G[r][q] = el(v); } }
-  else if (op === 'add row' || op === 'add') G.push(Arr.from(toArr(v).map(el)));
+  const G = toGrid(cur).map(r => Arr.from(r)), r = nth(G.length, i), q = nth(Math.max(1, ...G.map(x => x.length)), c), col = j => d.lay ? d.lay[Math.min(Math.max(0, j), d.lay.length - 1)] : null, cel = (j, x) => col(j) ? layCell(col(j), x) : el(x);
+  if (op === 'set cell') { if (r >= 0 && q >= 0) { while (G.length <= r) G.push(new Arr()); while (G[r].length <= q) G[r].push(cel(G[r].length, col(G[r].length) ? col(G[r].length).d : '')); G[r][q] = cel(q, v); } }
+  else if (op === 'add row' || op === 'add') G.push(Arr.from(toArr(v).map((x, j) => cel(j, x))));
   else if (op === 'remove row') { if (r >= 0 && r < G.length) G.splice(r, 1); }
   else if (op === 'clear') G.length = 0;
   return mkGrid(G);
@@ -1939,9 +2103,23 @@ function arrayOp(k, op, A, I, C, Vv, ex, rc, pin) {
     default: return G;
   }
 }
+function saveText(name, text, mime) { try { const u = URL.createObjectURL(new Blob([text], mime ? { type: mime } : {})), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } catch {} } // a file for the visitor to keep
+const EVL = Symbol('lines'), toS = v => v == null ? '' : String(v), EVK = Symbol('kind'), EVKEYS = ['cache', 'mk2', 'br2', 'vm', 'lit', 'var', 'join', 'arg', 'clock', 'idx', 'lf', 'glr', 'gl', 'li', 'sel', 'ct', 'tx', 'pinfo', 'scrl', 'pick', 'ar', 'rnd', 'math', 'scr', 'cmpv', 'lg', 'clamp', 'asel', 'gasr', 'epos', 'cookie', 'fres', 'codev', 'remap', 'fmt', 'tt', 'th', 'thel', 'bcol', 'rgbc', 'hsvc', 'mixc', 'pol']; // which kind of expression an object is, found once
 function ev(x) {
   if (x == null) return '';
   if (typeof x !== 'object') return x;
+  let k_ = x[EVK]; if (k_ === undefined && !Array.isArray(x)) { k_ = ''; for (const q of EVKEYS) if (q in x) { k_ = q; break; } x[EVK] = k_; }
+  switch (k_) { // the common ones are answered here; the rest are below
+    case 'lit': return x.lit;
+    case 'var': return x.var in V ? V[x.var] : 0;
+    case 'join': { let o = ''; for (const q of x.join) o += toS(ev(q)); return o; }
+    case 'sel': return cmp(ev(x.sel[0]), x.sel[1], ev(x.sel[2])) ? ev(x.sel[3]) : ev(x.sel[4]);
+    case 'scr': return SCR()[x.scr] ?? 0;
+    case 'idx': return LOOP[x.idx] ?? 0;
+    case 'math': if (x.math[2] !== 'expression') return mathop(x.math[2], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0); break;
+    case 'cmpv': return cmp(ev(x.cmpv[0]), x.cmpv[1], ev(x.cmpv[2])) ? 1 : 0;
+    case 'li': { const t = String(ev(x.li[0]) ?? ''), h = x[EVL], L = h && h.t === t ? h.L : (x[EVL] = { t, L: t.split('\\n') }).L, i = Math.floor(asNum(ev(x.li[1])) || 0); return L[((i % L.length) + L.length) % L.length] ?? ''; }
+  }
   if ('cache' in x) return CALC[x.cache] ?? '';
   if ('mk2' in x) return vfmt(asNum(ev(x.mk2[0])) || 0, asNum(ev(x.mk2[1])) || 0);
   if ('br2' in x) return vparse(ev(x.br2[0]))[x.br2[1] === 'x' ? 0 : 1];
@@ -1951,41 +2129,55 @@ function ev(x) {
       : op === 'length' ? Math.round(Math.hypot(...A) * 1e6) / 1e6 : op === 'dot' ? Math.round((A[0] * B[0] + A[1] * B[1]) * 1e6) / 1e6 : op === 'distance' ? Math.round(Math.hypot(A[0] - B[0], A[1] - B[1]) * 1e6) / 1e6
       : (() => { const l = Math.hypot(...A); return l ? vfmt(A[0] / l, A[1] / l) : vfmt(0, 0); })();
   }
-  if ('lit' in x) return x.lit;
-  if ('var' in x) return x.var in V ? V[x.var] : 0;
-  if ('join' in x) return x.join.map(ev).join('');
   if ('arg' in x) return ARGS[x.arg] ?? '';
-  if ('clock' in x) { const d = new Date(), p2 = n => String(n).padStart(2, '0'), t = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), dt = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); return x.clock === 'time' ? t : x.clock === 'date' ? dt : x.clock === 'date time' ? dt + ' ' + t : x.clock === 'blink' ? (Math.floor(performance.now() / 900) % 2 === 0 ? 1 : 0) : x.clock === 'time open' ? p2(Math.floor((Date.now() - T_OPEN) / 60000)) + ':' + p2(Math.floor((Date.now() - T_OPEN) / 1000) % 60) : Math.floor((Date.now() - T_OPEN) / 1000); }
-  if ('idx' in x) return LOOP[x.idx] ?? 0;
+  if ('clock' in x) { TICKS |= x.clock === 'blink' ? 2 : x.clock === 'time' || x.clock === 'date' || x.clock === 'date time' ? 1 : 4; const d = new Date(), p2 = n => String(n).padStart(2, '0'), t = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), dt = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); return x.clock === 'time' ? t : x.clock === 'date' ? dt : x.clock === 'date time' ? dt + ' ' + t : x.clock === 'blink' ? (Math.floor(performance.now() / 900) % 2 === 0 ? 1 : 0) : x.clock === 'time open' ? p2(Math.floor((Date.now() - T_OPEN) / 60000)) + ':' + p2(Math.floor((Date.now() - T_OPEN) / 1000) % 60) : Math.floor((Date.now() - T_OPEN) / 1000); }
   if ('lf' in x) { // Filter List: a search over lines of name|key|words
     const q = searchTerms(ev(x.lf[1]), x.lf[4]), named = !!x.lf[4], hits = [];
     if (q.some(t => !t.neg)) for (const ln of lines_(ev(x.lf[0]))) { if (searchHit(ln, q, named)) hits.push(ln.split('|')); }
     const top = hits.slice(0, x.lf[3] || 12);
     return x.lf[2] === 'count' ? hits.length : x.lf[2] === 'keys' ? top.map(h => h[1] ?? '').join('\\n') : top.map(h => h[0]).join('\\n');
   }
-  if ('li' in x) { const L = String(ev(x.li[0]) ?? '').split('\\n'), i = Math.floor(asNum(ev(x.li[1])) || 0); return L[((i % L.length) + L.length) % L.length] ?? ''; }
-  if ('sel' in x) return cmp(ev(x.sel[0]), x.sel[1], ev(x.sel[2])) ? ev(x.sel[3]) : ev(x.sel[4]);
+  if ('glr' in x) { // a layer as a variable of its own: the variable's name, then the path of layers down to it
+    const b = String(ev(x.glr[0]) ?? ''), k = b.indexOf('\u0001'), name = k < 0 ? b : b.slice(0, k), path = k < 0 ? [] : b.slice(k + 1).split('/'), d = SPEC.vars && SPEC.vars[name]; let L = d && d.lay;
+    for (const t of path) { if (!L) break; L = (L[(parseInt(t) || 0) - 1] || {}).lay; }
+    if (!L || !L.length || x.glr[1] === null || x.glr[1] === undefined) return b; // nothing under it, or no index: passed through as it is
+    return name + '\u0001' + [...path, String((Math.trunc(asNum(ev(x.glr[1]))) || 0) + 1)].join('/');
+  }
+  if ('gl' in x) { // what a layer holds: all of its values
+    const b = String(ev(x.gl[0]) ?? ''), k = b.indexOf('\u0001'), nm = k < 0 ? b : b.slice(0, k), d = (SPEC.vars && SPEC.vars[nm]) || null, V0 = V[nm]; if (!d || !d.lay || k < 0) return V0 === undefined ? '' : V0;
+    const walk = (lay, tbl, ts) => {
+      if (!ts.length) return tbl; const j = (parseInt(ts[0]) || 0) - 1; if (j < 0 || j >= lay.length) return '';
+      const plain = lay.length === 1 && !lay[0].lay, rows = plain ? toArr(tbl) : toGrid(tbl), cell = r => plain ? r : (r ? r[j] : ''), rest = ts.slice(1), sub = lay[j].lay, col = Arr.from(rows.map(cell));
+      return rest.length && sub ? Arr.from(col.map(c => walk(sub, c, rest))) : col;
+    };
+    return walk(d.lay, V0, b.slice(k + 1).split('/'));
+  }
   if ('ct' in x) return colourArt(String(ev(x.ct[0])), hexOf(ev(x.ct[1])), hexOf(ev(x.ct[2])), x.ct[3], hexOf(ev(x.ct[4])));
   if ('tx' in x) { const t = String(ev(x.tx[0])), o = x.tx[1]; return o === 'upper' ? t.toUpperCase() : o === 'lower' ? t.toLowerCase() : o === 'length' ? t.length : o === 'trim' ? t.trim() : o === 'reverse' ? [...t].reverse().join('') : o === 'pad right' ? t.padEnd(x.tx[2], x.tx[3]) : o === 'pad left' ? t.padStart(x.tx[2], x.tx[3]) : o === 'hex to compex' ? hexToCompex(t) : o === 'compex to hex' ? compexToHex(t) : t.trim().split(/\s+/)[0] || ''; }
   if ('pinfo' in x) {
-    const p = x.pinfo;
+    const p = x.pinfo; if (p === 'time') TICKS |= 1;
     if (ready === '--') { const end = self.performance?.getEntriesByType?.('navigation')[0]?.domContentLoadedEventEnd; if (end) ready = Math.round(end) + ' ms'; }
     return p === 'viewport' ? innerWidth + 'x' + innerHeight : p === 'ratio' ? String(+(self.devicePixelRatio || 1).toFixed(2)) : p === 'grid' ? COLS + 'x' + ROWS : p === 'chars' ? COLS * ROWS : p === 'type' ? fs.toFixed(1) + 'px mono'
       : p === 'size' ? (BYTES / 1024).toFixed(1) + ' kb' : p === 'ready' ? ready : p === 'time' ? (frozen ? (frozenAt ||= new Date()) : (frozenAt = null, new Date())).toTimeString().slice(0, 8)
       : p === 'code' ? CODE : p === 'codecol' ? [...CODE].join('\n') : p === 'version' ? VERSION : p === 'page' ? SPEC.title : p === 'url' ? (urlPlain() || (syncURL(), urlPlain())).replace(/,/g, ', ') : p === 'urlcode' ? urlCode() : pageReadouts().join('\n');
   }
-  if ('scrl' in x) { const [w, off, pin] = x.scrl, p = POS[w], mx = Math.max(0, ROWS - VIEW), at = vtop + off; return pin === 'y' ? vtop : pin === 'frac' ? (mx ? Math.max(0, Math.min(1, vtop / mx)) : 0) : pin === 'top' ? (p ? p[1] : 0) : pin === 'inview' ? (p && at >= p[1] && at < p[1] + p[3] ? 1 : 0) : (p && at >= p[1] ? 1 : 0); }
+  if ('scrl' in x) { POSR = true; const [w, off, pin] = x.scrl, p = POS[w], mx = Math.max(0, ROWS - VIEW), at = vtop + off; return pin === 'y' ? vtop : pin === 'frac' ? (mx ? Math.max(0, Math.min(1, vtop / mx)) : 0) : pin === 'top' ? (p ? p[1] : 0) : pin === 'inview' ? (p && at >= p[1] && at < p[1] + p[3] ? 1 : 0) : (p && at >= p[1] ? 1 : 0); }
   if ('pick' in x) { // Pick One: an item of an array chosen at random, once per click, and the number it chose
     const L = Array.isArray(x.pick) ? x.pick : toArr(ev(x.pick)), key = x.id + JSON.stringify(LOOP), i = L.length ? Math.floor((RC[key] ??= Math.random()) * L.length) : 0;
     return x.pin === 'index' ? i : x.pin === 'array' ? L : x.pin === 'length' ? L.length : (L[i] ?? '');
   }
   if ('ar' in x) { const q = x.ar; return arrayOp(q.k, q.o, ev(q.a), ev(q.i), q.c ? ev(q.c) : 0, ev(q.v), q.x, q.id + JSON.stringify(LOOP) + q.o, x.pin); }
-  if ('rnd' in x) return (RC[x.id + JSON.stringify(LOOP)] ??= rndv(x)); if (0) { const a = asNum(ev(x.rnd[0])) || 0, b = asNum(ev(x.rnd[1])) || 0, lo = Math.min(a, b), hi = Math.max(a, b); return lo + Math.floor(Math.random() * (hi - lo + 1)); }
-  if ('math' in x) return x.math[2] === 'expression' ? Math.round(calcExpr(x.math[3], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0) * 1e6) / 1e6 : mathop(x.math[2], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0);
-  if ('scr' in x) return SCR()[x.scr] ?? 0;
-  if ('cmpv' in x) return cmp(ev(x.cmpv[0]), x.cmpv[1], ev(x.cmpv[2])) ? 1 : 0;
+  if ('rnd' in x) return (RC[x.id + JSON.stringify(LOOP)] ??= rndv(x));
+  if ('math' in x) return Math.round(calcExpr(x.math[3], asNum(ev(x.math[0])) || 0, asNum(ev(x.math[1])) || 0) * 1e6) / 1e6; // (an expression: the other operations are above)
   if ('lg' in x) { const a = truthy(ev(x.lg[0])), b = truthy(ev(x.lg[1])), o = x.lg[2]; return (o === 'and' ? a && b : o === 'or' ? a || b : o === 'xor' ? a !== b : o === 'nand' ? !(a && b) : o === 'nor' ? !(a || b) : !a) ? 1 : 0; }
   if ('clamp' in x) { const [v, lo, hi] = x.clamp.map(q => asNum(ev(q)) || 0); return Math.max(Math.min(lo, hi), Math.min(Math.max(lo, hi), v)); }
+  if ('asel' in x) return ASEL[x.asel] ?? '';
+  if ('gasr' in x) return GASR[x.gasr] ?? '';
+  if ('epos' in x) { POSR = true; const q = POS[typeof x.epos === 'object' ? String(ev(x.epos) ?? '') : x.epos]; return q ? { width: q[2], height: q[3], x: q[0], y: q[1] }[x.pin] ?? 0 : 0; }
+  if ('cookie' in x) { const all = cookies().split('; ').filter(Boolean).map(q => { const i = q.indexOf('='); return [decodeURIComponent(q.slice(0, i)), decodeURIComponent(q.slice(i + 1))]; });
+    if (x.cookie === null) return all.map(q => q[0]).join('\n'); const k = String(ev(x.cookie)), f = all.find(q => q[0] === k); return x.pin === 'exists' ? (f ? 1 : 0) : f ? f[1] : ''; }
+  if ('fres' in x) return (FRES[x.fres] || {})[x.pin === 'file' ? 'file' : x.pin === 'done' ? 'done' : 'text'] ?? '';
+  if ('codev' in x) { const r = CODERES[x.codev]; return r ? r[x.pin] ?? '' : coerceV(x.d, x.d.d); } // (an output holds its default until the code has run)
   if ('remap' in x) { const [v, a1, a2, b1, b2] = x.remap.map(q => asNum(ev(q)) || 0); return a2 === a1 ? b1 : Math.round((b1 + (v - a1) / (a2 - a1) * (b2 - b1)) * 1e6) / 1e6; }
   if ('fmt' in x) { const v = asNum(ev(x.fmt[0])) || 0, s = v.toFixed(x.fmt[1]); return x.fmt[2] ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s; }
   if ('tt' in x) { const a = String(ev(x.tt[0])).toLowerCase(), b = String(ev(x.tt[1])).toLowerCase(), o = x.tt[2]; return (o === 'contains' ? a.includes(b) : o === 'starts with' ? a.startsWith(b) : o === 'ends with' ? a.endsWith(b) : a === b) ? 1 : 0; }
@@ -2134,14 +2326,17 @@ function thAct(op, idx, v) {
 }
 // your own presets: saved in a cookie (a few hundred bytes each, so about a dozen fit in the 4 KB a cookie holds), with a copy in local storage for when cookies are off or the page is a local file
 const MYP = { key: 'askey_presets', max: 12 };
+let mypC = null, mypAt = 0; // the list is kept for a moment (the theme page asks for it every frame)
 function myPresets() {
+  const t0 = performance.now(); if (mypC && t0 - mypAt < 500) return mypC.slice();
   let raw = '';
-  try { const m = document.cookie.split('; ').find(c => c.startsWith(MYP.key + '=')); if (m) raw = decodeURIComponent(m.slice(MYP.key.length + 1)); } catch {}
+  try { const m = cookies().split('; ').find(c => c.startsWith(MYP.key + '=')); if (m) raw = decodeURIComponent(m.slice(MYP.key.length + 1)); } catch {}
   if (!raw) try { raw = localStorage.getItem(MYP.key) || ''; } catch {}
-  try { const a = JSON.parse(raw); return Array.isArray(a) ? a.filter(q => q && typeof q.n === 'string' && typeof q.a === 'string') : []; } catch { return []; }
+  let r = []; try { const a = JSON.parse(raw); if (Array.isArray(a)) r = a.filter(q => q && typeof q.n === 'string' && typeof q.a === 'string'); } catch {}
+  mypC = r; mypAt = t0; return r.slice();
 }
 function myPresetsSave(a) {
-  const raw = JSON.stringify(a);
+  const raw = JSON.stringify(a); mypC = null; ckS = null;
   try { document.cookie = MYP.key + '=' + encodeURIComponent(raw) + '; max-age=31536000; path=/; SameSite=Lax'; } catch {}
   try { localStorage.setItem(MYP.key, raw); } catch {}
 }
@@ -2179,8 +2374,11 @@ function thElem(i, pin) { // one element of the theme, by number
 const thReadouts = () => [`preset ${TH.preset < 0 ? 'none' : TH.preset}`, `fill ${FILL}`, `grain ${VT} shades ${VL}`, `blur ${BLUR ? 'on' : 'off'}`, `borders ${BORD ? 'on' : 'off'}`];
 // On Key nodes: a key (Escape, Tab, a letter or digit) runs its chain. nothing runs while a field is being typed in or a popup is open
 if ((SPEC.keys || []).length && !SPEC.design) addEventListener('keydown', e => {
-  if (edit || e.ctrlKey || e.metaKey || e.altKey || ask) return;
-  const k = SPEC.keys.find(q => q.key.toLowerCase() === e.key.toLowerCase() && (q.shift === 'any' || (q.shift === 'yes') === e.shiftKey));
+  if (edit || ask) return;
+  const k = SPEC.keys.find(q => { // a keybind is a key, with ctrl, alt, shift or meta in front of it for a compound one: ctrl+shift+k
+    const parts = q.key.toLowerCase().split('+'), key = parts.pop() || '+', has = m => parts.includes(m);
+    return (key === 'space' ? ' ' : key) === e.key.toLowerCase() && has('ctrl') === e.ctrlKey && has('alt') === e.altKey && has('meta') === e.metaKey && (has('shift') ? e.shiftKey : q.shift === 'any' || (q.shift === 'yes') === e.shiftKey);
+  });
   if (!k || (e.key.length === 1 && typing(e))) return;
   if (e.key === 'Tab' || e.key === ' ' || e.key.startsWith('Arrow')) e.preventDefault(); // a key a page listens for does not also scroll it
   run(k.run); relayout();
@@ -2188,7 +2386,27 @@ if ((SPEC.keys || []).length && !SPEC.design) addEventListener('keydown', e => {
 if (SPEC.back && !SPEC.design) NAV = ['', () => themeLeave(true)];
 
 // ---------- events: a list of steps, run in order ----------
+// Custom Code: the code sees every input by its name, as the type the pin has, and every output as a variable it may set. What it returns goes to the outputs too: an object
+// with their names in it fills those, anything else is the first one. A list comes as a plain array, a vector as [x, y], a boolean as true or false
+const CODEF = new WeakMap(), jsList = v => Array.isArray(v) ? Array.from(v, jsList) : v;
+const codeIn = (d, v) => { const r = coerceV(d, v); return d.lay ? jsList(r) : d.t === 'boolean' ? !!r : d.t === 'vector2' ? vparse(r) : r; };
+const codeOut = (d, v) => {
+  if (d.lay) return coerceV(d, v);
+  if (d.t === 'vector2' && v && typeof v === 'object') return vfmt(asNum(v[0] ?? v.x) || 0, asNum(v[1] ?? v.y) || 0);
+  if (Array.isArray(v)) return v.some(Array.isArray) ? toGrid(v) : Arr.from(v);
+  return coerceT(d.t, v && typeof v === 'object' ? JSON.stringify(v) : d.t === 'text' && typeof v === 'boolean' ? String(v) : v);
+};
+const codeRef = name => { const d = (SPEC.vars && SPEC.vars[name]) || { t: 'text', d: '' }; return { name, get value() { return codeIn(d, V[name] ?? d.d); }, set value(v) { if (name && SPEC.vars && SPEC.vars[name]) setVar(name, codeOut(d, v)); } }; }; // a passthrough input: the caller's variable itself
+function codeRun(s) {
+  const I = s.ins || [], O = s.outs || [], keep = O.map(o => coerceV(o, o.d));
+  try {
+    let f = CODEF.get(s); if (!f) CODEF.set(s, f = new Function(...I.map(q => q.n), (O.length ? 'let ' + O.map(q => q.n).join(', ') + ';' : '') + 'return [(() => {\n' + s.src + '\n})(), [' + O.map(q => q.n).join(', ') + ']];'));
+    const [r, set] = f(...I.map(q => q.ref ? codeRef(String(ev(q.e) ?? '')) : codeIn(q, ev(q.e)))), named = r && typeof r === 'object' && !Array.isArray(r) && O.some(q => q.n in r);
+    CODERES[s.id] = O.map((q, i) => { let v = set[i]; if (named) { if (q.n in r) v = r[q.n]; } else if (i === 0 && r !== undefined) v = r; return v === undefined ? keep[i] : codeOut(q, v); });
+  } catch (er) { CODERES[s.id] = keep; try { console.warn('Custom Code: ' + er.message); } catch {} }
+}
 const ONCE = {}; // Do Once nodes: whether each is open (true) or shut
+const ASEL = {}, GASR = {}, FRES = {}, CODERES = {}; // what the last File Dialog gave, and what each Custom Code node last returned
 let ARGS = []; // the values the running Custom Event was called with
 let CALLD = 0; // how deep Call Event nodes are nested (an event that calls itself stops at 40)
 function run(steps, keep) {
@@ -2204,18 +2422,31 @@ function run(steps, keep) {
       else { const [f, t, l] = EXTRA[pn]; FILL = f; VT = t; VL = l; applyVary(); setColours(schemeObj(pn), true); lines = []; dirty = true; }
     } else if (s.do === 'theme') thAct(s.op, ev(s.index), ev(s.value))
     else if (s.do === 'call') { for (const k in RC) delete RC[k]; const A = (s.args || []).map(a => ev(a)), P0 = ARGS; ARGS = A; if ((CALLD += 1) < 40) run(SPEC.events[s.name] || [], true); CALLD -= 1; ARGS = P0; }
+    else if (s.do === 'reset') { for (const k of s.names || []) { const d = SPEC.vars && SPEC.vars[k]; if (d) V[k] = coerceV(d, d.d); } } // a function's own variables start over
     else if (s.do === 'set') {
       const v = ev(s.value), def = (SPEC.vars && SPEC.vars[s.name]) || {}, ty = def.t || 'text';
-      if (s.once) { let seen = false; try { seen = sessionStorage.getItem('once:' + s.once); sessionStorage.setItem('once:' + s.once, '1'); } catch {} if (seen) continue; }
       if (def.c && def.c !== 'single') { if (s.op === 'set') V[s.name] = coerceV(def, v); else if (!SINGLE_OPS.includes(s.op) || s.op === 'add') V[s.name] = containerSet(def, V[s.name], s.op, v, ev(s.index), ev(s.col)); }
       else if (!SINGLE_OPS.includes(s.op)) { /* an array op on a single value does nothing */ }
       else if (s.op === 'append line') V[s.name] = [...String(V[s.name] ?? '').split('\n').filter(Boolean), String(v)].slice(-(s.keep || 4)).join('\n');
       else if (s.op === 'add') V[s.name] = ty === 'vector2' ? vfmt(vparse(V[s.name])[0] + vparse(v)[0], vparse(V[s.name])[1] + vparse(v)[1]) : coerceT(ty === 'text' ? 'float' : ty, (asNum(V[s.name]) || 0) + (asNum(v) || 0));
+      else if (s.op === 'subtract') V[s.name] = ty === 'vector2' ? vfmt(vparse(V[s.name])[0] - vparse(v)[0], vparse(V[s.name])[1] - vparse(v)[1]) : coerceT(ty === 'text' ? 'float' : ty, (asNum(V[s.name]) || 0) - (asNum(v) || 0));
+      else if (s.op === 'multiply') V[s.name] = coerceT(ty === 'text' ? 'float' : ty, (asNum(V[s.name]) || 0) * (asNum(v) || 0));
+      else if (s.op === 'divide') V[s.name] = coerceT(ty === 'text' ? 'float' : ty, asNum(v) ? (asNum(V[s.name]) || 0) / asNum(v) : (asNum(V[s.name]) || 0));
       else if (s.op === 'toggle') V[s.name] = V[s.name] ? 0 : 1;
       else V[s.name] = coerceT(ty, v);
       keepVar(s.name);
     } else if (s.do === 'scroll') {
       const p = POS[s.w]; GOAL = s.w ? Math.max(0, (p ? p[1] : 0) - (s.off | 0)) : 0; dirty = true;
+    } else if (s.do === 'gone') { const w = typeof s.w === 'object' ? String(ev(s.w) ?? '') : s.w; if (s.on) GONE.add(w); else GONE.delete(w); dirty = true;
+    } else if (s.do === 'getas') { const nm = typeof s.el === 'object' ? String(ev(s.el) ?? '') : s.el, ty = (SPEC.etypes || {})[nm]; if (ty === s.as) { ASEL[s.id] = nm; GASR[s.id] = ''; run(s.ok, true); } else { ASEL[s.id] = ''; GASR[s.id] = nm ? nm + ' is a ' + (ty || 'unknown kind') + ', not a ' + s.as : 'no element'; run(s.no, true); }
+    } else if (s.do === 'cookie') { try { const k = encodeURIComponent(String(ev(s.key))); ckS = null; document.cookie = s.op === 'del' ? k + '=;path=/;max-age=0' : k + '=' + encodeURIComponent(String(ev(s.value) ?? '')) + ';path=/;max-age=' + Math.round((s.days || 30) * 86400) + ';SameSite=Lax'; } catch {}
+    } else if (s.do === 'code') { codeRun(s);
+    } else if (s.do === 'file') { // the steps after it wait for the dialog to finish
+      const A = ARGS, rest = steps.slice(i + 1), go = r => { FRES[s.id] = r; const P0 = ARGS; ARGS = A; run(rest, true); ARGS = P0; relayout(); };
+      if (s.mode === 'save') { saveText(String(ev(s.name) || 'file.txt'), String(ev(s.text) ?? '')); go({ file: String(ev(s.name) || ''), text: '', done: 1 }); return; }
+      const inp = document.createElement('input'); inp.type = 'file'; if (s.accept) inp.accept = s.accept; let over = false; const end = r => { if (over) return; over = true; go(r); };
+      inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; if (!f) return end({ file: '', text: '', done: 0 }); f.text().then(t => end({ file: f.name, text: t, done: 1 }), () => end({ file: f.name, text: '', done: 0 })); });
+      inp.addEventListener('cancel', () => end({ file: '', text: '', done: 0 })); inp.click(); return;
     } else if (s.do === 'title') { document.title = String(ev(s.text)) || BASE_TITLE;
     } else if (s.do === 'link') {
       const url = String(ev(s.url)); SFX.select();
@@ -2235,9 +2466,9 @@ function run(steps, keep) {
     } else if (s.do === 'once') { const open = ONCE[s.id] === undefined ? !s.closed : ONCE[s.id]; if (open) { ONCE[s.id] = false; run(s.run, true); }
     } else if (s.do === 'oncereset') { ONCE[s.id] = true;
     } else if (s.do === 'sound') toggleSound();
-    else if (s.do === 'pos') { if (s.reset) delete OVR[s.w]; else OVR[s.w] = { x: asNum(ev(s.x)) || 0, y: asNum(ev(s.y)) || 0 }; }
+    else if (s.do === 'pos') { const w = typeof s.w === 'object' ? String(ev(s.w) ?? '') : s.w; if (s.reset) delete OVR[w]; else OVR[w] = { x: asNum(ev(s.x)) || 0, y: asNum(ev(s.y)) || 0 }; }
     else if (s.do === 'alert') { openPopup(String(ev(s.q)).slice(0, 60), [['ok', () => { run(steps.slice(i + 1), true); relayout(); }]]); return; }
-    else if (s.do === 'download') { try { const u = URL.createObjectURL(new Blob([String(ev(s.text) ?? '')], { type: s.mime || 'text/plain' })), a = document.createElement('a'); a.href = u; a.download = s.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); } catch {} }
+    else if (s.do === 'download') saveText(s.name, String(ev(s.text) ?? ''), s.mime || 'text/plain');
     else if (s.do === 'copy') copyString(String(ev(s.text)).replace(/\\n/g, '\n'));
   }
 }
@@ -2245,7 +2476,38 @@ function relayout() { layout(); dirty = true; }
 
 // ---------- layout: every element is measured, then placed. text wraps, rows wrap, boxes hold a stack ----------
 const TONE = { normal: '', dim: 'd', accent: 'l', alert: 'r', bright: 'w', highlight: 'sel', faint: 'bg', quiet: 'k' };
+const WRAPS = new Map(); // text -> { width: its lines }
+// marks inside a Text: [[target|words]] makes the words a link, [[*|words]] makes them bright. The marks are taken out before the text is wrapped, and where the words ended up is kept
+const MARKRE = /\[\[([^\[\]|\n]+)\|(.+?)\]\](?!\])/g, unmark = s => s.includes('[[') ? s.replace(MARKRE, '$2') : s;
+const hangText = (s, W, k) => s.split('\n').flatMap(p => { const a = wrapText(p, W); if (a.length < 2) return a; return [a[0], ...wrapText(p.slice(a[0].length).trimStart(), W - k).map(l => ' '.repeat(k) + l)]; }); // lines after the first start k cells in
+function textLines(n, W) { // the lines of a Text, and its marked words: { x, y, t, to, k }
+  const raw = str(n.text); if (n._tr === raw && n._tw === W) return n._tl;
+  const k = Math.max(0, Math.min(W >> 1, n.hang | 0)), src = unmark(raw), lines = k ? hangText(src, W, k) : wrapText(src, W), marks = [];
+  if (src !== raw) {
+    const L = []; let m, cut = 0; MARKRE.lastIndex = 0; while ((m = MARKRE.exec(raw))) { L.push({ a: m.index - cut, z: m.index - cut + m[2].length, to: m[1] }); cut += m[0].length - m[2].length; }
+    let p = 0, q = 0; lines.forEach((l, y) => { // the same letters in the same order: only spaces and line breaks were dropped where a line was cut
+      const x0 = l.length - l.trimStart().length, c = l.slice(x0); if (!c) return; while (p < src.length && src[p] !== c[0]) p++;
+      for (let i = q; i < L.length && L[i].a < p + c.length; i++) { const a = Math.max(L[i].a, p), z = Math.min(L[i].z, p + c.length); if (z > a) marks.push({ x: x0 + a - p, y, t: src.slice(a, z), to: L[i].to, k: i }); if (L[i].z <= p + c.length) q = i + 1; }
+      p += c.length;
+    });
+  }
+  n._tr = raw; n._tw = W; return n._tl = { lines, marks };
+}
+function drawMark(q, x, y, x0, y0) { // one marked stretch, at x, y; (x0, y0: its element, so all stretches of one link light up together)
+  if (q.to === '*') return void put(x, y, q.t, 'w');
+  put(x, y, q.t, region(x, y, q.t.length, 1, { key: 'lk' + x0 + ',' + y0 + ',' + q.k, tap: () => { SFX.select(); follow(q.to); relayout(); } }).hot ? 'hv bt' : 'l bt');
+}
+function artMarks(n, raw) { // the same marks in a piece of art: { s: the art without them, m: where they are }
+  if (n._ar === raw) return n._am; const m = []; let k = 0; n._ar = raw;
+  raw.split('\n').forEach((l, y) => { for (const q of l.matchAll(MARKRE)) m.push({ x: vis(unmark(l.slice(0, q.index))).length, y, t: q[2], to: q[1], k: k++ }); });
+  return n._am = { s: unmark(raw), m };
+}
+const follow = t => run([{ do: 'link', url: /[\/.:?#]/.test(t) ? t : '?goto=' + t }]);
 const wrapText = (s, W) => {
+  let m = WRAPS.get(s); if (!m) { if (WRAPS.size > 600) WRAPS.clear(); WRAPS.set(s, m = new Map()); }
+  let r = m.get(W); if (!r) { if (m.size > 8) m.clear(); m.set(W, r = wrap_(s, W)); } return r;
+};
+const wrap_ = (s, W) => {
   const out = [];
   for (const line of s.split('\n')) {
     let cur = '';
@@ -2353,7 +2615,7 @@ function imgLoop() { syncImgs(); requestAnimationFrame(imgLoop); }
 function nat(n, W) {
   if (n.t === 'image' && !(n.sw > 0)) return imgGeom(n, W).w;
   if (n.sw > 0 && n.t !== 'at' && !(n.abs && ABS !== n)) return n.sw; // a width set in the designer
-  if (n.t === 'text') return n.bar ? W : Math.min(W, Math.max(0, ...str(n.text).split('\n').map(l => l.length))); // (a bar runs the whole way across)
+  if (n.t === 'text') return n.bar ? W : Math.min(W, Math.max(0, ...unmark(str(n.text)).split('\n').map(l => l.length))); // (a bar runs the whole way across)
   if (n.t === 'button') return str(n.label).length + 4;
   if (n.t === 'slider') return sliderW(n);
   if (n.t === 'box') return n.w > 0 ? Math.min(W, n.w) : Math.min(W, Math.max(tstr(n.title).length + 6, ...(n.kids.length ? n.kids.map(k => nat(k, W - 4) + 4) : [8])));
@@ -2368,7 +2630,7 @@ function nat(n, W) {
   if (n.t === 'input') return Math.min(W, n.label.length + 1 + n.w + 2);
   if (n.t === 'progress') return Math.min(W, (n.label ? n.label.length + 1 : 0) + n.w + (n.pct === false ? 0 : 7));
   if (n.t === 'list') return Math.min(W, Math.max(0, ...listItems(n).map(l => l.length + 2)));
-  if (n.t === 'art') return Math.min(W, Math.max(0, ...vis(str(n.art)).split('\n').map(l => l.length)));
+  if (n.t === 'art') return Math.min(W, Math.max(0, ...vis(unmark(str(n.art))).split('\n').map(l => l.length)));
   if (n.t === 'at' || n.abs && ABS !== n) return 0;
   if (n.t === 'model') return 44;
   if (n.t === 'line') return 0;
@@ -2380,7 +2642,7 @@ function nat(n, W) {
 function boxCard(n, x, y, w, h) {
   const lit = !!(n.lit && truthy(ev(n.lit))), click = n.run && n.run.length, on = click || n.lights ? region(x, y, w, h, { tap: click ? bindLoop(() => { SFX.select(); run(n.run); relayout(); }) : undefined, key: 'b' + x + ',' + y }).hot : false;
   // (the hover sound comes from the pointer moving onto the zone, so it is not played again here)
-  const e = lit && !on ? (BORD ? { tl: '╔', tr: '╗', bl: '╚', br: '╝', h: '═', v: '║' } : { tl: '#', tr: '#', bl: '#', br: '#', h: '=', v: '#' }) : edges(), iw = w - 2, cls = (on ? 'hv' : lit ? 'l' : 'g') + ' an br', title = tstr(n.title).slice(0, iw - 2), cap = n.cap ? str(n.cap).slice(0, iw - 2) : '';
+  const e = lit && !on ? dblEdges() : edges(), iw = w - 2, cls = (on ? 'hv' : lit ? 'l' : 'g') + ' an br', title = tstr(n.title).slice(0, iw - 2), cap = n.cap ? str(n.cap).slice(0, iw - 2) : '';
   const pos = t => n.at === 'centre' ? 1 + Math.floor((iw - t.length) / 2) : 2;
   const rule = (t, a, b) => { const l = pos(t) - 1; return a + e.h.repeat(l) + t + e.h.repeat(iw - t.length - l) + b; };
   for (let rw = 0; rw < h; rw++) {
@@ -2416,8 +2678,9 @@ function trackOf(n) { // the colour of the bar at 0 to 1
   return t => mixHex(U.bg, U.acc, t);
 }
 function drawSlider(n, x, y, mine) {
+  if (n.scroll) { n = { ...n, min: 0, max: 100, step: 1, name: '\u0000scroll' }; V[n.name] = Math.round(vtop / thumb().max * 100); } // a slider tied to the page: its value is how far down the page is, and moving it scrolls
   const st = n.step > 0 ? n.step : 1, val = asNum(V[n.name]) || 0, span = n.max - n.min || 1, lo = Math.min(n.min, n.max), hi = Math.max(n.min, n.max), frac = (val - n.min) / span;
-  const to = v => { v = clampi(Math.round(v / st) * st, lo, hi); setVar(n.name, Math.round(v * 1e6) / 1e6); run(n.run, true); };
+  const to = n.name === '\u0000scroll' ? v => setTop(clampi(Math.round(v), 0, 100) / 100 * thumb().max) : v => { v = clampi(Math.round(v / st) * st, lo, hi); setVar(n.name, Math.round(v * 1e6) / 1e6); run(n.run, true); };
   if (mine) {
     const col = trackOf(n);
     if (n.marker === 'caret') { // a bar of colour with a ^ under the chosen cell (a hue strip)
@@ -2441,7 +2704,9 @@ function drawPad(n, x, y, mine) {
   }
   if (mine) {
     const C = ['tl', 'tr', 'bl', 'br'].map(k => hexRGB(six(n[k] ? ev(n[k]) : '000000'))), lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-    const colour = (i, j) => { const u = i / Math.max(1, w - 1), v = j / Math.max(1, h - 1); return hex(...lerp(lerp(C[0], C[1], u), lerp(C[2], C[3], u), v)); };
+    const mix = (i, j) => { const u = i / Math.max(1, w - 1), v = j / Math.max(1, h - 1); return hex(...lerp(lerp(C[0], C[1], u), lerp(C[2], C[3], u), v)); };
+    const pk = C.join() + '|' + w + '|' + h; if (n._pk !== pk) { n._pk = pk; n._pc = new Map(); } // its colours, kept while its corners are the same
+    const colour = (i, j) => { const k = j * 4096 + i; let c = n._pc.get(k); if (c === undefined) n._pc.set(k, c = mix(i, j)); return c; };
     const fx = ((asNum(V[n.xn]) || 0) - n.x0) / (n.x1 - n.x0 || 1), fy = ((asNum(V[n.yn]) || 0) - n.y0) / (n.y1 - n.y0 || 1), st = n.step > 0 ? n.step : 1;
     const q = (f, a, b) => Math.round(Math.round((a + (b - a) * f) / st) * st * 1e6) / 1e6;
     xyPad({ x, y, w, h, colour, at: [clampi(Math.round(fx * (w - 1)), 0, w - 1), clampi(Math.round(fy * (h - 1)), 0, h - 1)], mark: n.mark ? six(ev(n.mark)) : 'ffffff',
@@ -2480,6 +2745,7 @@ const inputFilter = (n, t) => {
   t = t.replace(/[\r\n]/g, ''); if (n.allow === 'hex') t = t.replace(/[^0-9a-f#]/gi, '').toLowerCase(); else if (n.allow === 'digits') t = t.replace(/[^0-9.\-]/g, '');
   return n.maxlen === 1 ? [...t].slice(-1).join('') : n.maxlen > 0 ? t.slice(0, n.maxlen) : t.slice(0, n.grow ? 2000 : 200);
 };
+const GONE = new Set(SPEC.gone || []); // elements taken out of the page by Destroy Element (or not yet made by Create Element)
 const OVR = {}; // Set Position nodes: where a named widget has been sent, over the spot the Designer gave it
 // a width or height set in the designer (the grabbers): the widget is laid out in that width, and takes at least that height
 function laySized(n, x, y, W, go) {
@@ -2498,12 +2764,27 @@ function laySized(n, x, y, W, go) {
   const r = lay_(n._sz, x, y, sw > 0 ? sw : W, go);
   return [sw > 0 ? sw : r[0], sh > 0 ? Math.max(r[1], sh) : r[1]];
 }
+// with a 3D model on the page, 'name and variables' shows how it is turning: a plain text made of that is drawn again with the model (liveDraw). Anywhere else (a condition, a
+// button ...) it could change anything, so such a page has no live parts and is painted in full
+const LIVETEXT = (() => {
+  if (!MODEL.on) return false; const T_ = '"pinfo":"more"', count = o => JSON.stringify(o ?? '').split(T_).length - 1; let here = 0;
+  const walk = o => { if (!o || typeof o !== 'object') return; if (o.t === 'text' && count(o.text) && !o.run && !o.hov && !o.find && !o.bar) { o._lv = 1; here += count(o.text); } for (const k in o) walk(o[k]); };
+  const all = count(SPEC.kids); if (all) walk(SPEC.kids); return all === here;
+})();
+function layLive(n, x, y, W) {
+  const A = ABS, L = LAYER, g = GAPO, f = FORCELAY, h = lay_(n, x, y, W, false)[1]; let r;
+  const at = bindLoop(fn => { const o = [ABS, LAYER, GAPO, FORCELAY]; ABS = A; LAYER = L; GAPO = g; FORCELAY = f; try { return fn(); } finally { [ABS, LAYER, GAPO, FORCELAY] = o; } });
+  liveDraw(x, y + pad, x + W, y + h + pad, () => at(() => { r = lay_(n, x, y, W, true); }), () => at(() => str(n.text).split('\n').map(l => l.length).join()));
+  return r;
+}
 function lay(n, x, y, W, go) {
+  if ((n.ox || n.oy) && !n._nudged && !(n.abs && ABS !== n)) { n._nudged = 1; try { const r = lay(n, x + (n.ox | 0), y + (n.oy | 0), W, go); return r; } finally { n._nudged = 0; } } // moved from its place in the flow: it keeps its slot, and is drawn nudged
+  if (n.wn && GONE.has(n.wn) && !SPEC.design) return [0, 0];
   if (go && n.hov && n._hw && !SPEC.design && (n.layer || 'normal') === LAYER) { // the pointer moving onto it runs onHover (once per visit to it)
     const m = typeof mouse !== 'undefined' && mouse && !frozen ? mouse : null, hot = !!m && m[0] >= x && m[0] < x + n._hw && m[1] + pad >= y && m[1] + pad < y + n._hh;
-    if (hot && !n._hov) HOVQ.push(n.hov); n._hov = hot;
+    hoverRects.push([x, y, n._hw, n._hh]); if (hot && !n._hov) HOVQ.push(n.hov); n._hov = hot;
   }
-  const r = (n.sw > 0 || n.sh > 0) && !(n.abs && ABS !== n) && !(n.wn && OVR[n.wn] && ABS !== n) ? laySized(n, x, y, W, go) : lay_(n, x, y, W, go);
+  const r = (n.sw > 0 || n.sh > 0) && !(n.abs && ABS !== n) && !(n.wn && OVR[n.wn] && ABS !== n) ? laySized(n, x, y, W, go) : go && n._lv && LIVETEXT && !(n.abs && ABS !== n) && !(n.wn && OVR[n.wn] && ABS !== n) && (FORCELAY || (n.layer || 'normal') === LAYER) ? layLive(n, x, y, W) : lay_(n, x, y, W, go);
   if (n.hov && !go) { n._hw = r[0]; n._hh = r[1]; }
   if (n.wn && !(n.abs && ABS !== n) && n.t !== 'at') POS[n.wn] = [x, y, r[0], r[1]];
   return r;
@@ -2534,11 +2815,12 @@ function lay_(n, x, y, W, go) {
   if (n.t === 'space') return [W, Math.max(0, n.rows | 0)];
   if (n.t === 'rule') { if (mine) put(x, y, (n.ch || '─').repeat(W).slice(0, W), 'd'); return [W, 1]; }
   if (n.t === 'text') {
-    const lines = wrapText(str(n.text), W), w = Math.max(...lines.map(l => l.length)), al = n.align === 'page' ? SPEC.align : n.align;
+    const { lines, marks } = textLines(n, W), w = Math.max(...lines.map(l => l.length)), al = n.align === 'page' ? SPEC.align : n.align;
     if (mine) { // bar: a colour (six hex digits) filling the whole width behind the words; col: the colour of the words
       const hx = v => /^[0-9a-f]{6}$/i.test(String(v || '')) ? String(v).toLowerCase() : '', bar = hx(n.bar), col = hx(n.col);
       const tc = (n.lit && truthy(ev(n.lit))) ? 'hv' : bar ? `px:${bar}:${ink(bar)} pp` : col ? `px:${U.bg}:${col} pp` : TONE[n.tone] || '';
       lines.forEach((l, i) => put(x + (al === 'center' ? Math.floor((W - l.length) / 2) : al === 'right' ? W - l.length : 0), y + i, bar ? l.padEnd(W) : l, tc));
+      for (const q of marks) drawMark(q, x + q.x + (al === 'center' ? Math.floor((W - lines[q.y].length) / 2) : al === 'right' ? W - lines[q.y].length : 0), y + q.y, x, y);
       const fw = n.find ? searchWords(V[n.find]) : []; // words of a search, lit wherever they are in the text
       if (fw.length) lines.forEach((l, i) => { const lo = l.toLowerCase(), x0 = x + (al === 'center' ? Math.floor((W - l.length) / 2) : al === 'right' ? W - l.length : 0), on = new Array(l.length).fill(false); for (const q of fw) for (let k = lo.indexOf(q); k >= 0; k = lo.indexOf(q, k + 1)) for (let m = k; m < k + q.length; m++) on[m] = true; for (let m = 0; m < l.length; m++) if (on[m] && l[m] !== ' ') put(x0 + m, y + i, l[m], `px:${U.acc}:${U.bg} pp`); });
     }
@@ -2594,8 +2876,7 @@ function lay_(n, x, y, W, go) {
       if (n.label) put(x, y, n.label, 'd');
       const fv = live ? fieldView(v, room, rows) : null, inner = fv ? fv.text : v.slice(0, room);
       const on = region(x + lx, y, room + 2, rows, { keeps: true, tap: () => {
-        editNode = n; startEdit('field', { filter: t => inputFilter(n, t), change: t => { V[n.name] = t; run(n.run, true); } });
-        kb.value = buf = v; dirty = true;
+        editNode = n; typeIn(v, { filter: t => inputFilter(n, t), change: t => { V[n.name] = t; run(n.run, true); } });
       } }).hot;
       if (rows > 1) { const all = fv ? fv.text : v; for (let r = 0; r < rows; r++) put(x + lx, y + r, '[' + all.slice(r * room, (r + 1) * room).padEnd(room) + ']', live || on ? 'hv' : ''); }
       else put(x + lx, y, '[' + inner.padEnd(room) + ']', live || on ? 'hv' : '');
@@ -2618,7 +2899,7 @@ function lay_(n, x, y, W, go) {
     return [nat(n, W), r];
   }
   if (n.t === 'art') {
-    const raw = str(n.art), colr = raw.includes('\x1b['), rows0 = raw.split('\n'), rows = colr ? rows0.map(vis) : rows0, w = Math.max(0, ...rows.map(l => l.length));
+    const full = str(n.art), am = full.includes('[[') ? artMarks(n, full) : null, raw = am ? am.s : full, colr = raw.includes('\x1b['), rows0 = raw.split('\n'), rows = colr ? rows0.map(vis) : rows0, w = Math.max(0, ...rows.map(l => l.length));
     if (mine && n.worn) { // a stencil that has been used: it wears away toward the bottom edge, throws a shadow and collects specks of dirt (the same every visit)
       const ax = alignX(n.align, x, W, w), H = rows.length, ink = (cx, cy) => /[#█]/.test(rows[cy]?.[cx] || ' '), k = (n.worn.wear || 0) / 30, sp = (n.worn.specks || 0) / 100;
       const hh = (a, b, c = 0) => { let h = (a * 374761393 + b * 668265263 + c * 2147483647) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
@@ -2630,6 +2911,7 @@ function lay_(n, x, y, W, go) {
       }
     } else if (mine && colr) { const ax = alignX(n.align, x, W, w), base = (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic'; rows0.forEach((l, i) => { const cs = ansiRow(l); let s = 0; while (s < cs.length) { let e = s; const f = cs[s][1], b = cs[s][2]; while (e < cs.length && cs[e][1] === f && cs[e][2] === b) e++; put(ax + s, y + i, cs.slice(s, e).map(q => q[0]).join(''), b ? `px:${b}:${f || b}${f ? '' : ' m'} pp ic` : f ? `fc:${f} ic` : base); s = e; } }); }
     else if (mine) rows.forEach((l, i) => put(alignX(n.align, x, W, w), y + i, l, (n.tone === 'highlight' ? 'hf' : TONE[n.tone] || '') + ' ic'));
+    if (mine && am) for (const q of am.m) drawMark(q, alignX(n.align, x, W, w) + q.x, y + q.y, x, y);
     return [w, n.worn ? rows.length + 1 : rows.length];
   }
   if (n.t === 'tree') { if (go && LAYER === 'front') drawTree(n); return [0, 0]; }
@@ -2699,10 +2981,10 @@ function pageLayout(vw) {
   { const tp = SPEC.kids.find(k => k.t === 'tree'), dw = tp ? treeW(tp) : 0; if (tp) { X0 = dw + 3; CW_ = Math.max(10, Math.min(SPEC.width | 0 || 60, seen - X0 - 3)); } } // a tree panel at the left: the page sits to its right
   top0 = SPEC.top > 0 ? SPEC.top : X0 >= 26 ? 6 : 10; // the faint readouts sit in the corners: on a narrow window the content starts below them
   pad = 0; ROWS = tall; ABSB = 0; LOGO_AT = false; SNAP = null; SNAP = scrNow(); SNAP.rows = ROWS;
-  const m = SPEC.margin ?? 17, flow = stack(SPEC.kids, X0, top0, CW_, false);
+  POSR = false; const m = SPEC.margin ?? 17, flow = stack(SPEC.kids, X0, top0, CW_, false);
   ROWS = Math.max(tall, fit && !WIDE ? SPEC.ngh : 0, (flow ? top0 + flow + m : 0), ABSB ? ABSB + m : 0);
   if (fit && !WIDE) pad = Math.floor((ROWS - SPEC.ngh) / 2); // a narrow window: the page sits in the middle of the height
-  ABSB = 0; stack(SPEC.kids, X0, top0, CW_, false); // measured again, now the rows are known (Screen nodes can read them)
+  if (ROWS !== tall || pad || POSR) { ABSB = 0; stack(SPEC.kids, X0, top0, CW_, false); } // measured again, now the rows are known (Screen nodes can read them); not when they are what was assumed
 }
 function pageDraw() {
   IMGS.length = 0;
@@ -2748,6 +3030,11 @@ function drawTree(n) {
   if (n.title) { ui(ox + 1, oy + y0, (fq0 ? 'SEARCH: ' + hits0.length + ' found' : n.title).slice(0, w - 3), 'w'); y0++; }
   // the rows to show: sections fold (0 follows the page being read, 1 opened by the reader, 2 closed by the reader)
   const fo = treeFolds(n), rows = [], fq = n.qv && String(V[n.qv] ?? '').trim();
+  if (n._lc !== cur) { /* the page changed: a section the reader closed opens again if the page now being read is in it */
+    n._lc = cur; let ch = false; const rev = id => { if (fo[id] === 2) { delete fo[id]; ch = true; } };
+    for (const e of treeParse(n)) if (e.rows) { const R = e.rows, has = r => r.id === cur || r.m.includes(',' + cur + ','); if (e.id === cur || R.some(has)) rev(e.id); R.forEach((r, i) => { if (has(r)) rev(r.id); for (let j = i + 1; j < R.length && R[j].d > r.d; j++) if (has(R[j])) { rev(r.id); break; } }); }
+    if (ch) { V[n.fv] = Object.entries(fo).map(([k, v]) => k + '=' + v).join(';'); keepVar(n.fv); }
+  }
   if (fq) { // a search is typed: the matches take the place of the tree
     hits0.forEach(e => rows.push({ r: e.row, d: 0, top: 1 }));
   }
@@ -2825,10 +3112,10 @@ if (SPEC.tab) document.addEventListener('visibilitychange', () => { run(document
 addEventListener('wheel', () => { GOAL = null; }, { passive: true });
 addEventListener('touchstart', () => { GOAL = null; }, { passive: true });
 addEventListener('keydown', () => { if (!edit) editNode = null; }, true);
-layout(); readURL();
+layout(); readURL(); if (SPEC.design && SPEC.hash) readURL(SPEC.hash); // (the Designer's preview has no address of its own)
 if (SPEC.th) { thFind(); if (SPEC.onTheme) run(SPEC.onTheme, true); addEventListener('hashchange', () => { thFind(); if (SPEC.onTheme) run(SPEC.onTheme, true); dirty = true; }); }
 syncURL(); paint();
-let prev = performance.now(), drawn = prev;
+let prev = performance.now(), drawn = prev, full = prev;
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now;
@@ -2836,7 +3123,8 @@ function frame(now) {
   while (HOVQ.length) { run(HOVQ.shift(), true); relayout(); }
   if (GOAL !== null) { const g = Math.min(GOAL, Math.max(0, ROWS - VIEW)), d = g - vtop; if (Math.abs(d) < 2) { setTop(g); GOAL = null; } else setTop(vtop + Math.sign(d) * Math.max(1, Math.round(Math.abs(d) * 0.18))); dirty = true; }
   const busy = pageFrame(dt, now);
-  if (dirty || busy || now - drawn >= 48) { dirty = false; drawn = now; paint(); }
+  if (dirty || tickDue() || now - full >= (ready === '--' ? 48 : 1000)) { dirty = liveWant = false; drawn = full = now; paint(); } // something changed, or a clock on the page moved on (and once a second regardless)
+  else if (LOGO_AT && (busy || liveWant || now - drawn >= 48)) { liveWant = false; drawn = now; if (!liveFrame()) { full = now; paint(); } } // only the model moved (its spokes creep round even at rest)
 }
 requestAnimationFrame(frame);
 
