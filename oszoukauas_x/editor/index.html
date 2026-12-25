@@ -1234,7 +1234,7 @@ let vtop = 0, VIEW = 0, BAR = false, BX = 0, pad = 0, COLS, ROWS, G = [], K = []
 let SELKEY = 'selection', PAGE_KEYS = [];
 // Space+T belongs to the engine: on every page it opens the theme editor (a page can aim it elsewhere by setting THEME_URL, or change what it does by assigning NAV[1])
 let THEME_URL = 'theme/', NAV = ['', () => openTheme()];
-// the address of a page of this site as it is opened. On a web server a folder is the page, so "index.html" is left off ( .../bunpit/#... and not .../bunpit/index.html#... ),
+// the address of a page of this site as it is opened. On a web server a folder is the page, so "index.html" is left off ( .../duckmeat/#... and not .../duckmeat/index.html#... ),
 // and carry brings the current address data (the theme) along. Absolute addresses to other sites, ?goto and # links are left alone.
 function siteUrl(u, carry) {
   u = String(u);
@@ -1460,7 +1460,7 @@ async function copyString(text) {
 
 
 // VERSION stays with the file, SESSION with the browser tab, RANDOM changes on every load
-const VERSION = 'V23';
+const VERSION = 'V24';
 const code = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('');
 let session;
 try { session = sessionStorage.getItem('session'); if (!session) sessionStorage.setItem('session', session = code()); }
@@ -1890,7 +1890,7 @@ function point(x, y) {
   pagePoint(x, y);
 }
 
-// the scrollbar from BUNPIT, written into the string at whatever rows are on screen
+// the scrollbar from DUCKMEAT, written into the string at whatever rows are on screen
 let sbGrab = null;
 const thumb = () => {
   const n = Math.max(4, VIEW - HEAD), track = n;
@@ -3405,7 +3405,7 @@ T.at.props.push(P('fill', 'blank behind it', 'pick', 'none', ['none', 'behind', 
 T.at.tip += '. from view-top, view-top-left or view-bottom it stays put on screen while the page scrolls (a sticky menu: put it on the front layer and blank behind it)';
 for (const t of ['text', 'box', 'row', 'column']) T[t].outs.push(O('onHover', 'ex'));
 for (const t of ['text', 'box']) { T[t].ins.push(W_(I('lit', 'val', 'highlighted', 'lit'), 'wired')); T[t].props.push(P('lit', 'highlighted (1 is lit)', 'text', '0')); }
-T.box.props.push(P('lights', 'lights on hover', 'bool', false));
+T.box.props.push(P('lights', 'lights on hover', 'bool', false)); T.box.props.push(P('still', 'stays unlit when clicked', 'bool', false)); T.box.outs.push(O('onOutside', 'ex'));
 T.text.tip += '. onHover runs when the pointer moves onto it; highlighted lights it';
 T.box.tip += '. onHover runs when the pointer moves onto it, lights on hover makes it glow, highlighted lights it';
 T.slider.ins.forEach(q => { if (q.n === 'c0' || q.n === 'c1') q.when = 'p:track=gradient'; });
@@ -3615,7 +3615,7 @@ addEventListener('keydown', e => { if (chord(e) === 'space' && e.key.toLowerCase
 addEventListener('blur', () => { spaceDown = false; });
 let midPan = null; // the engine ignores any button but the left, so the middle-button pan lives here
 let rightPanned = false; // (some systems open the menu when the button goes down, so a drag closes it) a right-drag that moved is a pan, and must not also open the menu when the button comes up
-addEventListener('pointerdown', e => { if ((e.button !== 1 && e.button !== 2) || drag || grabbed() || MODE === 'design' || ask || palette || finder) return; const [x, y] = cell(e); if (!inCanvas(x, y) || (gpShown() && x < GX)) return; if (e.button === 2) { rightPanned = false; if (cm && !inCM(x, y)) closeCM(); } else e.preventDefault(); midPan = { id: e.pointerId, cx: e.clientX, cy: e.clientY, c0: [x, y], vx: view.x, vy: view.y, btn: e.button, moved: e.button === 1 }; }, true);
+addEventListener('pointerdown', e => { if ((e.button !== 1 && e.button !== 2) || drag || grabbed() || MODE === 'design' || ask || finder) return; const [x, y] = cell(e); if (palette && inPalette(x, y)) return; if (!inCanvas(x, y) || (gpShown() && x < GX)) return; if (e.button === 2) { rightPanned = false; if (cm && !inCM(x, y)) closeCM(); } else e.preventDefault(); midPan = { id: e.pointerId, cx: e.clientX, cy: e.clientY, c0: [x, y], vx: view.x, vy: view.y, btn: e.button, moved: e.button === 1 }; }, true);
 addEventListener('pointermove', e => { if (!midPan || e.pointerId !== midPan.id) return; const [mx, my] = cell(e); if (!midPan.moved) { if (mx === midPan.c0[0] && my === midPan.c0[1]) return; midPan.moved = rightPanned = true; closeCM(); if (palette) closePalette(); } view.x = midPan.vx - (mx - midPan.c0[0]); view.y = midPan.vy - (my - midPan.c0[1]); dirty = true; }); // the graph follows the pointer by whole cells: the cell under it stays the same
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (midPan && e.pointerId === midPan.id) { const moved = midPan.moved; midPan = null; if (moved) viewMoved(); } });
 let hintT = 0, hintTm = 0;
@@ -4329,7 +4329,7 @@ function compile_() {
         else out.push({ t: 'text', text: expr(cur, 'text', 'text'), tone: p.tone, align: p.align, bar: p.bar, col: p.col, find: String(p.find || ''), ...(num(p.hang, 0) > 0 ? { hang: num(p.hang, 0) } : {}) });
       }
       else if (cur.type === 'button') out.push({ t: 'button', label: expr(cur, 'label', 'label'), lit: from(cur, 'lit') || (p.lit && String(p.lit) !== '0') ? expr(cur, 'lit', 'lit') : null, run: steps(cur, 'onClick') });
-      else if (cur.type === 'box') out.push({ t: 'box', title: expr(cur, 'title', 'title'), cap: from(cur, 'caption') || String(p.caption || '') ? expr(cur, 'caption', 'caption') : null, at: p.titleAt, run: steps(cur, 'onClick'), lights: !!p.lights, display: !!p.display, gap: num(p.gap, -1), kids: chain(cur, 'children') });
+      else if (cur.type === 'box') out.push({ t: 'box', title: expr(cur, 'title', 'title'), cap: from(cur, 'caption') || String(p.caption || '') ? expr(cur, 'caption', 'caption') : null, at: p.titleAt, run: steps(cur, 'onClick'), lights: !!p.lights, still: !!p.still, out: steps(cur, 'onOutside'), display: !!p.display, gap: num(p.gap, -1), kids: chain(cur, 'children') });
       else if (cur.type === 'column') out.push({ t: 'column', gap: num(p.gap, -1), kids: chain(cur, 'children') });
       else if (cur.type === 'row') out.push({ t: 'row', gap: Math.max(0, num(p.gap, 2)), rowgap: Math.max(0, num(p.rowgap, 1)), mid: p.align === 'centre', kids: chain(cur, 'children') });
       else if (cur.type === 'slider') out.push({ t: 'slider', scroll: p.scroll ? 1 : 0, label: String(p.label ?? ''), name: String(p.name || 'value'), min: num(p.min, 0), max: num(p.max, 100), step: num(p.step, 1) || 1, steppers: !!p.steppers, val: !!p.val, len: Math.max(4, Math.min(80, num(p.len, 20))), lw: num(p.lw, -1), br: !!p.br, marker: p.marker === 'caret below' ? 'caret' : 'bar',
@@ -4527,7 +4527,7 @@ function frameAll_(fit) {
   const box = () => [Math.min(...V.map(n => n.x)), Math.max(...V.map(n => n.x + shape(n.type, n).w)), Math.min(...V.map(n => n.y)), Math.max(...V.map(n => n.y + shape(n.type, n).h))];
   let [x0, x1, y0, y1] = box();
   // zoom out (never in) until the whole graph fits, down to 50%
-  const z = !fit ? 1 : Math.max(0.5, Math.min(1, ZOOM * (COLS - GX) / (x1 - x0 + 6), ZOOM * (CY1 - CY0) / (y1 - y0 + 3)));
+  const z = fit === 'keep' ? ZOOM : !fit ? 1 : Math.max(0.5, Math.min(1, ZOOM * (COLS - GX) / (x1 - x0 + 6), ZOOM * (CY1 - CY0) / (y1 - y0 + 3)));
   const zq = Math.floor(z * 20 + 1e-6) / 20;
   if (zq !== ZOOM) { ZOOM = zq; layout(); clearLit(); pageResize(); lines = []; }
   const cw = COLS - GX, ch = CY1 - CY0;
@@ -4615,26 +4615,18 @@ function arrangeSet(V) {
     const gotExIn = new Set(exW.map(w => w.t[0]));
     const roots = ns.filter(m => hasEx.has(m.id) && !gotExIn.has(m.id)).sort(byPos);
     if (!roots.length) return null;
-    const res = new Map(), rects = [], placed = new Set(), hop = f => Math.max(28, size(f).w + 3), gapOf = id => ({ setvar: 4, branch: 3, callevent: 1 })[by.get(id).type] ?? 2;
-    const size = id => geo.get(id), hit = (x, y, w, h) => rects.some(r => x < r.x + r.w + 1 && x + w + 1 > r.x && y < r.y + r.h && y + h > r.y);
+    const res = new Map(), rects = [], placed = new Set(), hop = f => Math.max(28, size(f).w + 3), gapOf = id => ({ setvar: 4, event: -1 })[by.get(id).type] ?? 3;
+    const size = id => geo.get(id), hit = (x, y, w, h, skip) => rects.some(r => r.id !== skip && x < r.x + r.w + 1 && x + w + 1 > r.x && y < r.y + r.h && y + h > r.y);
     const feedersOf = id => W.filter(w => w.t[0] === id && !isEx(w, 'f')).sort((p, q) => { const n = by.get(id); return pinPos(n, 'in', p.t[1])[1] - pinPos(n, 'in', q.t[1])[1]; }).map(w => w.f[0]).filter((v, i, a) => a.indexOf(v) === i);
     const depth = (id, seen = new Set()) => { let d = 0; for (const f of feedersOf(id)) if (!placed.has(f) && !seen.has(f) && !exNode(f)) { seen.add(f); d = Math.max(d, hop(f) + depth(f, seen)); } return d; };
     const exNode = id => hasEx.has(id);
-    const put_ = (id, x, y) => { res.set(id, [x, y]); placed.add(id); const g = size(id); rects.push({ x, y, w: g.w, h: g.h }); };
-    const data = (id, rowY) => { // the feeders of one node, left of it, under the chain
-      let x = res.get(id)[0];
-      for (const f of feedersOf(id)) {
-        if (placed.has(f) || exNode(f)) continue;
-        const g = size(f), fx = x - hop(f); let fy = rowY + rowH; while (hit(fx, fy, g.w, g.h)) fy++;
-        put_(f, fx, fy); data(f, rowY);
-      }
-    };
-    const chain = (id, x, y, x0) => {
+    const FP = feedPlacer(W, w => !isEx(w, 'f'), res, rects, placed, id => hasEx.has(id)), put_ = (id, x, y) => FP.put(id, x, y, true), data = (id, rowY) => FP.grow(id, rowY + rowH);
+    const chain = (id, x, y, x0, from) => {
       if (placed.has(id)) return;
-      const g = size(id), nx = Math.max(x, x0 + depth(id)); let ny = y; while (hit(nx, ny, g.w, g.h) && ny < y + 400) ny++;
+      const g = size(id), nx = Math.max(x, x0 + depth(id)); let ny = y; while (hit(nx, ny, g.w, g.h, from) && ny < y + 400) ny++; // the step it follows may touch it
       put_(id, nx, ny); data(id, ny);
       const outs = exW.filter(w => w.f[0] === id).sort((p, q) => pinPos(by.get(id), 'out', p.f[1])[1] - pinPos(by.get(id), 'out', q.f[1])[1]).map(w => w.t[0]).filter((v, i, a) => a.indexOf(v) === i && !placed.has(v));
-      outs.forEach((c, k) => { if (k === 0) chain(c, nx + g.w + gapOf(id), ny, x0); else chain(c, nx, ny + g.h, x0); }); // the first output carries on along the row, the others go under
+      outs.forEach((c, k) => chain(c, nx + Math.max(gapOf(id) < 0 ? 0 : 28, g.w + gapOf(id)), k === 0 ? ny : ny + g.h + 1, x0, k === 0 ? id : undefined)); // the first output carries on along the row; the others start in the same next column, under it // the first output carries on along the row, the others go under
     };
     const rowH = Math.max(...[...hasEx].map(i => size(i).h));
     let y = 0;
@@ -4679,6 +4671,41 @@ function arrangeSet(V) {
     let W = 0, H = 0; for (const m of ns) { const p = res.get(m.id), g = geo.get(m.id); p[0] -= mx; p[1] -= my; W = Math.max(W, p[0] + g.w); H = Math.max(H, p[1] + g.h); }
     return { res, w: W, h: H };
   }
+  // where what feeds a node goes: one step left of the leftmost node it feeds (28 cells, more for a wide one); the first feeder of a node on that node's row,
+  // each next one under the block of the one before it with one empty row between, so a section reads as level rows
+  function feedPlacer(W, isFeed, res, rects, placed, skip) {
+    const size = id => geo.get(id), hop = id => Math.max(28, size(id).w + 3), prow = (id, w) => (pinPos(by.get(id), 'in', w.t[1]) || [0, 0])[1];
+    const feeders = id => W.filter(w => w.t[0] === id && isFeed(w)).sort((p, q) => prow(id, p) - prow(id, q)).map(w => w.f[0]).filter((v, i, a) => a.indexOf(v) === i && !skip(v));
+    const users = id => W.filter(w => w.f[0] === id && isFeed(w)).map(w => w.t[0]);
+    const xm = new Map(), xOf = (id, seen = new Set()) => {
+      if (res.has(id)) return res.get(id)[0]; if (xm.has(id)) return xm.get(id); if (seen.has(id)) return null; seen.add(id);
+      let x = null; for (const u of users(id)) { const ux = res.has(u) ? res.get(u)[0] : skip(u) ? null : xOf(u, seen); if (ux != null) x = x == null ? ux - hop(id) : Math.min(x, ux - hop(id)); }
+      xm.set(id, x); return x; };
+    const hit = (x, y, w, h) => rects.some(r => x < r.x + r.w + 1 && x + w + 1 > r.x && y < r.y + r.h + (r.ch ? 0 : 1) && y + h + (r.ch ? 0 : 1) > r.y);
+    const put = (id, x, y, ch) => { res.set(id, [x, y]); placed.add(id); const g = size(id); rects.push({ id, x, y, w: g.w, h: g.h, ch }); };
+    const grow = (id, y0) => { // returns the row under the lowest thing it placed
+      let low = y0 - 1, bot = y0;
+      const fs_ = feeders(id).filter(f => !placed.has(f)), lead = fs_.find(f => xOf(f) === res.get(id)[0] - hop(f)) ?? fs_[0]; // the first feeder that sits right before it stays on its row (one that also feeds something further left sits left of that, so it is passed over); the others go under
+      for (const f of lead ? [lead, ...fs_.filter(f => f !== lead)] : []) {
+        if (placed.has(f)) continue;
+        const g = size(f), fx = xOf(f) ?? res.get(id)[0] - hop(f); let fy = Math.max(y0, low + 1); while (hit(fx, fy, g.w, g.h)) fy++;
+        put(f, fx, fy, false); low = fy + g.h; bot = Math.max(bot, low, grow(f, fy));
+      }
+      return bot;
+    };
+    return { grow, put, hop, hit };
+  }
+  function layoutTree(ns) {
+    const ids = new Set(ns.map(m => m.id)), W = wires.filter(w => ids.has(w.f[0]) && ids.has(w.t[0])), outs = new Set(W.map(w => w.f[0]));
+    const sinks = ns.filter(m => !outs.has(m.id)).sort(byPos); if (!sinks.length) return null;
+    const res = new Map(), rects = [], placed = new Set(), FP = feedPlacer(W, () => true, res, rects, placed, () => false);
+    let y = 0;
+    for (const s of sinks) { const g = geo.get(s.id); while (FP.hit(0, y, g.w, g.h)) y++; FP.put(s.id, 0, y, false); y = Math.max(FP.grow(s.id, y), y + g.h) + 1; } // each element driven gets its own row block, one under the other
+    if (ns.some(m => !placed.has(m.id))) return null;
+    let mx = Infinity, my = Infinity; for (const p of res.values()) { mx = Math.min(mx, p[0]); my = Math.min(my, p[1]); }
+    let Wd = 0, Hh = 0; for (const m of ns) { const p = res.get(m.id), g = geo.get(m.id); p[0] -= mx; p[1] -= my; Wd = Math.max(Wd, p[0] + g.w); Hh = Math.max(Hh, p[1] + g.h); }
+    return { res, w: Wd, h: Hh };
+  }
   let y = 0;
   // loose nodes first: shelves no wider than the screen
   if (lone.length) {
@@ -4688,7 +4715,7 @@ function arrangeSet(V) {
   }
   groups.sort((p, q) => Math.min(...p.map(m => m.y)) - Math.min(...q.map(m => m.y)) || Math.min(...p.map(m => m.x)) - Math.min(...q.map(m => m.x)));
   for (const ns of groups) {
-    const ids = new Set(ns.map(m => m.id)), r = snap(ns, layoutSpine(ns) || layoutComp(ns, E.filter(e => ids.has(e.a))));
+    const ids = new Set(ns.map(m => m.id)), r = layoutSpine(ns) || layoutTree(ns) || snap(ns, layoutComp(ns, E.filter(e => ids.has(e.a))));
     for (const m of ns) { const [px, py] = r.res.get(m.id); m.x = px; m.y = y + py; }
     y += r.h + 3;
   }
@@ -4710,13 +4737,17 @@ function autoArrange() {
   const loose = vis.filter(n => !claimed.has(n.id));
   if (!plan.length) { arrangeSet(loose); dirty = true; return; }
   const X0 = Math.min(...plan.map(p => p.c.x)); let cur = Math.min(...plan.map(p => p.c.y));
-  for (const { c, mem, inner } of plan) {
-    const r = arrangeSet(mem), ox = c.x, oy = c.y;
-    mem.forEach(n => { n.x += X0 + 2; n.y += cur + 2; });
-    c.x = X0; c.y = cur; c.p.bw = Math.max(r.w + 5, String(c.p.text || '').length + 4); c.p.bh = r.h + 5;
-    inner.forEach(d => { d.x += X0 - ox; d.y += cur - oy; });
-    cur += c.p.bh + 1;
+  const laid = plan.map(({ c, mem, inner }) => { const r = arrangeSet(mem); return { c, mem, inner, ox: c.x, oy: c.y, bw: Math.max(r.w + 5, String(c.p.text || '').length + 4), bh: r.h + 5 }; });
+  const kindOf = c => { const m = String(c.p.text || '').match(/^(ON [A-Z ]+?)\s*['(:]/); return m ? m[1] : ''; }, maxW = Math.max(120, ...laid.map(d => d.bw));
+  let rx = X0, rh = 0, rk = '';
+  for (const { c, mem, inner, ox, oy, bw, bh } of laid) {
+    const k = kindOf(c); if (!(k && k === rk && rx + bw <= X0 + maxW)) { cur += rh; rx = X0; rh = 0; } rk = k;
+    mem.forEach(n => { n.x += rx + 2; n.y += cur + 2; });
+    c.x = rx; c.y = cur; c.p.bw = bw; c.p.bh = bh;
+    inner.forEach(d => { d.x += rx - ox; d.y += cur - oy; });
+    rx += bw + 1; rh = Math.max(rh, bh);
   }
+  cur += rh;
   if (loose.length) { const r = arrangeSet(loose); loose.forEach(n => { n.x += X0; n.y += cur + 2; }); }
   dirty = true;
 }
@@ -4735,7 +4766,7 @@ const MENUS = () => {
       ['Collapse to function', 'Space+G', () => collapseSel(), g && !!selN.size], ['Open function', 'Enter', () => { const n = [...selN].map(byId).find(m => m && m.inner); if (n) enterGroup(n.id); }, g && [...selN].some(id => byId(id) && byId(id).inner)],
       ['Expand function', 'Space+U', () => ungroupSel(), g && [...selN].some(id => byId(id) && byId(id).inner)], ['Up one level', 'U', () => exitGroup(), g && GS.length > 0], null,
       ['Add page readouts and footer', '', () => { pushHist(); say(addPageChrome() ? (upgradeLive(), 'added: the corner figures and footer are now elements') : 'Page already has readouts and a footer'); changed(); }, g], null,
-      ['Auto arrange', '', () => { pushHist(); autoArrange(); frameAll(); changed(); say('Nodes arranged'); }, g]]],
+      ['Auto arrange', '', () => { pushHist(); autoArrange(); frameAll('keep'); changed(); say('Nodes arranged'); }, g]]],
     ['View', [['Graph', 'Space+W', () => setMode('graph'), MODE !== 'graph'], ['New main graph tab', '', () => tabNew(null, 0)], ['New separate graph tab', '', () => tabNew(null, Math.max(0, ...sheetsUsed()) + 1)], ['Open function in a new tab', '', () => { const g = [...selN].map(byId).find(m => m && m.inner); if (g) tabNew(g.id); }, [...selN].some(id => byId(id) && byId(id).inner)], ['Close this tab', '', () => tabClose(TAB), TABS.length > 1], null, ['Designer', 'Space+W', () => setMode('design'), MODE !== 'design'], ['Undo tree', '', () => setMode('undo'), MODE !== 'undo'], ['Console', '', () => setMode('console'), MODE !== 'console'], ['ASCII editor', '', () => setMode('ascii'), MODE !== 'ascii'], null,
       ['Hierarchy panel', 'Space', () => toggleHier()], ['Map of the graph', 'M', () => toggleMap(), g], ['Bookmarks...', '1 to 9', () => markMenu(), g], null, [DBGR.on ? 'Stop debugging' : 'Debug: run and watch', DBGR.on ? '' : 'F8', () => dbgToggle(), g || DBGR.on], ['Breakpoint', 'F9', () => dbgBreak(selN), g && !!selN.size], null, ['Frame all', 'F', () => frameAll(), g], ['Zoom in', '+', () => zoomStep(1), g], ['Zoom out', '-', () => zoomStep(-1), g], ['Actual size', '0', () => zoomTo(1), g], null,
       ['Wiki: open here', 'Space+Q', () => openWiki()], [TIPS ? 'Tooltips: off' : 'Tooltips: on', '', () => setTips(!TIPS)], [muted ? 'Sound on' : 'Sound off', 'Space+M', () => toggleSound()], ['Saved files...', 'Space+S', () => openFiles()], ['List of keys', 'Space+K', () => openKeys()], ['Theme editor...', 'Space+T', () => NAV[1]()]]]
@@ -4939,6 +4970,19 @@ addEventListener('blur', () => { if (finder) closeFinder(); });
 const mvWires = m => drag.mw ??= wires.filter(w => m.has(w.f[0]) || m.has(w.t[0])); // the noodles on the nodes being moved
 let gver = 0, wcache = null; // wires are routed in graph coordinates and kept until something that moves them changes
 const nodeRects = (near = () => true) => (ixOn() ? IX.plain : nodes.filter(n => !isHid(n) && n.type !== 'comment')).filter(n => near(n)).map(n => { const g = shape(n.type, n); return [n.x, n.y, n.x + g.w, n.y + g.h]; }); // [left, top, right, bottom] of the nodes noodles go round
+function drawSelNoodle(C) {
+  if (!selW || !wcache || !wcache.wpts) return;
+  const m = new Map();
+  for (const w of noodleChain(selW).ws) {
+    const pts = wcache.wpts.get(w); if (!pts || pts.some(q => Math.abs(q[0]) > 20000 || Math.abs(q[1]) > 20000)) continue;
+    const it = wcache.items.find(q => q.w === w), col = it ? it.col : C.main;
+    trace(pts, (x, y, b) => { const k = x + ',' + y, c = m.get(k) || { x, y, b: 0, col }; c.b |= b; m.set(k, c); });
+  }
+  for (const c of m.values()) {
+    const [sx, sy] = s2(c.x, c.y); if (sy < CY0 || sy >= CY1 || sx < 0 || sx >= COLS || (sx < GX && gpShown())) continue;
+    put(sx, sy, WG ? WG[c.b] : (c.b & 5 && c.b & 10 ? '+' : c.b & 5 ? '|' : '-'), cl(mixHex(C.bg, c.col, 0.32), c.col));
+  }
+}
 function drawWires(C) {
   const dragging = drag && (drag.mode === 'move' || drag.mode === 'rewire' || drag.mode === 'resize');
   let hs = 0; for (const n of nodes) hs = (Math.imul(hs, 31) + n.x * 7 + n.y * 131 + (n.c ? 1 : 0)) | 0; // a cheap number in place of a long string: this runs every frame
@@ -5515,7 +5559,7 @@ function drawEditor() {
   else if (MODE === 'code') drawCode(C);
   else if (!nodes.length && !GS.length) { dsFrame = null; drawWelcome(C); }
   else if (MODE === 'design') drawDesigner(C);
-  else { drawWires(C); IX.block.forEach(n => drawNode(n, C)); IX.plain.forEach(n => drawNode(n, C)); drawSelection(C); if (drag && drag.mode === 'pinorder' && drag.tgt) { const q = pinPos(drag.n, drag.side, drag.tgt.n); if (q) { const [sx, sy] = s2(q[0] + (drag.side === 'in' ? -1 : 1), q[1] - 0); cput(sx, sy, '►', cl(C.bg, C.main)); } } boxPick(); drawDebug(C); drawMap(C); if (gpShown()) { drawHier(C); const [dy0, dy1] = detGeo(); for (let y = dy0; y < dy1; y++) cput(GX - 1, y, edges().v, 'd'); drawDetails(0, GX, dy0, dy1, C); } }
+  else { drawWires(C); IX.block.forEach(n => drawNode(n, C)); IX.plain.forEach(n => drawNode(n, C)); drawSelNoodle(C); drawSelection(C); if (drag && drag.mode === 'pinorder' && drag.tgt) { const q = pinPos(drag.n, drag.side, drag.tgt.n); if (q) { const [sx, sy] = s2(q[0] + (drag.side === 'in' ? -1 : 1), q[1] - 0); cput(sx, sy, '►', cl(C.bg, C.main)); } } boxPick(); drawDebug(C); drawMap(C); if (gpShown()) { drawHier(C); const [dy0, dy1] = detGeo(); for (let y = dy0; y < dy1; y++) cput(GX - 1, y, edges().v, 'd'); drawDetails(0, GX, dy0, dy1, C); } }
   // the status line: what is under the cursor, or the latest message
   const now = performance.now();
   if (!IX.count) { const dn = deepNodes(); IX.count = { vw: wires.filter(w => { const a = byId(w.f[0]), b = byId(w.t[0]); return a && b && !isHid(a) && !isHid(b); }).length, v: dn.filter(n => n.type === 'variable').length, e: dn.filter(n => n.type === 'event').length }; }
@@ -5752,6 +5796,7 @@ function menuPress(x, y) { // a press while a menu or dropdown is open: outside,
 function pageDown(e, x, y) {
   if (ask) return false;
   if (!TABS.length && !(zoneAt(x, y))) return true; // no tab is open: only the bars and menus answer
+  if (palette && !inPalette(x, y)) closePalette(); // (and the press goes on)
   if (mb && !inMB(x, y)) { closeMB(); if (!zoneAt(x, y)) return true; }
   if (mb && inMB(x, y)) { const it = MENUS()[mb.i][1][y - mb.box.y - 1]; if (it && it[3] === false) { say(it[0] + ' is not available right now'); SFX.soft(); return true; } }
   if (inPop(x, y) && !zoneAt(x, y)) return true; // the frame or padding of an open menu does nothing, and does not reach what is behind
@@ -5765,7 +5810,7 @@ function pageDown(e, x, y) {
   { const b = barAt(x, y); if (b && inCanvas(x, y)) { if (edit) endEdit(); e.preventDefault(); return barDown(e, b, y); } } // a scroll bar comes before any zone under it
   if (zoneAt(x, y)) return false;
   if (finder) { if (inFinder(x, y)) return false; return true; } // (a dialog stays until it is closed: [x], esc, or picking a node)
-  if (palette) { if (inPalette(x, y)) return false; closePalette(); return true; } // clicking off the add menu closes it
+  if (palette && inPalette(x, y)) return false;
   if (gpShown() && x < GX && inCanvas(x, y)) return gpDown(e, x, y);
   if (!inCanvas(x, y)) return false;
   gpSel = null; const [wx, wy] = w2(x, y); let h = hitAt(wx, wy, e.shiftKey);
@@ -5821,10 +5866,11 @@ function pageMove(e) {
   if (drag.mode === 'gpbar') { const b = barById(drag.bar); if (b) barTo(b, cell(e)[1], drag.off); return; }
   if (drag.mode === 'hw') return hwMove(e);
   if (drag.mode === 'dsdet') return detMove(e);
+  drag.ev = { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey }; // kept so the edge scroll can go on while the pointer is held still
   const dxp = e.clientX - drag.cx, dyp = e.clientY - drag.cy;
   if (!drag.moved && (drag.mode === 'pan' && !drag.touch ? cell(e)[0] === drag.c0[0] && cell(e)[1] === drag.c0[1] && Math.hypot(dxp, dyp) < 4 * CW * fs : Math.hypot(dxp, dyp) < 4)) return; // a mouse pan starts as soon as the pointer is in another cell
   const first = !drag.moved; drag.moved = true; dragged = true; clearTimeout(drag.lp);
-  const [cx, cy] = cell(e), cm_ = !drag.touch && drag.c0, dx = cm_ ? cx - drag.c0[0] : Math.round(dxp / (CW * fs)), dy = cm_ ? cy - drag.c0[1] : Math.round(dyp / fs), at = w2(cx, cy); // with a mouse the dragged thing moves exactly as many cells as the pointer has, like a pan: the cell it was grabbed by stays under the pointer
+  const [cx, cy] = cell(e), cm_ = !drag.touch && drag.c0, vs_ = drag.mode === 'move' || drag.mode === 'resize', dx = (cm_ ? cx - drag.c0[0] : Math.round(dxp / (CW * fs))) + (vs_ ? view.x - drag.vx : 0), dy = (cm_ ? cy - drag.c0[1] : Math.round(dyp / fs)) + (vs_ ? view.y - drag.vy : 0), at = w2(cx, cy); // with a mouse the dragged thing moves exactly as many cells as the pointer has, like a pan: the cell it was grabbed by stays under the pointer
   if (drag.mode === 'bend') { // the routing node is made where the noodle was pressed
     const [bx, by] = drag.at; addReroute(drag.w, bx, by); const n = [...selN].map(byId)[0];
     if (n) drag = { ...drag, mode: 'move', org: new Map([[n.id, [n.x, n.y]]]), moved: true }; else { drag = null; return; }
@@ -6690,7 +6736,7 @@ function drawToolbar() {
     if (ox - ow - 1 >= 33) { const bx = ox - ow - 1, n = T_.slice(0, 4).filter(q => dsOv[q[0]]).length; button(bx, 1, `[ overlays ${n}/4 ${ARROW()} ]`.padEnd(ow).slice(0, ow), { on: !!(cm && cm.src === 'ov'), tap: () => { SFX.select(); openCM(bx, 2, T_.slice(0, 4).map(([k, l, tip]) => [(dsOv[k] ? '✓ ' : '  ') + l + '  ' + tip.slice(0, 30), () => { dsOv[k] = !dsOv[k]; saveUI(); dsPostOv(); dirty = true; }])); if (cm) cm.src = 'ov'; } }); }
   }
   if (MODE === 'graph' && COLS >= 60) {
-    button(18, 1, '[ arrange ]', { tap: () => { pushHist(); autoArrange(); frameAll(); changed(); say('Nodes arranged'); } });
+    button(18, 1, '[ arrange ]', { tap: () => { pushHist(); autoArrange(); frameAll('keep'); changed(); say('Nodes arranged'); } });
     button(31, 1, '[ frame all ]', { tap: () => frameAll() });
     button(46, 1, '[ + node ]', { tap: () => openPalette(...viewMid()) });
     if (COLS >= 72) button(57, 1, '[ debug ]', { on: DBGR.on, tap: dbgToggle, tip: ['Runs the page in a box over the graph. Nodes and noodles light up as they are used, and a pin shows its value (F8).', 'debug'] });
@@ -7864,10 +7910,26 @@ layout(); setColours(schemeObj(0), true); readURL(); syncURL();
 if (fresh) frameAll(false);
 paint();
 addEventListener('hashchange', () => { dirty = true; });
+const ES_ZONE = 3; let esT = 0;
+function edgeScroll(now) { // while something is carried (a selection, a frame, a wire end) to the edge of the graph, the graph scrolls that way: away from the middle of the view, faster the nearer the edge
+  const d = drag, dt = Math.min(0.05, (now - esT) / 1000); esT = now;
+  if (!d || !d.moved || !d.ev || MODE !== 'graph' || !(d.mode === 'move' || d.mode === 'resize' || d.mode === 'box' || d.mode === 'wire') || dt <= 0) { if (d) d.es = null; return; }
+  const bb = el.getBoundingClientRect(), cwp = bb.width / COLS; // the raw pointer position in pixels is used, not the cell it is over, so the speed changes smoothly
+  const L = bb.left + GX * cwp, R = bb.left + COLS * cwp, T = bb.top + (CY0 - vtop + pad) * fs, B = bb.top + (CY1 - vtop + pad) * fs, mx = (L + R) / 2, my = (T + B) / 2;
+  const near = (p, lo, hi, u) => ES_ZONE - Math.min(p - lo, hi - p) / u; // how far into the edge band the pointer is, on one axis, in cells (more than ES_ZONE: past the edge)
+  const into = Math.max(near(d.ev.clientX, L, R, cwp), near(d.ev.clientY, T, B, fs)), depth = Math.min(into, ES_ZONE) * (1 + 8 * Math.min(Math.max(into - ES_ZONE, 0) / 8, 1)); // faster nearer the edge, and from the edge itself up to 9 times faster the further out the pointer is (8 cells out and beyond: 9 times)
+  let vx = 0, vy = 0;
+  if (depth > 0) { const px = d.ev.clientX - mx, py = d.ev.clientY - my, Ln = Math.hypot(px, py) || 1; vx = px / Ln * depth * 10; vy = py / Ln * depth * 10 * cwp / fs; } // exactly along the line from the middle of the view to the pointer, so a corner scrolls on the diagonal
+  if (!vx && !vy) { d.es = null; return; }
+  const a = d.es || (d.es = { x: 0, y: 0 }); a.x += vx * dt; a.y += vy * dt;
+  const ix = Math.trunc(a.x), iy = Math.trunc(a.y); if (!ix && !iy) return;
+  a.x -= ix; a.y -= iy; view.x += ix; view.y += iy; pageMove(d.ev); dirty = true;
+}
 let prev = performance.now(), drawn = prev, slow = 0; // slow: how long a paint takes
 function frame(now) {
   requestAnimationFrame(frame);
   if (frozen) { shimmer(0); if (dirty) { dirty = false; paint(); } return; }
+  edgeScroll(now);
   const busy = pageFrame(0, now);
   if ((dirty || busy) && LOD && now - drawn < 30) return; // while the view is dragged, about 30 frames a second is smooth enough, so every other animation frame is skipped
   if (dirty || busy || now - drawn >= Math.max(150, slow * 25)) { dirty = false; drawn = now; const t = performance.now(); paint(); slow = slow * 0.7 + (performance.now() - t) * 0.3; } // the editor only needs the slow shimmer when idle
@@ -8915,7 +8977,9 @@ function litInside(x, y, w, h, own, clip) {
 }
 let HOTBOX = false; // the box being drawn is under the pointer: the pictures in it light with it
 function boxCard(n, x, y, w, h) {
-  const lit = !!(n.lit && truthy(ev(n.lit))), click = n.run && n.run.length, on = click || n.lights ? region(x, y, w, h, { tap: click ? bindLoop(() => { SFX.select(); run(n.run); relayout(); }) : undefined, key: 'b' + x + ',' + y }).hot : false;
+  const lit = !!(n.lit && truthy(ev(n.lit))), click = n.run && n.run.length;
+  if (n.out && n.out.length) region(-9, -9999, COLS + 18, 99999, { tap: bindLoop(() => { SFX.select(); run(n.out); relayout(); }), key: 'o' + x + ',' + y }); // a press anywhere else (the box's own zone is drawn after it, so it wins on the box)
+  const zb = click || n.lights ? region(x, y, w, h, { tap: click ? bindLoop(() => { SFX.select(); run(n.run); relayout(); }) : undefined, key: 'b' + x + ',' + y }) : null, on = !!zb && !n.still && zb.hot;
   // (the hover sound comes from the pointer moving onto the zone, so it is not played again here)
   HOTBOX = HOTBOX || !!on;
   const e = lit ? dblEdges() : edges(), iw = w - 2, cls = (on ? 'hv' : lit ? 'l' : 'g') + ' an br', title = tstr(n.title).slice(0, iw - 2), cap = n.cap ? str(n.cap).slice(0, iw - 2) : '';
